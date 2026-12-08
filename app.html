@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-sys-theme="light" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<script>/* the site lives at atlpartners-agent.vercel.app; older addresses forward there, keeping the page, query and view */if(['syedr64.github.io','atlpartners-desk.vercel.app'].includes(location.hostname))location.replace('https://atlpartners-agent.vercel.app/'+location.pathname.replace(/^\/(ATLPartners_Intelligence_Portal\/?)?/,'')+location.search+location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATL Partners OS</title>
+<meta name="description" content="ATL Partners OS: the firm and its five companies in one place, with a view for every role.">
+<meta name="author" content="Syed Rahman">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="atl_logo.png">
+<script>
+  /* One theme for the whole site (UNIFIED.md §8): html[data-sys-theme] from the saved choice under localStorage
+     'atl-theme', light by default like every other page. Runs before the stylesheets so dark never flashes light. */
+  (function () { var t = 'light'; try { var s = localStorage.getItem('atl-theme'); if (s === 'dark' || s === 'light') t = s; } catch (e) { }
+    var h = document.documentElement; h.setAttribute('data-sys-theme', t); h.setAttribute('data-theme', t);
+    if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0a0e14'); })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<link rel="stylesheet" href="assets/system.css?v=20261208">
+<link rel="stylesheet" href="assets/app.css?v=20261208">
+<style>
+  /* the floating "Ask" launcher sits over the bottom-right corner of the console; keep the last table row
+     scrollable clear of it (--launch-clear is measured from the launcher once it mounts; 88px until then) */
+  #content:not(.flush,.hm-docked){padding-bottom:var(--launch-clear,88px)}
+  /* the side panel ends above the launcher too, so its row of buttons is never under it (at 900px and narrower the
+     panel covers the screen and the launcher is a small icon beside the buttons) */
+  @media (min-width:901px){html:not([data-home-dock]) #inspector.open{margin-bottom:var(--launch-clear,88px)}}
+  /* the home overview (modules/home.js) docks the agent and Ask toggles it there: the launcher steps aside and no room is kept */
+  html[data-home-dock] .ch.ch-floating .ch-launch{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="rail" aria-label="Menu">
+    <!-- phone (900px and narrower): the menu is this one native picker; assets/core.js renderRail fills it for the role in view -->
+    <div class="rail-pick"><label class="sys-sr" for="rail-pick">Menu</label><select id="rail-pick"></select></div>
+    <nav class="rail-nav" aria-label="Sections"></nav>
+    <div class="sys-src rail-foot"><a href="sitemap.html#g-portal">All pages</a><span title="Prepared by Syed Rahman, December 2026">Syed Rahman · Dec 2026</span></div>
+  </aside>
+  <main id="main">
+    <header id="topbar">
+      <nav class="sys-subnav-links view-tabs" aria-label="Screens in this section"></nav>
+      <div class="top-right">
+        <!-- Sources, Method and the as-of chip (OS_SPEC 4.8): assets/core.js shows each only when the screen has one -->
+        <span class="sys-chip asof-chip" hidden></span>
+        <button type="button" class="sys-btn sys-btn--secondary sys-btn--sm drawer-btn" data-drawer-btn="src" aria-controls="inspector" aria-expanded="false" hidden>Sources</button>
+        <button type="button" class="sys-btn sys-btn--secondary sys-btn--sm drawer-btn" data-drawer-btn="method" aria-controls="inspector" aria-expanded="false" hidden>Method</button>
+        <button id="search-btn" class="sys-btn sys-btn--secondary sys-btn--sm search-btn" type="button" title="Search" aria-label="Search"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="search-label">Search</span><span class="sys-kbd" aria-hidden="true">⌘K</span></button>
+      </div>
+    </header>
+    <section id="content"></section>
+  </main>
+  <aside id="inspector" class="sys-card" aria-label="Inspector" aria-hidden="true"></aside>
+</div>
+<script type="module">
+  import { Frame } from './assets/frame.js?v=20261208';
+  import { App } from './assets/core.js?v=20261208';
+  import { modules, ALIASES, LEVELS, ONLY, MENUS, MENU_NAMES, OWN_PARAM, COMPANIES } from './modules/registry.js?v=20261208';
+  import { enhance, retitle, viewTitle } from './modules/copy.js?v=20261208';
+  import { MapCmd } from './assets/mapcmd.js?v=20261208';
+
+  // 1 · shared frame strip above the rail and console (UNIFIED.md §8); the theme is the visitor's saved choice (light by default)
+  const frame = Frame.mount({ variant: 'app', theme: document.documentElement.dataset.sysTheme === 'dark' ? 'dark' : 'light' });
+  // screens reach the frame through ctx.app (the home's dock takes over Ask while it is on screen: frame.setAsk)
+  App.frame = frame;
+
+  // 2 · copy safety net after every route render: plain English, est. badges
+  const content = document.getElementById('content');
+  // the screen is named once, by its tab: a heading that only repeats the tab is kept for screen readers and hidden
+  // (modules/copy.js retitle). The window title still reads "<Module name> · <view title>" (modules/copy.js VIEW_TITLES)
+  const title = () => { const m = App.current, v = App.view; if (!m || !v) return; retitle(content, m, v); const t = `${viewTitle(m, v)} · ATL Partners OS`; if (document.title !== t) document.title = t; };
+  const settle = () => { enhance(content); Frame.humanize(content); Frame.humanize(document.getElementById('topbar')); title(); };
+  const route = App.route;
+  App.route = async function (...args) { const r = await route.apply(App, args); settle(); return r; };
+  let queue = new Set(), pending = 0;
+  const watch = el => new MutationObserver(muts => {
+    for (const m of muts) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.closest('.leaflet-pane')) queue.add(n); else if (n.nodeType === 3 && n.parentElement) queue.add(n.parentElement);
+    if (!pending) pending = requestAnimationFrame(() => { pending = 0; const q = queue; queue = new Set(); for (const n of q) if (n.isConnected) enhance(n); title(); });
+  }).observe(el, { childList: true, subtree: true });
+  watch(content); watch(document.getElementById('inspector'));
+
+  // 3 · the shell: every module registers before the first route. The registry also hands over the forwarding table for
+  // merged screens and the level tables (the shell never imports the registry itself: that would be an import cycle).
+  // App.start waits for the role in view (assets/session.js) before the first route
+  for (const m of modules) App.register(m);
+  App.alias(ALIASES);
+  App.levels({ table: LEVELS, only: ONLY, menus: MENUS, names: MENU_NAMES, param: OWN_PARAM, companies: COMPANIES });
+  App.start();
+
+  // 3b · the globe from a framed page: the agent inside its frame sends postMessage({ type: 'atl:map', cmd }) (or { detail }).
+  // The map bus answers those messages itself once it has MapCmd.site; until then the shell hands them to it here.
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'atl:map') return;
+    const cmd = e.data.cmd || e.data.detail;
+    if (!cmd || typeof cmd !== 'object' || typeof MapCmd.site === 'function') return;
+    try { MapCmd.run(cmd); } catch (err) { console.warn('[map] framed command failed', err); }
+  });
+
+  // 4 · grounded assistant: the frame's Ask button and ⌘J open the same widget
+  const launchClear = (tries = 0) => {
+    const l = document.querySelector('.ch.ch-floating .ch-launch'); if (!l) return;
+    // measure the launcher only once its own stylesheet has landed: until then it is a plain button in the page flow,
+    // and the number comes out too small (the side panel's buttons then sat under it)
+    if (getComputedStyle(l).position !== 'fixed') { if (tries < 40) setTimeout(() => launchClear(tries + 1), 150); return; }
+    const r = l.getBoundingClientRect(); if (!r.height) return;
+    document.documentElement.style.setProperty('--launch-clear', `${Math.max(48, Math.ceil(innerHeight - r.top + 12))}px`);
+  };
+  import('./assets/chat.js?v=20261208').then(({ Chat }) => {
+    frame.setChat(Chat.mount(null, { persona: 'portal', mode: 'floating', theme: 'auto' }));
+    requestAnimationFrame(() => launchClear());
+    addEventListener('resize', () => requestAnimationFrame(() => launchClear()));
+  });
+</script>
+</body>
+</html>

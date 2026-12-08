@@ -1,0 +1,134 @@
+/* Company agent cards (assets/agent-cards.js): floor sketch and action draft inside the chat thread. Tokens only. */
+
+.ca-sketch,.ca-draft{gap:var(--sys-sp-3);box-shadow:none}
+.ca-sketch .sys-card-title,.ca-draft .sys-card-title{margin:0;overflow-wrap:anywhere}
+.ca-sketch .sys-card-label,.ca-draft .sys-card-label{flex-wrap:wrap}
+.ca-sketch .sys-card-label .sys-chip,.ca-draft .sys-card-label .sys-chip{min-height:24px;padding:0 10px;font:600 var(--sys-fs-xs)/1.2 var(--sys-font);letter-spacing:0;text-transform:none}
+.ca-sketch .sys-src,.ca-draft .sys-src{margin:0}
+.ca-sketch p,.ca-draft p{margin:0}
+.ca-fs-title:focus{outline:none}
+.ca-fs-title:focus-visible{outline:2px solid var(--sys-focus);outline-offset:3px;border-radius:var(--sys-r-xs)}
+.ca-house{margin:0}
+
+/* floor chips and the drawing */
+.ca-fs-floors{margin-top:var(--sys-sp-1)}
+.ca-fs-svg{border:1px solid var(--sys-line);border-radius:var(--sys-r-sm);background:var(--sys-surface);padding:var(--sys-sp-1)}
+/* The plan is drawn at the card's own width in CSS pixels (agent-cards.js sketchSVG): text and markers keep these sizes. */
+.ca-fs{display:block;width:100%;height:auto}
+.ca-fs-wall{fill:var(--sys-surface-2);stroke:var(--sys-ink-2);stroke-width:2}
+.ca-fs-room{fill:none;stroke:var(--sys-line-2);stroke-width:1;stroke-dasharray:5 4}
+.ca-fs-room-t{fill:var(--sys-mute);font:500 var(--ca-fs-t,12px) var(--sys-mono);text-anchor:middle;paint-order:stroke;stroke:var(--sys-surface-2);stroke-width:4;stroke-linejoin:round}
+.ca-fs-note{fill:var(--sys-ink-2);font:500 var(--ca-fs-t,12px) var(--sys-mono);text-anchor:middle}
+.ca-fs-street{fill:var(--sys-mute);font:500 var(--ca-fs-t,12px) var(--sys-mono);text-anchor:middle}
+.ca-fs-arrow{fill:none;stroke:var(--sys-mute);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ca-fs-dim path{fill:none;stroke:var(--sys-ink-2);stroke-width:1}
+.ca-fs-dim-t{fill:var(--sys-ink-2);font:600 11px var(--sys-mono);text-anchor:middle;paint-order:stroke;stroke:none}
+.ca-fs-north path{fill:none;stroke:var(--sys-ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ca-fs-north-t{fill:var(--sys-ink-2);font:700 11px var(--sys-mono);text-anchor:middle;dominant-baseline:central}
+.ca-fs-run{fill:none;stroke:var(--sys-ink-2);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ca-fs-run.k-gas{stroke-width:1.75}
+.ca-fs-run.k-drain{stroke-width:4}
+.ca-fs-run.is-likely{stroke-dasharray:7 5}
+.ca-fs-riser{fill:var(--sys-surface);stroke:var(--sys-ink-2);stroke-width:1.75}
+.ca-fs-cap{fill:var(--sys-mute);font:500 11px var(--sys-mono);text-anchor:middle;paint-order:stroke;stroke:var(--sys-surface-2);stroke-width:4;stroke-linejoin:round}
+.ca-fs-lead{fill:none;stroke:var(--sys-warn-ink);stroke-width:1;opacity:.8}
+.ca-fs-lead-dot{fill:var(--sys-warn-ink);stroke:none}
+/* a phone: the drawing takes the frame's padding back so the plan fills it */
+@media (max-width:520px){.ca-fs-svg{padding:2px;margin-inline:-6px}}
+.ca-fs-run-t{fill:var(--sys-ink-2);font:600 11px var(--sys-mono);text-anchor:middle;paint-order:stroke;stroke:var(--sys-surface-2);stroke-width:4;stroke-linejoin:round}
+.ca-fs-m.is-record circle{fill:var(--co);stroke:var(--sys-surface);stroke-width:2}
+.ca-fs-m.is-record text{fill:var(--sys-on-accent)}
+.ca-fs-m.is-likely circle{fill:var(--sys-surface);stroke:var(--sys-warn-ink);stroke-width:2}
+.ca-fs-m.is-likely text{fill:var(--sys-warn-ink)}
+.ca-fs-m text{font:700 11px var(--sys-mono);text-anchor:middle;dominant-baseline:central}
+.ca-fs-m circle.ca-fs-ring{fill:none;stroke:var(--co);stroke-width:2.5;stroke-dasharray:none}
+.ca-fs-m circle.ca-fs-halo{fill:none;stroke:var(--co);stroke-width:2.5;opacity:0;stroke-dasharray:none}
+.ca-fs-m.is-pulse .ca-fs-ring{animation:ca-pulse 1.2s ease-out 1}
+.ca-fs-m.is-pulse .ca-fs-halo{animation:ca-halo 1.2s ease-out 1}
+@keyframes ca-pulse{0%{stroke-width:7}100%{stroke-width:2.5}}
+@keyframes ca-halo{0%{opacity:1;stroke-width:7}100%{opacity:0;stroke-width:2.5}}
+@media (prefers-reduced-motion:reduce){.ca-fs-m.is-pulse .ca-fs-ring{animation:none}.ca-fs-m.is-pulse .ca-fs-halo{animation:none;opacity:1}}
+
+/* legend */
+.ca-legend{display:flex;flex-wrap:wrap;gap:var(--sys-sp-2) var(--sys-sp-4);margin:0;font:500 var(--sys-fs-xs)/1.4 var(--sys-font);color:var(--sys-ink-2)}
+.ca-legend>span{display:inline-flex;align-items:center;gap:6px}
+.ca-sw{flex:none}
+.ca-sw-rec{fill:var(--co);stroke:var(--sys-surface);stroke-width:1.5}
+.ca-sw-lik{fill:var(--sys-surface);stroke:var(--sys-warn-ink);stroke-width:1.5}
+.ca-sw-line{stroke:var(--sys-ink-2);stroke-width:3;stroke-linecap:round}
+.ca-sw-line.k-gas{stroke-width:2}
+.ca-sw-line.k-drain{stroke-width:5}
+
+/* equipment list */
+.ca-equip{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--sys-line)}
+.ca-equip li{border-bottom:1px solid var(--sys-line)}
+.ca-eq{display:flex;align-items:flex-start;gap:var(--sys-sp-3);width:100%;min-height:44px;padding:var(--sys-sp-2) var(--sys-sp-1);border:0;background:none;color:var(--sys-ink);font:400 var(--sys-fs-sm)/1.45 var(--sys-font);text-align:left;cursor:pointer;border-radius:var(--sys-r-xs);transition:background var(--sys-t)}
+.ca-eq:hover{background:var(--sys-surface-2)}
+.ca-eq--off{cursor:default}.ca-eq--off:hover{background:none}
+.ca-eq-m{box-sizing:border-box;flex:none;display:grid;place-items:center;width:28px;height:28px;margin-top:1px;border-radius:var(--sys-r-pill);font:700 var(--sys-fs-xs)/1 var(--sys-mono)}
+.ca-eq-m.is-record{background:var(--co);color:var(--sys-on-accent)}
+.ca-eq-m.is-likely{background:var(--sys-surface);color:var(--sys-warn-ink);border:2px dashed var(--sys-warn-ink)}
+.ca-eq-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ca-eq-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ca-eq-h b{font-weight:600;color:var(--sys-ink)}
+.ca-eq-h .sys-chip{min-height:22px;padding:0 8px;font-size:var(--sys-fs-2xs)}
+.ca-eq-n{color:var(--sys-ink-2);overflow-wrap:anywhere}
+.ca-eq-d{font:500 var(--sys-fs-xs)/1.45 var(--sys-mono);color:var(--sys-mute)}
+
+/* repeat reference */
+.ca-fs-ref{margin:0;font-size:var(--sys-fs-sm)}
+
+/* action draft */
+.ca-fields{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:var(--sys-sp-2) var(--sys-sp-4);margin:0;font-size:var(--sys-fs-sm);line-height:1.5}
+.ca-fields>div{display:contents}
+.ca-fields dt{font:600 var(--sys-fs-2xs)/1.9 var(--sys-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sys-mute)}
+.ca-fields dd{margin:0;color:var(--sys-ink);overflow-wrap:anywhere;white-space:pre-line}
+.ca-dr-foot{justify-content:flex-start;margin-top:0}
+.ca-dr-status:focus{outline:none}
+.ca-dr-status:focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+.ca-dr-note{flex-basis:100%}
+@media (max-width:420px){.ca-fields{grid-template-columns:minmax(0,1fr);gap:2px}.ca-fields dd{margin-bottom:var(--sys-sp-2)}}
+@media (pointer:coarse){.ca-sketch .sys-chip[data-ca],.ca-draft .sys-btn{min-height:44px}}
+
+/* live address: the real outline is the wall (public record, solid); rooms, lines and markers over it are likely (dashed) */
+.ca-fs-floor{fill:var(--sys-surface-2);stroke:none}
+.ca-fs-outline{fill:none;stroke:var(--sys-ink);stroke-width:2.5;stroke-linejoin:round}
+.ca-fs-m.is-public circle{fill:var(--sys-ink-2);stroke:var(--sys-surface);stroke-width:2}
+.ca-fs-m.is-public text{fill:var(--sys-surface)}
+.ca-eq-m.is-public{background:var(--sys-ink-2);color:var(--sys-surface)}
+.ca-sw-pub{fill:var(--sys-ink-2);stroke:var(--sys-surface);stroke-width:1.5}
+.ca-sw-line.k-outline{stroke:var(--sys-ink);stroke-width:2.5}
+.ca-sw-line.k-wire,.ca-sw-line.k-power{stroke-width:1.5}
+.ca-fs-run.k-wire,.ca-fs-run.k-power{stroke-width:1.5}
+.ca-fs-run.k-duct{stroke-width:6;stroke-linecap:butt}
+.ca-fs-placebar{margin:0}
+.ca-fs-placebar .sys-chip{min-height:24px;padding:0 10px;font-size:var(--sys-fs-xs);max-width:100%;overflow-wrap:anywhere}
+.ca-fs-ex{min-height:22px}
+
+/* facts with their source and date, closed by default */
+.ca-facts{border-top:1px solid var(--sys-line);padding-top:var(--sys-sp-2)}
+.ca-facts>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font:600 var(--sys-fs-sm)/1.3 var(--sys-font);color:var(--sys-ink)}
+.ca-facts[open]>summary{margin-bottom:var(--sys-sp-2)}
+.ca-fact-list dd{display:flex;flex-direction:column;gap:2px}
+.ca-fact-list dd .sys-chip{align-self:flex-start;min-height:20px;padding:0 8px;font-size:var(--sys-fs-2xs)}
+.ca-fact-src{font:500 var(--sys-fs-xs)/1.4 var(--sys-font);color:var(--sys-mute)}
+.ca-fact-srcs{margin:var(--sys-sp-2) 0 0;padding-left:1.2em;font-size:var(--sys-fs-xs);line-height:1.5;color:var(--sys-ink-2);overflow-wrap:anywhere}
+
+/* 3D and "Show on map" */
+.ca-fs-acts{margin:0;gap:var(--sys-sp-2);flex-wrap:wrap}
+.ca-fs-mapslot{display:contents}
+.ca-3d{min-width:0}
+.ca-3d .h3{box-shadow:none}
+.ca-map,.ca-view{min-width:0}
+.ca-map{gap:var(--sys-sp-2);box-shadow:none}
+.ca-map .sys-card-title{margin:0;overflow-wrap:anywhere}
+.ca-map-foot{justify-content:flex-start;margin-top:0}
+@media (pointer:coarse){.ca-fs-acts .sys-btn,.ca-map .sys-btn{min-height:44px}}
+
+/* the role's signature question (assets/agent.js): the first chip, under the question box */
+.ca-sigbox{margin-top:var(--sys-sp-3)}
+.ca-sigbox[hidden]{display:none}
+.ca-sig{font-weight:600;border-color:var(--co,var(--sys-brand));max-width:100%;white-space:normal;text-align:left}
+.ca-sig-turn{display:flex;flex-direction:column;gap:var(--sys-sp-3);margin-bottom:var(--sys-sp-4)}
+@media (pointer:coarse){.ca-sigbox .sys-chip{min-height:44px}}
+.ca-fs-run.k-power.is-hot{stroke-width:4.5}

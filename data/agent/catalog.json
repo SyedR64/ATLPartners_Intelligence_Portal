@@ -1,0 +1,2539 @@
+{
+ "version": 1,
+ "actions": {
+  "draft_note": "Draft a note to the team"
+ },
+ "app_names": {
+  "atl": {
+   "firm": {
+    "name": "Firm record",
+    "mono": "AT"
+   },
+   "aa_tool": {
+    "name": "Repair-station targets",
+    "mono": "AA"
+   },
+   "ar_tool": {
+    "name": "Carrier accounts",
+    "mono": "AR"
+   },
+   "tr_tool": {
+    "name": "Federal opportunities",
+    "mono": "TR"
+   },
+   "sk_tool": {
+    "name": "Airport fueling territory",
+    "mono": "SK"
+   },
+   "sl_tool": {
+    "name": "Airline placements",
+    "mono": "SL"
+   }
+  },
+  "aa": {
+   "firm": {
+    "name": "Firm record",
+    "mono": "AT"
+   },
+   "aa_tool": {
+    "name": "Repair-station targets",
+    "mono": "AA"
+   }
+  },
+  "ar": {
+   "firm": {
+    "name": "Firm record",
+    "mono": "AT"
+   },
+   "ar_tool": {
+    "name": "Carrier accounts",
+    "mono": "AR"
+   }
+  },
+  "tr": {
+   "firm": {
+    "name": "Firm record",
+    "mono": "AT"
+   },
+   "tr_tool": {
+    "name": "Federal opportunities",
+    "mono": "TR"
+   }
+  },
+  "sk": {
+   "firm": {
+    "name": "Firm record",
+    "mono": "AT"
+   },
+   "sk_tool": {
+    "name": "Airport fueling territory",
+    "mono": "SK"
+   }
+  },
+  "sl": {
+   "firm": {
+    "name": "Firm record",
+    "mono": "AT"
+   },
+   "sl_tool": {
+    "name": "Airline placements",
+    "mono": "SL"
+   }
+  }
+ },
+ "apps": {
+  "firm": {
+   "category": "Firm record",
+   "what": "ATL's reported facts: assets, funds, companies and deals, each with its source."
+  },
+  "aa_tool": {
+   "category": "Tool",
+   "what": "Repair-station targets from the Aero Accessories tool. Sample data, Apr 2026."
+  },
+  "ar_tool": {
+   "category": "Tool",
+   "what": "Carrier accounts from the Arrive Logistics tool. Sample data, Apr 2026."
+  },
+  "tr_tool": {
+   "category": "Tool",
+   "what": "Federal opportunities from the Trident Solutions tool. Sample data, Apr 2026."
+  },
+  "sk_tool": {
+   "category": "Tool",
+   "what": "Airport fueling territory from the SkyMark + Rampmaster tool. Sample data, Apr 2026."
+  },
+  "sl_tool": {
+   "category": "Tool",
+   "what": "Airline placements from the SKY Leasing tool. Sample data, Apr 2026."
+  }
+ },
+ "orgs": [
+  {
+   "id": "atl",
+   "co": null,
+   "name": "ATL Partners",
+   "sells": "Private-equity firm investing in commercial aerospace, national security, transportation and logistics.",
+   "lines": [
+    "Fund I",
+    "Fund II",
+    "Fund III"
+   ],
+   "depts": [
+    "Partners",
+    "Portfolio operations",
+    "Deal team",
+    "Finance and investors"
+   ],
+   "portal": "app.html"
+  },
+  {
+   "id": "aa",
+   "co": "aa",
+   "name": "Aero Accessories",
+   "sells": "Independent MRO for aerospace components",
+   "lines": [],
+   "depts": [
+    "Leadership",
+    "Sales",
+    "Shop floor"
+   ],
+   "portal": "app.html#/aa/overview"
+  },
+  {
+   "id": "ar",
+   "co": "ar",
+   "name": "Arrive Logistics",
+   "sells": "North American truckload freight brokerage",
+   "lines": [],
+   "depts": [
+    "Leadership",
+    "Sales",
+    "Field sales"
+   ],
+   "portal": "app.html#/ar/overview"
+  },
+  {
+   "id": "tr",
+   "co": "tr",
+   "name": "Trident Solutions",
+   "sells": "Defense electronics and national-security space",
+   "lines": [],
+   "depts": [
+    "Leadership",
+    "Business development",
+    "Programs"
+   ],
+   "portal": "app.html#/tr/overview"
+  },
+  {
+   "id": "sk",
+   "co": "sk",
+   "name": "SkyMark + Rampmaster",
+   "sells": "Aircraft refuelers and specialty vehicles",
+   "lines": [],
+   "depts": [
+    "Leadership",
+    "Sales",
+    "Field service"
+   ],
+   "portal": "app.html#/sk/overview"
+  },
+  {
+   "id": "sl",
+   "co": "sl",
+   "name": "SKY Leasing",
+   "sells": "Aircraft leasing, formed with PSP Investments",
+   "lines": [],
+   "depts": [
+    "Leadership",
+    "Marketing",
+    "Technical"
+   ],
+   "portal": "app.html#/sl/overview"
+  }
+ ],
+ "public_tools": {},
+ "roles": [
+  {
+   "id": "atl-managing-partner",
+   "org": "atl",
+   "label": "Managing partner",
+   "label_a": "the managing partner",
+   "dept": "Partners",
+   "level": "firm_leadership",
+   "style": "brief",
+   "desc": "Runs the firm and the investment committee. Sees every company, the funds and the deal record.",
+   "chips": [
+    "Latest deals",
+    "Funds on file",
+    "Add-ons this year"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "firm",
+     "read": [
+      "All reported firm facts"
+     ],
+     "sets": [
+      {
+       "id": "portcos",
+       "label": "Companies",
+       "count": 9
+      },
+      {
+       "id": "deals",
+       "label": "Deals",
+       "count": 17
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "aa_tool",
+     "read": [
+      "The Aero Accessories tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 150
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "ar_tool",
+     "read": [
+      "The Arrive Logistics tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 185
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "tr_tool",
+     "read": [
+      "The Trident Solutions tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 120
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "sk_tool",
+     "read": [
+      "The SkyMark + Rampmaster tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 300
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "sl_tool",
+     "read": [
+      "The SKY Leasing tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 88
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "ATL reports $1.57B in regulatory assets (Form ADV, Sep 30, 2025). Latest deal: Arrive Logistics, partial exit, Nov 23, 2026.",
+    "kpis": [
+     {
+      "label": "Regulatory AUM",
+      "value": "$1.57B",
+      "sub": "Form ADV · Sep 30, 2025",
+      "modeled": false
+     },
+     {
+      "label": "Portfolio companies",
+      "value": "9",
+      "sub": "On file, current and exited",
+      "modeled": false
+     },
+     {
+      "label": "Deals on file",
+      "value": "17",
+      "sub": "Latest Nov 23, 2026",
+      "modeled": false
+     }
+    ],
+    "list_title": "Latest deals",
+    "list": [
+     {
+      "time": "Nov 23",
+      "title": "Arrive Logistics",
+      "where": "partial exit · Mubadala Capital",
+      "prompt": "Tell me about Arrive Logistics (partial exit)."
+     },
+     {
+      "time": "Oct 13",
+      "title": "Precise Aerospace & Defense",
+      "where": "platform · Staple Street Capital affiliates",
+      "prompt": "Tell me about Precise Aerospace & Defense (platform)."
+     },
+     {
+      "time": "Sep 1",
+      "title": "Valence Surface Technologies acquires Cametoid Technologies",
+      "where": "add-on · John Adams II",
+      "prompt": "Tell me about Valence Surface Technologies acquires Cametoid Technologies (add-on)."
+     },
+     {
+      "time": "Apr 8",
+      "title": "Aero Accessories acquires New Generation Aerospace and Tri-County Aerospace",
+      "where": "add-on",
+      "prompt": "Tell me about Aero Accessories acquires New Generation Aerospace and Tri-County Aerospace (add-on)."
+     }
+    ]
+   },
+   "key_app": "firm",
+   "numbers_text": "Reported firm facts",
+   "placeholder": "Ask about the portfolio, the funds or a deal",
+   "public": [],
+   "signature": {
+    "question": "What did ATL do most recently?",
+    "data": [
+     "data/firm.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "atl-partner",
+   "org": "atl",
+   "label": "Partner",
+   "label_a": "a partner",
+   "dept": "Partners",
+   "level": "firm_leadership",
+   "style": "brief",
+   "desc": "Leads deals and sits on portfolio boards. Sees every company and the deal record.",
+   "chips": [
+    "Latest deals",
+    "Funds on file",
+    "Add-ons this year"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "firm",
+     "read": [
+      "All reported firm facts"
+     ],
+     "sets": [
+      {
+       "id": "portcos",
+       "label": "Companies",
+       "count": 9
+      },
+      {
+       "id": "deals",
+       "label": "Deals",
+       "count": 17
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "aa_tool",
+     "read": [
+      "The Aero Accessories tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 150
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "ar_tool",
+     "read": [
+      "The Arrive Logistics tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 185
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "tr_tool",
+     "read": [
+      "The Trident Solutions tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 120
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "sk_tool",
+     "read": [
+      "The SkyMark + Rampmaster tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 300
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "sl_tool",
+     "read": [
+      "The SKY Leasing tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 88
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "ATL reports $1.57B in regulatory assets (Form ADV, Sep 30, 2025). Latest deal: Arrive Logistics, partial exit, Nov 23, 2026.",
+    "kpis": [
+     {
+      "label": "Regulatory AUM",
+      "value": "$1.57B",
+      "sub": "Form ADV · Sep 30, 2025",
+      "modeled": false
+     },
+     {
+      "label": "Portfolio companies",
+      "value": "9",
+      "sub": "On file, current and exited",
+      "modeled": false
+     },
+     {
+      "label": "Deals on file",
+      "value": "17",
+      "sub": "Latest Nov 23, 2026",
+      "modeled": false
+     }
+    ],
+    "list_title": "Latest deals",
+    "list": [
+     {
+      "time": "Nov 23",
+      "title": "Arrive Logistics",
+      "where": "partial exit · Mubadala Capital",
+      "prompt": "Tell me about Arrive Logistics (partial exit)."
+     },
+     {
+      "time": "Oct 13",
+      "title": "Precise Aerospace & Defense",
+      "where": "platform · Staple Street Capital affiliates",
+      "prompt": "Tell me about Precise Aerospace & Defense (platform)."
+     },
+     {
+      "time": "Sep 1",
+      "title": "Valence Surface Technologies acquires Cametoid Technologies",
+      "where": "add-on · John Adams II",
+      "prompt": "Tell me about Valence Surface Technologies acquires Cametoid Technologies (add-on)."
+     },
+     {
+      "time": "Apr 8",
+      "title": "Aero Accessories acquires New Generation Aerospace and Tri-County Aerospace",
+      "where": "add-on",
+      "prompt": "Tell me about Aero Accessories acquires New Generation Aerospace and Tri-County Aerospace (add-on)."
+     }
+    ]
+   },
+   "key_app": "firm",
+   "numbers_text": "Reported firm facts",
+   "placeholder": "Ask about the portfolio, the funds or a deal",
+   "public": [],
+   "signature": {
+    "question": "What did ATL do most recently?",
+    "data": [
+     "data/firm.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "atl-operating-partner",
+   "org": "atl",
+   "label": "Operating partner",
+   "label_a": "an operating partner",
+   "dept": "Portfolio operations",
+   "level": "firm_team",
+   "style": "operator",
+   "desc": "Works with company teams on growth. Sees the five company tools.",
+   "chips": [
+    "Best targets across the tools",
+    "What each tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "aa_tool",
+     "read": [
+      "The Aero Accessories tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 150
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "ar_tool",
+     "read": [
+      "The Arrive Logistics tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 185
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "tr_tool",
+     "read": [
+      "The Trident Solutions tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 120
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "sk_tool",
+     "read": [
+      "The SkyMark + Rampmaster tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 300
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "sl_tool",
+     "read": [
+      "The SKY Leasing tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 88
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "The five company tools hold 843 sample records, built Apr 2026.",
+    "kpis": [
+     {
+      "label": "Repair-station targets",
+      "value": "150",
+      "sub": "Aero Accessories",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Carrier accounts",
+      "value": "185",
+      "sub": "Arrive Logistics",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Federal opportunities",
+      "value": "120",
+      "sub": "Trident Solutions",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Company tools",
+    "list": [
+     {
+      "time": "150",
+      "title": "Aero Accessories",
+      "where": "Repair-station targets",
+      "prompt": "Open the Aero Accessories tool."
+     },
+     {
+      "time": "185",
+      "title": "Arrive Logistics",
+      "where": "Carrier accounts",
+      "prompt": "Open the Arrive Logistics tool."
+     },
+     {
+      "time": "120",
+      "title": "Trident Solutions",
+      "where": "Federal opportunities",
+      "prompt": "Open the Trident Solutions tool."
+     },
+     {
+      "time": "300",
+      "title": "SkyMark + Rampmaster",
+      "where": "Airport fueling territory",
+      "prompt": "Open the SkyMark + Rampmaster tool."
+     },
+     {
+      "time": "88",
+      "title": "SKY Leasing",
+      "where": "Airline placements",
+      "prompt": "Open the SKY Leasing tool."
+     }
+    ]
+   },
+   "key_app": "aa_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about the portfolio, the funds or a deal",
+   "public": [],
+   "signature": {
+    "question": "Which records score highest across the tools?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "atl-associate",
+   "org": "atl",
+   "label": "Associate",
+   "label_a": "an associate",
+   "dept": "Deal team",
+   "level": "firm_team",
+   "style": "analyst",
+   "desc": "Screens new platforms and add-ons. Sees the deal record and the target screens.",
+   "chips": [
+    "Best targets across the tools",
+    "Add-ons this year",
+    "Latest deals"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "firm",
+     "read": [
+      "All reported firm facts"
+     ],
+     "sets": [
+      {
+       "id": "portcos",
+       "label": "Companies",
+       "count": 9
+      },
+      {
+       "id": "deals",
+       "label": "Deals",
+       "count": 17
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "aa_tool",
+     "read": [
+      "The Aero Accessories tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 150
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "ar_tool",
+     "read": [
+      "The Arrive Logistics tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 185
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "tr_tool",
+     "read": [
+      "The Trident Solutions tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 120
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "sk_tool",
+     "read": [
+      "The SkyMark + Rampmaster tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 300
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "sl_tool",
+     "read": [
+      "The SKY Leasing tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 88
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "The five company tools hold 843 sample records, built Apr 2026.",
+    "kpis": [
+     {
+      "label": "Repair-station targets",
+      "value": "150",
+      "sub": "Aero Accessories",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Carrier accounts",
+      "value": "185",
+      "sub": "Arrive Logistics",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Federal opportunities",
+      "value": "120",
+      "sub": "Trident Solutions",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Company tools",
+    "list": [
+     {
+      "time": "150",
+      "title": "Aero Accessories",
+      "where": "Repair-station targets",
+      "prompt": "Open the Aero Accessories tool."
+     },
+     {
+      "time": "185",
+      "title": "Arrive Logistics",
+      "where": "Carrier accounts",
+      "prompt": "Open the Arrive Logistics tool."
+     },
+     {
+      "time": "120",
+      "title": "Trident Solutions",
+      "where": "Federal opportunities",
+      "prompt": "Open the Trident Solutions tool."
+     },
+     {
+      "time": "300",
+      "title": "SkyMark + Rampmaster",
+      "where": "Airport fueling territory",
+      "prompt": "Open the SkyMark + Rampmaster tool."
+     },
+     {
+      "time": "88",
+      "title": "SKY Leasing",
+      "where": "Airline placements",
+      "prompt": "Open the SKY Leasing tool."
+     }
+    ]
+   },
+   "key_app": "firm",
+   "numbers_text": "Reported firm facts",
+   "placeholder": "Ask about the portfolio, the funds or a deal",
+   "public": [],
+   "signature": {
+    "question": "Which records score highest across the tools?",
+    "data": [
+     "data/firm.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "atl-investor-relations",
+   "org": "atl",
+   "label": "Investor relations",
+   "label_a": "investor relations",
+   "dept": "Finance and investors",
+   "level": "firm_team",
+   "style": "desk",
+   "desc": "Answers investors. Sees the reported firm facts: funds, assets and deals.",
+   "chips": [
+    "Funds on file",
+    "Assets under management",
+    "Latest deals"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "firm",
+     "read": [
+      "All reported firm facts"
+     ],
+     "sets": [
+      {
+       "id": "portcos",
+       "label": "Companies",
+       "count": 9
+      },
+      {
+       "id": "deals",
+       "label": "Deals",
+       "count": 17
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "ATL reports $1.57B in regulatory assets (Form ADV, Sep 30, 2025). Latest deal: Arrive Logistics, partial exit, Nov 23, 2026.",
+    "kpis": [
+     {
+      "label": "Regulatory AUM",
+      "value": "$1.57B",
+      "sub": "Form ADV · Sep 30, 2025",
+      "modeled": false
+     },
+     {
+      "label": "Portfolio companies",
+      "value": "9",
+      "sub": "On file, current and exited",
+      "modeled": false
+     },
+     {
+      "label": "Deals on file",
+      "value": "17",
+      "sub": "Latest Nov 23, 2026",
+      "modeled": false
+     }
+    ],
+    "list_title": "Latest deals",
+    "list": [
+     {
+      "time": "Nov 23",
+      "title": "Arrive Logistics",
+      "where": "partial exit · Mubadala Capital",
+      "prompt": "Tell me about Arrive Logistics (partial exit)."
+     },
+     {
+      "time": "Oct 13",
+      "title": "Precise Aerospace & Defense",
+      "where": "platform · Staple Street Capital affiliates",
+      "prompt": "Tell me about Precise Aerospace & Defense (platform)."
+     },
+     {
+      "time": "Sep 1",
+      "title": "Valence Surface Technologies acquires Cametoid Technologies",
+      "where": "add-on · John Adams II",
+      "prompt": "Tell me about Valence Surface Technologies acquires Cametoid Technologies (add-on)."
+     },
+     {
+      "time": "Apr 8",
+      "title": "Aero Accessories acquires New Generation Aerospace and Tri-County Aerospace",
+      "where": "add-on",
+      "prompt": "Tell me about Aero Accessories acquires New Generation Aerospace and Tri-County Aerospace (add-on)."
+     }
+    ]
+   },
+   "key_app": "firm",
+   "numbers_text": "Reported firm facts",
+   "placeholder": "Ask about the portfolio, the funds or a deal",
+   "public": [],
+   "signature": {
+    "question": "What did ATL do most recently?",
+    "data": [
+     "data/firm.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "aa-ceo",
+   "org": "aa",
+   "label": "CEO",
+   "label_a": "the CEO",
+   "dept": "Leadership",
+   "level": "co_leadership",
+   "style": "brief",
+   "desc": "Runs Aero Accessories and its add-on program.",
+   "chips": [
+    "Top repair stations",
+    "What the Aero Accessories tool covers",
+    "Add-ons with ATL"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "aa_tool",
+     "read": [
+      "The Aero Accessories tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 150
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "firm",
+     "read": [
+      "ATL facts on Aero Accessories"
+     ],
+     "sets": [
+      {
+       "id": "portcos",
+       "label": "Companies",
+       "count": 9
+      },
+      {
+       "id": "deals",
+       "label": "Deals",
+       "count": 17
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "Aero Accessories has been with ATL since Nov 3, 2022; status: current.",
+    "kpis": [
+     {
+      "label": "Repair-station targets",
+      "value": "150",
+      "sub": "Independent Part 145 stations",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Fit 80 or higher",
+      "value": "95",
+      "sub": "Of the targets scored",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Add-ons with ATL",
+      "value": "4",
+      "sub": "Since Nov 3, 2022",
+      "modeled": false
+     }
+    ],
+    "list_title": "Top repair stations · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "AIR Accessories & Avionics, INC.",
+      "where": "Miami, FL · fit 93",
+      "prompt": "Tell me about AIR Accessories & Avionics, INC."
+     },
+     {
+      "time": "#2",
+      "title": "G&S Instruments and Accessories, INC.",
+      "where": "Miami, FL · fit 93",
+      "prompt": "Tell me about G&S Instruments and Accessories, INC."
+     },
+     {
+      "time": "#3",
+      "title": "Sherwood Avionics & Accessories",
+      "where": "Opa-locka, FL · fit 93",
+      "prompt": "Tell me about Sherwood Avionics & Accessories."
+     }
+    ]
+   },
+   "key_app": "aa_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about Aero Accessories",
+   "public": [],
+   "signature": {
+    "question": "Which repair stations score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "aa-bd",
+   "org": "aa",
+   "label": "Business development",
+   "label_a": "business development",
+   "dept": "Sales",
+   "level": "co_office",
+   "style": "desk",
+   "desc": "Works the repair-station target list.",
+   "chips": [
+    "Top repair stations",
+    "What the Aero Accessories tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "aa_tool",
+     "read": [
+      "The Aero Accessories tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 150
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "150 repair stations in the Aero Accessories tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Repair-station targets",
+      "value": "150",
+      "sub": "Independent Part 145 stations",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Fit 80 or higher",
+      "value": "95",
+      "sub": "Of the targets scored",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "States covered",
+      "value": "12",
+      "sub": "Where the targets are",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top repair stations · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "AIR Accessories & Avionics, INC.",
+      "where": "Miami, FL · fit 93",
+      "prompt": "Tell me about AIR Accessories & Avionics, INC."
+     },
+     {
+      "time": "#2",
+      "title": "G&S Instruments and Accessories, INC.",
+      "where": "Miami, FL · fit 93",
+      "prompt": "Tell me about G&S Instruments and Accessories, INC."
+     },
+     {
+      "time": "#3",
+      "title": "Sherwood Avionics & Accessories",
+      "where": "Opa-locka, FL · fit 93",
+      "prompt": "Tell me about Sherwood Avionics & Accessories."
+     }
+    ]
+   },
+   "key_app": "aa_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about Aero Accessories",
+   "public": [],
+   "signature": {
+    "question": "Which repair stations score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "aa-technician",
+   "org": "aa",
+   "label": "Repair technician",
+   "label_a": "a repair technician",
+   "dept": "Shop floor",
+   "level": "co_field",
+   "style": "field",
+   "desc": "Repairs components on the shop floor.",
+   "chips": [
+    "Top repair stations",
+    "What the Aero Accessories tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [
+    {
+     "label": "Draft a note",
+     "prompt": "Draft a note to the team."
+    }
+   ],
+   "apps": [
+    {
+     "id": "aa_tool",
+     "read": [
+      "The Aero Accessories tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 150
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "150 repair stations in the Aero Accessories tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Repair-station targets",
+      "value": "150",
+      "sub": "Independent Part 145 stations",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Fit 80 or higher",
+      "value": "95",
+      "sub": "Of the targets scored",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "States covered",
+      "value": "12",
+      "sub": "Where the targets are",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top repair stations · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "AIR Accessories & Avionics, INC.",
+      "where": "Miami, FL · fit 93",
+      "prompt": "Tell me about AIR Accessories & Avionics, INC."
+     },
+     {
+      "time": "#2",
+      "title": "G&S Instruments and Accessories, INC.",
+      "where": "Miami, FL · fit 93",
+      "prompt": "Tell me about G&S Instruments and Accessories, INC."
+     },
+     {
+      "time": "#3",
+      "title": "Sherwood Avionics & Accessories",
+      "where": "Opa-locka, FL · fit 93",
+      "prompt": "Tell me about Sherwood Avionics & Accessories."
+     }
+    ]
+   },
+   "key_app": "aa_tool",
+   "numbers_text": "None",
+   "placeholder": "Ask about Aero Accessories",
+   "public": [],
+   "signature": {
+    "question": "Which repair stations score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "ar-ceo",
+   "org": "ar",
+   "label": "CEO",
+   "label_a": "the CEO",
+   "dept": "Leadership",
+   "level": "co_leadership",
+   "style": "brief",
+   "desc": "Runs Arrive Logistics.",
+   "chips": [
+    "Top carriers",
+    "What the Arrive Logistics tool covers",
+    "Add-ons with ATL"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "ar_tool",
+     "read": [
+      "The Arrive Logistics tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 185
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "firm",
+     "read": [
+      "ATL facts on Arrive Logistics"
+     ],
+     "sets": [
+      {
+       "id": "portcos",
+       "label": "Companies",
+       "count": 9
+      },
+      {
+       "id": "deals",
+       "label": "Deals",
+       "count": 17
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "Arrive Logistics has been with ATL since Apr 28, 2021; status: partially exited.",
+    "kpis": [
+     {
+      "label": "Carriers screened",
+      "value": "185",
+      "sub": "Active US for-hire carriers",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Tier 1 carriers",
+      "value": "55",
+      "sub": "Highest priority",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Add-ons with ATL",
+      "value": "1",
+      "sub": "Since Apr 28, 2021",
+      "modeled": false
+     }
+    ],
+    "list_title": "Top carriers · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "AT&T",
+      "where": "Other · Saint Louis, MO · est. revenue $3,725M est.",
+      "prompt": "Tell me about AT&T."
+     },
+     {
+      "time": "#2",
+      "title": "FedEx Freight",
+      "where": "Retail · Harrison, AR · est. revenue $3,527M est.",
+      "prompt": "Tell me about FedEx Freight."
+     },
+     {
+      "time": "#3",
+      "title": "Rolling Frito Lay Sales LP",
+      "where": "Retail · Plano, TX · est. revenue $3,127M est.",
+      "prompt": "Tell me about Rolling Frito Lay Sales LP."
+     }
+    ]
+   },
+   "key_app": "ar_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about Arrive Logistics",
+   "public": [],
+   "signature": {
+    "question": "Which carriers score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "ar-sales",
+   "org": "ar",
+   "label": "Carrier sales",
+   "label_a": "carrier sales",
+   "dept": "Sales",
+   "level": "co_office",
+   "style": "desk",
+   "desc": "Works the carrier target list.",
+   "chips": [
+    "Top carriers",
+    "What the Arrive Logistics tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "ar_tool",
+     "read": [
+      "The Arrive Logistics tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 185
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "185 carriers in the Arrive Logistics tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Carriers screened",
+      "value": "185",
+      "sub": "Active US for-hire carriers",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Tier 1 carriers",
+      "value": "55",
+      "sub": "Highest priority",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Fleet revenue, est.",
+      "value": "$94.6B",
+      "sub": "Trucks × $200K, not reported",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top carriers · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "AT&T",
+      "where": "Other · Saint Louis, MO · est. revenue $3,725M est.",
+      "prompt": "Tell me about AT&T."
+     },
+     {
+      "time": "#2",
+      "title": "FedEx Freight",
+      "where": "Retail · Harrison, AR · est. revenue $3,527M est.",
+      "prompt": "Tell me about FedEx Freight."
+     },
+     {
+      "time": "#3",
+      "title": "Rolling Frito Lay Sales LP",
+      "where": "Retail · Plano, TX · est. revenue $3,127M est.",
+      "prompt": "Tell me about Rolling Frito Lay Sales LP."
+     }
+    ]
+   },
+   "key_app": "ar_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about Arrive Logistics",
+   "public": [],
+   "signature": {
+    "question": "Which carriers score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "ar-ae",
+   "org": "ar",
+   "label": "Account executive",
+   "label_a": "an account executive",
+   "dept": "Field sales",
+   "level": "co_field",
+   "style": "field",
+   "desc": "Visits carriers on the road.",
+   "chips": [
+    "Top carriers",
+    "What the Arrive Logistics tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [
+    {
+     "label": "Draft a note",
+     "prompt": "Draft a note to the team."
+    }
+   ],
+   "apps": [
+    {
+     "id": "ar_tool",
+     "read": [
+      "The Arrive Logistics tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 185
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "185 carriers in the Arrive Logistics tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Carriers screened",
+      "value": "185",
+      "sub": "Active US for-hire carriers",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Tier 1 carriers",
+      "value": "55",
+      "sub": "Highest priority",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Fleet revenue, est.",
+      "value": "$94.6B",
+      "sub": "Trucks × $200K, not reported",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top carriers · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "AT&T",
+      "where": "Other · Saint Louis, MO · est. revenue $3,725M est.",
+      "prompt": "Tell me about AT&T."
+     },
+     {
+      "time": "#2",
+      "title": "FedEx Freight",
+      "where": "Retail · Harrison, AR · est. revenue $3,527M est.",
+      "prompt": "Tell me about FedEx Freight."
+     },
+     {
+      "time": "#3",
+      "title": "Rolling Frito Lay Sales LP",
+      "where": "Retail · Plano, TX · est. revenue $3,127M est.",
+      "prompt": "Tell me about Rolling Frito Lay Sales LP."
+     }
+    ]
+   },
+   "key_app": "ar_tool",
+   "numbers_text": "None",
+   "placeholder": "Ask about Arrive Logistics",
+   "public": [],
+   "signature": {
+    "question": "Which carriers score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "tr-ceo",
+   "org": "tr",
+   "label": "CEO",
+   "label_a": "the CEO",
+   "dept": "Leadership",
+   "level": "co_leadership",
+   "style": "brief",
+   "desc": "Runs Trident Solutions.",
+   "chips": [
+    "Top opportunitys",
+    "What the Trident Solutions tool covers",
+    "Add-ons with ATL"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "tr_tool",
+     "read": [
+      "The Trident Solutions tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 120
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "firm",
+     "read": [
+      "ATL facts on Trident Solutions"
+     ],
+     "sets": [
+      {
+       "id": "portcos",
+       "label": "Companies",
+       "count": 9
+      },
+      {
+       "id": "deals",
+       "label": "Deals",
+       "count": 17
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "Trident Solutions has been with ATL since Aug 19, 2021; status: current.",
+    "kpis": [
+     {
+      "label": "Federal opportunities",
+      "value": "120",
+      "sub": "Posted in the 180 days to Apr 2026",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Recommended to team",
+      "value": "20",
+      "sub": "The rest are no-go",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Add-ons with ATL",
+      "value": "3",
+      "sub": "Since Aug 19, 2021",
+      "modeled": false
+     }
+    ],
+    "list_title": "Top opportunitys · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "FY26-27 SEWIP Block 3 Design Agent Engineering Support",
+      "where": "Navy · Direct prime · fit 80",
+      "prompt": "Tell me about FY26-27 SEWIP Block 3 Design Agent Engineering Support."
+     },
+     {
+      "time": "#2",
+      "title": "TR-317 Series Hull Penetrator Assembly Production",
+      "where": "Navy · Direct prime · fit 80",
+      "prompt": "Tell me about TR-317 Series Hull Penetrator Assembly Production."
+     },
+     {
+      "time": "#3",
+      "title": "HORIZON REFERENCE SYSTEM FOR ARLEIGH BURKE-CLASS GUIDED MISSILE DESTROYERS, CONSTELLATION-CLASS FRIGATES, AND FREEDOM AND INDEPENDENCE-CLASS LITTORAL COMBAT SHIPS",
+      "where": "Navy · Direct prime · fit 80",
+      "prompt": "Tell me about HORIZON REFERENCE SYSTEM FOR ARLEIGH BURKE-CLASS GUIDED MISSILE DESTROYERS, CONSTELLATION-CLASS FRIGATES, AND FREEDOM AND INDEPENDENCE-CLASS LITTORAL COMBAT SHIPS."
+     }
+    ]
+   },
+   "key_app": "tr_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about Trident Solutions",
+   "public": [],
+   "signature": {
+    "question": "Which opportunitys score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "tr-capture",
+   "org": "tr",
+   "label": "Capture manager",
+   "label_a": "a capture manager",
+   "dept": "Business development",
+   "level": "co_office",
+   "style": "desk",
+   "desc": "Decides which federal bids to chase.",
+   "chips": [
+    "Top opportunitys",
+    "What the Trident Solutions tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "tr_tool",
+     "read": [
+      "The Trident Solutions tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 120
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "120 opportunitys in the Trident Solutions tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Federal opportunities",
+      "value": "120",
+      "sub": "Posted in the 180 days to Apr 2026",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Recommended to team",
+      "value": "20",
+      "sub": "The rest are no-go",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Value screened",
+      "value": "$1.4B",
+      "sub": "All opportunities",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top opportunitys · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "FY26-27 SEWIP Block 3 Design Agent Engineering Support",
+      "where": "Navy · Direct prime · fit 80",
+      "prompt": "Tell me about FY26-27 SEWIP Block 3 Design Agent Engineering Support."
+     },
+     {
+      "time": "#2",
+      "title": "TR-317 Series Hull Penetrator Assembly Production",
+      "where": "Navy · Direct prime · fit 80",
+      "prompt": "Tell me about TR-317 Series Hull Penetrator Assembly Production."
+     },
+     {
+      "time": "#3",
+      "title": "HORIZON REFERENCE SYSTEM FOR ARLEIGH BURKE-CLASS GUIDED MISSILE DESTROYERS, CONSTELLATION-CLASS FRIGATES, AND FREEDOM AND INDEPENDENCE-CLASS LITTORAL COMBAT SHIPS",
+      "where": "Navy · Direct prime · fit 80",
+      "prompt": "Tell me about HORIZON REFERENCE SYSTEM FOR ARLEIGH BURKE-CLASS GUIDED MISSILE DESTROYERS, CONSTELLATION-CLASS FRIGATES, AND FREEDOM AND INDEPENDENCE-CLASS LITTORAL COMBAT SHIPS."
+     }
+    ]
+   },
+   "key_app": "tr_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about Trident Solutions",
+   "public": [],
+   "signature": {
+    "question": "Which opportunitys score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "tr-engineer",
+   "org": "tr",
+   "label": "Program engineer",
+   "label_a": "a program engineer",
+   "dept": "Programs",
+   "level": "co_field",
+   "style": "field",
+   "desc": "Delivers on contract sites.",
+   "chips": [
+    "Top opportunitys",
+    "What the Trident Solutions tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [
+    {
+     "label": "Draft a note",
+     "prompt": "Draft a note to the team."
+    }
+   ],
+   "apps": [
+    {
+     "id": "tr_tool",
+     "read": [
+      "The Trident Solutions tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 120
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "120 opportunitys in the Trident Solutions tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Federal opportunities",
+      "value": "120",
+      "sub": "Posted in the 180 days to Apr 2026",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Recommended to team",
+      "value": "20",
+      "sub": "The rest are no-go",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Value screened",
+      "value": "$1.4B",
+      "sub": "All opportunities",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top opportunitys · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "FY26-27 SEWIP Block 3 Design Agent Engineering Support",
+      "where": "Navy · Direct prime · fit 80",
+      "prompt": "Tell me about FY26-27 SEWIP Block 3 Design Agent Engineering Support."
+     },
+     {
+      "time": "#2",
+      "title": "TR-317 Series Hull Penetrator Assembly Production",
+      "where": "Navy · Direct prime · fit 80",
+      "prompt": "Tell me about TR-317 Series Hull Penetrator Assembly Production."
+     },
+     {
+      "time": "#3",
+      "title": "HORIZON REFERENCE SYSTEM FOR ARLEIGH BURKE-CLASS GUIDED MISSILE DESTROYERS, CONSTELLATION-CLASS FRIGATES, AND FREEDOM AND INDEPENDENCE-CLASS LITTORAL COMBAT SHIPS",
+      "where": "Navy · Direct prime · fit 80",
+      "prompt": "Tell me about HORIZON REFERENCE SYSTEM FOR ARLEIGH BURKE-CLASS GUIDED MISSILE DESTROYERS, CONSTELLATION-CLASS FRIGATES, AND FREEDOM AND INDEPENDENCE-CLASS LITTORAL COMBAT SHIPS."
+     }
+    ]
+   },
+   "key_app": "tr_tool",
+   "numbers_text": "None",
+   "placeholder": "Ask about Trident Solutions",
+   "public": [],
+   "signature": {
+    "question": "Which opportunitys score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "sk-ceo",
+   "org": "sk",
+   "label": "CEO",
+   "label_a": "the CEO",
+   "dept": "Leadership",
+   "level": "co_leadership",
+   "style": "brief",
+   "desc": "Runs SkyMark + Rampmaster.",
+   "chips": [
+    "Top airports",
+    "What the SkyMark + Rampmaster tool covers",
+    "Add-ons with ATL"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "sk_tool",
+     "read": [
+      "The SkyMark + Rampmaster tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 300
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "firm",
+     "read": [
+      "ATL facts on SkyMark + Rampmaster"
+     ],
+     "sets": [
+      {
+       "id": "portcos",
+       "label": "Companies",
+       "count": 9
+      },
+      {
+       "id": "deals",
+       "label": "Deals",
+       "count": 17
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "SkyMark + Rampmaster has been with ATL since Jan 7, 2026; status: current.",
+    "kpis": [
+     {
+      "label": "Airports scored",
+      "value": "300",
+      "sub": "US commercial and cargo airports",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Pursue now",
+      "value": "68",
+      "sub": "Highest opportunity score",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Add-ons with ATL",
+      "value": "0",
+      "sub": "Since Jan 7, 2026",
+      "modeled": false
+     }
+    ],
+    "list_title": "Top airports · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "General Edward Lawrence Logan Intl",
+      "where": "BOS · Boston, MA · score 94",
+      "prompt": "Tell me about General Edward Lawrence Logan Intl."
+     },
+     {
+      "time": "#2",
+      "title": "City Of Colorado Springs Muni",
+      "where": "COS · Colorado Springs, CO · score 94",
+      "prompt": "Tell me about City Of Colorado Springs Muni."
+     },
+     {
+      "time": "#3",
+      "title": "Denver Intl",
+      "where": "DEN · Denver, CO · score 94",
+      "prompt": "Tell me about Denver Intl."
+     }
+    ]
+   },
+   "key_app": "sk_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about SkyMark + Rampmaster",
+   "public": [],
+   "signature": {
+    "question": "Which airports score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "sk-sales",
+   "org": "sk",
+   "label": "Inside sales",
+   "label_a": "inside sales",
+   "dept": "Sales",
+   "level": "co_office",
+   "style": "desk",
+   "desc": "Works the airport list.",
+   "chips": [
+    "Top airports",
+    "What the SkyMark + Rampmaster tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "sk_tool",
+     "read": [
+      "The SkyMark + Rampmaster tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 300
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "300 airports in the SkyMark + Rampmaster tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Airports scored",
+      "value": "300",
+      "sub": "US commercial and cargo airports",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Pursue now",
+      "value": "68",
+      "sub": "Highest opportunity score",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Committed to electric equipment",
+      "value": "85",
+      "sub": "Ground-equipment signal",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top airports · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "General Edward Lawrence Logan Intl",
+      "where": "BOS · Boston, MA · score 94",
+      "prompt": "Tell me about General Edward Lawrence Logan Intl."
+     },
+     {
+      "time": "#2",
+      "title": "City Of Colorado Springs Muni",
+      "where": "COS · Colorado Springs, CO · score 94",
+      "prompt": "Tell me about City Of Colorado Springs Muni."
+     },
+     {
+      "time": "#3",
+      "title": "Denver Intl",
+      "where": "DEN · Denver, CO · score 94",
+      "prompt": "Tell me about Denver Intl."
+     }
+    ]
+   },
+   "key_app": "sk_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about SkyMark + Rampmaster",
+   "public": [],
+   "signature": {
+    "question": "Which airports score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "sk-tech",
+   "org": "sk",
+   "label": "Field service technician",
+   "label_a": "a field service technician",
+   "dept": "Field service",
+   "level": "co_field",
+   "style": "field",
+   "desc": "Services refuelers and ground equipment at airports.",
+   "chips": [
+    "Top airports",
+    "What the SkyMark + Rampmaster tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [
+    {
+     "label": "Draft a note",
+     "prompt": "Draft a note to the team."
+    }
+   ],
+   "apps": [
+    {
+     "id": "sk_tool",
+     "read": [
+      "The SkyMark + Rampmaster tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 300
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "300 airports in the SkyMark + Rampmaster tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Airports scored",
+      "value": "300",
+      "sub": "US commercial and cargo airports",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Pursue now",
+      "value": "68",
+      "sub": "Highest opportunity score",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Committed to electric equipment",
+      "value": "85",
+      "sub": "Ground-equipment signal",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top airports · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "General Edward Lawrence Logan Intl",
+      "where": "BOS · Boston, MA · score 94",
+      "prompt": "Tell me about General Edward Lawrence Logan Intl."
+     },
+     {
+      "time": "#2",
+      "title": "City Of Colorado Springs Muni",
+      "where": "COS · Colorado Springs, CO · score 94",
+      "prompt": "Tell me about City Of Colorado Springs Muni."
+     },
+     {
+      "time": "#3",
+      "title": "Denver Intl",
+      "where": "DEN · Denver, CO · score 94",
+      "prompt": "Tell me about Denver Intl."
+     }
+    ]
+   },
+   "key_app": "sk_tool",
+   "numbers_text": "None",
+   "placeholder": "Ask about SkyMark + Rampmaster",
+   "public": [],
+   "signature": {
+    "question": "Which airports score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "sl-ceo",
+   "org": "sl",
+   "label": "CEO",
+   "label_a": "the CEO",
+   "dept": "Leadership",
+   "level": "co_leadership",
+   "style": "brief",
+   "desc": "Runs SKY Leasing.",
+   "chips": [
+    "Top airlines",
+    "What the SKY Leasing tool covers",
+    "Add-ons with ATL"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "sl_tool",
+     "read": [
+      "The SKY Leasing tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 88
+      }
+     ],
+     "wont": []
+    },
+    {
+     "id": "firm",
+     "read": [
+      "ATL facts on SKY Leasing"
+     ],
+     "sets": [
+      {
+       "id": "portcos",
+       "label": "Companies",
+       "count": 9
+      },
+      {
+       "id": "deals",
+       "label": "Deals",
+       "count": 17
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "SKY Leasing has been with ATL since Oct 15, 2015; status: exited.",
+    "kpis": [
+     {
+      "label": "Airlines scored",
+      "value": "88",
+      "sub": "For aircraft placement",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Current lessees",
+      "value": "80",
+      "sub": "Airlines flying SKY aircraft",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Add-ons with ATL",
+      "value": "0",
+      "sub": "Since Oct 15, 2015",
+      "modeled": false
+     }
+    ],
+    "list_title": "Top airlines · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "Southwest Airlines",
+      "where": "USA · fleet 743 · score 95",
+      "prompt": "Tell me about Southwest Airlines."
+     },
+     {
+      "time": "#2",
+      "title": "United Airlines",
+      "where": "USA · fleet 1187 · score 95",
+      "prompt": "Tell me about United Airlines."
+     },
+     {
+      "time": "#3",
+      "title": "IndiGo",
+      "where": "India · fleet 400 · score 95",
+      "prompt": "Tell me about IndiGo."
+     }
+    ]
+   },
+   "key_app": "sl_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about SKY Leasing",
+   "public": [],
+   "signature": {
+    "question": "Which airlines score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "sl-marketing",
+   "org": "sl",
+   "label": "Aircraft marketing",
+   "label_a": "aircraft marketing",
+   "dept": "Marketing",
+   "level": "co_office",
+   "style": "desk",
+   "desc": "Places aircraft with airlines.",
+   "chips": [
+    "Top airlines",
+    "What the SKY Leasing tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [],
+   "apps": [
+    {
+     "id": "sl_tool",
+     "read": [
+      "The SKY Leasing tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 88
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "88 airlines in the SKY Leasing tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Airlines scored",
+      "value": "88",
+      "sub": "For aircraft placement",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Current lessees",
+      "value": "80",
+      "sub": "Airlines flying SKY aircraft",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Credit on watch",
+      "value": "20",
+      "sub": "Watch or concern",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top airlines · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "Southwest Airlines",
+      "where": "USA · fleet 743 · score 95",
+      "prompt": "Tell me about Southwest Airlines."
+     },
+     {
+      "time": "#2",
+      "title": "United Airlines",
+      "where": "USA · fleet 1187 · score 95",
+      "prompt": "Tell me about United Airlines."
+     },
+     {
+      "time": "#3",
+      "title": "IndiGo",
+      "where": "India · fleet 400 · score 95",
+      "prompt": "Tell me about IndiGo."
+     }
+    ]
+   },
+   "key_app": "sl_tool",
+   "numbers_text": "Tool sample data",
+   "placeholder": "Ask about SKY Leasing",
+   "public": [],
+   "signature": {
+    "question": "Which airlines score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  },
+  {
+   "id": "sl-techrep",
+   "org": "sl",
+   "label": "Technical representative",
+   "label_a": "a technical representative",
+   "dept": "Technical",
+   "level": "co_field",
+   "style": "field",
+   "desc": "Inspects aircraft at lease return.",
+   "chips": [
+    "Top airlines",
+    "What the SKY Leasing tool covers"
+   ],
+   "actions": [
+    "Draft a note to the team"
+   ],
+   "action_chips": [
+    {
+     "label": "Draft a note",
+     "prompt": "Draft a note to the team."
+    }
+   ],
+   "apps": [
+    {
+     "id": "sl_tool",
+     "read": [
+      "The SKY Leasing tool"
+     ],
+     "sets": [
+      {
+       "id": "records",
+       "label": "Records",
+       "count": 88
+      }
+     ],
+     "wont": []
+    }
+   ],
+   "home": {
+    "title": "At a glance",
+    "lead": "88 airlines in the SKY Leasing tool (sample data, Apr 2026).",
+    "kpis": [
+     {
+      "label": "Airlines scored",
+      "value": "88",
+      "sub": "For aircraft placement",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Current lessees",
+      "value": "80",
+      "sub": "Airlines flying SKY aircraft",
+      "modeled": true,
+      "basis": "sample"
+     },
+     {
+      "label": "Credit on watch",
+      "value": "20",
+      "sub": "Watch or concern",
+      "modeled": true,
+      "basis": "sample"
+     }
+    ],
+    "list_title": "Top airlines · sample data",
+    "list": [
+     {
+      "time": "#1",
+      "title": "Southwest Airlines",
+      "where": "USA · fleet 743 · score 95",
+      "prompt": "Tell me about Southwest Airlines."
+     },
+     {
+      "time": "#2",
+      "title": "United Airlines",
+      "where": "USA · fleet 1187 · score 95",
+      "prompt": "Tell me about United Airlines."
+     },
+     {
+      "time": "#3",
+      "title": "IndiGo",
+      "where": "India · fleet 400 · score 95",
+      "prompt": "Tell me about IndiGo."
+     }
+    ]
+   },
+   "key_app": "sl_tool",
+   "numbers_text": "None",
+   "placeholder": "Ask about SKY Leasing",
+   "public": [],
+   "signature": {
+    "question": "Which airlines score highest?",
+    "data": [
+     "data/atl.json"
+    ],
+    "source": "records"
+   },
+   "unavailable": []
+  }
+ ],
+ "sandbox_line": "Sandbox: example roles. Firm figures are ATL's reported facts; tool figures are sample data. No company systems are connected.",
+ "start_labels": {
+  "atl-managing-partner": "Managing partner",
+  "aa-ceo": "Aero Accessories CEO",
+  "sk-tech": "Field service technician"
+ },
+ "start_roles": [
+  "sk-tech",
+  "aa-ceo",
+  "atl-managing-partner"
+ ],
+ "styles": {
+  "analyst": "Full numbers, sourced",
+  "brief": "Three lines, one action",
+  "desk": "Short, with drafts",
+  "field": "Under 30 seconds",
+  "operator": "Status, risks, next"
+ }
+}
