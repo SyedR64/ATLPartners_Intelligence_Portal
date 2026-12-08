@@ -11,21 +11,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/hub.css">
+<link rel="stylesheet" href="assets/ask.css">
 </head>
 <body data-sys-layout="app">
 
 <header class="sys-top">
   <div class="sys-top-in">
-    <a class="sys-brand" href="./" aria-label="ATL Partners, Portfolio Intelligence">
+    <a class="sys-brand" href="#home" aria-label="ATL Partners, Portfolio Intelligence: home">
       <span class="sys-brand-mark"><img src="atl_logo.png" alt="" width="237" height="195" decoding="async"></span>
       <span class="sys-brand-name">ATL Partners<span class="sys-brand-sub">Portfolio intelligence</span></span>
     </a>
     <div class="sys-crumbs" aria-hidden="true">
       <span class="sys-slash">/</span>
-      <span class="sys-dot" id="crumb-dot" data-co="aa"></span>
-      <b id="crumb-co">Aero Accessories</b>
+      <span class="sys-dot" id="crumb-dot"></span>
+      <b id="crumb-co"></b>
     </div>
     <div class="sys-top-actions">
+      <button class="sys-btn ask-btn" type="button" id="ask-btn" aria-controls="ask-panel" aria-expanded="false" title="Ask (⌘J)">
+        <span class="sys-dot sys-dot--live" id="ask-live"></span><span>Ask</span>
+      </button>
       <button class="sys-btn sys-btn--ghost sys-btn--icon sys-theme" type="button" id="theme-btn" aria-label="Switch theme">
         <svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>
         <svg class="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M13.5 9.6A5.5 5.5 0 0 1 6.4 2.5a5.5 5.5 0 1 0 7.1 7.1Z"/></svg>
@@ -36,20 +41,23 @@
 
 <div id="app">
   <aside id="rail" aria-label="Menu">
-    <div class="rail-pick"><label class="sys-sr" for="rail-pick">Tool</label><select id="rail-pick" class="sys-input"></select></div>
-    <nav class="rail-nav" aria-label="Portfolio tools">
-      <div class="rail-section">Portfolio</div>
-      <div id="rail-items"></div>
-    </nav>
+    <div class="rail-pick"><label class="sys-sr" for="rail-pick">Screen</label><select id="rail-pick" class="sys-input"></select></div>
+    <nav class="rail-nav" id="rail-nav" aria-label="Screens"></nav>
     <div class="rail-foot"><span>ATL Partners</span><span>Apr 2026</span></div>
   </aside>
 
   <div id="main">
     <div id="topbar">
-      <span class="view-title"><span class="sys-dot" id="view-dot" data-co="aa"></span><span id="view-name"></span></span>
+      <span class="view-title"><span class="sys-dot" id="view-dot"></span><span id="view-name"></span></span>
       <div class="top-right">
-        <span class="sys-chip sys-chip--mono" id="view-fig"></span>
-        <a class="sys-btn" id="view-full" href="#" target="_blank" rel="noopener">
+        <span class="sys-chip sys-chip--mono" id="view-fig" hidden></span>
+        <button class="sys-btn drawer-btn" type="button" data-drawer="src" aria-controls="drawer" aria-expanded="false" title="Sources"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg><span>Sources</span></button>
+        <button class="sys-btn drawer-btn" type="button" data-drawer="method" aria-controls="drawer" aria-expanded="false" title="Method"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h6l3 3v9H4z"/><path d="M6.5 8h4M6.5 10.5h4"/></svg><span>Method</span></button>
+        <button class="sys-btn search-btn" type="button" id="search-btn" title="Search (⌘K)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+          <span>Search</span><kbd class="sys-kbd">⌘K</kbd>
+        </button>
+        <a class="sys-btn" id="view-full" href="#" target="_blank" rel="noopener" hidden>
           <svg viewBox="0 0 12 12" fill="none"><path d="M7 1h4v4M5.5 6.5 11 1M1 11V7a2 2 0 0 1 2-2h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Full screen</span>
         </a>
@@ -57,108 +65,24 @@
     </div>
     <div id="content"></div>
   </div>
+
+  <aside id="drawer" class="side-panel" aria-label="Sources and method" aria-hidden="true">
+    <div class="side-head"><b id="drawer-title"></b><button class="sys-btn sys-btn--ghost sys-btn--icon" type="button" id="drawer-close" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
+    <div class="side-body" id="drawer-body"></div>
+  </aside>
+  <aside id="ask-panel" class="side-panel" aria-label="Ask" aria-hidden="true"></aside>
 </div>
 
 <footer class="sys-status" aria-label="Status">
   <span class="sys-status-item"><span class="sys-dot" style="background:var(--sys-mute-2)"></span>Data compiled Apr 2026</span>
-  <span class="sys-status-item">5 tools</span>
-  <span class="sys-status-item">Internal use</span>
-  <span class="sys-status-item sys-status-right"><span class="sys-status-clock" id="clock"></span></span>
+  <span class="sys-status-item">5 companies</span>
+  <span class="sys-status-item">Illustrative model data</span>
+  <span class="sys-status-item sys-status-right">
+    <span class="sys-status-keys" aria-hidden="true"><kbd class="sys-kbd">⌘K</kbd> Search &nbsp; <kbd class="sys-kbd">⌘J</kbd> Ask</span>
+    <span class="sys-status-clock" id="clock"></span>
+  </span>
 </footer>
 
-<script>
-(function () {
-  'use strict';
-
-  /* the five tools, in menu order */
-  var TOOLS = [
-    { id: 'aa', co: 'Aero Accessories',     tag: 'MRO',      name: 'Part 145 MRO acquisition targets',   fig: '150 targets',       src: 'tools/aero-accessories.html' },
-    { id: 'ar', co: 'Arrive Logistics',     tag: '3PL',      name: 'Carrier universe and target accounts', fig: '185 carriers',    src: 'tools/arrive-logistics.html' },
-    { id: 'tr', co: 'Trident Solutions',    tag: 'Defense',  name: 'Defense program and contract pipeline', fig: '120 opportunities', src: 'tools/trident-solutions.html' },
-    { id: 'sk', co: 'SkyMark + Rampmaster', tag: 'GSE',      name: 'Airport fueling territory',          fig: '300 airports',      src: 'tools/skymark-rampmaster.html' },
-    { id: 'sl', co: 'SKY Leasing',          tag: 'Aircraft', name: 'Fleet and airline health',           fig: '1,317 tails',       src: 'tools/sky-leasing.html' }
-  ];
-  var MOBILE_UNLOAD_DELAY = 8000;   /* at 900px and narrower, tools in the background are unloaded after 8 s to free memory */
-  var byId = {}, loaded = {}, current = null, unloadTimer = null;
-  var rail = document.getElementById('rail-items'), pick = document.getElementById('rail-pick'), content = document.getElementById('content');
-
-  TOOLS.forEach(function (t, i) {
-    byId[t.id] = t;
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'rail-item'; b.id = 'nav-' + t.id; b.dataset.tool = t.id; b.setAttribute('data-co', t.id);
-    b.innerHTML = '<span class="sys-dot"></span><span>' + t.co + '</span><span class="rail-tag">' + t.tag + '</span>';
-    b.addEventListener('click', function () { show(t.id); });
-    rail.appendChild(b);
-
-    var o = document.createElement('option'); o.value = t.id; o.textContent = t.co; pick.appendChild(o);
-
-    var w = document.createElement('div');
-    w.className = 'frame-wrap'; w.id = 'wrap-' + t.id;
-    w.innerHTML = '<div class="frame-loader" id="loader-' + t.id + '"><div class="bar"></div><span>Loading ' + t.co + '</span></div>' +
-      '<iframe id="frame-' + t.id + '" title="' + t.co + ': ' + t.name + '" allowfullscreen></iframe>';
-    content.appendChild(w);
-  });
-  pick.addEventListener('change', function () { show(pick.value); });
-
-  function isMobile() { return window.innerWidth <= 900; }
-
-  function load(id) {
-    if (loaded[id]) return;
-    loaded[id] = true;
-    var f = document.getElementById('frame-' + id), l = document.getElementById('loader-' + id);
-    l.classList.remove('hidden');
-    f.addEventListener('load', function () { l.classList.add('hidden'); }, { once: true });
-    f.src = byId[id].src + '?embed=1';
-  }
-
-  function scheduleUnload(keep) {
-    if (!isMobile()) return;
-    clearTimeout(unloadTimer);
-    unloadTimer = setTimeout(function () {
-      TOOLS.forEach(function (t) {
-        if (t.id === keep || !loaded[t.id]) return;
-        document.getElementById('frame-' + t.id).removeAttribute('src');
-        loaded[t.id] = false;
-      });
-    }, MOBILE_UNLOAD_DELAY);
-  }
-
-  function show(id) {
-    if (!byId[id]) id = TOOLS[0].id;
-    if (id === current) return;
-    current = id;
-    var t = byId[id];
-    TOOLS.forEach(function (x) {
-      document.getElementById('wrap-' + x.id).classList.toggle('active', x.id === id);
-      var n = document.getElementById('nav-' + x.id);
-      if (x.id === id) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
-    });
-    pick.value = id;
-    ['crumb-dot', 'view-dot'].forEach(function (d) { document.getElementById(d).setAttribute('data-co', id); });
-    document.getElementById('crumb-co').textContent = t.co;
-    document.getElementById('view-name').textContent = t.name;
-    document.getElementById('view-fig').textContent = t.fig;
-    document.getElementById('view-full').href = t.src;
-    document.title = t.co + ' · Portfolio Intelligence · ATL Partners';
-    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
-    load(id);
-    scheduleUnload(id);
-  }
-
-  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
-  document.getElementById('theme-btn').addEventListener('click', function () { ATLTheme.toggle(); });
-
-  /* the status strip's clock, on the visitor's own clock */
-  var clock = document.getElementById('clock');
-  function tick() {
-    var d = new Date();
-    clock.textContent = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' +
-      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  }
-  tick(); setInterval(tick, 30000);
-
-  show(location.hash.slice(1));
-})();
-</script>
+<script type="module" src="assets/hub.js"></script>
 </body>
 </html>

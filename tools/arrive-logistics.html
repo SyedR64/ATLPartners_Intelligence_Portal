@@ -170,6 +170,8 @@ details.atl-method>summary:hover{color:var(--sys-ink)}
 details.atl-method .atl-method-body{margin-top:4px;padding-bottom:6px;max-height:28vh;overflow:auto;max-width:120ch;color:var(--sys-mute);font-size:12px;line-height:1.55}
 details.atl-method .atl-method-body strong{color:var(--sys-ink-2);font-weight:600}
 details.atl-method .atl-method-body a{color:var(--sys-brand)}
+/* inside the hub (?embed=1) the Method drawer carries this text, so the page's own footer steps aside */
+html[data-embed] details.atl-method,html[data-embed] #footer,html[data-embed] .page-footer,html[data-embed] #method{display:none!important}
 
 /* ── Arrive Logistics ── */
 /* screen head on the page ground, a hairline under it; inside the hub the view bar names the tool */
