@@ -1,0 +1,285 @@
+/* Company agent page (agent.html): layout only. Tokens only (UNIFIED.md §5 checklist item 5); class prefix ca-.
+   Text uses the system classes (.sys-card-label, .sys-card-body, .sys-src); colours, fonts, radii and shadows are tokens. */
+
+/* The firm's own accent (no data-co): the brand ink on its soft tint is 4.4:1 in light mode, so text on a tint (the current sub-nav
+   link, the firm's line chips, the picked firm role) uses a slightly deeper shade. Company areas ([data-co]) set their own ink. */
+.ca{--co-ink:color-mix(in srgb,var(--sys-brand) 86%,var(--sys-ink))}
+
+/* ── hero: shorter than a landing hero (this page is a work tool) ── */
+.ca .sys-hero{padding:var(--sys-sp-7) 0 var(--sys-sp-5)}
+.ca .sys-hero .sys-h1{margin-top:0}
+.ca .sys-hero .sys-lead{margin-top:var(--sys-sp-3)}
+/* Tablets and laptops: a compact hero so the agent (role, today's list and the question box) starts above the fold */
+@media (min-width:561px){
+  .ca .sys-hero{padding:var(--sys-sp-4) 0 var(--sys-sp-3)}
+  .ca .sys-hero .sys-h1{font-size:var(--sys-fs-2xl)}
+  .ca .sys-hero .sys-lead{max-width:none;font-size:var(--sys-fs-base)}
+}
+.ca-hero{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sys-sp-2) var(--sys-sp-4)}
+.ca-hero .sys-h1{margin:0}
+#agent.sys-section--tight{padding-top:var(--sys-sp-3)}
+
+/* ── three-area layout: roles · main · apps ── */
+.ca-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "apps";gap:var(--sys-sp-5);align-items:start}
+.ca-roles{grid-area:roles;display:none}
+.ca-main{grid-area:main;display:flex;flex-direction:column;gap:var(--sys-sp-4);min-width:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.ca-apps{grid-area:apps;min-width:0}
+@media (min-width:1024px){
+  .ca-layout{grid-template-columns:minmax(240px,280px) minmax(0,1fr);grid-template-areas:"roles main" "roles apps"}
+  .ca-roles{display:flex;position:sticky;top:calc(var(--sys-top-h) + var(--sys-subnav-h,48px) + var(--sys-sp-4));max-height:calc(100dvh - var(--sys-top-h) - var(--sys-subnav-h,48px) - var(--sys-sp-6));overflow-y:auto;overscroll-behavior:contain}
+  .ca-change{display:none}
+}
+@media (min-width:1280px){
+  .ca-layout{grid-template-columns:minmax(240px,280px) minmax(0,1fr) minmax(280px,320px);grid-template-areas:"roles main apps"}
+  .ca-apps{position:sticky;top:calc(var(--sys-top-h) + var(--sys-subnav-h,48px) + var(--sys-sp-4));max-height:calc(100dvh - var(--sys-top-h) - var(--sys-subnav-h,48px) - var(--sys-sp-6));overflow-y:auto;overscroll-behavior:contain}
+  .ca-app-list{grid-template-columns:minmax(0,1fr)}
+}
+/* With the top bar's "Viewing as" switch (agent.js drops the role list): the agent, with the apps beside it on laptops */
+@media (min-width:1024px){
+  .ca-layout--switch{grid-template-columns:minmax(0,1fr) minmax(260px,300px);grid-template-areas:"main apps"}
+  .ca-layout--switch .ca-change{display:inline-flex}
+  .ca-layout--switch .ca-apps{position:sticky;top:calc(var(--sys-top-h) + var(--sys-subnav-h,48px) + var(--sys-sp-4));max-height:calc(100dvh - var(--sys-top-h) - var(--sys-subnav-h,48px) - var(--sys-sp-6));overflow-y:auto;overscroll-behavior:contain}
+  .ca-layout--switch .ca-app-list{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:1280px){
+  .ca-layout--switch{grid-template-columns:minmax(0,1fr) minmax(280px,320px)}
+}
+
+/* ── role tree (desktop card and the phone sheet) ── */
+.ca-start{margin-bottom:var(--sys-sp-2)}
+.ca-tree{display:flex;flex-direction:column;gap:var(--sys-sp-2)}
+.ca-pc-label{margin-top:var(--sys-sp-3)}
+.ca-tree-co{display:flex;flex-direction:column;gap:var(--sys-sp-1);border-left:1px solid var(--sys-line);padding-left:var(--sys-sp-4)}
+.ca-org>summary{display:flex;align-items:center;gap:var(--sys-sp-2);min-height:40px;padding:var(--sys-sp-1) var(--sys-sp-2);margin:0 calc(-1 * var(--sys-sp-2));border-radius:var(--sys-r-sm);list-style:none;cursor:pointer;font-weight:600;font-size:var(--sys-fs-sm);color:var(--sys-ink)}
+.ca-org>summary::-webkit-details-marker{display:none}
+.ca-org>summary:hover{background:var(--sys-bg-3)}
+.ca-org>summary .sys-muted{font-weight:500;font-size:var(--sys-fs-xs)}
+.ca-org>summary::after{content:"";flex-shrink:0;margin-left:auto;width:7px;height:7px;border-right:2px solid var(--sys-mute);border-bottom:2px solid var(--sys-mute);transform:rotate(-45deg);transition:transform var(--sys-t)}
+.ca-org[open]>summary::after{transform:rotate(45deg)}
+.ca-org-body{display:flex;flex-direction:column;gap:var(--sys-sp-2);padding:var(--sys-sp-1) 0 var(--sys-sp-3)}
+.ca-org-body>.sys-card-body{font-size:var(--sys-fs-sm)}
+.ca-lines .sys-chip{min-height:26px;padding:0 10px;font-size:var(--sys-fs-xs);white-space:normal}
+.ca-dept{display:flex;flex-direction:column;gap:var(--sys-sp-1);margin-top:var(--sys-sp-1)}
+.ca-role-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.ca-role{display:flex;align-items:center;width:100%;min-height:36px;padding:var(--sys-sp-1) var(--sys-sp-3);border:0;border-radius:var(--sys-r-sm);background:transparent;font:500 var(--sys-fs-sm)/1.3 var(--sys-font);color:var(--sys-ink-2);text-align:left;cursor:pointer}
+.ca-role:hover{background:var(--sys-bg-3);color:var(--sys-ink)}
+.ca-role[aria-pressed="true"]{background:var(--co-soft);color:var(--co-ink);font-weight:600}
+.ca-role-desc{margin:0 0 var(--sys-sp-2);padding:0 var(--sys-sp-3)}
+.ca-roles>.sys-src,.ca-tree>.sys-src{margin-top:var(--sys-sp-2)}
+
+/* ── role head ── */
+.ca-role-top{display:flex;align-items:center;justify-content:space-between;gap:var(--sys-sp-3)}
+.ca-role-top .sys-card-title{min-width:0}
+.ca-change{flex-shrink:0}
+.ca-role-head .sys-chips{margin-top:var(--sys-sp-1)}
+.ca-role-head .sys-card-foot{justify-content:flex-start}
+/* Laptops: a short role card. The answer-style and apps chips sit beside the role name, and the company line is left to the
+   role list on the left, which shows it for the open company. */
+@media (min-width:1024px){
+  .ca-role-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sys-sp-2) var(--sys-sp-4);padding:var(--sys-sp-4) var(--sys-sp-5)}
+  .ca-role-head>*{grid-column:1/-1}
+  .ca-role-head>.ca-role-top{grid-column:1}
+  .ca-role-head>.sys-chips{grid-column:2;grid-row:2;align-self:center;margin-top:0}
+  .ca-role-head>.ca-sells{display:none}
+}
+
+/* ── home summary ── */
+.ca-home{display:flex;flex-direction:column;gap:var(--sys-sp-3);min-width:0}
+.ca-home .sys-kpis{margin-top:0}
+.ca-home .sys-src{margin-top:0}
+.ca-home .ca-lead .sys-btn{white-space:normal;text-align:left;line-height:1.25;padding-top:var(--sys-sp-2);padding-bottom:var(--sys-sp-2)}
+.ca-list{display:flex;flex-direction:column;gap:var(--sys-sp-2)}
+.ca-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sys-sp-2)}
+.ca-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--sys-sp-3);width:100%;min-height:52px;padding:var(--sys-sp-2) var(--sys-sp-3);border:1px solid var(--sys-line);border-radius:var(--sys-r-sm);background:var(--sys-surface);color:var(--sys-ink-2);font:inherit;text-align:left;cursor:pointer;transition:border-color var(--sys-t),background var(--sys-t)}
+.ca-row:hover{border-color:var(--sys-ink);color:var(--sys-ink)}
+.ca-row-time{min-width:8ch;font-size:var(--sys-fs-xs);color:var(--sys-mute)}
+.ca-row-main{display:flex;flex-direction:column;min-width:0;font-size:var(--sys-fs-sm);line-height:1.35}
+.ca-row-main b{color:var(--sys-ink);font-weight:600}
+.ca-row-main span{overflow-wrap:anywhere}
+.ca-show-all{align-self:flex-start;display:none}
+/* Field roles, every width: role, today's list and the question box come first; the KPI tiles and the source line follow
+   the box. The home card opens up (display:contents) so its parts can sit either side of the chat. They come before the chat
+   in the page source but draw around it: none of them may be the browser's scroll anchor, or a long answer growing above the
+   KPI tiles pushes the answer and the floor sketch off the top of the screen. */
+.ca[data-style="field"] .ca-home{display:contents}
+.ca[data-style="field"] .ca-role-head{order:1}
+.ca[data-style="field"] .ca-home>h2{order:2}
+.ca[data-style="field"] .ca-home>.ca-lead{order:3}
+.ca[data-style="field"] .ca-home>.ca-list{order:4}
+.ca[data-style="field"] .ca-chat{order:5}
+.ca[data-style="field"] .ca-hint{order:6}
+.ca[data-style="field"] .ca-home>.ca-kpis{order:7}
+.ca[data-style="field"] .ca-home>.sys-src{order:8}
+.ca[data-style="field"] .ca-home>*{overflow-anchor:none}
+/* a short list: the heading and its summary already say what it is, so its own title stays for screen readers only.
+   A long list, cut to its first rows above a phone's width, shows its title: "Late orders" over "Show all 14" */
+.ca[data-style="field"] .ca-list:not(.has-more)>.sys-card-label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* wider than a phone: the heading and its one-line summary sit close together, above the list; a long list shows its first
+   rows and a "Show all" button, so the question box stays near the top */
+@media (min-width:561px){
+  .ca[data-style="field"] .ca-home>h2{margin-top:var(--sys-sp-1)}
+  .ca[data-style="field"] .ca-home>.sys-card-body.ca-lead{margin-top:calc(-1 * var(--sys-sp-3))}
+  .ca[data-style="field"] .ca-list:not(.is-all) .ca-row-more{display:none}
+  .ca[data-style="field"] .ca-list.has-more:not(.is-all) .ca-show-all{display:inline-flex}
+}
+
+/* ── chat area (the shared widget, mounted inline) ── */
+.ca-chat .ch-box textarea{font-size:var(--sys-fs-base)}
+.ca-chat .ch-inline .ch-chips{justify-content:flex-start}
+.ca-chat .ch-inline .ch-thread.open{max-height:none}
+.ca-chat .ch-inline .ch-thread .ch-msgs{max-height:none;overflow:visible}   /* the page scrolls, not a box: sketches and drafts show in full */
+.ca-actions{margin-top:var(--sys-sp-3)}
+.ca-actions[hidden]{display:none}
+.ca[data-style="field"] .ch-think{display:none}
+.ca-hint{margin-top:0}
+.ca-hint[hidden]{display:none}
+
+/* ── connected apps ── */
+.ca-apps-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--sys-sp-3)}
+.ca-apps-head>div{display:flex;flex-direction:column;gap:var(--sys-sp-1)}
+.ca-app-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--sys-sp-3);margin-top:var(--sys-sp-2)}
+.ca-app{gap:var(--sys-sp-2);padding:var(--sys-sp-4)}
+.ca-app-top{display:flex;align-items:center;gap:var(--sys-sp-3);min-width:0}
+.ca-app-name{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ca-app .sys-card-title{font-size:var(--sys-fs-base)}
+.ca-app .sys-card-body{font-size:var(--sys-fs-sm)}
+.ca-app .sys-card-foot{padding-top:var(--sys-sp-3)}
+.ca-app .sys-card-foot .sys-src{margin-top:0;flex:1 1 140px;text-align:right}
+@media (min-width:1280px){.ca-app .sys-card-foot{flex-direction:column;align-items:flex-start}.ca-app .sys-card-foot .sys-src{text-align:left;flex:none}}
+.ca-syncing::before{display:none}
+.ca-mono{display:inline-grid;place-items:center;flex-shrink:0;width:36px;height:36px;background:var(--sys-bg-3);color:var(--sys-ink);border-radius:var(--sys-r-sm);box-shadow:inset 0 0 0 1px var(--sys-line);font:600 var(--sys-fs-xs)/1 var(--sys-mono);letter-spacing:.02em}
+.ca-apps>.sys-src{margin-top:var(--sys-sp-1)}
+
+/* ── dialogs: consent, sync and the role sheet (component: system.css §6o) ── */
+.ca-dlg-title{display:flex;align-items:center;gap:var(--sys-sp-3)}
+.ca-dlg-app{margin-top:var(--sys-sp-1)}
+.ca-sync{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--sys-line);border-radius:var(--sys-r-sm)}
+.ca-sync li{display:flex;align-items:center;gap:var(--sys-sp-3);min-height:44px;padding:0 var(--sys-sp-4);font-size:var(--sys-fs-sm);color:var(--sys-ink-2)}
+.ca-sync li+li{border-top:1px solid var(--sys-line)}
+.ca-sync-l{flex:1;min-width:0}
+.ca-sync-n{color:var(--sys-ink);font-weight:600}
+.ca-sync-ok{width:16px;flex-shrink:0;text-align:center;font-weight:700;color:var(--sys-good-ink)}
+.ca-sync li.is-done .ca-sync-ok::before{content:"\2713"}
+.ca-sync-done[hidden],.sys-dialog .sys-actions[hidden]{display:none}
+#ca-role-sheet .ca-sheet-body{display:flex;flex-direction:column;gap:var(--sys-sp-2)}
+#ca-role-sheet>h2{position:sticky;top:calc(-1 * var(--sys-sp-5));z-index:1;margin-top:calc(-1 * var(--sys-sp-2));padding-block:var(--sys-sp-2);background:var(--sys-surface)}
+
+/* ── access: a tick grid, roles down the side and apps across ── */
+.ca-access{display:flex;flex-direction:column;gap:var(--sys-sp-4);min-width:0;max-width:100%}
+.ca-access>*{min-width:0;max-width:100%}
+.ca-grid th,.ca-grid td{padding:8px 10px;text-align:center;white-space:nowrap}
+.ca-grid td{position:relative}   /* keeps each tick's screen-reader word inside the scroller */
+.ca-grid thead th{font-size:var(--sys-fs-2xs)}
+.ca-grid tbody th{text-align:left;font:500 var(--sys-fs-sm)/1.35 var(--sys-font);text-transform:none;letter-spacing:0;color:var(--sys-ink);position:sticky;left:0;background:var(--sys-surface);z-index:1}
+.ca-grid thead th:first-child{text-align:left;position:sticky;left:0;z-index:2}
+.ca-grid-org{color:var(--sys-mute);font-weight:400}
+.ca-tick{font-weight:700;color:var(--sys-good-ink)}
+.ca-grid tr.ca-row-current :is(th,td){background:var(--sys-surface-2)}
+.ca-grid tr.ca-row-current th{box-shadow:inset 3px 0 0 var(--co,var(--sys-brand))}
+.ca-try{margin:0}
+
+/* ── where the numbers come from: one control at the foot of the page ── */
+.ca-about{border-top:1px solid var(--sys-line);padding-top:var(--sys-sp-3)}
+.ca-about>summary{cursor:pointer;font:600 var(--sys-fs-sm)/1.4 var(--sys-font);color:var(--sys-ink-2);min-height:32px}
+.ca-about[open]>summary{margin-bottom:var(--sys-sp-2)}
+.ca-about .sys-src{margin:0 0 var(--sys-sp-2)}
+
+/* ── inside the shell (?embed=1): the top-bar switch chooses the role, so only today's list, the question box and the answers ── */
+html[data-embed] .ca>.sys-subnav,html[data-embed] .ca>.sys-hero,html[data-embed] .ca-roles,html[data-embed] .ca-role-head,html[data-embed] #apps,
+html[data-embed] #access,html[data-embed] .ca-about-sec,html[data-embed] .ca-kpis{display:none}
+html[data-embed] .ca-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"main"}
+html[data-embed] #agent.sys-section--tight{padding-top:var(--sys-sp-4)}
+
+/* ── the home's dock (?embed=1&dock=1, modules/home.js): about 360px wide. Top to bottom: the signature question as one card,
+   the chips as quiet rows, the thread, the composer pinned to the bottom (the page scrolls; the composer sticks). Once the
+   thread has a message the start cards step aside (agent.js adds .ca-has-thread). ── */
+html[data-dock],html[data-dock] body{background:var(--sys-bg-2)}
+html[data-dock] #agent.sys-section--tight{padding:0}
+html[data-dock] #agent>.sys-wrap{max-width:none;padding:0}
+html[data-dock] .ca-layout{display:block}
+html[data-dock] .ca .ca-home{display:none}
+html[data-dock] .ca-main{gap:0;min-height:100dvh;padding-bottom:0}
+html[data-dock] .ca-chat{display:flex;flex-direction:column;flex:1 0 auto}
+html[data-dock] .ca-chat .ch.ch-inline{display:flex;flex-direction:column;flex:1 0 auto}
+html[data-dock] .ca-chat .ch-inline .ch-tbar{display:none}
+/* the signature question: soft brand tint, the question in 600, an arrow at the right */
+html[data-dock] .ca-sigbox{order:1;display:block;margin:0;padding:var(--sys-sp-2) var(--sys-sp-5) 0}
+.ca-sig--card{display:flex;align-items:center;justify-content:space-between;gap:var(--sys-sp-3);width:100%;padding:var(--sys-sp-4);border:1px solid color-mix(in srgb,var(--sys-brand) 24%,transparent);border-radius:var(--sys-r);background:color-mix(in srgb,var(--sys-brand) 7%,var(--sys-surface));color:var(--sys-ink);font:600 var(--sys-fs-base)/var(--sys-lh-snug) var(--sys-font);letter-spacing:-.01em;text-align:left;cursor:pointer;transition:border-color var(--sys-t),box-shadow var(--sys-t)}
+.ca-sig--card svg{flex-shrink:0;width:16px;height:16px;color:var(--sys-brand);transition:transform var(--sys-t) var(--sys-ease)}
+.ca-sig--card:hover{border-color:var(--sys-brand);box-shadow:var(--sys-sh-2)}
+.ca-sig--card:hover svg{transform:translateX(2px)}
+.ca-sig--card:focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+/* in the dock the card is a piece of the home's command band (system.css §6q): navy, its tokens dark (data-sys-theme on it) */
+html[data-dock] .ca-sig--card[data-sys-theme]{border-color:var(--sys-cmd-line);border-radius:var(--sys-r-lg);background:var(--sys-cmd-bg);color:var(--sys-ink)}
+/* the chips: pills that wrap, as the home's prompts */
+html[data-dock] .ca-chat .ch-inline .ch-chips{order:2;flex-direction:row;flex-wrap:wrap;gap:6px;padding:var(--sys-sp-3) var(--sys-sp-5) 0;overflow:visible}
+html[data-dock] .ca-chat .ch-inline .ch-chip{display:inline-flex;align-items:center;max-width:100%;min-height:34px;padding:0 14px;border:1px solid var(--sys-line-2);border-radius:var(--sys-r-pill);background:var(--sys-surface);color:var(--sys-ink-2);font:500 var(--sys-fs-sm)/1.3 var(--sys-font);text-align:left;white-space:normal;flex-shrink:0}
+html[data-dock] .ca-chat .ch-inline .ch-chip:hover{border-color:var(--sys-ink);color:var(--sys-ink)}
+html[data-dock] .ca-chat .ch-inline .ch-chip:focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+html[data-dock] .ca.ca-has-thread :is(.ca-sigbox,.ch-chips){display:none}
+/* the thread: no box of its own, the dock is the box */
+html[data-dock] .ca-chat .ch-inline .ch-thread{order:3;margin:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+html[data-dock] .ca-chat .ch-inline .ch-thread.open{display:block;flex:1 0 auto;max-height:none;animation:none}
+html[data-dock] .ca-chat .ch-inline .ch-thread .ch-msgs{padding:var(--sys-sp-4) var(--sys-sp-5) var(--sys-sp-5)}
+/* a field role's actions sit just above the composer, one row that scrolls sideways */
+html[data-dock] .ca-actions{order:4;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:auto 0 0;padding:var(--sys-sp-3) var(--sys-sp-4) var(--sys-sp-2)}
+html[data-dock] .ca-actions::-webkit-scrollbar{display:none}
+html[data-dock] .ca-actions .sys-chip{flex-shrink:0}
+/* the composer, pinned to the bottom; the approval line and the "Reads …" line stay small and muted under it */
+html[data-dock] .ca-chat .ch-inline .ch-compose{order:5;position:sticky;bottom:0;z-index:2;margin-top:auto;padding:var(--sys-sp-3) var(--sys-sp-4) var(--sys-sp-3);border-top:1px solid var(--sys-line);background:var(--sys-bg-2)}
+html[data-dock] .ca-chat .ch-inline:has(.ca-actions:not([hidden])) .ch-compose{margin-top:0}
+html[data-dock] .ca-chat .ch-inline .ch-box{padding:6px 6px 6px var(--sys-sp-4);border-radius:var(--sys-r-xl);box-shadow:var(--sys-sh-1)}
+html[data-dock] .ca-chat .ch-box textarea{min-height:24px;padding:6px 0;font-size:var(--sys-fs-sm);scrollbar-width:none}
+html[data-dock] .ca-chat .ch-inline .ch-btn{width:36px;height:36px}
+html[data-dock] .ca-chat .ch-inline .ch-ac{top:auto;bottom:calc(100% + 8px)}
+html[data-dock] .ca-chat .ch-inline .ch-foot{padding:var(--sys-sp-2) 0 0;font-size:var(--sys-fs-2xs);color:var(--sys-mute)}
+html[data-dock] .ch-compose>.ca-hint{margin:2px 0 0;font-size:var(--sys-fs-2xs);text-align:center}
+@media (pointer:coarse){html[data-dock] .ca-chat .ch-box textarea{font-size:16px}html[data-dock] .ca-chat .ch-inline .ch-chip{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.ca-sig--card,.ca-sig--card svg{transition:none}}
+
+/* ── phones ── */
+@media (max-width:560px){
+  .ca .sys-hero{padding:var(--sys-sp-4) 0 var(--sys-sp-2)}
+  .ca .sys-hero .sys-lead{margin-top:var(--sys-sp-2)}
+  .ca-main{gap:var(--sys-sp-3)}
+  /* Field roles: role, the next jobs and the composer on the first screen (the order is set above, for every width);
+     on a phone today's jobs scroll sideways as one row of cards. */
+  .ca[data-style="field"] .ca-sells{display:none}
+  .ca[data-style="field"] .ca-role-head{gap:var(--sys-sp-2);padding:var(--sys-sp-4)}
+  .ca[data-style="field"] .ca-rows .ca-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"time chip" "main chip";row-gap:2px;align-items:start}
+  .ca[data-style="field"] .ca-rows .ca-row-time{grid-area:time;min-width:0}
+  .ca[data-style="field"] .ca-rows .ca-row-main{grid-area:main}
+  .ca[data-style="field"] .ca-rows .ca-row>.sys-chip{grid-area:chip;align-self:center}
+  .ca[data-style="field"] .ca-rows{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1 * var(--sys-gut));padding:0 var(--sys-gut);scroll-padding:0 var(--sys-gut)}
+  .ca[data-style="field"] .ca-rows::-webkit-scrollbar{display:none}
+  .ca[data-style="field"] .ca-rows>li{flex:0 0 min(86%,320px);scroll-snap-align:start}
+  .ca[data-style="field"] .ca-rows .ca-row{height:100%}
+  .ca[data-style="field"] .ca-list.has-more>.sys-card-label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .ca[data-style="field"] .ca-list .ca-row-more{display:block}
+  .ca[data-style="field"] .ca-list.has-more .ca-show-all{display:none}
+  .ca-desc{display:none}
+  .ca-list:not(.is-all) .ca-row-more{display:none}
+  .ca-list.has-more:not(.is-all) .ca-show-all{display:inline-flex}
+  .ca-chat .ch-inline .ch-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding-bottom:2px}
+  .ca-chat .ch-inline .ch-chips::-webkit-scrollbar{display:none}
+  .ca-chat .ch-inline .ch-chip{flex-shrink:0}
+  .ca-chat .ch-inline .ch-thread.open,.ca-chat .ch-inline .ch-thread .ch-msgs{max-height:none;overflow:visible}
+  .ca-app .sys-card-foot .sys-src{text-align:left}
+}
+
+/* ── touch ── */
+@media (pointer:coarse){
+  .ca .sys-btn--sm,.ca :is(button,a).sys-chip,.ca-dialog .sys-btn--sm,.ca-dialog button.sys-chip,.ca-sketch .sys-chip,.ca-draft .sys-btn,.ca-actions .sys-chip,.ca-role{min-height:44px}
+  .ca-chat .ch-btn.mic,.ca-chat .ch-btn.send{width:48px;height:48px}
+  .ca-chat .ch-chip{min-height:44px}
+  .ca-chat .ch-actions :is(button,a){min-width:44px;min-height:44px}
+  .ca-chat .ch-ib-b,.ca-chat .ch-ib button,.ca-chat .ch-sources>summary{min-height:44px;min-width:44px}
+  .ca-org>summary{min-height:44px}
+}
+
+/* KPI strip: three tiles read as one row from 720px; on phones the odd last tile spans the row (no empty cell) */
+.ca-kpis>.sys-kpi:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:720px){
+  .ca-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ca-kpis>.sys-kpi:last-child:nth-child(odd){grid-column:auto}
+}

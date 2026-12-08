@@ -1,36 +1,44 @@
-# ATL Partners — Portfolio Intelligence Hub
+# ATL Partners OS
 
-Single-page portal that lazy-loads five standalone tool iframes for ATL Partners' Aerospace, Transportation & Logistics portfolio.
+One operating system for ATL Partners and its five companies, on Broad Sky OS's shell: a side menu, a view for every role
+("Viewing as"), Sources / Method / as-of in the header, ⌘K search, light and dark, a role agent and Ask.
 
 ---
 
 ## Folder layout
 
 ```
-├── index.html          ← The hub: Home, Globe, the five tools, ⌘K search, Sources & Method, Ask
+├── app.html            ← The shell (hash router #/module/view): rail, header, Sources / Method / as-of, ⌘K, Ask
+├── agent.html          ← The role agent (framed in the shell at #/home/agent)
+├── index.html          ← Forwards to app.html#/home/overview; old #home, #globe, #aa…#sl[?q=] addresses map to the new ones
+├── modules/            ← One file per menu item: registry.js (menu, who sees what), home.js, aa/ar/tr/sk/sl.js (Overview + tool),
+│                         company-links.js (the company page shape), embed.js (frames a page), copy.js (labels, est./sample chips)
 ├── assets/
-│   ├── system.css      ← The one design system: tokens (light + dark), hub frame, components
-│   ├── theme.js        ← Theme switch (saved, shared with every tool), embed mode, map tiles
-│   ├── hub.js/.css     ← Screens, routing (#home, #globe, #aa…#sl), Home, search, the side drawer
-│   ├── ask.js/.css     ← Ask: answers from the data in the browser, and Claude when the backend is on
+│   ├── system.css      ← The one design system (Broad Sky OS tokens, ATL steel blue): light by default, plus dark
+│   ├── app.css, core.js, frame.js, session.js, components.js ← the shell: router, rail, header, roles, UI helpers
+│   ├── chat.js/.css, backend.js ← Ask: grounded answers from the data in the browser; hosted Claude at same-origin /api when live
+│   ├── agent*.js/.css  ← The role agent (agent.html)
+│   ├── theme.js        ← The tools' theme switch (same saved choice as the shell, light by default), embed mode, map tiles
 │   ├── globe.js/.css   ← The globe: every company's places, tours, satellite / night lights / weather
 │   └── runtime.json    ← Where Ask calls its backend: "/api", rewritten by vercel.json to atl-ask
 ├── data/atl.json       ← The five tools' records in one file (built, not hand-edited)
+├── data/manifest.json, data/agent/{catalog,prepared}.json ← built by scripts/build_data.py: datasets with as-of dates, 20 roles
 ├── scripts/build_data.py
 ├── backend/            ← Ask's hosted Claude service (its own Vercel project; see backend/README.md)
 └── tools/
     ├── aero-accessories.html     Aero Accessories · Part 145 MRO Acquisition Intelligence
-    ├── arrive-logistics.html     Arrive Logistics · Shipper Target-Account Intelligence
+    ├── arrive-logistics.html     Arrive Logistics · Carrier Universe & Target Accounts
     ├── trident-solutions.html    Trident Solutions · Defense Program & Contract Pipeline
     ├── skymark-rampmaster.html   SkyMark + Rampmaster · Airport Fueling Territory
     └── sky-leasing.html          SKY Leasing · Fleet & Airline Health Dashboard
 ```
 
-**After a tool's data changes:** run `python3 scripts/build_data.py` and commit `data/atl.json` and `backend/atl.json`.
+**After a tool's data changes:** run `python3 scripts/build_data.py` and commit `data/atl.json`, `backend/atl.json`, `data/manifest.json` and `data/agent/`.
 
 **Ask with Claude:** the backend is the `atl-ask` Vercel project (Root Directory `backend`). It answers only once
 `ANTHROPIC_API_KEY` is set on that project and it is redeployed; until then Ask answers from the data only.
-To try a backend without committing: open the hub with `?backend=https://…` (`?backend=off` clears it).
+To try a backend without committing: open the portal with `?backend=https://…` (`?backend=off` clears it). On localhost the
+portal skips `/api` unless `?backend=` names one.
 
 ---
 
@@ -87,7 +95,7 @@ Orphan a `gh-pages` branch, copy the contents, push, and point Pages at that bra
 |---|---|
 | Change the accent | `--sys-brand` / `--sys-accent` in `assets/system.css` (light and dark blocks) |
 | Change a company colour | `[data-co="aa"]` … `[data-co="sl"]` in `assets/system.css` |
-| Add a sixth tool | Add an entry to `TOOLS` in `assets/hub.js` and its records to `scripts/build_data.py`; the tool loads `../assets/system.css` and `../assets/theme.js` |
-| Change unload delay | `UNLOAD_DELAY` in `assets/hub.js` |
+| Add a sixth tool | A `modules/<id>.js` calling `companyModule()` (see `modules/aa.js`), its entry in `modules/registry.js`, its records and roles in `scripts/build_data.py`; the tool loads `../assets/system.css` and `../assets/theme.js` |
+| Add a page | A module in `modules/` and its id in `RAIL` and `LEVELS` in `modules/registry.js` |
 | Ask's model | `ATL_MODEL` on the backend's Vercel project (default `claude-opus-5-5`) |
 | Restyle one tool | its `<style id="atl-console">` block, after the tool's own styles |

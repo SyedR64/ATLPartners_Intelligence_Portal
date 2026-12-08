@@ -1,0 +1,95 @@
+/* Home screens (modules/home.js): the firm home, the company home and the role home. Layout only: the command band, the
+   ask box, figures, attention rows, tiles, the hold bar and the day strip are system classes (assets/system.css). Class
+   prefix hm-. Ported from Broad Sky OS's home, with the address answer area and the entry-value column left out. */
+.hm{display:flex;flex-direction:column;gap:var(--sys-sp-6);min-width:0;max-width:1120px}
+.hm-sec{display:flex;flex-direction:column;gap:var(--sys-sp-3);min-width:0}
+.hm-src{margin:0}
+
+/* the nine companies as a table (the "Table" toggle on the section head): one line per cell where the width allows */
+.hm-cos .sys-table th,.hm-cos .sys-table td{padding:9px 12px}
+.hm-cos .sys-table td{vertical-align:middle;white-space:nowrap}
+.hm-cos .sys-table td.hm-wrap{white-space:normal;min-width:18ch;max-width:34ch;font-size:var(--sys-fs-xs)}
+.hm-cos .sys-table td.hm-st{padding-right:var(--sys-sp-3)}
+.hm-cos tbody tr{cursor:pointer}
+.hm-co{display:flex;align-items:center;gap:var(--sys-sp-2);min-width:0}
+.hm-co b{font-weight:600;color:var(--sys-ink)}
+.hm-cell{font-size:var(--sys-fs-sm);color:var(--sys-ink-2)}
+.hm-sub{font-size:var(--sys-fs-xs);color:var(--sys-mute);margin-left:var(--sys-sp-2)}
+.hm-nw{white-space:nowrap}
+
+/* ── the home overview with the agent docked at the right (modules/home.js mountDock). The content area stops scrolling and
+   padding; the home column scrolls on its own; the dock is a column at 1200px and wider, an overlay from the right below.
+   It starts closed and opens on the first question. ── */
+#content.hm-docked{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.hm-split{position:relative;flex:1 1 0;display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+.hm-mainc{min-width:0;min-height:0;overflow:auto;padding:var(--sys-sp-5) var(--sys-gut) var(--sys-sp-5)}
+.hm-mainc>.hm{min-height:100%}
+.hm>.sys-askbar{margin-top:auto}   /* on a short home the pill still sits at the bottom of the column */
+.hm-dock{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--sys-bg-2);border-left:1px solid var(--sys-line)}
+.hm-dock[hidden]{display:none}
+@media (min-width:1200px){.hm-split.is-docked{grid-template-columns:minmax(0,1fr) 360px}}
+@media (max-width:1199px){
+  .hm-dock{position:absolute;top:0;right:0;bottom:0;z-index:20;width:min(400px,100%);box-shadow:var(--sys-sh-3);animation:hm-slide var(--sys-t) var(--sys-ease)}
+}
+@media (max-width:560px){.hm-dock{width:100%;border-left:0}}
+@keyframes hm-slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.hm-dock-head{display:flex;align-items:flex-start;gap:var(--sys-sp-1);flex-shrink:0;padding:var(--sys-sp-4) var(--sys-sp-3) var(--sys-sp-2) var(--sys-sp-5)}
+.hm-dock-title{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0;padding-top:var(--sys-sp-1)}
+.hm-dock-title .sys-card-title{margin:0}
+.hm-dock-who{align-self:flex-start;max-width:100%;padding:2px 0;border:0;background:none;color:var(--sys-mute);font:500 var(--sys-fs-sm)/1.3 var(--sys-font);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-dock-who:hover{color:var(--sys-ink);text-decoration:underline;text-decoration-color:var(--sys-line-2);text-underline-offset:3px}
+.hm-dock-who:focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+.hm-dock-head .sys-btn{flex-shrink:0;color:var(--sys-ink-2)}
+.hm-dock-head .sys-btn[hidden]{display:none}
+.hm-dock-body{position:relative;flex:1 1 auto;min-height:0}
+
+/* one ask entry on screen at a time: while the dock is open its composer is the ask box and it shows the role's question
+   and prompts, so the band's box, its prompts and the sticky pill step aside (beside the column they leave the layout; under
+   the overlay they keep their place, so nothing moves) */
+@media (min-width:1200px){.hm-split.is-docked .sys-command-ask{display:none}}
+@media (max-width:1199px){.hm-split.is-docked .sys-command-ask{visibility:hidden}}
+.hm-split.is-docked .sys-askbar{visibility:hidden;opacity:0;pointer-events:none}
+
+/* the company table beside the docked column: the add-on count sits under the years */
+@media (min-width:1200px){
+  .hm-split.is-docked .hm-cos .hm-sub{display:block;margin:2px 0 0;white-space:normal}
+  .hm-split.is-docked .hm-cos td.sys-n{white-space:normal}
+  .hm-split.is-docked .hm-cos .sys-table :is(th,td){padding-left:10px;padding-right:10px}
+  .hm-split.is-docked .hm-cos td.hm-wrap{min-width:14ch}
+}
+/* beside the docked column below 1440px the fund column gives way (the side panel holds it), so the
+   status always shows with no sideways scroll */
+@media (min-width:1200px) and (max-width:1439px){
+  .hm-split.is-docked .hm-cos .hm-wrap{display:none}
+  .hm-split.is-docked .hm-cos th{white-space:normal}
+}
+@media (min-width:641px) and (max-width:1399px){
+  .hm-mainc .hm-cos .hm-sub{display:block;margin:2px 0 0;white-space:normal}
+  .hm-mainc .hm-cos td.sys-n{white-space:normal}
+  .hm-mainc .hm-cos .sys-table :is(th,td){padding-left:10px;padding-right:10px}
+  .hm-mainc .hm-cos td.hm-wrap{min-width:14ch}
+}
+
+/* the agent screen: the page fills the content area */
+#content.flush .embed-host,.embed-host{padding:0}
+
+/* phones: one column; the band and the first attention row on the first screen */
+@media (max-width:640px){
+  .hm{gap:var(--sys-sp-5)}
+  /* the company table becomes one block per company: name and status, then the three figures, then the fund */
+  .hm-cos .sys-table-wrap{overflow:visible}
+  .hm-cos .sys-table,.hm-cos tbody{display:block}
+  .hm-cos thead{display:none}
+  .hm-cos tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sys-sp-1) var(--sys-sp-3);padding:var(--sys-sp-3) var(--sys-sp-3)}
+  .hm-cos tbody tr+tr{border-top:1px solid var(--sys-line)}
+  .hm-cos .sys-table td{display:block;padding:0;border:0;white-space:normal;text-align:left;min-width:0}
+  .hm-cos td:first-child{flex:1 1 0}
+  .hm-cos td.hm-cell{flex-basis:100%}
+  .hm-cos td:last-child{order:-1;flex:0 0 auto;margin-left:auto}
+  .hm-cos td:first-child{order:-2}
+  .hm-cos td[data-label]::before{content:attr(data-label) " ";color:var(--sys-mute);font-size:var(--sys-fs-xs)}
+  .hm-cos td.hm-wrap{flex-basis:100%;min-width:0}
+  .hm-cos .hm-cell{font-size:var(--sys-fs-xs)}
+}
+@media (max-width:900px){.hm-mainc{padding:var(--sys-sp-4) var(--sys-gut) var(--sys-sp-4)}}
+@media (prefers-reduced-motion:reduce){.hm-dock{animation:none}}

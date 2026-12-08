@@ -1,0 +1,127 @@
+{
+ "version": 1,
+ "base_date": "2026-12-08",
+ "note": "Built by scripts/build_data.py from data/firm.json and the tool records.",
+ "roles": {
+  "atl-managing-partner": {
+   "question": "What did ATL do most recently?",
+   "text": "The three latest deals on file: Arrive Logistics: partial exit, Nov 23, 2026; Precise Aerospace & Defense: platform, Oct 13, 2026; Valence Surface Technologies acquires Cametoid Technologies: add-on, Sep 1, 2026. Sources: ATL news releases.",
+   "cards": [],
+   "as_of": "2026-12-08"
+  },
+  "atl-partner": {
+   "question": "What did ATL do most recently?",
+   "text": "The three latest deals on file: Arrive Logistics: partial exit, Nov 23, 2026; Precise Aerospace & Defense: platform, Oct 13, 2026; Valence Surface Technologies acquires Cametoid Technologies: add-on, Sep 1, 2026. Sources: ATL news releases.",
+   "cards": [],
+   "as_of": "2026-12-08"
+  },
+  "atl-operating-partner": {
+   "question": "Which records score highest across the tools?",
+   "text": "Top record in each tool (sample data, Apr 2026): Aero Accessories: AIR Accessories & Avionics, INC.; Arrive Logistics: AT&T; Trident Solutions: FY26-27 SEWIP Block 3 Design Agent Engineering Support; SkyMark + Rampmaster: General Edward Lawrence Logan Intl; SKY Leasing: Southwest Airlines.",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "atl-associate": {
+   "question": "Which records score highest across the tools?",
+   "text": "The three latest deals on file: Arrive Logistics: partial exit, Nov 23, 2026; Precise Aerospace & Defense: platform, Oct 13, 2026; Valence Surface Technologies acquires Cametoid Technologies: add-on, Sep 1, 2026. Sources: ATL news releases.",
+   "cards": [],
+   "as_of": "2026-12-08"
+  },
+  "atl-investor-relations": {
+   "question": "What did ATL do most recently?",
+   "text": "The three latest deals on file: Arrive Logistics: partial exit, Nov 23, 2026; Precise Aerospace & Defense: platform, Oct 13, 2026; Valence Surface Technologies acquires Cametoid Technologies: add-on, Sep 1, 2026. Sources: ATL news releases.",
+   "cards": [],
+   "as_of": "2026-12-08"
+  },
+  "aa-ceo": {
+   "question": "Which repair stations score highest?",
+   "text": "Top three in the Aero Accessories tool (sample data, Apr 2026): AIR Accessories & Avionics, INC. (fit 93); G&S Instruments and Accessories, INC. (fit 93); Sherwood Avionics & Accessories (fit 93).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "aa-bd": {
+   "question": "Which repair stations score highest?",
+   "text": "Top three in the Aero Accessories tool (sample data, Apr 2026): AIR Accessories & Avionics, INC. (fit 93); G&S Instruments and Accessories, INC. (fit 93); Sherwood Avionics & Accessories (fit 93).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "aa-technician": {
+   "question": "Which repair stations score highest?",
+   "text": "Top three in the Aero Accessories tool (sample data, Apr 2026): AIR Accessories & Avionics, INC. (fit 93); G&S Instruments and Accessories, INC. (fit 93); Sherwood Avionics & Accessories (fit 93).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "ar-ceo": {
+   "question": "Which carriers score highest?",
+   "text": "Top three in the Arrive Logistics tool (sample data, Apr 2026): AT&T (est. revenue $3,725M est.); FedEx Freight (est. revenue $3,527M est.); Rolling Frito Lay Sales LP (est. revenue $3,127M est.).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "ar-sales": {
+   "question": "Which carriers score highest?",
+   "text": "Top three in the Arrive Logistics tool (sample data, Apr 2026): AT&T (est. revenue $3,725M est.); FedEx Freight (est. revenue $3,527M est.); Rolling Frito Lay Sales LP (est. revenue $3,127M est.).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "ar-ae": {
+   "question": "Which carriers score highest?",
+   "text": "Top three in the Arrive Logistics tool (sample data, Apr 2026): AT&T (est. revenue $3,725M est.); FedEx Freight (est. revenue $3,527M est.); Rolling Frito Lay Sales LP (est. revenue $3,127M est.).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "tr-ceo": {
+   "question": "Which opportunities score highest?",
+   "text": "Top three in the Trident Solutions tool (sample data, Apr 2026): FY26-27 SEWIP Block 3 Design Agent Engineering Support (fit 80); TR-317 Series Hull Penetrator Assembly Production (fit 80); HORIZON REFERENCE SYSTEM FOR ARLEIGH BURKE-CLASS GUIDED MISSILE DESTROYERS, CONSTELLATION-CLASS FRIGATES, AND FREEDOM AND INDEPENDENCE-CLASS LITTORAL COMBAT SHIPS (fit 80).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "tr-capture": {
+   "question": "Which opportunities score highest?",
+   "text": "Top three in the Trident Solutions tool (sample data, Apr 2026): FY26-27 SEWIP Block 3 Design Agent Engineering Support (fit 80); TR-317 Series Hull Penetrator Assembly Production (fit 80); HORIZON REFERENCE SYSTEM FOR ARLEIGH BURKE-CLASS GUIDED MISSILE DESTROYERS, CONSTELLATION-CLASS FRIGATES, AND FREEDOM AND INDEPENDENCE-CLASS LITTORAL COMBAT SHIPS (fit 80).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "tr-engineer": {
+   "question": "Which opportunities score highest?",
+   "text": "Top three in the Trident Solutions tool (sample data, Apr 2026): FY26-27 SEWIP Block 3 Design Agent Engineering Support (fit 80); TR-317 Series Hull Penetrator Assembly Production (fit 80); HORIZON REFERENCE SYSTEM FOR ARLEIGH BURKE-CLASS GUIDED MISSILE DESTROYERS, CONSTELLATION-CLASS FRIGATES, AND FREEDOM AND INDEPENDENCE-CLASS LITTORAL COMBAT SHIPS (fit 80).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "sk-ceo": {
+   "question": "Which airports score highest?",
+   "text": "Top three in the SkyMark + Rampmaster tool (sample data, Apr 2026): General Edward Lawrence Logan Intl (score 94); City Of Colorado Springs Muni (score 94); Denver Intl (score 94).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "sk-sales": {
+   "question": "Which airports score highest?",
+   "text": "Top three in the SkyMark + Rampmaster tool (sample data, Apr 2026): General Edward Lawrence Logan Intl (score 94); City Of Colorado Springs Muni (score 94); Denver Intl (score 94).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "sk-tech": {
+   "question": "Which airports score highest?",
+   "text": "Top three in the SkyMark + Rampmaster tool (sample data, Apr 2026): General Edward Lawrence Logan Intl (score 94); City Of Colorado Springs Muni (score 94); Denver Intl (score 94).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "sl-ceo": {
+   "question": "Which airlines score highest?",
+   "text": "Top three in the SKY Leasing tool (sample data, Apr 2026): Southwest Airlines (score 95); United Airlines (score 95); IndiGo (score 95).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "sl-marketing": {
+   "question": "Which airlines score highest?",
+   "text": "Top three in the SKY Leasing tool (sample data, Apr 2026): Southwest Airlines (score 95); United Airlines (score 95); IndiGo (score 95).",
+   "cards": [],
+   "as_of": "2026-04"
+  },
+  "sl-techrep": {
+   "question": "Which airlines score highest?",
+   "text": "Top three in the SKY Leasing tool (sample data, Apr 2026): Southwest Airlines (score 95); United Airlines (score 95); IndiGo (score 95).",
+   "cards": [],
+   "as_of": "2026-04"
+  }
+ }
+}

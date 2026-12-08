@@ -1,0 +1,13 @@
+/* Deal record (modules/deal.js) and Private equity (modules/pe.js). Layout only; system classes do the look. Prefix dl-. */
+.dl{display:flex;flex-direction:column;gap:var(--sys-sp-5);min-width:0}
+.dl-sec{display:flex;flex-direction:column;gap:var(--sys-sp-3);min-width:0}
+.dl-open{padding:0;border:0;background:none;color:var(--sys-ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.dl-open:hover{text-decoration:underline;text-underline-offset:3px}
+.dl-open:focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+.dl .timeline .sys-chip{vertical-align:middle;margin-right:4px}
+.dl-all .sys-table td.wrap,.dl .sys-table td.wrap{white-space:normal;min-width:16ch}
+.dl-funds{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--sys-sp-3)}
+.dl-fund{display:flex;flex-direction:column;gap:var(--sys-sp-1);padding:var(--sys-sp-4);border:1px solid var(--sys-line);border-radius:var(--sys-r-md);background:var(--sys-surface)}
+.dl-fund b{font-size:var(--sys-fs-lg,1.1rem)}
+.dl-fund .v{font:600 var(--sys-fs-xl)/1.2 var(--sys-font);color:var(--sys-ink)}
+.dl-fund .v.dim{font-weight:500;font-size:var(--sys-fs-md,1rem);color:var(--sys-mute)}

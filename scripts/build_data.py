@@ -1,4 +1,5 @@
-"""Builds data/atl.json: the five tools' records in one file, for the hub's Home, globe, search and Ask.
+"""Builds data/atl.json: the five tools' records in one file, for the hub's Home, globe, search and Ask; and, from
+the same records and data/firm.json, the shell's data/manifest.json, data/agent/catalog.json and data/agent/prepared.json.
 
 Run from the repository root after a tool page's data changes:
     python3 scripts/build_data.py
@@ -127,6 +128,271 @@ def main():
     with open(copy, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print(f'wrote {copy}')
+
+    # the shell (app.html, agent.html): the dataset manifest, the role catalogue and one prepared answer per role,
+    # every figure counted from the records above or read from data/firm.json
+    write_json('data/manifest.json', build_manifest(out, firm))
+    catalog = build_catalog(out, firm)
+    write_json('data/agent/catalog.json', catalog, pretty=True)
+    write_json('data/agent/prepared.json', build_prepared(out, firm, catalog), pretty=True)
+
+
+# ── the shell's data: manifest, role catalogue, prepared answers ─────────────────────────────────────────────────────
+# Nothing here is invented: counts and top lists come from the tool records (sample data, as of the tools' Apr 2026
+# build), and firm figures come from data/firm.json (reported, each with its source and date).
+
+TOOLS_AS_OF = '2026-04'   # the five tool pages' data build (each tool's Method says so)
+TOOLS = [  # id, company, tool page, what one record is, plural, the records' key in atl.json
+    ('aa', 'Aero Accessories', 'aero-accessories', 'repair station', 'Repair-station targets', 'aa'),
+    ('ar', 'Arrive Logistics', 'arrive-logistics', 'carrier', 'Carrier accounts', 'ar'),
+    ('tr', 'Trident Solutions', 'trident-solutions', 'opportunity', 'Federal opportunities', 'tr'),
+    ('sk', 'SkyMark + Rampmaster', 'skymark-rampmaster', 'airport', 'Airport fueling territory', 'sk'),
+    ('sl', 'SKY Leasing', 'sky-leasing', 'airline', 'Airline placements', 'sl'),
+]
+MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+
+def write_json(rel, obj, pretty=False):
+    path = os.path.join(ROOT, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1 if pretty else None, separators=None if pretty else (',', ':'))
+        f.write('\n')
+    print(f'wrote {path}')
+
+
+def day(iso):
+    """'2026-11-23' → 'Nov 23, 2026'; '2026-04' → 'Apr 2026'."""
+    if not iso:
+        return ''
+    bits = str(iso).split('-')
+    if len(bits) == 2:
+        return f'{MON[int(bits[1]) - 1]} {bits[0]}'
+    return f'{MON[int(bits[1]) - 1]} {int(bits[2])}, {bits[0]}'
+
+
+def money(usd):
+    if usd is None:
+        return 'not disclosed'
+    if usd >= 1e9:
+        return f'${usd / 1e9:.2f}B'
+    return f'${usd / 1e6:,.0f}M'
+
+
+def portco(firm, name):
+    return next((p for p in (firm or {}).get('portcos', []) if p['name'] == name), None)
+
+
+def tool_stats(out):
+    """The few counts each company page and role home shows, per tool. Every value is a count or sum of sample records."""
+    aa, ar, tr, sk, sl = out['aa'], out['ar'], out['tr'], out['sk'], out['sl']
+    top = lambda rows, key, n=3: sorted(rows, key=lambda x: -(x.get(key) or 0))[:n]
+    return {
+        'aa': {'rows': len(aa), 'kpis': [
+            ('Repair-station targets', f'{len(aa)}', 'Independent Part 145 stations'),
+            ('Fit 80 or higher', f'{sum(1 for x in aa if x["fit"] >= 80)}', 'Of the targets scored'),
+            ('States covered', f'{len({x["state"] for x in aa})}', 'Where the targets are')],
+            'top': [{'name': x['name'], 'where': f'{x["city"]}, {x["state"]}', 'score': x['fit'], 'unit': 'fit'} for x in top(aa, 'fit')]},
+        'ar': {'rows': len(ar), 'kpis': [
+            ('Carriers screened', f'{len(ar)}', 'Active US for-hire carriers'),
+            ('Tier 1 carriers', f'{sum(1 for x in ar if x["tier"] == "Tier 1")}', 'Highest priority'),
+            ('Fleet revenue, est.', f'${sum(x["rev_m"] for x in ar) / 1000:,.1f}B', 'Trucks × $200K, not reported')],
+            'top': [{'name': x['name'], 'where': f'{x["vertical"]} · {x["city"]}, {x["state"]}', 'score': f'${x["rev_m"]:,.0f}M est.', 'unit': 'est. revenue'} for x in top(ar, 'rev_m')]},
+        'tr': {'rows': len(tr), 'kpis': [
+            ('Federal opportunities', f'{len(tr)}', 'Posted in the 180 days to Apr 2026'),
+            ('Recommended to team', f'{sum(1 for x in tr if x["rec"] == "Team")}', 'The rest are no-go'),
+            ('Value screened', f'${sum(x["value_m"] for x in tr) / 1000:,.1f}B', 'All opportunities')],
+            'top': [{'name': x['name'], 'where': f'{x["agency"]} · {x["vehicle"]}', 'score': x['fit'], 'unit': 'fit'} for x in top([x for x in tr if x['rec'] == 'Team'] or tr, 'fit')]},
+        'sk': {'rows': len(sk), 'kpis': [
+            ('Airports scored', f'{len(sk)}', 'US commercial and cargo airports'),
+            ('Pursue now', f'{sum(1 for x in sk if x["rec"].startswith("Pursue"))}', 'Highest opportunity score'),
+            ('Committed to electric equipment', f'{sum(1 for x in sk if x["egse"] == "Committed")}', 'Ground-equipment signal')],
+            'top': [{'name': x['name'], 'where': f'{x["code"]} · {x["city"]}, {x["state"]}', 'score': x['score'], 'unit': 'score'} for x in top(sk, 'score')]},
+        'sl': {'rows': len(sl), 'kpis': [
+            ('Airlines scored', f'{len(sl)}', 'For aircraft placement'),
+            ('Current lessees', f'{sum(1 for x in sl if x["status"] == "Current")}', 'Airlines flying SKY aircraft'),
+            ('Credit on watch', f'{sum(1 for x in sl if x["drift"] in ("Watch", "Concern"))}', 'Watch or concern')],
+            'top': [{'name': x['name'], 'where': f'{x["country"]} · fleet {x["fleet"]}', 'score': x['score'], 'unit': 'score'} for x in top(sl, 'score')]},
+    }
+
+
+def build_manifest(out, firm):
+    """data/manifest.json: what the shell reads, with its as-of date and kind (reported or sample)."""
+    def size(rel):
+        p = os.path.join(ROOT, rel)
+        return os.path.getsize(p) if os.path.exists(p) else None
+    f = firm or {}
+    return {
+        'generated': out['built'],
+        'as_of': f.get('as_of'),
+        'firm': {'name': (f.get('firm') or {}).get('name', 'ATL Partners'), 'as_of': f.get('as_of'), 'kind': 'reported',
+                 'portcos': len(f.get('portcos', [])), 'deals': len(f.get('deals', [])), 'funds': len(f.get('funds', [])),
+                 'aum': f.get('aum'), 'sources': (f.get('firm') or {}).get('sources', [])},
+        'datasets': [
+            {'file': 'firm.json', 'name': 'firm', 'label': 'ATL firm facts', 'kind': 'reported', 'as_of': f.get('as_of'),
+             'rows': len(f.get('portcos', [])) + len(f.get('deals', [])), 'bytes': size('data/firm.json'),
+             'source': 'ATL Partners news releases and Form ADV; every figure carries its own source link',
+             'note': 'Assets under management, funds, portfolio companies, add-ons and deals.'},
+            {'file': 'atl.json', 'name': 'atl', 'label': 'ATL tool data', 'kind': 'sample', 'as_of': TOOLS_AS_OF,
+             'rows': sum(len(out[k]) for k in ('aa', 'ar', 'tr', 'sk', 'sl')), 'bytes': size('data/atl.json'),
+             'source': 'The five tool pages, built Apr 2026', 'note': 'Illustrative model data; see each tool for its method.'},
+        ],
+        'tools': [{'id': i, 'company': co, 'file': f'tools/{page}.html', 'label': label, 'record': rec, 'rows': len(out[key]),
+                   'kind': 'sample', 'as_of': TOOLS_AS_OF} for i, co, page, rec, label, key in TOOLS],
+    }
+
+
+FIRM_ROLES = [  # id, label, label_a, dept, level, style, desc
+    ('atl-managing-partner', 'Managing partner', 'the managing partner', 'Partners', 'firm_leadership', 'brief',
+     'Runs the firm and the investment committee. Sees every company, the funds and the deal record.'),
+    ('atl-partner', 'Partner', 'a partner', 'Partners', 'firm_leadership', 'brief',
+     'Leads deals and sits on portfolio boards. Sees every company and the deal record.'),
+    ('atl-operating-partner', 'Operating partner', 'an operating partner', 'Portfolio operations', 'firm_team', 'operator',
+     'Works with company teams on growth. Sees the five company tools.'),
+    ('atl-associate', 'Associate', 'an associate', 'Deal team', 'firm_team', 'analyst',
+     'Screens new platforms and add-ons. Sees the deal record and the target screens.'),
+    ('atl-investor-relations', 'Investor relations', 'investor relations', 'Finance and investors', 'firm_team', 'desk',
+     'Answers investors. Sees the reported firm facts: funds, assets and deals.'),
+]
+CO_ROLES = {  # company: [(suffix, label, label_a, dept, level, style, desc)]
+    'aa': [('ceo', 'CEO', 'the CEO', 'Leadership', 'co_leadership', 'brief', 'Runs Aero Accessories and its add-on program.'),
+           ('bd', 'Business development', 'business development', 'Sales', 'co_office', 'desk', 'Works the repair-station target list.'),
+           ('technician', 'Repair technician', 'a repair technician', 'Shop floor', 'co_field', 'field', 'Repairs components on the shop floor.')],
+    'ar': [('ceo', 'CEO', 'the CEO', 'Leadership', 'co_leadership', 'brief', 'Runs Arrive Logistics.'),
+           ('sales', 'Carrier sales', 'carrier sales', 'Sales', 'co_office', 'desk', 'Works the carrier target list.'),
+           ('ae', 'Account executive', 'an account executive', 'Field sales', 'co_field', 'field', 'Visits carriers on the road.')],
+    'tr': [('ceo', 'CEO', 'the CEO', 'Leadership', 'co_leadership', 'brief', 'Runs Trident Solutions.'),
+           ('capture', 'Capture manager', 'a capture manager', 'Business development', 'co_office', 'desk', 'Decides which federal bids to chase.'),
+           ('engineer', 'Program engineer', 'a program engineer', 'Programs', 'co_field', 'field', 'Delivers on contract sites.')],
+    'sk': [('ceo', 'CEO', 'the CEO', 'Leadership', 'co_leadership', 'brief', 'Runs SkyMark + Rampmaster.'),
+           ('sales', 'Inside sales', 'inside sales', 'Sales', 'co_office', 'desk', 'Works the airport list.'),
+           ('tech', 'Field service technician', 'a field service technician', 'Field service', 'co_field', 'field', 'Services refuelers and ground equipment at airports.')],
+    'sl': [('ceo', 'CEO', 'the CEO', 'Leadership', 'co_leadership', 'brief', 'Runs SKY Leasing.'),
+           ('marketing', 'Aircraft marketing', 'aircraft marketing', 'Marketing', 'co_office', 'desk', 'Places aircraft with airlines.'),
+           ('techrep', 'Technical representative', 'a technical representative', 'Technical', 'co_field', 'field', 'Inspects aircraft at lease return.')],
+}
+CO_DEPTS = {k: list(dict.fromkeys(r[3] for r in v)) for k, v in CO_ROLES.items()}
+
+
+def build_catalog(out, firm):
+    """data/agent/catalog.json in Broad Sky OS's shape: orgs, roles (with apps, home and signature), app names."""
+    f = firm or {}
+    st = tool_stats(out)
+    deals = sorted(f.get('deals', []), key=lambda d: d.get('date') or '', reverse=True)
+    aum = f.get('aum') or {}
+    apps = {'firm': {'category': 'Firm record', 'what': "ATL's reported facts: assets, funds, companies and deals, each with its source."}}
+    for i, co, page, rec, label, key in TOOLS:
+        apps[f'{i}_tool'] = {'category': 'Tool', 'what': f'{label} from the {co} tool. Sample data, Apr 2026.'}
+    tool_name = {f'{i}_tool': {'name': label, 'mono': i.upper()} for i, co, page, rec, label, key in TOOLS}
+    app_names = {'atl': {'firm': {'name': 'Firm record', 'mono': 'AT'}, **tool_name}}
+    for i, *_ in TOOLS:
+        app_names[i] = {'firm': {'name': 'Firm record', 'mono': 'AT'}, f'{i}_tool': tool_name[f'{i}_tool']}
+
+    def app(aid, read):
+        sets = ({'portcos': ('Companies', len(f.get('portcos', []))), 'deals': ('Deals', len(f.get('deals', [])))} if aid == 'firm'
+                else {'records': ('Records', st[aid[:2]]['rows'])})
+        return {'id': aid, 'read': read, 'sets': [{'id': k, 'label': v[0], 'count': v[1]} for k, v in sets.items()], 'wont': []}
+
+    orgs = [{'id': 'atl', 'co': None, 'name': 'ATL Partners',
+             'sells': 'Private-equity firm investing in commercial aerospace, national security, transportation and logistics.',
+             'lines': [x['name'] for x in f.get('funds', [])], 'depts': list(dict.fromkeys(r[3] for r in FIRM_ROLES)), 'portal': 'app.html'}]
+    for i, co, *_ in TOOLS:
+        p = portco(f, co) or {}
+        orgs.append({'id': i, 'co': i, 'name': co, 'sells': p.get('what', ''), 'lines': [], 'depts': CO_DEPTS[i], 'portal': f'app.html#/{i}/overview'})
+
+    def row(d):
+        return {'time': day(d['date']).rsplit(',', 1)[0] if d.get('date') else '—', 'title': d['company'],
+                'where': f"{d['type']} · {d['counterparty']}" if d.get('counterparty') else d['type'],
+                'prompt': f"Tell me about {d['company']} ({d['type']})."}
+
+    roles = []
+    for rid, label, label_a, dept, level, style, desc in FIRM_ROLES:
+        lead_deal = deals[0] if deals else None
+        if rid in ('atl-managing-partner', 'atl-partner', 'atl-investor-relations'):
+            kpis = [{'label': 'Regulatory AUM', 'value': money(aum.get('value_usd')), 'sub': f"Form ADV · {day(aum.get('as_of'))}", 'modeled': False},
+                    {'label': 'Portfolio companies', 'value': str(len(f.get('portcos', []))), 'sub': 'On file, current and exited', 'modeled': False},
+                    {'label': 'Deals on file', 'value': str(len(deals)), 'sub': f"Latest {day(lead_deal['date'])}" if lead_deal else '', 'modeled': False}]
+            lead = (f"ATL reports {money(aum.get('value_usd'))} in regulatory assets (Form ADV, {day(aum.get('as_of'))}). "
+                    + (f"Latest deal: {lead_deal['company']}, {lead_deal['type']}, {day(lead_deal['date'])}." if lead_deal else ''))
+            home = {'title': 'At a glance', 'lead': lead, 'kpis': kpis, 'list_title': 'Latest deals', 'list': [row(d) for d in deals[:4]]}
+            fapps = [app('firm', ['All reported firm facts'])] + ([] if rid == 'atl-investor-relations' else [app(f'{i}_tool', [f'The {co} tool']) for i, co, *_ in TOOLS])
+            chips = ['Latest deals', 'Funds on file', 'Add-ons this year'] if rid != 'atl-investor-relations' else ['Funds on file', 'Assets under management', 'Latest deals']
+            sig_q = 'What did ATL do most recently?'
+        else:
+            per = [(co, st[i]['rows'], label_) for i, co, page, rec, label_, key in TOOLS]
+            kpis = [{'label': lbl, 'value': str(n), 'sub': co, 'modeled': True, 'basis': 'sample'} for co, n, lbl in per[:3]]
+            lead = f"The five company tools hold {sum(n for _, n, _ in per):,} sample records, built Apr 2026."
+            home = {'title': 'At a glance', 'lead': lead, 'kpis': kpis, 'list_title': 'Company tools',
+                    'list': [{'time': f'{n}', 'title': co, 'where': lbl, 'prompt': f'Open the {co} tool.'} for co, n, lbl in per]}
+            fapps = ([app('firm', ['All reported firm facts'])] if rid == 'atl-associate' else []) + [app(f'{i}_tool', [f'The {co} tool']) for i, co, *_ in TOOLS]
+            chips = ['Best targets across the tools', 'Add-ons this year', 'Latest deals'] if rid == 'atl-associate' else ['Best targets across the tools', 'What each tool covers']
+            sig_q = 'Which records score highest across the tools?'
+        roles.append({'id': rid, 'org': 'atl', 'label': label, 'label_a': label_a, 'dept': dept, 'level': level, 'style': style, 'desc': desc,
+                      'chips': chips, 'actions': ['Draft a note to the team'], 'action_chips': [], 'apps': fapps, 'home': home,
+                      'key_app': fapps[0]['id'], 'numbers_text': 'Reported firm facts' if fapps[0]['id'] == 'firm' else 'Tool sample data',
+                      'placeholder': 'Ask about the portfolio, the funds or a deal', 'public': [],
+                      'signature': {'question': sig_q, 'data': ['data/firm.json' if fapps[0]['id'] == 'firm' else 'data/atl.json'], 'source': 'records'},
+                      'unavailable': []})
+
+    for i, co, page, rec, label, key in TOOLS:
+        recs = rec[:-1] + 'ies' if rec.endswith('y') else rec + 's'   # opportunity -> opportunities
+        s, p = st[i], portco(f, co) or {}
+        adds = p.get('add_ons', [])
+        for suf, rl, rla, dept, level, style, desc in CO_ROLES[i]:
+            kpis = [{'label': a, 'value': b, 'sub': c, 'modeled': True, 'basis': 'sample'} for a, b, c in s['kpis']]
+            if level == 'co_leadership':
+                kpis = kpis[:2] + [{'label': 'Add-ons with ATL', 'value': str(len(adds)), 'sub': f"Since {day(p.get('invested'))}" if p.get('invested') else 'Reported', 'modeled': False}]
+            lead = (f"{co} has been with ATL since {day(p.get('invested'))}; status: {p.get('status', 'not on file')}." if level == 'co_leadership'
+                    else f"{s['rows']} {recs if s['rows'] != 1 else rec} in the {co} tool (sample data, Apr 2026).")
+            lst = [{'time': f'#{n + 1}', 'title': t['name'], 'where': f"{t['where']} · {t['unit']} {t['score']}", 'prompt': f"Tell me about {t['name'].rstrip('.')}."} for n, t in enumerate(s['top'])]
+            ap = [app(f'{i}_tool', [f'The {co} tool'])] + ([app('firm', [f'ATL facts on {co}'])] if level == 'co_leadership' else [])
+            field = style == 'field'
+            roles.append({'id': f'{i}-{suf}', 'org': i, 'label': rl, 'label_a': rla, 'dept': dept, 'level': level, 'style': style, 'desc': desc,
+                          'chips': [f'Top {recs}', f'What the {co} tool covers'] + (['Add-ons with ATL'] if level == 'co_leadership' else []),
+                          'actions': ['Draft a note to the team'],
+                          'action_chips': [{'label': 'Draft a note', 'prompt': 'Draft a note to the team.'}] if field else [],
+                          'apps': ap, 'home': {'title': 'At a glance', 'lead': lead, 'kpis': kpis, 'list_title': f'Top {recs} · sample data', 'list': lst},
+                          'key_app': f'{i}_tool', 'numbers_text': 'None' if field else 'Tool sample data',
+                          'placeholder': f'Ask about {co}', 'public': [],
+                          'signature': {'question': f'Which {recs} score highest?', 'data': ['data/atl.json'], 'source': 'records'},
+                          'unavailable': []})
+
+    return {
+        'version': 1,
+        'actions': {'draft_note': 'Draft a note to the team'},
+        'app_names': app_names, 'apps': apps, 'orgs': orgs, 'public_tools': {},
+        'roles': roles,
+        'sandbox_line': "Sandbox: example roles. Firm figures are ATL's reported facts; tool figures are sample data. No company systems are connected.",
+        'start_labels': {'atl-managing-partner': 'Managing partner', 'aa-ceo': 'Aero Accessories CEO', 'sk-tech': 'Field service technician'},
+        'start_roles': ['sk-tech', 'aa-ceo', 'atl-managing-partner'],
+        'styles': {'analyst': 'Full numbers, sourced', 'brief': 'Three lines, one action', 'desk': 'Short, with drafts', 'field': 'Under 30 seconds', 'operator': 'Status, risks, next'},
+    }
+
+
+def build_prepared(out, firm, catalog):
+    """data/agent/prepared.json: one short answer per role to its signature question, from the same data."""
+    f = firm or {}
+    st = tool_stats(out)
+    deals = sorted(f.get('deals', []), key=lambda d: d.get('date') or '', reverse=True)
+    roles = {}
+    for r in catalog['roles']:
+        q = r['signature']['question']
+        if r['org'] == 'atl' and r['signature']['data'][0] == 'data/firm.json':
+            lines = [f"{d['company']}: {d['type']}, {day(d['date'])}" for d in deals[:3]]
+            text = 'The three latest deals on file: ' + '; '.join(lines) + '. Sources: ATL news releases.'
+            as_of = f.get('as_of')
+        elif r['org'] == 'atl':
+            best = [f"{co}: {st[i]['top'][0]['name']}" for i, co, *_ in TOOLS]
+            text = 'Top record in each tool (sample data, Apr 2026): ' + '; '.join(best) + '.'
+            as_of = TOOLS_AS_OF
+        else:
+            i = r['org']; co = next(t[1] for t in TOOLS if t[0] == i)
+            top = st[i]['top']
+            text = (f"Top three in the {co} tool (sample data, Apr 2026): "
+                    + '; '.join(f"{t['name']} ({t['unit']} {t['score']})" for t in top) + '.')
+            as_of = TOOLS_AS_OF
+        roles[r['id']] = {'question': q, 'text': text, 'cards': [], 'as_of': as_of}
+    return {'version': 1, 'base_date': f.get('as_of'), 'note': 'Built by scripts/build_data.py from data/firm.json and the tool records.', 'roles': roles}
 
 
 if __name__ == '__main__':

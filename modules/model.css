@@ -1,0 +1,27 @@
+/* Acquisition model (modules/model.js). Layout only; inputs, tables and panels are system classes. Prefix md-. */
+.md{display:flex;flex-direction:column;gap:var(--sys-sp-5);min-width:0}
+.md-grid{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:var(--sys-sp-5);align-items:start}
+.md-out{display:flex;flex-direction:column;gap:var(--sys-sp-4);min-width:0}
+.md-body{display:flex;flex-direction:column;gap:var(--sys-sp-4);min-width:0}
+.md-set{margin:0 0 var(--sys-sp-4);padding:0;border:0;display:flex;flex-direction:column;gap:var(--sys-sp-2)}
+.md-set:last-child{margin-bottom:0}
+.md-set legend{margin-bottom:var(--sys-sp-2);font:600 var(--sys-fs-xs)/1.2 var(--sys-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--sys-mute)}
+.md-f{display:flex;align-items:center;justify-content:space-between;gap:var(--sys-sp-3)}
+.md-l{font-size:var(--sys-fs-sm);color:var(--sys-ink-2);min-width:0}
+.md-in{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.md-in .sys-input{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.md-u{width:7ch;font-size:var(--sys-fs-xs);color:var(--sys-mute);line-height:1.2}
+.md-line{margin:0;font-size:var(--sys-fs-sm);color:var(--sys-ink-2)}
+.md-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sys-sp-3)}
+.md-bars li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(80px,1fr) auto;align-items:center;gap:var(--sys-sp-3)}
+.md-bl{display:flex;flex-direction:column;gap:1px;min-width:0}
+.md-bl b{font-weight:600;font-size:var(--sys-fs-sm)}
+.md-bt{height:8px;border-radius:4px;background:var(--sys-bg-3);overflow:hidden}
+.md-bt i{display:block;height:100%;border-radius:4px;background:var(--sys-good,#3a8a5c)}
+.md-bt i.neg{background:var(--sys-bad,#b5483b)}
+.md-bv{font-variant-numeric:tabular-nums;font-size:var(--sys-fs-sm);white-space:nowrap;display:flex;align-items:center;gap:4px}
+.md-sens td{background:color-mix(in srgb,var(--sys-good,#3a8a5c) calc(var(--t,0) * 28%),transparent)}
+.md-sens td.is-base{outline:2px solid var(--sys-ink);outline-offset:-2px;font-weight:700}
+.md-sens th[scope=row]{white-space:nowrap}
+@media (max-width:1180px){.md-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.md-bars li{grid-template-columns:minmax(0,1fr) auto}.md-bt{grid-column:1 / -1;order:3}}
