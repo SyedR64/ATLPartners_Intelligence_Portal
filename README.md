@@ -9,6 +9,9 @@ Single-page portal that lazy-loads five standalone tool iframes for ATL Partners
 ```
 pages_portfolio/
 ├── index.html          ← Hub shell — the page GitHub Pages serves
+├── assets/
+│   ├── system.css      ← The one design system: tokens (light + dark), hub frame, components
+│   └── theme.js        ← Theme switch (saved, shared with every tool), embed mode, map tiles
 └── tools/
     ├── aero-accessories.html     Aero Accessories · Part 145 MRO Acquisition Intelligence
     ├── arrive-logistics.html     Arrive Logistics · Shipper Target-Account Intelligence
@@ -58,9 +61,10 @@ Orphan a `gh-pages` branch, copy the contents, push, and point Pages at that bra
 
 ## Customisation quick-reference
 
-| What | Where in `index.html` |
+| What | Where |
 |---|---|
-| Change accent color | `.nav-item.active` border-left, `.dot-xx` — search `#5b8dd6` |
-| Add a sixth tool | Copy one `<div class="tool-pane">` block; add `nav-item` and `topbar-tab`; add ID to `TOOLS` array |
-| Change unload delay | `MOBILE_UNLOAD_DELAY = 8000` in the script block |
-| Swap the tool accent palette | `.acc-xx` and `.dot-xx` classes near the bottom of the `<style>` block |
+| Change the accent | `--sys-brand` / `--sys-accent` in `assets/system.css` (light and dark blocks) |
+| Change a company colour | `[data-co="aa"]` … `[data-co="sl"]` in `assets/system.css` |
+| Add a sixth tool | Add an entry to the `TOOLS` array in `index.html`; the tool loads `../assets/system.css` and `../assets/theme.js` |
+| Change unload delay | `MOBILE_UNLOAD_DELAY = 8000` in `index.html` |
+| Restyle one tool | its `<style id="atl-console">` block, after the tool's own styles |
