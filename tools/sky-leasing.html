@@ -1,133 +1,196 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-sys-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0e11">
+<script src="../assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/system.css">
 <title>SKY Leasing | Fleet & Airline Health Dashboard</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #1e293b; font-size: 14px; }
+  * {box-sizing:border-box;margin:0;padding:0}
+  body {font-family:var(--sys-font);background:var(--sys-bg);color:var(--sys-ink);font-size:14px}
 
   /* Header */
-  .page-header { background: #0a1220; color: white; padding: 20px 28px 18px; }
-  .page-header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-  .page-header .subtitle { font-size: 12px; color: #94a3b8; margin-top: 3px; }
-  .header-meta { display: flex; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
-  .stat-pill { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.28); border-radius: 6px; padding: 8px 14px; }
-  .stat-pill .label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
-  .stat-pill .value { font-size: 18px; font-weight: 700; color: white; line-height: 1.2; }
-  .stat-pill .sub { font-size: 10px; color: #94a3b8; margin-top: 2px; font-weight: 400; line-height: 1.3; }
-  .stat-pill.accent .value { color: #a78bfa; }
+  .page-header {background:var(--sys-bg-2);color:var(--sys-ink);padding:20px 28px 18px}
+  .page-header h1 {font-size:20px;font-weight:700;letter-spacing:-0.3px}
+  .page-header .subtitle {font-size:12px;color:var(--sys-mute);margin-top:3px}
+  .header-meta {display:flex;gap:14px;margin-top:14px;flex-wrap:wrap}
+  .stat-pill {background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.28);border-radius:var(--sys-r-sm);padding:8px 14px}
+  .stat-pill .label {font-size:10px;color:var(--sys-mute);text-transform:uppercase;letter-spacing:0.5px;font-family:var(--sys-mono);letter-spacing:.07em}
+  .stat-pill .value {font-size:18px;font-weight:700;color:var(--sys-ink);line-height:1.2;font-family:var(--sys-mono);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .stat-pill .sub {font-size:10px;color:var(--sys-mute);margin-top:2px;font-weight:400;line-height:1.3}
+  .stat-pill.accent .value {color:color-mix(in srgb,#460bf4 72%,var(--sys-ink))}
 
   /* Mini drift bar */
-  .drift-bar { display: flex; gap: 14px; padding: 12px 28px; background: #111b2e; color: #cbd5e1; font-size: 12px; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
-  .drift-bar .item { display: flex; align-items: center; gap: 7px; }
-  .drift-bar .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .drift-bar .dot.improving { background: #10b981; }
-  .drift-bar .dot.stable { background: #64748b; }
-  .drift-bar .dot.watch { background: #f59e0b; }
-  .drift-bar .dot.concern { background: #ef4444; }
-  .drift-bar strong { color: white; }
+  .drift-bar {display:flex;gap:14px;padding:12px 28px;background:var(--sys-surface-2);color:var(--sys-ink-2);font-size:12px;border-bottom:1px solid var(--sys-line);flex-wrap:wrap}
+  .drift-bar .item {display:flex;align-items:center;gap:7px}
+  .drift-bar .dot {width:10px;height:10px;border-radius:50%;display:inline-block}
+  .drift-bar .dot.improving {background:#10b981}
+  .drift-bar .dot.stable {background:var(--sys-mute-2)}
+  .drift-bar .dot.watch {background:#f59e0b}
+  .drift-bar .dot.concern {background:#ef4444}
+  .drift-bar strong {color:var(--sys-ink)}
 
   /* Expiry rollup chart */
-  .rollup-wrap { background: white; padding: 14px 28px 16px; border-bottom: 1px solid #e2e8f0; }
-  .rollup-title { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
-  .rollup-title small { font-weight: 500; color: #94a3b8; text-transform: none; letter-spacing: 0; margin-left: 8px; }
-  .rollup-bars { display: flex; align-items: flex-end; gap: 3px; height: 68px; padding-bottom: 18px; position: relative; border-bottom: 1px solid #e2e8f0; }
-  .rollup-bar { flex: 1; background: linear-gradient(to top, #8b5cf6, #a78bfa); border-radius: 2px 2px 0 0; position: relative; min-height: 2px; transition: all 0.15s; cursor: default; }
-  .rollup-bar:hover { background: linear-gradient(to top, #7c3aed, #8b5cf6); }
-  .rollup-bar .tip { visibility: hidden; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #0a1220; color: white; padding: 4px 8px; border-radius: 4px; font-size: 10px; white-space: nowrap; margin-bottom: 4px; z-index: 10; }
-  .rollup-bar:hover .tip { visibility: visible; }
-  .rollup-bar .mlabel { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; font-size: 9px; color: #94a3b8; white-space: nowrap; }
+  .rollup-wrap {background:var(--sys-surface);padding:14px 28px 16px;border-bottom:1px solid var(--sys-line)}
+  .rollup-title {font-size:11px;font-weight:700;color:var(--sys-mute);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;font-family:var(--sys-mono);letter-spacing:.07em}
+  .rollup-title small {font-weight:500;color:var(--sys-mute-2);text-transform:none;letter-spacing:0;margin-left:8px}
+  .rollup-bars {display:flex;align-items:flex-end;gap:3px;height:68px;padding-bottom:18px;position:relative;border-bottom:1px solid var(--sys-line)}
+  .rollup-bar {flex:1;background:linear-gradient(to top, #8b5cf6, #a78bfa);border-radius:var(--sys-r-xs) var(--sys-r-xs) 0 0;position:relative;min-height:2px;transition:all 0.15s;cursor:default}
+  .rollup-bar:hover {background:linear-gradient(to top, #7c3aed, #8b5cf6)}
+  .rollup-bar .tip {visibility:hidden;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--sys-bg-2);color:var(--sys-ink);padding:4px 8px;border-radius:var(--sys-r-xs);font-size:10px;white-space:nowrap;margin-bottom:4px;z-index:10}
+  .rollup-bar:hover .tip {visibility:visible}
+  .rollup-bar .mlabel {position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:9px;color:var(--sys-mute-2);white-space:nowrap}
 
   /* Filter bar */
-  .filter-bar { background: white; border-bottom: 1px solid #e2e8f0; padding: 12px 28px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .filter-group { display: flex; gap: 6px; align-items: center; }
-  .filter-group label { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
-  .chip { padding: 4px 11px; border-radius: 20px; border: 1.5px solid #cbd5e1; background: white; color: #475569; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
-  .chip:hover { border-color: #8b5cf6; color: #8b5cf6; }
-  .chip.active { background: #8b5cf6; color: white; border-color: #8b5cf6; }
-  .search-input { padding: 5px 12px; border: 1.5px solid #cbd5e1; border-radius: 20px; font-size: 12px; outline: none; min-width: 220px; color: #1e293b; }
-  .search-input:focus { border-color: #8b5cf6; }
-  .divider { width: 1px; height: 28px; background: #e2e8f0; }
-  .result-count { font-size: 12px; color: #94a3b8; margin-left: auto; white-space: nowrap; }
+  .filter-bar {background:var(--sys-surface);border-bottom:1px solid var(--sys-line);padding:12px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .filter-group {display:flex;gap:6px;align-items:center}
+  .filter-group label {font-size:11px;font-weight:600;color:var(--sys-mute);text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;font-family:var(--sys-mono);letter-spacing:.07em}
+  .chip {padding:4px 11px;border-radius:var(--sys-r-sm);border:1.5px solid var(--sys-line-2);background:var(--sys-surface);color:var(--sys-ink-2);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s}
+  .chip:hover {border-color:#8b5cf6;color:color-mix(in srgb,#530df2 72%,var(--sys-ink))}
+  .chip.active {background:#8b5cf6;color:#fff;border-color:#8b5cf6}
+  .search-input {padding:5px 12px;border:1.5px solid var(--sys-line-2);border-radius:var(--sys-r-sm);font-size:12px;outline:none;min-width:220px;color:var(--sys-ink)}
+  .search-input:focus {border-color:#8b5cf6}
+  .divider {width:1px;height:28px;background:var(--sys-bg-3)}
+  .result-count {font-size:12px;color:var(--sys-mute-2);margin-left:auto;white-space:nowrap}
 
   /* Table container */
-  .table-wrap { padding: 16px 28px 32px; }
-  .table-container { background: white; border-radius: 10px; border: 1px solid #e2e8f0; overflow: hidden; }
-  table { width: 100%; border-collapse: collapse; }
-  thead tr { background: #f8fafc; border-bottom: 2px solid #e2e8f0; }
-  th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; cursor: pointer; white-space: nowrap; user-select: none; }
-  th:hover { color: #8b5cf6; }
-  th.sort-asc::after { content: " \25B2"; font-size: 9px; }
-  th.sort-desc::after { content: " \25BC"; font-size: 9px; }
-  tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.1s; }
-  tbody tr:hover { background: #faf7ff; }
-  tbody tr:last-child { border-bottom: none; }
-  td { padding: 9px 12px; vertical-align: middle; }
+  .table-wrap {padding:16px 28px 32px}
+  .table-container {background:var(--sys-surface);border-radius:var(--sys-r);border:1px solid var(--sys-line);overflow:hidden}
+  table {width:100%;border-collapse:collapse}
+  thead tr {background:var(--sys-surface-2);border-bottom:2px solid var(--sys-line)}
+  th {padding:10px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--sys-mute);text-transform:uppercase;letter-spacing:0.4px;cursor:pointer;white-space:nowrap;user-select:none;font-family:var(--sys-mono);letter-spacing:.07em}
+  th:hover {color:color-mix(in srgb,#530df2 72%,var(--sys-ink))}
+  th.sort-asc::after {content:" \25B2";font-size:9px}
+  th.sort-desc::after {content:" \25BC";font-size:9px}
+  tbody tr {border-bottom:1px solid var(--sys-line);transition:background 0.1s}
+  tbody tr:hover {background:var(--sys-surface-2)}
+  tbody tr:last-child {border-bottom:none}
+  td {padding:9px 12px;vertical-align:middle}
 
   /* Cells & badges */
-  .rank-cell { font-size: 13px; font-weight: 700; color: #8b5cf6; }
-  .airline-name { font-weight: 600; color: #0a1220; font-size: 13px; }
-  .airline-sub { font-size: 11px; color: #94a3b8; margin-top: 1px; }
-  .iata-code { display: inline-block; background: #f3f4f6; color: #475569; padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
-  .region-cell { font-size: 12px; color: #475569; white-space: nowrap; }
-  .fleet-cell { font-size: 13px; font-weight: 600; color: #334155; text-align: right; }
-  .nb-bar-wrap { display: flex; align-items: center; gap: 6px; }
-  .nb-bar-track { width: 52px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
-  .nb-bar-fill { height: 100%; background: #8b5cf6; border-radius: 3px; }
-  .nb-num { font-size: 11px; color: #64748b; min-width: 26px; }
-  .sky-count { font-size: 13px; font-weight: 700; color: #0a1220; text-align: center; }
-  .sky-count.zero { color: #cbd5e1; font-weight: 500; }
-  .expiry-cell { font-size: 12px; font-weight: 600; color: #475569; white-space: nowrap; }
-  .expiry-cell.soon { color: #ef4444; }
-  .expiry-cell.near { color: #f59e0b; }
-  .expiry-cell.far { color: #10b981; }
-  .expiry-cell.none { color: #cbd5e1; font-weight: 500; }
-  .expiry-sub { font-size: 10px; color: #94a3b8; font-weight: 400; }
+  .rank-cell {font-size:13px;font-weight:700;color:color-mix(in srgb,#530df2 72%,var(--sys-ink))}
+  .airline-name {font-weight:600;color:var(--sys-ink);font-size:13px}
+  .airline-sub {font-size:11px;color:var(--sys-mute-2);margin-top:1px}
+  .iata-code {display:inline-block;background:var(--sys-bg-2);color:var(--sys-ink-2);padding:2px 6px;border-radius:var(--sys-r-xs);font-family:ui-monospace, monospace;font-size:11px;font-weight:600;letter-spacing:0.3px}
+  .region-cell {font-size:12px;color:var(--sys-ink-2);white-space:nowrap}
+  .fleet-cell {font-size:13px;font-weight:600;color:var(--sys-ink);text-align:right}
+  .nb-bar-wrap {display:flex;align-items:center;gap:6px}
+  .nb-bar-track {width:52px;height:6px;background:var(--sys-bg-3);border-radius:var(--sys-r-xs);overflow:hidden}
+  .nb-bar-fill {height:100%;background:#8b5cf6;border-radius:var(--sys-r-xs)}
+  .nb-num {font-size:11px;color:var(--sys-mute);min-width:26px}
+  .sky-count {font-size:13px;font-weight:700;color:var(--sys-ink);text-align:center}
+  .sky-count.zero {color:var(--sys-mute-2);font-weight:500}
+  .expiry-cell {font-size:12px;font-weight:600;color:var(--sys-ink-2);white-space:nowrap}
+  .expiry-cell.soon {color:color-mix(in srgb,#eb1414 72%,var(--sys-ink))}
+  .expiry-cell.near {color:color-mix(in srgb,#f59e0a 72%,var(--sys-ink))}
+  .expiry-cell.far {color:color-mix(in srgb,#14eba4 72%,var(--sys-ink))}
+  .expiry-cell.none {color:var(--sys-mute-2);font-weight:500}
+  .expiry-sub {font-size:10px;color:var(--sys-mute-2);font-weight:400}
 
-  .drift-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.2px; }
-  .drift-badge .ddot { width: 7px; height: 7px; border-radius: 50%; }
-  .drift-badge.improving { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-  .drift-badge.improving .ddot { background: #10b981; }
-  .drift-badge.stable { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-  .drift-badge.stable .ddot { background: #64748b; }
-  .drift-badge.watch { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-  .drift-badge.watch .ddot { background: #f59e0b; }
-  .drift-badge.concern { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-  .drift-badge.concern .ddot { background: #ef4444; }
+  .drift-badge {display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:var(--sys-r-xs);font-size:11px;font-weight:600;letter-spacing:0.2px}
+  .drift-badge .ddot {width:7px;height:7px;border-radius:50%}
+  .drift-badge.improving {background:var(--sys-bg-2);color:color-mix(in srgb,#08f7b3 72%,var(--sys-ink));border:1px solid color-mix(in srgb,#1fe087 36%,transparent)}
+  .drift-badge.improving .ddot {background:#10b981}
+  .drift-badge.stable {background:var(--sys-bg-2);color:var(--sys-ink-2);border:1px solid var(--sys-line-2)}
+  .drift-badge.stable .ddot {background:var(--sys-mute)}
+  .drift-badge.watch {background:var(--sys-bg-2);color:color-mix(in srgb,#f3700c 72%,var(--sys-ink));border:1px solid color-mix(in srgb,#fbc904 36%,transparent)}
+  .drift-badge.watch .ddot {background:#f59e0b}
+  .drift-badge.concern {background:var(--sys-bg-2);color:color-mix(in srgb,#dd2222 72%,var(--sys-ink));border:1px solid color-mix(in srgb,#fa0505 36%,transparent)}
+  .drift-badge.concern .ddot {background:#ef4444}
 
-  .status-badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.2px; }
-  .status-badge.current { background: #ede9fe; color: #6d28d9; }
-  .status-badge.prospect { background: #eff6ff; color: #1d4ed8; }
-  .status-badge.former { background: #f1f5f9; color: #64748b; }
+  .status-badge {display:inline-block;padding:2px 7px;border-radius:var(--sys-r-xs);font-size:10px;font-weight:600;letter-spacing:0.2px}
+  .status-badge.current {background:var(--sys-bg-2);color:color-mix(in srgb,#6c26d9 72%,var(--sys-ink))}
+  .status-badge.prospect {background:var(--sys-bg-2);color:color-mix(in srgb,#1e51e1 72%,var(--sys-ink))}
+  .status-badge.former {background:var(--sys-bg-2);color:var(--sys-mute)}
 
-  .score-cell { font-size: 13px; font-weight: 700; color: #0a1220; }
-  .score-bar-wrap { display: flex; align-items: center; gap: 6px; }
-  .score-bar-track { width: 40px; height: 6px; background: #ede9fe; border-radius: 3px; overflow: hidden; }
-  .score-bar-fill { height: 100%; background: #8b5cf6; border-radius: 3px; }
+  .score-cell {font-size:13px;font-weight:700;color:var(--sys-ink)}
+  .score-bar-wrap {display:flex;align-items:center;gap:6px}
+  .score-bar-track {width:40px;height:6px;background:var(--sys-bg-2);border-radius:var(--sys-r-xs);overflow:hidden}
+  .score-bar-fill {height:100%;background:#8b5cf6;border-radius:var(--sys-r-xs)}
 
-  .signal-cell { font-size: 11px; color: #475569; line-height: 1.35; max-width: 240px; }
-  .signal-cell .stag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 9px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; margin-right: 5px; vertical-align: middle; }
-  .signal-cell .stag.positive { background: #dcfce7; color: #15803d; }
-  .signal-cell .stag.concern { background: #fee2e2; color: #b91c1c; }
-  .signal-cell .stag.neutral { background: #e2e8f0; color: #475569; }
+  .signal-cell {font-size:11px;color:var(--sys-ink-2);line-height:1.35;max-width:240px}
+  .signal-cell .stag {display:inline-block;padding:1px 6px;border-radius:var(--sys-r-xs);font-size:9px;font-weight:700;letter-spacing:0.3px;text-transform:uppercase;margin-right:5px;vertical-align:middle;font-family:var(--sys-mono);letter-spacing:.07em}
+  .signal-cell .stag.positive {background:var(--sys-bg-3);color:color-mix(in srgb,#24db68 72%,var(--sys-ink))}
+  .signal-cell .stag.concern {background:var(--sys-bg-3);color:color-mix(in srgb,#dd2222 72%,var(--sys-ink))}
+  .signal-cell .stag.neutral {background:var(--sys-bg-3);color:var(--sys-ink-2)}
 
-  .fleet-type-tag { display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 600; margin-right: 3px; vertical-align: middle; }
-  .fleet-type-tag.neo { background: #ede9fe; color: #6d28d9; }
-  .fleet-type-tag.max { background: #fef3c7; color: #b45309; }
+  .fleet-type-tag {display:inline-block;padding:1px 5px;border-radius:var(--sys-r-xs);font-size:9px;font-weight:600;margin-right:3px;vertical-align:middle}
+  .fleet-type-tag.neo {background:var(--sys-bg-2);color:color-mix(in srgb,#6c26d9 72%,var(--sys-ink))}
+  .fleet-type-tag.max {background:color-mix(in srgb,#fbc904 14%,transparent);color:color-mix(in srgb,#f3700c 72%,var(--sys-ink))}
 
   /* Empty state */
-  .empty-state { padding: 48px; text-align: center; color: #94a3b8; }
-  .empty-state .icon { font-size: 14px; margin-bottom: 8px; font-weight: 600; color: #64748b; letter-spacing: 0.3px; }
+  .empty-state {padding:48px;text-align:center;color:var(--sys-mute-2)}
+  .empty-state .icon {font-size:14px;margin-bottom:8px;font-weight:600;color:var(--sys-mute);letter-spacing:0.3px}
 
   /* Footer */
-  .page-footer { padding: 16px 28px; font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0; background: white; line-height: 1.6; }
-  .page-footer strong { color: #64748b; }
+  .page-footer {padding:16px 28px;font-size:11px;color:var(--sys-mute-2);border-top:1px solid var(--sys-line);background:var(--sys-surface);line-height:1.6}
+  .page-footer strong {color:var(--sys-mute)}
 
   /* Export btn */
-  .export-btn { padding: 5px 14px; background: white; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 12px; color: #475569; cursor: pointer; font-weight: 500; }
-  .export-btn:hover { border-color: #8b5cf6; color: #8b5cf6; }
+  .export-btn {padding:5px 14px;background:var(--sys-surface);border:1.5px solid var(--sys-line-2);border-radius:var(--sys-r-sm);font-size:12px;color:var(--sys-ink-2);cursor:pointer;font-weight:500}
+  .export-btn:hover {border-color:#8b5cf6;color:color-mix(in srgb,#530df2 72%,var(--sys-ink))}
+</style>
+<style id="atl-console">
+/* ── ATL console layer (common to the five tools) ──────────────────────────────
+   Set after the page's own style, so it wins. The page keeps its layout and data;
+   this layer brings type, selected states and the Method fold onto system.css.  */
+html,body{background:var(--sys-bg)}
+body{font-family:var(--sys-font);color:var(--sys-ink)}
+input,select,textarea,button{font-family:var(--sys-font)}
+input::placeholder{color:var(--sys-mute)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sys-ink)!important;box-shadow:var(--sys-ring)!important}
+/* the Method fold: the methodology note sits behind one control (one line until opened) */
+details.atl-method{min-width:0;font:400 12px/1.55 var(--sys-font);color:var(--sys-mute)}
+details.atl-method>summary{display:inline-flex;align-items:center;gap:7px;min-height:24px;cursor:pointer;list-style:none;font:600 11px/1 var(--sys-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sys-mute);user-select:none}
+details.atl-method>summary::-webkit-details-marker{display:none}
+details.atl-method>summary::before{content:"";width:0;height:0;border-left:4px solid currentColor;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transition:transform var(--sys-t)}
+details.atl-method[open]>summary::before{transform:rotate(90deg)}
+details.atl-method>summary:hover{color:var(--sys-ink)}
+details.atl-method .atl-method-body{margin-top:4px;padding-bottom:6px;max-height:28vh;overflow:auto;max-width:120ch;color:var(--sys-mute);font-size:12px;line-height:1.55}
+details.atl-method .atl-method-body strong{color:var(--sys-ink-2);font-weight:600}
+details.atl-method .atl-method-body a{color:var(--sys-brand)}
+/* inside the hub (?embed=1) the Method drawer carries this text, so the page's own footer steps aside */
+html[data-embed] details.atl-method,html[data-embed] #footer,html[data-embed] .page-footer,html[data-embed] #method{display:none!important}
+
+/* ── SKY Leasing ── */
+.page-header{background:var(--sys-bg)!important;color:var(--sys-ink);border-bottom:1px solid var(--sys-line);padding:16px var(--sys-gut) 14px!important}
+.page-header h1{font:600 20px/1.15 var(--sys-font);letter-spacing:-.015em;color:var(--sys-ink)}
+.page-header .subtitle{font-size:13px;color:var(--sys-mute);margin-top:4px}
+html[data-embed] .page-header h1,html[data-embed] .page-header .subtitle{display:none}
+.header-meta{gap:var(--sys-gap);margin-top:14px}
+html[data-embed] .header-meta{margin-top:0}
+.stat-pill,.stat-pill.accent{flex:1 1 0;min-width:150px;background:var(--sys-surface)!important;border:1px solid var(--sys-line)!important;border-radius:var(--sys-r);padding:12px 14px;box-shadow:var(--sys-sh-1)}
+.stat-pill .label{font:600 11px/1.2 var(--sys-mono);letter-spacing:.07em;color:var(--sys-mute)}
+.stat-pill .value,.stat-pill.accent .value{font:600 22px/1.15 var(--sys-mono);letter-spacing:-.04em;color:var(--sys-ink)!important;margin-top:6px}
+.stat-pill .sub{font-size:12px;color:var(--sys-mute);margin-top:4px}
+/* status strip under the head: the counts in mono, the dots keep their meaning */
+.drift-bar{background:var(--sys-bg-2)!important;color:var(--sys-mute)!important;border-bottom:1px solid var(--sys-line)!important;padding:9px var(--sys-gut)!important}
+.drift-bar strong{color:var(--sys-ink)!important;font:600 12px/1 var(--sys-mono)}
+/* the monthly roll-up: bars in the live accent */
+.rollup-wrap{background:var(--sys-bg)!important;border-bottom:1px solid var(--sys-line)!important;padding:14px var(--sys-gut) 16px!important}
+.rollup-title{font:600 11px/1.2 var(--sys-mono)!important;letter-spacing:.08em!important;color:var(--sys-mute)!important}
+.rollup-title small{font-family:var(--sys-font);letter-spacing:0}
+.rollup-bars{border-bottom-color:var(--sys-line)!important}
+.rollup-bar{background:color-mix(in srgb,var(--sys-accent) 72%,transparent)!important;border-radius:1px 1px 0 0!important}
+.rollup-bar:hover{background:var(--sys-brand)!important}
+.rollup-bar .tip{background:var(--sys-ink)!important;color:var(--sys-on-ink)!important;border-radius:var(--sys-r-xs)!important;font-family:var(--sys-mono)}
+.rollup-bar .mlabel{font-family:var(--sys-mono);color:var(--sys-mute-2)!important}
+/* filters */
+.chip{border-radius:var(--sys-r-sm)!important;border-width:1px!important}
+.chip:hover{border-color:var(--sys-ink)!important;color:var(--sys-ink)!important}
+.chip.active{background:var(--sys-ink)!important;border-color:var(--sys-ink)!important;color:var(--sys-on-ink)!important}
+.export-btn{border-radius:var(--sys-r-sm)!important;border:1px solid var(--sys-line-2)!important;background:var(--sys-surface)!important;color:var(--sys-ink-2)!important}
+.export-btn:hover{border-color:var(--sys-ink)!important;color:var(--sys-ink)!important}
+/* Method */
+.page-footer{background:var(--sys-bg-2)!important;border-top:1px solid var(--sys-line);padding:4px var(--sys-gut)!important}
+/* the table: the signal note keeps a readable measure (the table scrolls in its own box) */
+.signal-cell{min-width:240px}
+
 </style>
 </head>
 <body>
@@ -149,7 +212,7 @@
   <div class="item"><span class="dot watch"></span>Watch-list: <strong id="drift-watch">--</strong></div>
   <div class="item"><span class="dot improving"></span>Improving: <strong id="drift-improving">--</strong></div>
   <div class="item"><span class="dot stable"></span>Stable: <strong id="drift-stable">--</strong></div>
-  <div class="item" style="color:#94a3b8;font-style:italic">(illustrative)</div>
+  <div class="item" style="color:var(--sys-mute-2);font-style:italic">(illustrative)</div>
 </div>
 
 <div class="rollup-wrap">
@@ -236,10 +299,8 @@
   </div>
 </div>
 
-<div class="page-footer">
-  <strong>Methodology:</strong> Real-data anchors: 1,317 next-gen narrowbody tails (737 MAX + A320NEO) sourced from daily-refresh FAA registry; 551 of those held under common owner-trustees (Bank of Utah, Wilmington Trust, UMB, Wells Fargo) and surfaced as SKY-likely. Airline universe sampled from ICAO and BTS T-100. <strong>Illustrative</strong> (not real per-airline data): lease expiries, credit drift, and placement scores are synthetic composites for demo purposes; not forecasts.
-  <strong>Scoring:</strong> Placement score blends narrowbody share, recent capacity additions, regional fleet growth, SKY incumbency, and credit drift signal. &nbsp; <strong>Refresh vintage:</strong> April 2026. &nbsp; <strong>Ownership:</strong> ATL Partners / PSP Investments (2015).
-</div>
+<div class="page-footer"><details class="atl-method"><summary>Method</summary><div class="atl-method-body"> Real-data anchors: 1,317 next-gen narrowbody tails (737 MAX + A320NEO) sourced from daily-refresh FAA registry; 551 of those held under common owner-trustees (Bank of Utah, Wilmington Trust, UMB, Wells Fargo) and surfaced as SKY-likely. Airline universe sampled from ICAO and BTS T-100. <strong>Illustrative</strong> (not real per-airline data): lease expiries, credit drift, and placement scores are synthetic composites for demo purposes; not forecasts.
+  <strong>Scoring:</strong> Placement score blends narrowbody share, recent capacity additions, regional fleet growth, SKY incumbency, and credit drift signal. &nbsp; <strong>Refresh vintage:</strong> April 2026. &nbsp; <strong>Ownership:</strong> ATL Partners / PSP Investments (2015).</div></details></div>
 
 <script>
 const AIRLINES = [
@@ -1947,7 +2008,7 @@ function statusClass(s) { return s.toLowerCase(); }
 
 function fleetTypeBadges(a) {
   const ft = fleetTypeOf(a);
-  if (!ft) return '<span style="color:#cbd5e1;font-size:11px">widebody</span>';
+  if (!ft) return '<span style="color:var(--sys-mute-2);font-size:11px">widebody</span>';
   if (ft === 'NEO') return '<span class="fleet-type-tag neo">NEO</span>';
   if (ft === 'MAX') return '<span class="fleet-type-tag max">MAX</span>';
   return '<span class="fleet-type-tag neo">NEO</span><span class="fleet-type-tag max">MAX</span>';

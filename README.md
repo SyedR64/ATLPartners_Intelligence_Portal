@@ -7,8 +7,17 @@ Single-page portal that lazy-loads five standalone tool iframes for ATL Partners
 ## Folder layout
 
 ```
-pages_portfolio/
-├── index.html          ← Hub shell — the page GitHub Pages serves
+├── index.html          ← The hub: Home, Globe, the five tools, ⌘K search, Sources & Method, Ask
+├── assets/
+│   ├── system.css      ← The one design system: tokens (light + dark), hub frame, components
+│   ├── theme.js        ← Theme switch (saved, shared with every tool), embed mode, map tiles
+│   ├── hub.js/.css     ← Screens, routing (#home, #globe, #aa…#sl), Home, search, the side drawer
+│   ├── ask.js/.css     ← Ask: answers from the data in the browser, and Claude when the backend is on
+│   ├── globe.js/.css   ← The globe: every company's places, tours, satellite / night lights / weather
+│   └── runtime.json    ← The Ask backend's address (https://atl-ask.vercel.app)
+├── data/atl.json       ← The five tools' records in one file (built, not hand-edited)
+├── scripts/build_data.py
+├── backend/            ← Ask's hosted Claude service (its own Vercel project; see backend/README.md)
 └── tools/
     ├── aero-accessories.html     Aero Accessories · Part 145 MRO Acquisition Intelligence
     ├── arrive-logistics.html     Arrive Logistics · Shipper Target-Account Intelligence
@@ -16,6 +25,12 @@ pages_portfolio/
     ├── skymark-rampmaster.html   SkyMark + Rampmaster · Airport Fueling Territory
     └── sky-leasing.html          SKY Leasing · Fleet & Airline Health Dashboard
 ```
+
+**After a tool's data changes:** run `python3 scripts/build_data.py` and commit `data/atl.json` and `backend/atl.json`.
+
+**Ask with Claude:** the backend is the `atl-ask` Vercel project (Root Directory `backend`). It answers only once
+`ANTHROPIC_API_KEY` is set on that project and it is redeployed; until then Ask answers from the data only.
+To try a backend without committing: open the hub with `?backend=https://…` (`?backend=off` clears it).
 
 ---
 
@@ -47,10 +62,9 @@ Orphan a `gh-pages` branch, copy the contents, push, and point Pages at that bra
 
 ## Notes
 
-- **No build step.** All five tools are self-contained single-file HTML. No npm, no bundler.
-- **Lazy loading.** An iframe's `src` is set only when the user first clicks that tool. The hub shell loads instantly.
-- **Mobile RAM saver.** At ≤ 768px, background iframe `src` values are cleared after 8 s of inactivity so the browser can reclaim memory.
-- **Fixed-viewport tools** (currently Aero Accessories map) are wrapped in a horizontally scrollable container on narrow screens rather than being rewritten.
+- **No build step for the site.** Plain HTML, CSS and ES modules. No npm, no bundler. The globe loads MapLibre from a CDN.
+- **Lazy loading.** A tool loads when first opened; the globe and its map library load when the Globe is first opened.
+- **Mobile RAM saver.** At 900px and narrower, tools in the background are unloaded after 8 s.
 - **Full-screen button** on every header strip opens the tool directly in a new tab.
 - **Illustrative only.** All revenue opportunity figures and scoring are illustrative planning proxies, not forecasts.
 
@@ -58,9 +72,11 @@ Orphan a `gh-pages` branch, copy the contents, push, and point Pages at that bra
 
 ## Customisation quick-reference
 
-| What | Where in `index.html` |
+| What | Where |
 |---|---|
-| Change accent color | `.nav-item.active` border-left, `.dot-xx` — search `#5b8dd6` |
-| Add a sixth tool | Copy one `<div class="tool-pane">` block; add `nav-item` and `topbar-tab`; add ID to `TOOLS` array |
-| Change unload delay | `MOBILE_UNLOAD_DELAY = 8000` in the script block |
-| Swap the tool accent palette | `.acc-xx` and `.dot-xx` classes near the bottom of the `<style>` block |
+| Change the accent | `--sys-brand` / `--sys-accent` in `assets/system.css` (light and dark blocks) |
+| Change a company colour | `[data-co="aa"]` … `[data-co="sl"]` in `assets/system.css` |
+| Add a sixth tool | Add an entry to `TOOLS` in `assets/hub.js` and its records to `scripts/build_data.py`; the tool loads `../assets/system.css` and `../assets/theme.js` |
+| Change unload delay | `UNLOAD_DELAY` in `assets/hub.js` |
+| Ask's model | `ATL_MODEL` on the backend's Vercel project (default `claude-opus-5-5`) |
+| Restyle one tool | its `<style id="atl-console">` block, after the tool's own styles |

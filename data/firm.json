@@ -1,0 +1,369 @@
+{
+ "as_of": "2026-12-08",
+ "firm": {
+  "name": "ATL Partners",
+  "adviser": "ATL Advisor LP",
+  "hq": "New York, NY",
+  "founded": 2014,
+  "focus": "Commercial aerospace, national security, transportation and logistics",
+  "website": "https://www.atlpartners.com",
+  "sources": [
+   "https://www.atlpartners.com/portfolio/"
+  ]
+ },
+ "aum": {
+  "value_usd": 1573446000,
+  "kind": "regulatory AUM, Form ADV",
+  "as_of": "2025-09-30",
+  "filed": "2026-09-25",
+  "source": "https://reports.adviserinfo.sec.gov/reports/ADV/173866/PDF/173866.pdf"
+ },
+ "funds": [
+  {
+   "name": "Fund I",
+   "vintage": 2014,
+   "size_usd": null,
+   "status": "size not disclosed",
+   "source": "https://www.atlpartners.com/news/atl-advisor-closes-the-aerospace-transportation-and-logistics-fund-ii-lp/"
+  },
+  {
+   "name": "Fund II",
+   "vintage": 2019,
+   "size_usd": 575000000,
+   "status": "final close Apr 2019",
+   "source": "https://www.atlpartners.com/news/atl-advisor-closes-the-aerospace-transportation-and-logistics-fund-ii-lp/"
+  },
+  {
+   "name": "Fund III",
+   "vintage": 2026,
+   "size_usd": null,
+   "status": "investing; size not disclosed",
+   "source": "https://www.atlpartners.com/news/atl-partners-acquires-skymark-and-rampmaster-to-create-a-leading-specialty-vehicle-equipment-platform-serving-the-aviation-and-transportation-related-end-markets/"
+  }
+ ],
+ "portcos": [
+  {
+   "name": "Aero Accessories",
+   "what": "Independent MRO for aerospace components",
+   "status": "current",
+   "invested": "2022-11-03",
+   "fund": "",
+   "hq": "Miramar, FL",
+   "add_ons": [
+    {
+     "name": "AOG Accessories (Miami, FL)",
+     "date": "2024-02-20",
+     "source": "https://www.atlpartners.com/news/atl-partners-portfolio-company-aero-accessories-acquires-aog-accessories/"
+    },
+    {
+     "name": "Aero Instruments & Avionics (Buffalo, NY)",
+     "date": "2024-11-04",
+     "source": "https://www.atlpartners.com/news/atl-partners-portfolio-company-aero-accessories-acquires-aero-instruments-avionics/"
+    },
+    {
+     "name": "AirGroup America (Pittsburgh, PA)",
+     "date": "2024-11-12",
+     "source": "https://www.atlpartners.com/news/atl-partners-portfolio-company-aero-accessories-acquires-airgroup-america/"
+    },
+    {
+     "name": "New Generation Aerospace and Tri-County Aerospace (Miami, FL)",
+     "date": "2026-04-08",
+     "source": "https://www.atlpartners.com/news/aero-accessories-acquires-new-generation-aerospace-and-tri-county-aerospace/"
+    }
+   ],
+   "source": "https://www.atlpartners.com/news/atl-partners-announces-majority-investment-in-aero-accessories/"
+  },
+  {
+   "name": "Arrive Logistics",
+   "what": "North American truckload freight brokerage",
+   "status": "partially exited",
+   "invested": "2021-04-28",
+   "fund": "",
+   "hq": "Austin, TX",
+   "add_ons": [
+    {
+     "name": "Forager Group cross-border business and platform",
+     "date": "2022-02-01",
+     "source": "https://www.atlpartners.com/news/arrive-logistics-acquires-cross-border-business-from-forager/"
+    }
+   ],
+   "source": "https://www.atlpartners.com/news/atl-partners-completes-partial-exit-of-investment-in-arrive-logistics/"
+  },
+  {
+   "name": "Trident Solutions",
+   "what": "Defense electronics and national-security space",
+   "status": "current",
+   "invested": "2021-08-19",
+   "fund": "",
+   "hq": "Fairfax, VA",
+   "add_ons": [
+    {
+     "name": "Ophir Corporation",
+     "date": null,
+     "source": "https://www.atlpartners.com/news/atl-partners-forms-leading-space-and-airborne-platform-lightridge-solutions/"
+    },
+    {
+     "name": "Trident Systems",
+     "date": "2023-07-17",
+     "source": "https://www.atlpartners.com/news/lightridge-solutions-acquires-trident-systems/"
+    },
+    {
+     "name": "Ibeos",
+     "date": "2026-03-09",
+     "source": "https://www.atlpartners.com/news/trident-solutions-acquires-ibeos-to-expand-its-space-technology-portfolio-and-deliver-integrated-advanced-on-orbit-compute-and-power-solutions/"
+    }
+   ],
+   "source": "https://www.atlpartners.com/news/atl-partners-announces-investment-in-geost-llc/"
+  },
+  {
+   "name": "SkyMark + Rampmaster",
+   "what": "Aircraft refuelers and specialty vehicles",
+   "status": "current",
+   "invested": "2026-01-07",
+   "fund": "Fund III",
+   "hq": "Kansas City",
+   "add_ons": [],
+   "source": "https://www.atlpartners.com/news/atl-partners-acquires-skymark-and-rampmaster-to-create-a-leading-specialty-vehicle-equipment-platform-serving-the-aviation-and-transportation-related-end-markets/"
+  },
+  {
+   "name": "SKY Leasing",
+   "what": "Aircraft leasing, formed with PSP Investments",
+   "status": "exited",
+   "invested": "2015-10-15",
+   "fund": "",
+   "hq": "Dublin, Ireland",
+   "add_ons": [],
+   "source": "https://www.atlpartners.com/news/atl-partners-and-psp-investments-launch-aviation-leasing-platform-with-industry-veteran-richard-wiley/"
+  },
+  {
+   "name": "Precise Aerospace & Defense",
+   "what": "Precision components for aerospace, defense and space",
+   "status": "current",
+   "invested": "2026-10-13",
+   "fund": "",
+   "hq": "Phoenix, AZ",
+   "add_ons": [],
+   "source": "https://www.atlpartners.com/news/atl-partners-launches-new-precise-aerospace-defense-platform-with-acquisition-of-precise-metal-products-from-staple-street-capital/"
+  },
+  {
+   "name": "Valence Surface Technologies",
+   "what": "Aerospace surface finishing",
+   "status": "current",
+   "invested": "2019-07-08",
+   "fund": "",
+   "hq": "El Segundo, CA",
+   "add_ons": [
+    {
+     "name": "Fountain Plating (Springfield, MA)",
+     "date": "2020-02-14",
+     "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-fountain-plating-in-massachusetts/"
+    },
+    {
+     "name": "H&W Global Industries (Blairsville, PA)",
+     "date": "2021-10-26",
+     "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-hw-global-industries/"
+    },
+    {
+     "name": "B&M Painting (Camden, AR)",
+     "date": "2022-07-19",
+     "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-bm-painting/"
+    },
+    {
+     "name": "C.I.L. Metal Finishing and C.I.L. Electroplating",
+     "date": "2025-08-04",
+     "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-cil-metal-finishing-and-cil-electroplating/"
+    },
+    {
+     "name": "Foresight Finishing",
+     "date": "2025-11-03",
+     "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-foresight-finishing/"
+    },
+    {
+     "name": "Cametoid Technologies (South Windsor, CT)",
+     "date": "2026-09-01",
+     "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-cametoid-technologies/"
+    }
+   ],
+   "source": "https://www.atlpartners.com/news/atl-partners-and-bci-acquire-valence-surface-technologies-llc/"
+  },
+  {
+   "name": "Global Critical Logistics",
+   "what": "Specialty logistics for live events and luxury goods",
+   "status": "partially exited",
+   "invested": "2018-07-31",
+   "fund": "Fund II",
+   "hq": "New York",
+   "add_ons": [
+    {
+     "name": "Dynamic International Freight Services and Dynamic Dox (UK)",
+     "date": "2021-12-09",
+     "source": "https://www.atlpartners.com/news/global-critical-logistics-gcl-acquires-dynamic-international-freight-services-and-dynamic-dox/"
+    },
+    {
+     "name": "SOS Global (New Bern, NC; from NEP Group)",
+     "date": "2024-01-31",
+     "source": "https://www.atlpartners.com/news/rock-it-cargo-acquires-sos-global-to-create-the-largest-specialty-logistics-provider-in-the-sports-and-broadcast-market/"
+    },
+    {
+     "name": "Magusa Global Cargo (Miami)",
+     "date": "2024-12-03",
+     "source": "https://www.atlpartners.com/news/gcl-acquires-magusa-global-cargo-driving-further-expansion-in-the-latin-act-market/"
+    }
+   ],
+   "source": "https://www.atlpartners.com/news/atl-partners-completes-sale-of-majority-stake-in-gcl/"
+  },
+  {
+   "name": "Pilot Freight Services",
+   "what": "Big-and-bulky, last-mile and expedited freight",
+   "status": "exited",
+   "invested": "2016",
+   "fund": "Fund II",
+   "hq": "",
+   "add_ons": [],
+   "source": "https://www.atlpartners.com/news/atl-partners-and-bci-announce-sale-of-pilot-freight-services-for-17-billion/"
+  }
+ ],
+ "deals": [
+  {
+   "date": "2026-11-23",
+   "type": "partial exit",
+   "company": "Arrive Logistics",
+   "counterparty": "Mubadala Capital",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/atl-partners-completes-partial-exit-of-investment-in-arrive-logistics/"
+  },
+  {
+   "date": "2026-10-13",
+   "type": "platform",
+   "company": "Precise Aerospace & Defense",
+   "counterparty": "Staple Street Capital affiliates",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/atl-partners-launches-new-precise-aerospace-defense-platform-with-acquisition-of-precise-metal-products-from-staple-street-capital/"
+  },
+  {
+   "date": "2026-09-01",
+   "type": "add-on",
+   "company": "Valence Surface Technologies acquires Cametoid Technologies",
+   "counterparty": "John Adams II",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-cametoid-technologies/"
+  },
+  {
+   "date": "2026-04-08",
+   "type": "add-on",
+   "company": "Aero Accessories acquires New Generation Aerospace and Tri-County Aerospace",
+   "counterparty": "",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/aero-accessories-acquires-new-generation-aerospace-and-tri-county-aerospace/"
+  },
+  {
+   "date": "2026-03-09",
+   "type": "add-on",
+   "company": "Trident Solutions acquires Ibeos",
+   "counterparty": "",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/trident-solutions-acquires-ibeos-to-expand-its-space-technology-portfolio-and-deliver-integrated-advanced-on-orbit-compute-and-power-solutions/"
+  },
+  {
+   "date": "2026-01-07",
+   "type": "platform",
+   "company": "SkyMark Companies and Rampmaster",
+   "counterparty": "Sky Island Capital; Rampmaster owners",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/atl-partners-acquires-skymark-and-rampmaster-to-create-a-leading-specialty-vehicle-equipment-platform-serving-the-aviation-and-transportation-related-end-markets/"
+  },
+  {
+   "date": "2025-11-03",
+   "type": "add-on",
+   "company": "Valence Surface Technologies acquires Foresight Finishing",
+   "counterparty": "Weizel founders",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-foresight-finishing/"
+  },
+  {
+   "date": "2025-08-12",
+   "type": "exit",
+   "company": "Geost (sold by LightRidge, now Trident Solutions)",
+   "counterparty": "Rocket Lab USA, Inc.",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/atl-partners-completes-sale-of-geost-to-rocket-lab-and-advances-trident-solutions-as-a-defense-electronics-platform/"
+  },
+  {
+   "date": "2025-08-04",
+   "type": "add-on",
+   "company": "Valence Surface Technologies acquires C.I.L. Metal Finishing and C.I.L. Electroplating",
+   "counterparty": "Jim Coskren",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-cil-metal-finishing-and-cil-electroplating/"
+  },
+  {
+   "date": "2025-08-01",
+   "type": "partial exit",
+   "company": "Global Critical Logistics (GCL)",
+   "counterparty": "Providence Equity Partners",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/atl-partners-completes-sale-of-majority-stake-in-gcl/"
+  },
+  {
+   "date": "2025-05-27",
+   "type": "platform",
+   "company": "Trident Solutions",
+   "counterparty": "",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/atl-partners-announces-sale-of-geost-to-rocket-lab-and-launches-new-defense-electronics-platform-trident-solutions/"
+  },
+  {
+   "date": "2024-12-03",
+   "type": "add-on",
+   "company": "GCL acquires Magusa Global Cargo",
+   "counterparty": "Magusa founders",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/gcl-acquires-magusa-global-cargo-driving-further-expansion-in-the-latin-act-market/"
+  },
+  {
+   "date": "2024-11-12",
+   "type": "add-on",
+   "company": "Aero Accessories acquires AirGroup America",
+   "counterparty": "",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/atl-partners-portfolio-company-aero-accessories-acquires-airgroup-america/"
+  },
+  {
+   "date": "2024-11-04",
+   "type": "add-on",
+   "company": "Aero Accessories acquires Aero Instruments & Avionics",
+   "counterparty": "",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/atl-partners-portfolio-company-aero-accessories-acquires-aero-instruments-avionics/"
+  },
+  {
+   "date": "2024-02-20",
+   "type": "add-on",
+   "company": "Aero Accessories acquires AOG Accessories",
+   "counterparty": "AOG founders",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/atl-partners-portfolio-company-aero-accessories-acquires-aog-accessories/"
+  },
+  {
+   "date": "2024-02-01",
+   "type": "add-on",
+   "company": "Rock-it Cargo (GCL) acquires SOS Global",
+   "counterparty": "NEP Group",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/news/rock-it-cargo-acquires-sos-global-to-create-the-largest-specialty-logistics-provider-in-the-sports-and-broadcast-market/"
+  },
+  {
+   "date": "2022-05-02",
+   "type": "exit",
+   "company": "Pilot Freight Services",
+   "counterparty": "A.P. Moller-Maersk",
+   "value_usd": 1700000000,
+   "source": "https://www.atlpartners.com/news/atl-partners-and-bci-announce-sale-of-pilot-freight-services-for-17-billion/"
+  }
+ ],
+ "notes": [
+  "Fund names are shown only where a source states them.",
+  "Deal values are shown only where ATL or the buyer disclosed them.",
+  "Deals are dated by completion where both signing and completion dates were announced."
+ ]
+}

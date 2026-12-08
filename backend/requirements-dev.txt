@@ -1,0 +1,4 @@
+# Tests only: pip install -r requirements-dev.txt, then python -m pytest -q from backend/
+-r requirements.txt
+pytest==9.2.0
+httpx==0.28.1
