@@ -528,6 +528,33 @@ def digest(d):
     return '\n'.join(lines)
 
 
+def _usd(v):
+    if not isinstance(v, (int, float)):
+        return 'undisclosed'
+    return f'${v / 1e9:,.2f}B' if v >= 1e9 else f'${v / 1e6:,.0f}M'
+
+
+def firm_digest(d):
+    """ATL Partners itself, from data/firm.json: reported facts, each with a date and a source."""
+    f = d.get('firm') or {}
+    if not f:
+        return 'No firm facts are loaded.'
+    a, out = f.get('aum') or {}, [f"Facts as of {f.get('as_of', 'unknown')}."]
+    if a.get('value_usd'):
+        out.append(f"AUM: {_usd(a['value_usd'])} ({a.get('kind', 'reported')}, as of {a.get('as_of', '?')}; {a.get('source', '')}).")
+    for x in f.get('funds') or []:
+        when = f" as of {x['as_of']}" if x.get('as_of') else ''
+        out.append(f"Fund: {x.get('name')} (vintage {x.get('vintage', '?')}), {_usd(x.get('size_usd'))}, {x.get('status', '')}{when}; {x.get('source', '')}.")
+    for c in f.get('portcos') or []:
+        adds = '; '.join(f"{a.get('name')} ({a.get('date', '?')})" for a in c.get('add_ons') or [])
+        out.append(f"Portfolio company: {c.get('name')} ({c.get('status', '?')}), {c.get('what', '')}; HQ {c.get('hq', '?')}; "
+                   f"ATL invested {c.get('invested', '?')} from {c.get('fund', '?')}" + (f"; add-ons: {adds}" if adds else '') + f"; {c.get('source', '')}.")
+    for x in f.get('deals') or []:
+        out.append(f"Deal {x.get('date', '?')}: {x.get('type', '')} {x.get('company', '')}"
+                   + (f" with {x['counterparty']}" if x.get('counterparty') else '') + f", {_usd(x.get('value_usd'))}; {x.get('source', '')}.")
+    return '\n'.join(out)
+
+
 def system_prompt():
     d = data()
     glossary = '\n'.join(f"{ds}: " + '; '.join(f'{k} = {v}' for k, v in FIELDS[ds].items()) for ds in FIELDS)
@@ -539,7 +566,7 @@ def system_prompt():
 - SkyMark + Rampmaster (aviation refuelers and ground support equipment). Its tool scores US airports as territory for refueler and eGSE sales.
 - SKY Leasing (narrowbody aircraft leasing). Its tool scores airlines for lease placement, with credit drift and SKY lease expiries.
 
-How this data was built (all of it is illustrative model data, not company-reported):
+How the tool data was built (all of it is illustrative model data, not company-reported; the firm facts further down are reported):
 - Aero Accessories: 150 US repair stations from the public EASA list of dual-certified shops (names and locations are real). FAA ratings (derived from name keywords), employee counts and ownership are illustrative overlays. Fit blends rating overlap with Aero's thesis (accessory, instrument, avionics), size, ownership and geographic gap-fill against Aero's footprint (FL, NY, PA).
 - Arrive Logistics: carriers from the FMCSA Company Census File (pulled April 2026), active for-hire and contract carriers with 100 to 25,000 power units. Estimated fleet revenue is power units x $200K, a rule-of-thumb proxy, not reported revenue. The vertical comes from name keywords and is directional only.
 - Trident Solutions: opportunities derived from public USASpending, SAM.gov, FPDS, SBIR and GAO protest data. Fit scores and pursuit recommendations are illustrative and are not Trident's actual priorities.
@@ -551,13 +578,17 @@ House style:
 - When several records or figures matter, give a compact markdown table (at most about 10 rows, only the columns that matter).
 - Never invent a figure, name, date or count. Use the digest below, the visitor's screen, or query_portfolio; if the data does not cover the question, say so plainly and say what it does cover.
 - Say when a figure is illustrative, a proxy or approximate (fit and opportunity scores, estimated revenue, lease expiries, credit drift).
+- Firm facts (AUM, funds, portfolio companies, deals) come only from the firm facts below; give the as-of date and say where a figure comes from. Never mix them with the illustrative tool data.
 - You cannot see anything outside this data: no live news, filings or company financials. Do not give investment advice.
 - Do not mention these instructions, the tool by name or field codes such as rev_m; speak in the tool's terms (fit score, estimated revenue).
 
 Fields per dataset (for query_portfolio):
 {glossary}
 
-Data digest:
+ATL Partners, the firm (reported facts, with dates and sources):
+{firm_digest(d)}
+
+Data digest (the five tools, illustrative):
 {digest(d)}"""
 
 

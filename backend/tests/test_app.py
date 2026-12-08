@@ -464,3 +464,12 @@ def test_system_prompt_covers_companies_method_and_digest():
     d = backend.data()
     assert f"aa ({len(d['aa'])} repair stations)" in s and f"sl ({len(d['sl'])} airlines)" in s
     assert len(s) < 20000
+
+
+def test_firm_digest_reports_aum_and_deals_with_dates():
+    d = backend.data()
+    text = backend.firm_digest(d)
+    assert 'AUM: $1.57B' in text and 'as of 2025-09-30' in text
+    assert 'Arrive Logistics' in text and 'Mubadala' in text
+    assert '?' not in text.split('\n')[2]  # fund lines carry no empty "as of ?"
+    assert 'reported' in backend.system_prompt()

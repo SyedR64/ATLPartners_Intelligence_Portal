@@ -83,7 +83,8 @@ function overview(id, d) {
     sk: () => `${num(fmt(rs.length))} airports burning about ${num(fmt(rs.reduce((s, r) => s + r.fuel_k, 0) / 1000, 1) + 'M')} gallons of jet fuel a day; ${num(rs.filter(r => r.score >= 85).length)} score 85+ for new refuelers.`,
     sl: () => `${num(fmt(rs.length))} airlines scored for placement; ${num(rs.filter(r => r.status === 'Current').length)} are current SKY lessees and ${num(rs.filter(r => r.drift === 'Concern').length)} are on the credit concern list.`,
   }[id]();
-  return { html: `<p><b>${CO[id].name}</b>: ${CO[id].what}. ${facts}</p><p class="ask-cap">Top 5</p>${LIST[id](top)}${links([`#${id}`, `Open ${CO[id].name}`], id !== 'tr' ? [`#globe?show=${id}`, 'On the globe'] : null)}`,
+  const pc = portcoOf(d.firm, id);
+  return { html: `<p><b>${CO[id].name}</b>: ${CO[id].what}. ${facts}</p>${pc ? `<p>${portcoLine(pc)}</p>` : ''}<p class="ask-cap">Top 5</p>${LIST[id](top)}${links([`#${id}`, `Open ${CO[id].name}`], id !== 'tr' ? [`#globe?show=${id}`, 'On the globe'] : null)}`,
     text: `${CO[id].name}: ${CO[id].what}.` };
 }
 
@@ -111,9 +112,43 @@ function recordCard(ds, r, d) {
     text: `${name} (${CO[ds].name}): ${rows.map(([k, v]) => `${k} ${v}`).join('; ')}.` };
 }
 
+/* ── ATL Partners itself: reported facts from data/firm.json, each with a date and a source ── */
+const usd = v => typeof v !== 'number' ? 'undisclosed' : v >= 1e9 ? `$${fmt(v / 1e9, 2)}B` : `$${fmt(v / 1e6, 0)}M`;
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const srcLink = u => u && /^https:\/\//.test(u) ? ` <a class="ask-inline" href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>` : '';
+const asOf = f => `<p class="ask-cap">Reported · as of ${esc(f.as_of || '')}</p>`;
+const portcoOf = (f, id) => (f?.portcos || []).find(c => { const n = (c.name || '').toLowerCase(); return { aa: /aero accessories/, ar: /arrive/, tr: /trident/, sk: /skymark|rampmaster/, sl: /sky leasing/ }[id]?.test(n); });
+const portcoLine = c => c ? `ATL ${c.status && c.status !== 'current' ? `(${esc(c.status)}) ` : ''}invested ${esc(c.invested || '?')}${c.fund ? ` from ${esc(c.fund)}` : ''}${(c.add_ons || []).length ? `; ${num((c.add_ons || []).length)} add-on${c.add_ons.length > 1 ? 's' : ''}` : ''}.${srcLink(c.source)}` : '';
+
+function firmAnswer(q, d) {
+  const f = d.firm; if (!f) return null;
+  if (/\baum\b|assets under management|how (big|large) is atl|capital (managed|under)|\bfunds?\b(?! of)|fund (i{1,3}|1|2|3)\b|dry powder/.test(q)) {
+    const a = f.aum || {}, funds = f.funds || [];
+    return { html: `${asOf(f)}${a.value_usd ? `<p>ATL Partners: ${num(usd(a.value_usd))} ${esc(a.kind || 'AUM')}, as of ${esc(a.as_of || '?')}.${srcLink(a.source)}</p>` : '<p>No current AUM figure is on file.</p>'}${funds.length ? tbl(['Fund', 'Vintage', 'Size', 'Status'], funds.map(x => [`${esc(x.name)}${srcLink(x.source)}`, esc(x.vintage ?? ''), num(usd(x.size_usd)), esc(x.status || '')]), [2]) : ''}`,
+      text: a.value_usd ? `ATL AUM ${usd(a.value_usd)} (${a.kind || ''}, ${a.as_of || ''}).` : 'No AUM on file.' };
+  }
+  if (/\b(deals?|acquisitions?|acquired|exits?|exited|add-?ons?|bought|sold|transactions?)\b/.test(q) && !/\bbids?\b|opportunit|contract|targets?\b/.test(q)) {
+    const yr = (q.match(/\b(20\d\d)\b/) || [])[1];
+    let ds = (f.deals || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    if (yr) ds = ds.filter(x => String(x.date).startsWith(yr));
+    if (/\bexit/.test(q)) ds = ds.filter(x => /exit/.test(x.type || ''));
+    else if (/add-?on/.test(q)) ds = ds.filter(x => /add-on/.test(x.type || ''));
+    if (!ds.length) return { html: `${asOf(f)}<p>No ${yr ? yr + ' ' : ''}deals of that kind are on file.</p>`, text: 'None on file.' };
+    return { html: `${asOf(f)}<p>${num(ds.length)} deal${ds.length > 1 ? 's' : ''}${yr ? ' in ' + yr : ''}, newest first.</p>${tbl(['Date', 'Deal', 'Value'], ds.slice(0, 12).map(x => [esc(x.date || ''), `${esc(x.company || '')}<small>${esc(x.type || '')}${x.counterparty ? ' · ' + esc(x.counterparty) : ''}${srcLink(x.source)}</small>`, num(usd(x.value_usd))]), [2])}`,
+      text: ds.slice(0, 12).map(x => `${x.date} ${x.type} ${x.company}`).join('; ') + '.' };
+  }
+  if (/portfolio compan|portcos?\b|what does atl own|who does atl own|atl'?s (companies|portfolio)\b|\bholdings\b/.test(q)) {
+    const cs = f.portcos || [];
+    return { html: `${asOf(f)}<p>${num(cs.filter(c => c.status === 'current').length)} current portfolio companies on file${cs.some(c => c.status !== 'current') ? `, plus ${num(cs.filter(c => c.status !== 'current').length)} partly or fully exited` : ''}.</p>${tbl(['Company', 'Invested', 'Status'], cs.map(c => [`${esc(c.name)}<small>${esc(c.what || '')}${srcLink(c.source)}</small>`, esc(c.invested || '?'), esc(c.status || '')]))}`,
+      text: cs.map(c => `${c.name} (${c.status})`).join('; ') + '.' };
+  }
+  return null;
+}
+
 function grounded(raw, d) {
   const q = raw.toLowerCase().trim();
   if (/^(hi|hello|hey|help|what can you do|\?)\b/.test(q)) return { html: `<p>I answer from the five tools' records: Aero's MRO targets, Arrive's carriers, Trident's defense bids, SkyMark's airports and SKY's airlines.</p><p>Try “top 5 targets in Florida”, “Navy bids due in May”, “airports in Texas” or a name like “Ryanair”.</p>`, text: 'Help.' };
+  const fa = firmAnswer(q, d); if (fa) return fa;
   // a named company, on its own or "tell me about"
   const coOnly = Object.keys(CO).find(k => new RegExp(`^(tell me about |about |what is |overview of |how is )?(${CO[k].name.replace('+', '\\+')}|${k === 'sk' ? 'skymark|rampmaster' : k === 'sl' ? 'sky leasing|sky' : k === 'aa' ? 'aero' : k === 'ar' ? 'arrive' : 'trident'})( doing| overview)?[?.!]*$`, 'i').test(q));
   if (coOnly) return overview(coOnly, d);

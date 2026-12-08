@@ -139,18 +139,50 @@ function figures(d) {
   };
 }
 const words = n => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] || fmt(n);
+/* ATL Partners itself: reported facts (data/firm.json), shown apart from the tools' illustrative figures */
+const usd = v => typeof v !== 'number' ? 'Undisclosed' : v >= 1e9 ? `$${fmt(v / 1e9, 2)}B` : `$${fmt(v / 1e6, 0)}M`;
+const month = iso => { const m = /^(\d{4})-(\d{2})/.exec(iso || ''); return m ? `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1]} ${m[1]}` : esc(iso || ''); };
+const PORTCO_RX = { aa: /aero accessories/i, ar: /arrive/i, tr: /trident/i, sk: /skymark|rampmaster/i, sl: /sky leasing/i };
+const portcoOf = (f, id) => (f?.portcos || []).find(c => PORTCO_RX[id].test(c.name || ''));
+function firmSection(f) {
+  if (!f) return '';
+  const a = f.aum || {}, funds = f.funds || [], cs = f.portcos || [], deals = (f.deals || []).slice().sort((x, y) => String(y.date).localeCompare(String(x.date)));
+  const yr = String(f.as_of || '').slice(0, 4), inYr = deals.filter(x => String(x.date).startsWith(yr));
+  const latest = funds.slice().sort((x, y) => (y.vintage || 0) - (x.vintage || 0))[0];
+  const current = cs.filter(c => c.status === 'current').length;
+  const kpi = (label, value, sub) => `<div class="sys-kpi"><span class="sys-kpi-label">${label}</span><span class="sys-kpi-value">${value}</span><span class="kpi-sub">${sub}</span></div>`;
+  const kinds = t => inYr.filter(x => t.test(x.type || '')).length;
+  return `<section class="home-firm">
+      <div class="home-h"><h2>ATL Partners</h2><span class="sys-est">reported · as of ${month(f.as_of)}</span></div>
+      <div class="firm-kpis">
+        ${kpi('Assets under management', a.value_usd ? usd(a.value_usd) : '—', a.value_usd ? `${esc(a.kind || 'reported')}, ${month(a.as_of)}` : 'not on file')}
+        ${kpi('Funds', fmt(funds.length), latest ? `latest: ${esc(latest.name)}${latest.status ? ', ' + esc(latest.status) : ''}` : '')}
+        ${kpi('Portfolio companies', fmt(current), `current${cs.length > current ? ` · ${cs.length - current} partly or fully exited` : ''}`)}
+        ${kpi(`Deals in ${yr}`, fmt(inYr.length), `${kinds(/platform/)} platform · ${kinds(/add-on/)} add-on · ${kinds(/exit/)} exit`)}
+      </div>
+      ${deals.length ? `<div class="flags-label">Recent deals</div><ul class="deals">${deals.slice(0, 6).map(x => `<li class="deal"><span class="deal-when">${month(x.date)}</span><span class="deal-type">${esc(x.type || '')}</span><span class="deal-main"><b>${esc(x.company || '')}</b>${x.counterparty ? `<small>${esc(x.counterparty)}</small>` : ''}</span><span class="deal-val">${usd(x.value_usd)}</span>${/^https:\/\//.test(x.source || '') ? `<a class="deal-src" href="${esc(x.source)}" target="_blank" rel="noopener" aria-label="Source">↗</a>` : '<span></span>'}</li>`).join('')}</ul>
+      <button type="button" class="link-btn" data-ask="What deals has ATL done this year?">Ask about ATL's deals</button>` : ''}
+    </section>`;
+}
+function portcoNote(c) {
+  if (!c) return '';
+  const st = c.status && c.status !== 'current' ? `<span class="sys-chip sys-chip--mono co-status">${esc(c.status)}</span>` : '';
+  return `<p class="co-atl">${st}ATL since ${month(c.invested)}${c.fund ? ` · ${esc(c.fund)}` : ''}${(c.add_ons || []).length ? ` · ${c.add_ons.length} add-on${c.add_ons.length > 1 ? 's' : ''}` : ''}</p>`;
+}
+
 async function renderHome(w) {
   if (w.dataset.ready) return;
   w.dataset.ready = '1';
   w.innerHTML = '<div class="home"><div class="home-loading">Loading the portfolio…</div></div>';
   let d; try { d = await loadData(); } catch { w.innerHTML = '<div class="home"><div class="sys-note">The portfolio data did not load. Reload the page to try again.</div></div>'; delete w.dataset.ready; return; }
   const f = figures(d);
+  firmFacts = d.firm || null;
   const flag = (co, when, title, meta, q, tool) => `<li class="flag" data-co="${co}"><span class="flag-when"><b>${when[0]}</b><small>${when[1]}</small></span>
     <span class="flag-main"><span class="flag-title"><span class="sys-dot"></span>${title}</span><span class="flag-meta">${meta}<a href="#${tool}">Open ${esc(SCREENS[tool].co)}</a><button type="button" class="link-btn" data-ask="${esc(q)}">Ask about it</button></span></span></li>`;
   const card = (t, a, b, q) => `<article class="sys-card co-card" data-co="${t.id}">
       <div class="sys-card-label"><span class="sys-dot"></span>${esc(t.co)}<span class="co-tag">${esc(t.tag)}</span></div>
       <div class="co-figs"><div><span class="sys-kpi-label">${a[0]}</span><span class="co-val">${a[1]}</span></div><div><span class="sys-kpi-label">${b[0]}</span><span class="co-val">${b[1]}</span></div></div>
-      <p class="co-what">${esc(t.name)}</p>
+      <p class="co-what">${esc(t.name)}</p>${portcoNote(portcoOf(d.firm, t.id))}
       <div class="co-actions"><a class="sys-btn" href="#${t.id}">Open tool</a>${['aa', 'ar', 'sk', 'sl'].includes(t.id) ? `<a class="sys-btn sys-btn--ghost" href="#globe?show=${t.id}">On the globe</a>` : ''}<button type="button" class="sys-btn sys-btn--ghost" data-ask="${esc(q)}">Ask</button></div>
     </article>`;
   const T = Object.fromEntries(TOOLS.map(t => [t.id, t]));
@@ -175,8 +207,9 @@ async function renderHome(w) {
         </ul></div>
       </div>
     </section>
+    ${firmSection(d.firm)}
     <section class="home-cos">
-      <div class="home-h"><h2>Five companies</h2><span class="sys-est sys-est--illus">illustrative</span></div>
+      <div class="home-h"><h2>Five companies</h2><span class="sys-est sys-est--illus">tool figures illustrative</span></div>
       <div class="co-grid">
         ${card(T.aa, ['Targets', fmt(d.aa.length)], ['Fit 85+', fmt(f.strong)], 'Tell me about Aero Accessories')}
         ${card(T.ar, ['Carriers', fmt(d.ar.length)], ['Tier 1', fmt(f.tier1)], 'Tell me about Arrive Logistics')}
@@ -221,13 +254,26 @@ function cssOnce(href) {
 }
 
 /* ── Sources and Method drawer ───────────────────────────────────────────── */
+var firmFacts;   // set by Home once the data has loaded; the drawer lists its sources. var without a value, so load order cannot reset it
+function firmSources(f) {
+  const seen = new Map();
+  const add = (u, what) => { if (/^https:\/\//.test(u || '') && !seen.has(u)) seen.set(u, what); };
+  add(f.aum?.source, 'Assets under management');
+  (f.funds || []).forEach(x => add(x.source, x.name));
+  (f.portcos || []).forEach(c => { add(c.source, c.name); (c.add_ons || []).forEach(a => add(a.source, `${c.name}: ${a.name}`)); });
+  (f.deals || []).forEach(x => add(x.source, `${x.company} (${x.type})`));
+  (f.firm?.sources || []).forEach(u => add(u, 'The firm'));
+  return [...seen].map(([u, what]) => { let h = u; try { h = new URL(u).hostname.replace(/^www\./, ''); } catch { /* keep */ } return `<li><b>${esc(what)}</b><span><a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a></span></li>`; }).join('');
+}
 function fillDrawer(kind) {
   const s = SCREENS[current];
   drawerTitle.textContent = kind === 'src' ? 'Sources' : 'Method';
+  const firm = current === 'home' && firmFacts;
   drawerBody.innerHTML = kind === 'src'
-    ? `<p class="side-kicker">${esc(isTool(current) ? s.co : s.name)}</p><ol class="src-list">${s.sources.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('')}</ol><p class="side-foot">Illustrative model data, compiled Apr 2026.</p>`
+    ? `${firm ? `<p class="side-kicker">ATL Partners · reported, as of ${esc(firmFacts.as_of || '')}</p><ol class="src-list">${firmSources(firmFacts)}</ol>` : ''}<p class="side-kicker"${firm ? ' style="margin-top:18px"' : ''}>${esc(isTool(current) ? s.co : firm ? 'The five tools' : s.name)}</p><ol class="src-list">${s.sources.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('')}</ol><p class="side-foot">${firm ? 'Firm figures are reported, with the dates above. ' : ''}Tool figures are illustrative model data, compiled Apr 2026.</p>`
     : `<p class="side-kicker">${esc(isTool(current) ? s.co : s.name)}</p><p class="method-text">${esc(s.method)}</p>`;
 }
+content.addEventListener('click', e => { const b = e.target.closest('[data-drawer-open]'); if (b) { e.preventDefault(); if (drawerKind !== b.dataset.drawerOpen) openDrawer(b.dataset.drawerOpen); } });
 function openDrawer(kind) {
   if (drawerKind === kind) return closeDrawer();
   ask?.close();

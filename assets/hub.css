@@ -82,6 +82,27 @@
 .co-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
 .co-globe{background:var(--sys-grad-soft),var(--sys-surface)}
 
+/* ── ATL Partners itself (reported facts) ── */
+.home-firm{display:flex;flex-direction:column;gap:12px}
+.home-firm .home-h{margin-bottom:0}
+.firm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.firm-kpis .sys-kpi{background:var(--sys-surface)}
+.deals{list-style:none;margin:0;padding:0;border:1px solid var(--sys-line);border-radius:var(--sys-r);background:var(--sys-surface);overflow:hidden}
+.deal{display:grid;grid-template-columns:76px 108px minmax(0,1fr) auto 22px;align-items:center;gap:12px;min-height:44px;padding:6px 12px;border-bottom:1px solid var(--sys-line)}
+.deal:last-child{border-bottom:0}
+.deal-when{font:500 12px/1 var(--sys-mono);color:var(--sys-mute)}
+.deal-type{justify-self:start;padding:3px 6px;border:1px solid var(--sys-line-2);border-radius:var(--sys-r-xs);font:600 10px/1 var(--sys-mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:var(--sys-ink-2)}
+.deal-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.deal-main b{font:600 13.5px/1.3 var(--sys-font);color:var(--sys-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deal-main small{font-size:12px;color:var(--sys-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deal-val{font:600 13px/1 var(--sys-mono);color:var(--sys-ink);white-space:nowrap}
+.deal-src{color:var(--sys-mute);text-decoration:none;font-size:13px;text-align:center}
+.deal-src:hover{color:var(--sys-ink)}
+.home-firm>.link-btn{align-self:flex-start}
+.co-atl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font:500 11.5px/1.4 var(--sys-mono);color:var(--sys-mute)}
+.co-status{height:20px;font-size:10px}
+.src-list a{color:var(--sys-ink-2);text-decoration:underline;text-decoration-color:var(--sys-line-2);text-underline-offset:3px}
+
 /* ── ⌘K search ── */
 .palette{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px;background:color-mix(in srgb,var(--sys-bg) 55%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .palette[hidden]{display:none}
@@ -106,7 +127,7 @@
 .pal-foot .sys-kbd{height:18px;margin-right:3px}
 
 /* ── responsive ── */
-@media (max-width:1180px){.co-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1180px){.co-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.firm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){
   .side-panel{position:fixed;top:var(--sys-top-h);width:100%;border-left:0}
   .hero-grid{grid-template-columns:1fr}
@@ -118,6 +139,8 @@
   .home{padding:16px 14px 88px;gap:22px}
   .hero{padding:18px 16px}
   .co-grid{grid-template-columns:1fr}
+  .deal{grid-template-columns:62px minmax(0,1fr) auto;gap:8px}
+  .deal-type,.deal-src{display:none}
   .palette{padding:8px}
   .pal-kind{width:64px}
   .hero-kpis{flex-direction:column}

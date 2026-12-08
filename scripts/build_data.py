@@ -103,9 +103,15 @@ def main():
                    'drift': a['credit_drift'], 'score': a['placement_score'], 'status': a['sky_status'], 'lat': r(lat), 'lng': r(lng),
                    'geo': 'country' if lat is not None else None})
 
+    # the firm itself: AUM, funds, portfolio companies and deals, from data/firm.json (hand-checked, every figure
+    # with its source and date; see that file). Unlike the tool records above, these are reported facts.
+    firm_path = os.path.join(ROOT, 'data', 'firm.json')
+    firm = json.load(open(firm_path, encoding='utf-8')) if os.path.exists(firm_path) else None
+
     out = {
         'built': date.today().isoformat(),
-        'note': 'Built by scripts/build_data.py from the five tool pages. Illustrative model data; see each tool\'s Method.',
+        'firm': firm,
+        'note': 'Built by scripts/build_data.py. firm: reported facts with sources (data/firm.json). aa..sl: the five tool pages, illustrative model data; see each tool\'s Method.',
         'aa': aa, 'ar': ar, 'tr': tr, 'tr_primes': primes, 'sk': sk, 'sl': sl,
     }
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
