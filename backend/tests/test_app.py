@@ -473,3 +473,14 @@ def test_firm_digest_reports_aum_and_deals_with_dates():
     assert 'Arrive Logistics' in text and 'Mubadala' in text
     assert '?' not in text.split('\n')[2]  # fund lines carry no empty "as of ?"
     assert 'reported' in backend.system_prompt()
+
+
+def test_client_ip_prefers_vercel_real_ip_then_last_forwarded_hop():
+    class R:
+        def __init__(self, h, host='10.0.0.1'):
+            self.headers = h
+            self.client = type('C', (), {'host': host})()
+    assert backend.client_ip(R({'x-real-ip': '203.0.113.7', 'x-forwarded-for': '198.51.100.1'})) == '203.0.113.7'
+    assert backend.client_ip(R({'x-forwarded-for': '198.51.100.1, 203.0.113.9'})) == '203.0.113.9'
+    assert backend.client_ip(R({})) == '10.0.0.1'
+    assert backend.ip_key('203.0.113.7') != backend.ip_key('203.0.113.9')

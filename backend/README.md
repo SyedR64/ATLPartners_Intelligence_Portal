@@ -15,7 +15,7 @@ A small FastAPI app that answers the portal's **Ask** questions with Claude. The
 
 Limits: question 2,000 characters, `screen` 12,000 characters, the last 12 earlier turns (each cut to 4,000 characters), 64 KB per request, 20 questions per visitor per 10 minutes (kept in memory, so per serverless instance). Each model call is capped at 8,000 output tokens, with at most 4 query rounds and 150 seconds per answer.
 
-CORS allows the portal at `https://atlpartners-agent.vercel.app` and `https://atlpartners-desk.vercel.app`, the old address `https://syedr64.github.io`, `http://localhost:8790` and `http://127.0.0.1:8790`; `POST /chat` from any other origin is refused.
+The portal calls this backend same-origin through its `/api` rewrite (Vercel passes the visitor's address in `X-Real-IP`, which the rate limit uses). CORS allows the portal at `https://atlpartners-agent.vercel.app` and `https://atlpartners-desk.vercel.app`, the old address `https://syedr64.github.io`, `http://localhost:8790` and `http://127.0.0.1:8790`; `POST /chat` from any other origin is refused.
 
 ## Environment variables
 
