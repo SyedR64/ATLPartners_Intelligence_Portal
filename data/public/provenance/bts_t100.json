@@ -1,0 +1,365 @@
+{
+ "dataset": "bts_t100",
+ "title": "BTS T-100 Segment (All Carriers)",
+ "publisher": "Bureau of Transportation Statistics, US Department of Transportation",
+ "sources": [
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2024_09.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144002.zip; POST cboGeography=All cboYear=2024 cboPeriod=9)",
+   "retrieved": "2026-12-08",
+   "bytes": 1197363,
+   "sha256": "829bdbef612238aaf52c69288e70b79fdae09fe82f4c19e0b40d1dc926a145c8",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2024-09",
+   "rows": 44755
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2024_10.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144013.zip; POST cboGeography=All cboYear=2024 cboPeriod=10)",
+   "retrieved": "2026-12-08",
+   "bytes": 1204310,
+   "sha256": "4b998a35bddb97dd9688cd265e1fe7308c612565145d5e8594d9f7088a0a5fa8",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2024-10",
+   "rows": 44949
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2024_11.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144023.zip; POST cboGeography=All cboYear=2024 cboPeriod=11)",
+   "retrieved": "2026-12-08",
+   "bytes": 1215249,
+   "sha256": "7a787b6e644ee817bb4ee5eaf0fe6d5ff9881401f124946be6159db10fed8c17",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2024-11",
+   "rows": 45727
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2024_12.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144036.zip; POST cboGeography=All cboYear=2024 cboPeriod=12)",
+   "retrieved": "2026-12-08",
+   "bytes": 1274331,
+   "sha256": "22e9ad17344815bbc3b639bdff56306e6480fb3e21717e07054b39386d7275bd",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2024-12",
+   "rows": 47812
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_01.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144052.zip; POST cboGeography=All cboYear=2025 cboPeriod=1)",
+   "retrieved": "2026-12-08",
+   "bytes": 1224957,
+   "sha256": "797bae0b508dba044d4c127d178f6d33f24728797dc4ac06e5b20ad7d9777f6c",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-01",
+   "rows": 45453
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_02.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144103.zip; POST cboGeography=All cboYear=2025 cboPeriod=2)",
+   "retrieved": "2026-12-08",
+   "bytes": 1169839,
+   "sha256": "325971f05aca27f73c67e3e6dbf249a454e0228c2046d3ddb092fae29e425aed",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-02",
+   "rows": 43875
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_03.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144115.zip; POST cboGeography=All cboYear=2025 cboPeriod=3)",
+   "retrieved": "2026-12-08",
+   "bytes": 1280699,
+   "sha256": "a08a5f2770a20cd4cdc1ec63cf3e74e5d02619c8e01bac10e63761620b1cef84",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-03",
+   "rows": 48154
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_04.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144130.zip; POST cboGeography=All cboYear=2025 cboPeriod=4)",
+   "retrieved": "2026-12-08",
+   "bytes": 1221644,
+   "sha256": "fc85246c16efc7b1b874bc2077041cbd572faaef9045c48112131fb3f321e181",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-04",
+   "rows": 45918
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_05.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144141.zip; POST cboGeography=All cboYear=2025 cboPeriod=5)",
+   "retrieved": "2026-12-08",
+   "bytes": 1277543,
+   "sha256": "277c8eb050493edb6455f8eab1c623ce88ee73e45417282745fd5c7e7fbc8431",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-05",
+   "rows": 47641
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_06.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144152.zip; POST cboGeography=All cboYear=2025 cboPeriod=6)",
+   "retrieved": "2026-12-08",
+   "bytes": 1337544,
+   "sha256": "a5529d85ac231b6647d9fe86627060a19d61502549c822f39af98fd2476ab509",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-06",
+   "rows": 50111
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_07.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144206.zip; POST cboGeography=All cboYear=2025 cboPeriod=7)",
+   "retrieved": "2026-12-08",
+   "bytes": 1325573,
+   "sha256": "a7d214c9249b6ba1788fb34142cd271d4f1efb3c41682b0fc9cf4072bcbb1e91",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-07",
+   "rows": 49604
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_08.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144218.zip; POST cboGeography=All cboYear=2025 cboPeriod=8)",
+   "retrieved": "2026-12-08",
+   "bytes": 1323063,
+   "sha256": "5005a80db8b9c80857f48e2585b809c7415da0d4f86080d5557391d892a177d2",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-08",
+   "rows": 49734
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_09.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144231.zip; POST cboGeography=All cboYear=2025 cboPeriod=9)",
+   "retrieved": "2026-12-08",
+   "bytes": 1224184,
+   "sha256": "ddebb5099131813df6a98ce3b36c495c142beec2d0e3fe76b2500ad4a43325e3",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-09",
+   "rows": 45152
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_10.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144245.zip; POST cboGeography=All cboYear=2025 cboPeriod=10)",
+   "retrieved": "2026-12-08",
+   "bytes": 1290552,
+   "sha256": "ac6a84ff2b86deb957db77c27a7434dc76fb2f9224217d20914f495a0038a479",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-10",
+   "rows": 47935
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_11.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144257.zip; POST cboGeography=All cboYear=2025 cboPeriod=11)",
+   "retrieved": "2026-12-08",
+   "bytes": 1295496,
+   "sha256": "09463770ed9983978dd4d2425b4ee420a5f6dd6cd6367723cca43733bb379ed1",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-11",
+   "rows": 48343
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2025_12.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144308.zip; POST cboGeography=All cboYear=2025 cboPeriod=12)",
+   "retrieved": "2026-12-08",
+   "bytes": 1333796,
+   "sha256": "5c80157f27130eb4574f2849c7d37b6e869d2b0e91c03b68dba6a3b9e2d70a7e",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2025-12",
+   "rows": 49342
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2026_01.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144321.zip; POST cboGeography=All cboYear=2026 cboPeriod=1)",
+   "retrieved": "2026-12-08",
+   "bytes": 1305478,
+   "sha256": "788ad58013e7537856b13825e1777b44533a9676a14ecfdde82f298b0c384c34",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2026-01",
+   "rows": 48139
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2026_02.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144334.zip; POST cboGeography=All cboYear=2026 cboPeriod=2)",
+   "retrieved": "2026-12-08",
+   "bytes": 1220120,
+   "sha256": "3ef2dca4ceefe62c4b32ad539d47342ed117f00dd983c6d9212c6f16b924820f",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2026-02",
+   "rows": 44993
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2026_03.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144347.zip; POST cboGeography=All cboYear=2026 cboPeriod=3)",
+   "retrieved": "2026-12-08",
+   "bytes": 1326123,
+   "sha256": "b4f6bda95a11bca46ec263e672965806e86f4c9723ac79646f7e0b469b4549a8",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2026-03",
+   "rows": 48981
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2026_04.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144401.zip; POST cboGeography=All cboYear=2026 cboPeriod=4)",
+   "retrieved": "2026-12-08",
+   "bytes": 1261649,
+   "sha256": "ef0865bcd5bcd9c8beb9aae9cdc9736cf35945607759282373fe6fac22ff67cf",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2026-04",
+   "rows": 46871
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2026_05.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144415.zip; POST cboGeography=All cboYear=2026 cboPeriod=5)",
+   "retrieved": "2026-12-08",
+   "bytes": 1301564,
+   "sha256": "5e65615d1afa931479da7f01095b33e5763b8cdee91a9515947b2922d3e1e7ef",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2026-05",
+   "rows": 47931
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2026_06.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144426.zip; POST cboGeography=All cboYear=2026 cboPeriod=6)",
+   "retrieved": "2026-12-08",
+   "bytes": 1295500,
+   "sha256": "a573de0409dff22bc1f285119d6aaab6fec84e20d6220accca2b506405e08073",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2026-06",
+   "rows": 47620
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2026_07.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144437.zip; POST cboGeography=All cboYear=2026 cboPeriod=7)",
+   "retrieved": "2026-12-08",
+   "bytes": 1311589,
+   "sha256": "fc81a9d2642f02ab910d38c6aac05efc03500d12116f78875a0248de7f6d18b5",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2026-07",
+   "rows": 48409
+  },
+  {
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "file": "2026_08.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_143949.zip; POST cboGeography=All cboYear=2026 cboPeriod=8)",
+   "retrieved": "2026-12-08",
+   "bytes": 1316843,
+   "sha256": "e47e912c27e106d1b3c71f3b9f8fbb84600a937395d912c6d7f60f2eae186f8a",
+   "source_as_of": "Latest Available Data: August 2026",
+   "period": "2026-08",
+   "rows": 48649
+  }
+ ],
+ "source_pages": [
+  "https://www.transtats.bts.gov/Tables.asp?QO_VQ=EEE",
+  "https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FMG",
+  "https://www.transtats.bts.gov/TableInfo.asp?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4%20Pn44vr45&V0s1_b0yB=D"
+ ],
+ "licence": "US government work. TranStats pages carry no licence text; the Data.gov entry for the related BTS T-100 data says it is 'not protected by any U.S. copyrights' and available for 'unrestricted public use' (https://catalog.data.gov/dataset/t-100-domestic-market-and-segment-data).",
+ "refresh": "Monthly; BTS publishes each month roughly 10 weeks after it ends. Re-run this script to roll the window.",
+ "filters": "All carriers and all published segments for the 24 months 2024-09..2025-08 and 2025-09..2026-08 (Geography=All). Source rows with every measure zero (584 of 1136098) were dropped; 0 rows lacked an airport or airline id and were dropped. airport_* tables aggregate by origin airport (departures counted where the flight departs) and keep foreign origins with their country; the web airport list keeps country US only. carrier_year aggregates by DOT AIRLINE_ID per 12-month window. Foreign-to-foreign segments are not published by BTS.",
+ "tables": {
+  "airport_month": {
+   "rows_source": 1136098,
+   "rows_kept": 29949,
+   "fields": {
+    "airport_id": "ORIGIN_AIRPORT_ID, DOT airport id (stable across code changes)",
+    "airport_code": "ORIGIN, 3-letter airport code (latest seen in the pulled months)",
+    "city_name": "ORIGIN_CITY_NAME as published ('City, ST'); BTS gives no airport name",
+    "state": "ORIGIN_STATE_ABR, 2-letter; null for foreign airports",
+    "country": "ORIGIN_COUNTRY, 2-letter (US includes US territories)",
+    "window": "12-month window label YYYY-MM..YYYY-MM (2025-09..2026-08 latest, 2024-09..2025-08 prior)",
+    "year": "YEAR",
+    "month": "MONTH",
+    "departures_performed": "count, sum of DEPARTURES_PERFORMED",
+    "departures_scheduled": "count, sum of DEPARTURES_SCHEDULED",
+    "seats": "available seats, sum of SEATS (already summed over departures in each source row)",
+    "passengers": "non-stop segment passengers, sum of PASSENGERS",
+    "freight_lbs": "pounds, sum of FREIGHT (mail not included)",
+    "mail_lbs": "pounds, sum of MAIL",
+    "payload_lbs": "pounds of available payload, sum of PAYLOAD",
+    "departures_freighter": "departures performed by aircraft in freight configuration (AIRCRAFT_CONFIG=2)"
+   }
+  },
+  "airport_year": {
+   "rows_source": 1136098,
+   "rows_kept": 3917,
+   "fields": {
+    "airport_id": "ORIGIN_AIRPORT_ID, DOT airport id (stable across code changes)",
+    "airport_code": "ORIGIN, 3-letter airport code (latest seen in the pulled months)",
+    "city_name": "ORIGIN_CITY_NAME as published ('City, ST'); BTS gives no airport name",
+    "state": "ORIGIN_STATE_ABR, 2-letter; null for foreign airports",
+    "country": "ORIGIN_COUNTRY, 2-letter (US includes US territories)",
+    "window": "12-month window label YYYY-MM..YYYY-MM (2025-09..2026-08 latest, 2024-09..2025-08 prior)",
+    "departures_performed": "count, sum of DEPARTURES_PERFORMED",
+    "departures_scheduled": "count, sum of DEPARTURES_SCHEDULED",
+    "seats": "available seats, sum of SEATS (already summed over departures in each source row)",
+    "passengers": "non-stop segment passengers, sum of PASSENGERS",
+    "freight_lbs": "pounds, sum of FREIGHT (mail not included)",
+    "mail_lbs": "pounds, sum of MAIL",
+    "payload_lbs": "pounds of available payload, sum of PAYLOAD",
+    "departures_freighter": "departures performed by aircraft in freight configuration (AIRCRAFT_CONFIG=2)",
+    "months_with_activity": "months in the window with any activity",
+    "yoy_departures_performed_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing",
+    "yoy_seats_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing",
+    "yoy_passengers_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing",
+    "yoy_freight_lbs_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing",
+    "yoy_mail_lbs_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing"
+   }
+  },
+  "carrier_year": {
+   "rows_source": 1136098,
+   "rows_kept": 596,
+   "fields": {
+    "airline_id": "AIRLINE_ID, DOT airline id (one per operating certificate)",
+    "name": "UNIQUE_CARRIER_NAME as published (latest seen)",
+    "unique_carrier": "UNIQUE_CARRIER code (latest seen)",
+    "unique_carriers_all": "every UNIQUE_CARRIER code seen for this airline_id",
+    "carrier": "CARRIER, IATA-style code (not unique over time)",
+    "carrier_name": "CARRIER_NAME as published",
+    "carrier_type": "US, foreign or US/foreign from DATA_SOURCE (2nd letter U/F)",
+    "data_sources": "DATA_SOURCE codes seen (DU, DF, IU, IF)",
+    "window": "12-month window label YYYY-MM..YYYY-MM (2025-09..2026-08 latest, 2024-09..2025-08 prior)",
+    "departures_performed": "count, sum of DEPARTURES_PERFORMED",
+    "departures_scheduled": "count, sum of DEPARTURES_SCHEDULED",
+    "seats": "available seats, sum of SEATS (already summed over departures in each source row)",
+    "passengers": "non-stop segment passengers, sum of PASSENGERS",
+    "freight_lbs": "pounds, sum of FREIGHT (mail not included)",
+    "mail_lbs": "pounds, sum of MAIL",
+    "payload_lbs": "pounds of available payload, sum of PAYLOAD",
+    "departures_freighter": "departures performed by aircraft in freight configuration (AIRCRAFT_CONFIG=2)",
+    "air_time_min": "minutes, sum of AIR_TIME",
+    "asm_calc": "DERIVED: available seat-miles = sum(SEATS x DISTANCE) over segment rows",
+    "rpm_calc": "DERIVED: revenue passenger-miles = sum(PASSENGERS x DISTANCE) over segment rows",
+    "load_factor_calc": "DERIVED: rpm_calc / asm_calc (0-1); null when asm_calc is 0",
+    "load_factor_calc_change_pts": "DERIVED: change in load_factor_calc vs prior window, percentage points",
+    "yoy_departures_performed_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing",
+    "yoy_seats_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing",
+    "yoy_passengers_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing",
+    "yoy_freight_lbs_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing",
+    "yoy_asm_calc_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing",
+    "yoy_rpm_calc_pct": "percent change of the latest window vs the prior window; null on prior-window rows and when the prior value is 0 or missing"
+   }
+  }
+ },
+ "web_file": {
+  "path": "data/public/web/bts_t100.json",
+  "airports_rows": 300,
+  "airlines_rows": 292
+ },
+ "keys": [
+  "airport_code (IATA/FAA 3-letter)",
+  "airport_id (DOT)",
+  "city_name",
+  "state",
+  "country",
+  "airline_id (DOT)",
+  "unique_carrier",
+  "carrier (IATA)",
+  "name"
+ ],
+ "gaps": [
+  "BTS and DOT web-policy pages (bts.gov/ntl/policies, transportation.gov/web-policies) returned HTTP 403 to automated clients, so the site's own terms could not be quoted; the licence wording is from Data.gov.",
+  "No airport names, coordinates or FAA site ids in T-100: join airport_code/airport_id to an FAA NASR or airport master dataset.",
+  "AIRCRAFT_TYPE is a numeric DOT code and was not decoded (lookup table L_AIRCRAFT_TYPE not pulled); fleet-type mix is therefore not in this dataset.",
+  "ASM, RPM and load factor are derived from seats/passengers x segment distance (*_calc), not BTS-reported Schedule P or T-2 figures.",
+  "Foreign carriers report only US-touching segments; BTS does not publish foreign-to-foreign segments.",
+  "Departures are counted at the origin; arrivals at an airport are not in the airport tables.",
+  "No prezip/bulk file exists for this table; data comes from the TranStats download form, one month per request."
+ ],
+ "script": "data/public/fetch/bts_t100.py"
+}

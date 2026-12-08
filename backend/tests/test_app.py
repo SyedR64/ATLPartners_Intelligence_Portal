@@ -10,7 +10,7 @@ from conftest import (ORIGIN, FAKE_KEY, agent_body, api_error, ask, backend, eve
 
 
 # ── /health, /stats and the storage routes ──────────────────────────────────
-HEALTH_KEYS = {'ok', 'model', 'version', 'db', 'llm', 'llm_state', 'model_state', 'kv', 'log', 'kb', 'homes', 'directory', 'workspace', 'site'}
+HEALTH_KEYS = {'ok', 'model', 'version', 'db', 'llm', 'llm_state', 'model_state', 'kv', 'log', 'kb', 'homes', 'directory', 'workspace', 'site', 'public_data'}
 
 
 def test_health_without_key(client):

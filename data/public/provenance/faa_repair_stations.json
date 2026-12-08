@@ -1,0 +1,130 @@
+{
+  "dataset": "faa_repair_stations",
+  "title": "FAA Part 145 certificated repair stations (with ratings)",
+  "publisher": "Federal Aviation Administration (AVInfo Find a Facility dashboard, hosted on explore.dot.gov)",
+  "sources": [
+    {
+      "url": "https://explore.dot.gov/t/FAA/views/AV-Info_FindAFacility/Download",
+      "file": "Repair Station Contacts with Ratings (Download).csv",
+      "retrieved": "2026-12-08",
+      "bytes": 2739818,
+      "sha256": "11128a8699ad1de828be464167c6410d972ca7ebadbec99e01542bbccf4d6a66",
+      "source_as_of": "2026-12-07",
+      "note": "Tableau crosstab exported manually in a browser from the dashboard at https://www.faa.gov/av-info/facility-dashboard (Download view, Download Crosstab, CSV); content is utf-16 tab-delimited text. Scripted download is refused by the host, so the script reads the saved file."
+    },
+    {
+      "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip",
+      "file": "2026_Gaz_zcta_national.zip",
+      "bytes": 952131,
+      "sha256": "f1e9046b91f6e60686a99343cb2752834c02b0764939403b331c78c017e2c54c",
+      "source_as_of": "2026-09-08",
+      "note": "US Census Bureau 2026 Gazetteer ZCTA file (33791 ZCTAs); source_as_of is the server Last-Modified date of the zip.",
+      "retrieved": "2026-12-08"
+    }
+  ],
+  "licence": "No explicit licence published; US federal government work (public domain, 17 U.S.C. 105); see https://www.faa.gov/web_policies . Census Gazetteer files are likewise US government works.",
+  "refresh": "Whole-list snapshot; dashboard shows 'Data updated 12/7/2026'. Snapshots seen 2026-10-05, 2026-10-26 and 2026-12-07 suggest weekly to monthly updates; plan a monthly manual export.",
+  "filters": "All 5096 data rows of the crosstab were read. 0 rows had no Cert_No and were dropped. 1 duplicate Cert_No row(s) dropped, first occurrence kept (UA2R206L: the same certificate listed at two addresses). Stage keeps all 5095 certificates (US and foreign). Web file keeps the 4011 US certificates (Country 'UNITED STATES'), sorted by state, city, name. Columns Accountable Manager, Liaison (with their phones and emails), Agency Email and the unheaded trailing column are discarded at read time and never stored.",
+  "tables": {
+    "stations": {
+      "rows_source": 5096,
+      "rows_kept": 5095,
+      "rows_us": 4011,
+      "rows_foreign": 1084,
+      "us_accessory_capable": 2121,
+      "us_accessory_basis_counts": {
+        "accessory": 317,
+        "instrument": 1666,
+        "propeller": 303,
+        "radio": 1682
+      },
+      "us_accessory_limited_only_not_capable": 877,
+      "us_geo_matched": 3960,
+      "us_geo_unmatched": 51,
+      "us_invalid_state_code": 2,
+      "us_no_zip5": 0,
+      "stage_path": "~/ATL/public-data-cache/stage/faa_repair_stations/stations.jsonl.gz",
+      "fields": {
+        "faa_cert": "FAA air agency (repair station) certificate number, 8 chars; source Cert_No; unique key",
+        "faa_designator": "4-char FAA designator; source DSGN_CODE",
+        "name": "agency legal name as published; source Agency Name",
+        "dba": "doing-business-as name(s); source DBA minus the 'DBA ' tag and 'NONE'; wrapped continuation lines re-joined (the repeated wrap word removed); several DBAs joined with '; '",
+        "street": "Address Line 1, 2 and 3 joined with ', ' as published",
+        "city": "source City",
+        "state": "US only: 2-letter State/Province when it is a valid US state/territory code, else null",
+        "province": "non-US only: State/Province as published (foreign region code), else null",
+        "zip5": "US only: first 5 digits of Postal Code; 4-digit codes left-padded with 0",
+        "postal_code": "Postal Code as published (US and foreign)",
+        "country": "source Country, title-cased",
+        "is_us": "true when Country is UNITED STATES",
+        "lat": "latitude, decimal degrees: Census ZCTA internal point for zip5 (US only), else null",
+        "lon": "longitude, decimal degrees: Census ZCTA internal point for zip5 (US only), else null",
+        "geo_precision": "'zip' when lat/lon come from the ZCTA centroid, else null",
+        "agency_phone": "station's business phone; source Agency Phone Number (stage only, not in web file)",
+        "r_accessory": "source Rating - Accessory (e.g. 'Class 1, Class 2, Class 3', 'Limited')",
+        "r_airframe": "source Rating - Airframe",
+        "r_instrument": "source Rating - Instrument",
+        "r_limited": "source Rating - Limited (limited specialities, e.g. NonDestructiveTst, Landing Gear)",
+        "r_powerplant": "source Rating - Powerplant",
+        "r_propeller": "source Rating - Propeller; bare digits normalised to 'Class n'",
+        "r_radio": "source Rating - Radio",
+        "bilateral": "source Bilateral Agreements (EASA, United Kingdom, TCCA (Canada), Brazil, Singapore)",
+        "accessory_capable": "DERIVED: Accessory Class 1/2/3, or any Instrument, Propeller or Radio rating",
+        "accessory_basis": "DERIVED: comma list of which of accessory/instrument/propeller/radio set accessory_capable",
+        "cert_date": "always null: certificate issue date is not published in this list",
+        "fsdo": "always null: the overseeing FSDO/office is not published in this list",
+        "source_as_of": "publisher snapshot date; source Update_Date (m/d/yyyy -> ISO)"
+      }
+    }
+  },
+  "web": {
+    "path": "data/public/web/faa_repair_stations.json",
+    "rows": 4011,
+    "bytes": 827470,
+    "cols": [
+      "faa_cert",
+      "name",
+      "dba",
+      "street",
+      "city",
+      "state",
+      "zip5",
+      "lat",
+      "lon",
+      "r_accessory",
+      "r_airframe",
+      "r_instrument",
+      "r_limited",
+      "r_powerplant",
+      "r_propeller",
+      "r_radio",
+      "bilateral",
+      "accessory_capable",
+      "accessory_basis"
+    ],
+    "rule": "all US certificates"
+  },
+  "keys": [
+    "faa_cert",
+    "faa_designator",
+    "name",
+    "dba",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country"
+  ],
+  "gaps": [
+    "No scriptable bulk download: the only current official export is the Tableau dashboard on explore.dot.gov, which refuses non-browser clients (HTTP 403); the legacy av-info.faa.gov repair.zip returns 503. Each refresh needs one manual browser export (about a minute) saved to the raw folder.",
+    "Certificate issue date is not published in the list: cert_date is null for every row.",
+    "Overseeing FSDO / certificate-holding office is not published: fsdo is null for every row.",
+    "The source has no coordinates; lat/lon are ZIP (ZCTA) centroids, null for 51 US stations whose ZIP has no Census ZCTA (PO-box/unique ZIPs) or is missing, and for all foreign stations.",
+    "2 US row(s) carry a State/Province value that is not a US state code (e.g. 'US'); state left null rather than inferred from the ZIP.",
+    "No headcount, revenue, ownership/parent company, capability list (operations specifications) or active/inactive flag in this list; multi-site groups appear as separate certificates.",
+    "13 certificate(s) have a blank Country (most also have no address). They are kept in stage with country null and are NOT treated as US, so they are not in the web file, even where city/ZIP suggest Puerto Rico or the US mainland: the country is not inferred.",
+    "Named individuals (Accountable Manager, Liaison) and agency emails are deliberately not stored.",
+    "Foreign stations (1084) are in the stage table only, not in the web file."
+  ],
+  "script": "data/public/fetch/faa_repair_stations.py"
+}

@@ -1,0 +1,236 @@
+{
+  "dataset": "sba_loans",
+  "title": "SBA 7(a) & 504 FOIA loan data (aerospace, MRO and logistics NAICS)",
+  "publisher": "U.S. Small Business Administration",
+  "sources": [
+    {
+      "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_504_FY1991_FY2009_asof_260930.csv",
+      "file": "FOIA_504_FY1991_FY2009_asof_260930.csv",
+      "retrieved": "2026-12-08",
+      "bytes": 53682025,
+      "sha256": "8a1665d2282bc691c3eeb442f89c9ca7657e1fa8622a3efeaf49535dc3a72a08",
+      "source_as_of": "2026-09-30",
+      "rows_source": 111066,
+      "rows_kept": 1477,
+      "rows_blank_naics": 21489
+    },
+    {
+      "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_504_FY2010_Present_asof_260930.csv",
+      "file": "FOIA_504_FY2010_Present_asof_260930.csv",
+      "retrieved": "2026-12-08",
+      "bytes": 60306987,
+      "sha256": "1cceda0eae5398576ccd45773d0f8f77d8ea528e69db0783fcee2e7697ca548e",
+      "source_as_of": "2026-09-30",
+      "rows_source": 119599,
+      "rows_kept": 2924,
+      "rows_blank_naics": 433
+    },
+    {
+      "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY1991_FY1999_asof_260930.csv",
+      "file": "FOIA_7a_FY1991_FY1999_asof_260930.csv",
+      "retrieved": "2026-12-08",
+      "bytes": 146535485,
+      "sha256": "d28df8e5d78a7aedcfb03693c5d42f0f0a38557470b5c8201cafce326e5c567d",
+      "source_as_of": "2026-09-30",
+      "rows_source": 337033,
+      "rows_kept": 761,
+      "rows_blank_naics": 184071
+    },
+    {
+      "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2000_FY2009_asof_260930.csv",
+      "file": "FOIA_7a_FY2000_FY2009_asof_260930.csv",
+      "retrieved": "2026-12-08",
+      "bytes": 318696252,
+      "sha256": "e0122bce7e468fc1c4bb6f0a24100bfa0ead8c6065332a2b28cb01671ba5273e",
+      "source_as_of": "2026-09-30",
+      "rows_source": 690333,
+      "rows_kept": 19054,
+      "rows_blank_naics": 19777
+    },
+    {
+      "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2010_FY2019_asof_260930.csv",
+      "file": "FOIA_7a_FY2010_FY2019_asof_260930.csv",
+      "retrieved": "2026-12-08",
+      "bytes": 255300948,
+      "sha256": "39aa32b71fb5dbb4bfb178c9b3d597c92bb6903622027c2f8360d13e57d0abb2",
+      "source_as_of": "2026-09-30",
+      "rows_source": 545751,
+      "rows_kept": 24774,
+      "rows_blank_naics": 2
+    },
+    {
+      "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2020_Present_asof_260930.csv",
+      "file": "FOIA_7a_FY2020_Present_asof_260930.csv",
+      "retrieved": "2026-12-08",
+      "bytes": 188484797,
+      "sha256": "b56194df6da2c22c318fcfc9f8f087152bc54e2be391c4cc70316514c37ef8e6",
+      "source_as_of": "2026-09-30",
+      "rows_source": 403644,
+      "rows_kept": 19190,
+      "rows_blank_naics": 0
+    },
+    {
+      "url": "https://data.sba.gov/sites/default/files/uploaded_resources/7a_504_foia_data_dictionary.xlsx",
+      "file": "7a_504_foia_data_dictionary.xlsx",
+      "retrieved": "2026-12-08",
+      "bytes": 24529,
+      "sha256": "777ba97a6f92e325f79905610816cb59d41f1971cd964c54dc30ef02730a3941",
+      "source_as_of": null,
+      "note": "data dictionary (field definitions), not parsed"
+    }
+  ],
+  "licence": "'License: U.S. Government Works' (public domain in the US), as stated on the dataset page https://data.sba.gov/dataset/7a-504-foia. No key or login.",
+  "refresh": "Quarterly. Dataset page: the FOIA data 'are updated quarterly' and 'typically available one month after the quarter has ended'. This release is as of 2026-09-30; the next is expected about end of January 2027. File names change each release, so re-run the script (it scrapes the page) and re-pull whole files.",
+  "filters": "All rows of all 6 FOIA CSV files were read (any approval year). A row was kept when its NaicsCode is one of these 27 codes: 336411, 336412, 336413, 336414, 336415, 336419, 481111, 481112, 481211, 481212, 481219, 484110, 484121, 484122, 484210, 484220, 484230, 488111, 488119, 488190, 488510, 493110, 493120, 493130, 493190, 811219, 811310. Rows with a blank NAICS were dropped (cannot be classified). No de-duplication (the source has no loan id). Web file: approval FY >= 2015; NAICS 488190, 811310, 336413, 488510 or 484xxx; business_type not INDIVIDUAL; the 1000 largest by gross_approval (ties: newer first), listed newest approval first.",
+  "tables": {
+    "loans": {
+      "rows_source": 2207426,
+      "rows_kept": 68180,
+      "rows_kept_by_program": {
+        "504": 4401,
+        "7a": 63779
+      },
+      "rows_kept_by_naics": {
+        "336411": 156,
+        "336412": 255,
+        "336413": 605,
+        "336414": 2,
+        "336415": 8,
+        "336419": 13,
+        "481111": 124,
+        "481112": 105,
+        "481211": 265,
+        "481212": 70,
+        "481219": 175,
+        "484110": 20505,
+        "484121": 20728,
+        "484122": 1344,
+        "484210": 2365,
+        "484220": 5249,
+        "484230": 2374,
+        "488111": 19,
+        "488119": 242,
+        "488190": 690,
+        "488510": 3355,
+        "493110": 1282,
+        "493120": 289,
+        "493130": 148,
+        "493190": 407,
+        "811219": 1017,
+        "811310": 6388
+      },
+      "per_file": {
+        "FOIA_504_FY1991_FY2009_asof_260930.csv": {
+          "rows_source": 111066,
+          "rows_kept": 1477,
+          "rows_blank_naics": 21489
+        },
+        "FOIA_504_FY2010_Present_asof_260930.csv": {
+          "rows_source": 119599,
+          "rows_kept": 2924,
+          "rows_blank_naics": 433
+        },
+        "FOIA_7a_FY1991_FY1999_asof_260930.csv": {
+          "rows_source": 337033,
+          "rows_kept": 761,
+          "rows_blank_naics": 184071
+        },
+        "FOIA_7a_FY2000_FY2009_asof_260930.csv": {
+          "rows_source": 690333,
+          "rows_kept": 19054,
+          "rows_blank_naics": 19777
+        },
+        "FOIA_7a_FY2010_FY2019_asof_260930.csv": {
+          "rows_source": 545751,
+          "rows_kept": 24774,
+          "rows_blank_naics": 2
+        },
+        "FOIA_7a_FY2020_Present_asof_260930.csv": {
+          "rows_source": 403644,
+          "rows_kept": 19190,
+          "rows_blank_naics": 0
+        }
+      },
+      "fields": {
+        "program": "7a or 504 (Program, leading space stripped)",
+        "name": "borrower name as published (BorrName)",
+        "street": "borrower street (BorrStreet)",
+        "city": "borrower city (BorrCity)",
+        "state": "borrower state, 2-letter (BorrState)",
+        "zip5": "borrower ZIP, first 5 digits (BorrZip)",
+        "naics": "6-digit NAICS code (NaicsCode)",
+        "naics_desc": "NAICS description (NaicsDescription)",
+        "approval_date": "loan approval date, ISO (ApprovalDate)",
+        "approval_fy": "federal fiscal year of approval, Oct-Sep (ApprovalFY)",
+        "gross_approval": "US dollars approved (GrossApproval); 7(a) total loan, 504 SBA/CDC debenture only",
+        "sba_guaranteed": "US dollars guaranteed by SBA (SBAGuaranteedApproval); 7(a) only, null for 504",
+        "third_party_dollars": "US dollars of the third-party (bank) loan (ThirdPartyDollars); 504 only",
+        "jobs_supported": "jobs created plus retained, lender-reported, not verified by SBA (JobsSupported)",
+        "loan_status": "PIF, CHGOFF, CANCLD, EXEMPT, COMMIT, CLOSED, NOT FUNDED (LoanStatus; 'P I F' normalised to PIF)",
+        "chargeoff_amount": "US dollars charged off, 0 when none (GrossChargeOffAmount)",
+        "chargeoff_date": "charge-off date, ISO (ChargeOffDate)",
+        "paid_in_full_date": "paid-in-full date, ISO (PaidInFullDate)",
+        "first_disbursement_date": "first disbursement date, ISO (FirstDisbursementDate)",
+        "franchise": "franchise name, blank for most (FranchiseName)",
+        "franchise_code": "SBA franchise code (FranchiseCode)",
+        "business_type": "CORPORATION, PARTNERSHIP or INDIVIDUAL (BusinessType)",
+        "business_age": "business age band as reported (BusinessAge)",
+        "lender_name": "7(a): lender (BankName); 504: certified development company (CDC_Name)",
+        "lender_city": "BankCity (7a) or CDC_City (504)",
+        "lender_state": "BankState (7a) or CDC_State (504)",
+        "third_party_lender": "504 only: bank making the first-lien loan (ThirdPartyLender_Name)",
+        "lender_location_id": "SBA lender location code (LocationID); NOT a loan id",
+        "term_months": "loan term in months (TermInMonths)",
+        "processing_method": "SBA processing method (ProcessingMethod)",
+        "project_county": "project county (ProjectCounty)",
+        "project_state": "project state (ProjectState)",
+        "congressional_district": "CongressionalDistrict",
+        "sba_district_office": "SBADistrictOffice",
+        "source_as_of": "AsOfDate of the release",
+        "source_file": "the FOIA CSV the row came from"
+      }
+    },
+    "borrowers": {
+      "rows_source": 68180,
+      "rows_kept": 57203,
+      "fields": {
+        "name": "borrower name from the latest loan",
+        "street": "street from the latest loan",
+        "city": "city from the latest loan",
+        "state": "state",
+        "zip5": "ZIP5",
+        "business_type": "BusinessType from the first loan seen",
+        "loans": "count of kept loans grouped on upper-cased, punctuation-stripped (name, street, city) plus state and zip5",
+        "gross_approval_sum": "sum of gross_approval in US dollars (mixes 7(a) totals and 504 debentures)",
+        "first_approval": "earliest approval_date",
+        "last_approval": "latest approval_date",
+        "naics": "NAICS codes seen",
+        "programs": "programs seen",
+        "chargeoffs": "count of loans with status CHGOFF"
+      }
+    },
+    "web": {
+      "rows_source": 30566,
+      "rows_kept": 1000
+    }
+  },
+  "keys": [
+    "name",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "naics"
+  ],
+  "gaps": [
+    "No UEI, CAGE, DUNS, EIN, FAA certificate or DOT number in the source: entity matching is by name and address only.",
+    "No loan id (LocationID is the lender location), so loans are not de-duplicated; the same borrower can have several loans on one day.",
+    "NAICS is blank for most 7(a) rows before FY2000 and many 504 rows before FY2010; those rows are dropped, so counts for older years are undercounts (see per_file rows_blank_naics).",
+    "504 gross_approval is the SBA/CDC debenture only and excludes the bank's share (third_party_dollars); 504 has no SBA guarantee amount.",
+    "NAICS 811310 is general commercial and industrial machinery repair, not aviation-specific; it is a 'possible MRO' signal until matched to the FAA repair-station list.",
+    "jobs_supported and business_age are lender-reported and not verified by SBA; EXEMPT status hides whether a disbursed loan is performing.",
+    "Sole proprietors (business_type INDIVIDUAL) are kept in stage for matching only and are left out of the web file.",
+    "The dataset page's 'Last modified' date is stale; the as-of date comes from the file names and the AsOfDate column."
+  ],
+  "script": "data/public/fetch/sba_loans.py"
+}
