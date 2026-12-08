@@ -14,7 +14,7 @@ Single-page portal that lazy-loads five standalone tool iframes for ATL Partners
 │   ├── hub.js/.css     ← Screens, routing (#home, #globe, #aa…#sl), Home, search, the side drawer
 │   ├── ask.js/.css     ← Ask: answers from the data in the browser, and Claude when the backend is on
 │   ├── globe.js/.css   ← The globe: every company's places, tours, satellite / night lights / weather
-│   └── runtime.json    ← {"chatEndpoint": ""}: the Ask backend's address, empty until it is deployed
+│   └── runtime.json    ← The Ask backend's address (https://atl-ask.vercel.app)
 ├── data/atl.json       ← The five tools' records in one file (built, not hand-edited)
 ├── scripts/build_data.py
 ├── backend/            ← Ask's hosted Claude service (its own Vercel project; see backend/README.md)
@@ -28,8 +28,8 @@ Single-page portal that lazy-loads five standalone tool iframes for ATL Partners
 
 **After a tool's data changes:** run `python3 scripts/build_data.py` and commit `data/atl.json` and `backend/atl.json`.
 
-**Ask with Claude:** deploy `backend/` (steps in `backend/README.md`), set `ANTHROPIC_API_KEY` there,
-then put its address in `assets/runtime.json`. Until then Ask answers from the data only.
+**Ask with Claude:** the backend is the `atl-ask` Vercel project (Root Directory `backend`). It answers only once
+`ANTHROPIC_API_KEY` is set on that project and it is redeployed; until then Ask answers from the data only.
 To try a backend without committing: open the hub with `?backend=https://…` (`?backend=off` clears it).
 
 ---
