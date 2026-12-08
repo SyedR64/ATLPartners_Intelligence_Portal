@@ -48,7 +48,8 @@ DATA_PATH = os.path.join(HERE, 'atl.json')
 DEFAULT_MODEL = 'claude-opus-5-5'
 DEFAULT_EFFORT = 'medium'
 FALLBACK_BETA = 'server-side-fallback-2026-07-01'   # with "fallbacks": "default": a declined request is re-run on a fallback model
-ALLOWED_ORIGINS = ('https://syedr64.github.io', 'http://localhost:8790', 'http://127.0.0.1:8790')
+ALLOWED_ORIGINS = ('https://atlpartners-agent.vercel.app', 'https://atlpartners-desk.vercel.app', 'https://syedr64.github.io',
+                   'http://localhost:8790', 'http://127.0.0.1:8790')
 
 LIMITS = {
     'body': 65536,         # bytes per request body

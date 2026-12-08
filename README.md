@@ -34,6 +34,12 @@ To try a backend without committing: open the hub with `?backend=https://…` (`
 
 ---
 
+## Where it's served
+
+**https://atlpartners-agent.vercel.app** (also `atlpartners-desk.vercel.app`): the Vercel project
+`atlpartners-desk`, repo root, static, no build step. Every push to `main` deploys it.
+GitHub Pages stays on as the old address, because the playbook links to it.
+
 ## Deploy to GitHub Pages
 
 > **Repo name:** The playbook body hard-codes tool URLs under

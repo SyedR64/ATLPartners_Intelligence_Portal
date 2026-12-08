@@ -152,7 +152,7 @@ def test_chat_without_key_is_503(client):
 
 
 # ── CORS ────────────────────────────────────────────────────────────────────
-@pytest.mark.parametrize('origin', ['https://syedr64.github.io', 'http://localhost:8790', 'http://127.0.0.1:8790'])
+@pytest.mark.parametrize('origin', ['https://atlpartners-agent.vercel.app', 'https://atlpartners-desk.vercel.app', 'https://syedr64.github.io', 'http://localhost:8790', 'http://127.0.0.1:8790'])
 def test_preflight_allowed(client, origin):
     r = client.options('/chat', headers={'Origin': origin, 'Access-Control-Request-Method': 'POST'})
     assert r.status_code == 204
@@ -161,7 +161,7 @@ def test_preflight_allowed(client, origin):
     assert 'Content-Type' in r.headers['access-control-allow-headers']
 
 
-@pytest.mark.parametrize('origin', ['https://evil.example', 'http://localhost:8765', 'https://syedr64.github.io.evil.example'])
+@pytest.mark.parametrize('origin', ['https://evil.example', 'http://localhost:8765', 'https://syedr64.github.io.evil.example', 'https://atlpartners-agent.vercel.app.evil.example', 'https://atlpartners-agent-git-x.vercel.app'])
 def test_preflight_refused(client, origin):
     r = client.options('/chat', headers={'Origin': origin, 'Access-Control-Request-Method': 'POST'})
     assert r.status_code == 403
