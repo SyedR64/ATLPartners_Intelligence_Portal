@@ -14,7 +14,7 @@ Single-page portal that lazy-loads five standalone tool iframes for ATL Partners
 │   ├── hub.js/.css     ← Screens, routing (#home, #globe, #aa…#sl), Home, search, the side drawer
 │   ├── ask.js/.css     ← Ask: answers from the data in the browser, and Claude when the backend is on
 │   ├── globe.js/.css   ← The globe: every company's places, tours, satellite / night lights / weather
-│   └── runtime.json    ← The Ask backend's address (https://atl-ask.vercel.app)
+│   └── runtime.json    ← Where Ask calls its backend: "/api", rewritten by vercel.json to atl-ask
 ├── data/atl.json       ← The five tools' records in one file (built, not hand-edited)
 ├── scripts/build_data.py
 ├── backend/            ← Ask's hosted Claude service (its own Vercel project; see backend/README.md)
@@ -36,9 +36,14 @@ To try a backend without committing: open the hub with `?backend=https://…` (`
 
 ## Where it's served
 
-**https://atlpartners-agent.vercel.app** (also `atlpartners-desk.vercel.app`): the Vercel project
-`atlpartners-desk`, repo root, static, no build step. Every push to `main` deploys it.
-GitHub Pages stays on as the old address, because the playbook links to it.
+**https://atlpartners-agent.vercel.app** is the one address: the Vercel project `atlpartners-desk` (repo root,
+static, no build step; every push to `main` deploys it).
+
+- **Ask** calls `/api/…` on that same address. `vercel.json` rewrites it to the backend project `atl-ask`
+  (`assets/runtime.json` → `"chatEndpoint": "/api"`), so the browser only ever talks to the portal's own domain.
+- **Old addresses forward** there, keeping path, query and hash: `atlpartners-desk.vercel.app` by a 308 in
+  `vercel.json`, and `syedr64.github.io/ATLPartners_Intelligence_Portal/…` by a one-line script at the top of
+  `index.html` and each tool page. GitHub Pages stays on only as that forwarder.
 
 ## Deploy to GitHub Pages
 

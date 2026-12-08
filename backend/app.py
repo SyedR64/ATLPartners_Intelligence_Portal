@@ -5,7 +5,7 @@ open questions here. This backend answers with Claude, grounded in its own copy 
 by scripts/build_data.py): the system prompt carries a digest of it, and Claude calls the query_portfolio tool, which
 filters and sorts the records here on the server, before it states a figure.
 
-Routes (CORS limited to ALLOWED_ORIGINS):
+Routes (CORS limited to ALLOWED_ORIGINS; the portal reaches them same-origin through its /api rewrite):
   GET  /health   {"ok": true, "llm": <ANTHROPIC_API_KEY set>, "model": "..."}
   POST /chat     {"question": str, "messages": [{"role", "content"}], "context": {"view": str, "screen": str}}
                  -> text/event-stream:  data: {"type":"text","text":"..."} ... data: {"type":"done"}
@@ -157,7 +157,8 @@ async def read_json(request):
 
 
 def client_ip(request):
-    # Vercel sets X-Real-IP (and X-Forwarded-For) to the visitor's address; the socket peer covers local runs.
+    # Vercel sets X-Real-IP (and X-Forwarded-For) to the visitor's address, also when the portal's /api rewrite
+    # proxies the request here (measured Dec 2026: same value direct and via the rewrite); the socket peer covers local runs.
     v = (request.headers.get('x-real-ip') or '').strip()
     if v:
         return v
