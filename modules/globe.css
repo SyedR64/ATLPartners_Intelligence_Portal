@@ -1,0 +1,5 @@
+/* Globe screen (modules/globe.js). The globe (assets/globe.js, .atl-globe) fills the screen and carries its own panel;
+   this sheet only sizes the screen. System tokens only. */
+.gx-screen{position:relative;height:100%;min-height:480px;background:var(--sys-bg)}
+.gx-host{position:absolute;inset:0}
+.gx-msg{padding:var(--sys-sp-6,24px) var(--sys-gut,24px)}

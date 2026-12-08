@@ -1609,7 +1609,7 @@
    "style": "brief",
    "desc": "Runs Trident Solutions.",
    "chips": [
-    "Top opportunitys",
+    "Top opportunities",
     "What the Trident Solutions tool covers",
     "Add-ons with ATL"
    ],
@@ -1677,7 +1677,7 @@
       "modeled": false
      }
     ],
-    "list_title": "Top opportunitys · sample data",
+    "list_title": "Top opportunities · sample data",
     "list": [
      {
       "time": "#1",
@@ -1704,7 +1704,7 @@
    "placeholder": "Ask about Trident Solutions",
    "public": [],
    "signature": {
-    "question": "Which opportunitys score highest?",
+    "question": "Which opportunities score highest?",
     "data": [
      "data/atl.json"
     ],
@@ -1722,7 +1722,7 @@
    "style": "desk",
    "desc": "Decides which federal bids to chase.",
    "chips": [
-    "Top opportunitys",
+    "Top opportunities",
     "What the Trident Solutions tool covers"
    ],
    "actions": [
@@ -1747,7 +1747,7 @@
    ],
    "home": {
     "title": "At a glance",
-    "lead": "120 opportunitys in the Trident Solutions tool (sample data, Apr 2026).",
+    "lead": "120 opportunities in the Trident Solutions tool (sample data, Apr 2026).",
     "kpis": [
      {
       "label": "Federal opportunities",
@@ -1771,7 +1771,7 @@
       "basis": "sample"
      }
     ],
-    "list_title": "Top opportunitys · sample data",
+    "list_title": "Top opportunities · sample data",
     "list": [
      {
       "time": "#1",
@@ -1798,7 +1798,7 @@
    "placeholder": "Ask about Trident Solutions",
    "public": [],
    "signature": {
-    "question": "Which opportunitys score highest?",
+    "question": "Which opportunities score highest?",
     "data": [
      "data/atl.json"
     ],
@@ -1816,7 +1816,7 @@
    "style": "field",
    "desc": "Delivers on contract sites.",
    "chips": [
-    "Top opportunitys",
+    "Top opportunities",
     "What the Trident Solutions tool covers"
    ],
    "actions": [
@@ -1846,7 +1846,7 @@
    ],
    "home": {
     "title": "At a glance",
-    "lead": "120 opportunitys in the Trident Solutions tool (sample data, Apr 2026).",
+    "lead": "120 opportunities in the Trident Solutions tool (sample data, Apr 2026).",
     "kpis": [
      {
       "label": "Federal opportunities",
@@ -1870,7 +1870,7 @@
       "basis": "sample"
      }
     ],
-    "list_title": "Top opportunitys · sample data",
+    "list_title": "Top opportunities · sample data",
     "list": [
      {
       "time": "#1",
@@ -1897,7 +1897,7 @@
    "placeholder": "Ask about Trident Solutions",
    "public": [],
    "signature": {
-    "question": "Which opportunitys score highest?",
+    "question": "Which opportunities score highest?",
     "data": [
      "data/atl.json"
     ],

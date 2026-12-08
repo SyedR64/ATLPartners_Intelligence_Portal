@@ -335,6 +335,7 @@ def build_catalog(out, firm):
                       'unavailable': []})
 
     for i, co, page, rec, label, key in TOOLS:
+        recs = rec[:-1] + 'ies' if rec.endswith('y') else rec + 's'   # opportunity -> opportunities
         s, p = st[i], portco(f, co) or {}
         adds = p.get('add_ons', [])
         for suf, rl, rla, dept, level, style, desc in CO_ROLES[i]:
@@ -342,18 +343,18 @@ def build_catalog(out, firm):
             if level == 'co_leadership':
                 kpis = kpis[:2] + [{'label': 'Add-ons with ATL', 'value': str(len(adds)), 'sub': f"Since {day(p.get('invested'))}" if p.get('invested') else 'Reported', 'modeled': False}]
             lead = (f"{co} has been with ATL since {day(p.get('invested'))}; status: {p.get('status', 'not on file')}." if level == 'co_leadership'
-                    else f"{s['rows']} {rec}{'s' if s['rows'] != 1 else ''} in the {co} tool (sample data, Apr 2026).")
+                    else f"{s['rows']} {recs if s['rows'] != 1 else rec} in the {co} tool (sample data, Apr 2026).")
             lst = [{'time': f'#{n + 1}', 'title': t['name'], 'where': f"{t['where']} · {t['unit']} {t['score']}", 'prompt': f"Tell me about {t['name'].rstrip('.')}."} for n, t in enumerate(s['top'])]
             ap = [app(f'{i}_tool', [f'The {co} tool'])] + ([app('firm', [f'ATL facts on {co}'])] if level == 'co_leadership' else [])
             field = style == 'field'
             roles.append({'id': f'{i}-{suf}', 'org': i, 'label': rl, 'label_a': rla, 'dept': dept, 'level': level, 'style': style, 'desc': desc,
-                          'chips': [f'Top {rec}s', f'What the {co} tool covers'] + (['Add-ons with ATL'] if level == 'co_leadership' else []),
+                          'chips': [f'Top {recs}', f'What the {co} tool covers'] + (['Add-ons with ATL'] if level == 'co_leadership' else []),
                           'actions': ['Draft a note to the team'],
                           'action_chips': [{'label': 'Draft a note', 'prompt': 'Draft a note to the team.'}] if field else [],
-                          'apps': ap, 'home': {'title': 'At a glance', 'lead': lead, 'kpis': kpis, 'list_title': f'Top {rec}s · sample data', 'list': lst},
+                          'apps': ap, 'home': {'title': 'At a glance', 'lead': lead, 'kpis': kpis, 'list_title': f'Top {recs} · sample data', 'list': lst},
                           'key_app': f'{i}_tool', 'numbers_text': 'None' if field else 'Tool sample data',
                           'placeholder': f'Ask about {co}', 'public': [],
-                          'signature': {'question': f'Which {rec}s score highest?', 'data': ['data/atl.json'], 'source': 'records'},
+                          'signature': {'question': f'Which {recs} score highest?', 'data': ['data/atl.json'], 'source': 'records'},
                           'unavailable': []})
 
     return {

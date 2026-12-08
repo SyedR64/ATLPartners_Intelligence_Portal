@@ -116,6 +116,22 @@
 .atl-globe .ag-list button:hover{background:var(--sys-bg-3);color:var(--sys-ink)}
 .atl-globe .ag-list button:focus-visible{outline:2px solid var(--sys-focus);outline-offset:-2px}
 
+/* ── find a place, and the sample note ───────────────────────────────────── */
+.atl-globe .ag-find{box-sizing:border-box;width:100%;min-height:30px;padding:0 9px;border-radius:var(--sys-r-sm);border:1px solid var(--sys-line-2);background:var(--sys-surface);color:var(--sys-ink);font:500 var(--sys-fs-sm)/1 var(--sys-font)}
+.atl-globe .ag-find::placeholder{color:var(--sys-mute)}
+.atl-globe .ag-find:focus-visible{outline:2px solid var(--sys-focus);outline-offset:1px}
+.atl-globe .ag-hits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;max-height:200px;overflow:auto}
+.atl-globe .ag-hits button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;width:100%;min-height:30px;padding:3px 6px;border-radius:var(--sys-r-xs);cursor:pointer}
+.atl-globe .ag-hits .ag-dot{grid-row:span 2}
+.atl-globe .ag-hn{font-size:var(--sys-fs-sm);color:var(--sys-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atl-globe .ag-hs{font-size:var(--sys-fs-2xs);color:var(--sys-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atl-globe .ag-hits button:hover{background:var(--sys-bg-3)}
+.atl-globe .ag-hits button:focus-visible{outline:2px solid var(--sys-focus);outline-offset:-2px}
+.atl-globe .ag-none{padding:4px 6px;font-size:var(--sys-fs-xs);color:var(--sys-mute)}
+.atl-globe .ag-sample{display:flex;align-items:center;gap:6px;margin:0;padding:8px 12px 10px;border-top:1px solid var(--sys-line);font-size:var(--sys-fs-2xs);color:var(--sys-mute)}
+.atl-globe .ag-sample .ag-est{margin-left:0}
+@media (pointer:coarse){.atl-globe .ag-find{min-height:38px}.atl-globe .ag-hits button{min-height:38px}}
+
 /* ── the map's own controls ───────────────────────────────────────────────── */
 .atl-globe .maplibregl-ctrl-group{background:var(--sys-surface);border:1px solid var(--sys-line-2);border-radius:var(--sys-r-sm);box-shadow:var(--sys-sh-2)}
 .atl-globe .maplibregl-ctrl-group button+button{border-top-color:var(--sys-line)}

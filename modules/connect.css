@@ -1,0 +1,26 @@
+/* Connections screen (modules/connect.js): one compact row per system, grouped by organisation. Layout only; the look
+   comes from assets/system.css (.sys-table-wrap box, .sys-chip states, .sys-card-label group heads). */
+.cx-filter{margin:var(--sys-sp-3,12px) 0 var(--sys-sp-4,16px)}
+.cx-groups{display:flex;flex-direction:column;gap:var(--sys-sp-4,16px)}
+.cx-group-head{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.cx-group-head .sys-num{color:var(--sys-mute)}
+.cx-group:not([data-co]) .cx-group-head .sys-dot{--co:var(--sys-brand)}
+.cx-list{list-style:none;margin:0;padding:0;overflow:hidden}
+.cx-row{display:grid;grid-template-columns:minmax(10rem,1fr) minmax(9rem,.9fr) minmax(12rem,2fr) 9rem minmax(8rem,1fr);
+  align-items:center;column-gap:12px;min-height:30px;padding:0 12px;border-bottom:1px solid var(--sys-line);font-size:var(--sys-fs-sm);line-height:1.25;color:var(--sys-ink-2)}
+.cx-row:last-child{border-bottom:0}
+.cx-row>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-name{color:var(--sys-ink);font-weight:600}
+.cx-cat,.cx-note{color:var(--sys-mute)}
+.cx-row .sys-chip{min-height:18px;padding:0 8px;font-size:var(--sys-fs-xs)}
+.cx-off{border-style:dashed}
+@media (max-width:900px){
+  .cx-row{display:flex;flex-wrap:wrap;align-items:center;padding:6px 8px 6px 12px}
+  .cx-row::after{content:"";flex-basis:100%;order:3}
+  .cx-row>span{white-space:normal;overflow:visible}
+  .cx-name{flex:1 1 0;order:0}
+  .cx-st{order:1;margin-left:8px}
+  .cx-cat,.cx-reads,.cx-note{order:4;font-size:var(--sys-fs-xs);color:var(--sys-mute)}
+  .cx-reads:empty,.cx-note:empty{display:none}
+  .cx-reads::before,.cx-note::before{content:"\00a0· "}
+}

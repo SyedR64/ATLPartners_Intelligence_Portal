@@ -1,0 +1,24 @@
+/* Acquisition engine (modules/ma.js). Layout only; chips, cards, tables and the score bar are system classes. Prefix ma-. */
+.ma{display:flex;flex-direction:column;gap:var(--sys-sp-5);min-width:0}
+.ma-strip{display:flex;flex-wrap:wrap;gap:var(--sys-sp-2)}
+.ma-strip .sys-chip a{color:inherit}
+.ma-top{display:flex;flex-direction:column;gap:var(--sys-sp-3);min-width:0}
+.ma-top-sub{display:flex;align-items:center;gap:var(--sys-sp-1)}
+.ma-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:var(--sys-sp-2)}
+.ma-card{display:flex;align-items:center;gap:var(--sys-sp-3);width:100%;min-height:56px;padding:var(--sys-sp-2) var(--sys-sp-3);border:1px solid var(--sys-line);border-left:3px solid var(--co,var(--sys-line-2));border-radius:var(--sys-r-md);background:var(--sys-surface);color:var(--sys-ink);font:inherit;text-align:left;cursor:pointer}
+.ma-card:hover{border-color:var(--sys-line-2);border-left-color:var(--co,var(--sys-ink))}
+.ma-card:focus-visible{outline:2px solid var(--sys-focus);outline-offset:2px}
+.ma-rank{flex:0 0 auto;width:2ch;font:600 var(--sys-fs-sm)/1 var(--sys-mono,monospace);color:var(--sys-mute);text-align:right}
+.ma-card-main{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.ma-card-main b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ma-card-main .dim{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ma-card-score{flex:0 0 auto;display:flex;align-items:center;gap:4px}
+.ma-all .sys-table td.wrap{white-space:normal;min-width:14ch}
+/* side panel */
+.ma-parts{list-style:none;margin:var(--sys-sp-3) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--sys-sp-2)}
+.ma-parts li{display:flex;align-items:center;justify-content:space-between;gap:var(--sys-sp-3)}
+.ma-part-name{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ma-note{margin:var(--sys-sp-2) 0 0}
+.ma-ids{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;font-size:var(--sys-fs-sm)}
+.ma-facts dd .dim.small{margin-top:2px}
+@media (max-width:640px){.ma-list{grid-template-columns:minmax(0,1fr)}.ma-card-score .score .bar{display:none}}

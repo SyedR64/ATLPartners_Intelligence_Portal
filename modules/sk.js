@@ -1,5 +1,5 @@
 /* SkyMark + Rampmaster: Overview (reported facts and the tool's sample figures) and the company's tool. Shape: modules/company-links.js. */
-import { companyModule } from './company-links.js?v=20261208';
+import { companyModule } from './company-links.js?v=20261208p';
 
 export default companyModule({
   id: 'sk', name: 'SkyMark + Rampmaster', tag: 'Ground support', tagline: 'Aviation refuelers and ground support equipment',

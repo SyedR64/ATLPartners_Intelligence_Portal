@@ -1,8 +1,8 @@
 /* The five company modules share one shape: an Overview (reported facts from data/firm.json, the tool's own figures from
    data/atl.json marked "sample") and the company's tool shown full-bleed. Each modules/<co>.js passes its config to
    companyModule(); companyLinks() is the row of links on each Overview. */
-import { embedView } from './embed.js?v=20261208';
-import { SAMPLE } from './copy.js?v=20261208';
+import { embedView } from './embed.js?v=20261208p';
+import { SAMPLE } from './copy.js?v=20261208p';
 
 const TOOLS_AS_OF = 'Apr 2026';   // the five tools' data build (scripts/build_data.py TOOLS_AS_OF)
 const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partially exited', 'info'], exited: ['Exited', 'warn'] };
@@ -88,9 +88,9 @@ function injectCss() {
 .co-flag{list-style:none;margin:0;padding:0}
 .co-flag li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--sys-line)}
 .co-flag li:first-child{border-top:0}
-.co-flag-name{display:flex;flex-direction:column;min-width:0}
-.co-flag-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.co-flag-name a{color:inherit;text-decoration:none;min-width:0}.co-flag-name a:hover b{text-decoration:underline}
-.co-flag .sys-num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}`;
+.co-flag-name{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.co-flag-name b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-flag-name a{display:block;color:inherit;text-decoration:none;min-width:0}.co-flag-name a:hover b{text-decoration:underline}
+.co-flag li>.sys-chip,.co-flag .sys-num{flex-shrink:0}.co-flag .sys-num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}`;
   document.head.appendChild(s);
 }

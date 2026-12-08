@@ -7,6 +7,11 @@
      import { mountGlobe } from './assets/globe.js';
      const g = await mountGlobe(host, { data, theme: 'dark', onOpen(toolId, query) {} });
      g.fly({ lat, lng, zoom, label }); g.tour('aa-top'); g.tours; g.setTheme('light'); g.resize(); g.destroy();
+     g.play({ name, stops: [{ lat, lng, zoom, cap, co }] });   // a one-off tour (the map command bus uses it)
+     g.find('Wichita');                                          // the places whose name, town, code or country match
+
+   Options: cos ['aa', …] limits the points and switches to those companies (a company role sees its own);
+   tours false hides the prepared tours (or an array of the tour ids to keep); find false hides "Find a place".
 
    host: a positioned element; the globe fills it. data: the parsed data/atl.json. theme: 'dark' | 'light'.
    onOpen(toolId, query): the popup's "Open in tool" (toolId aa | ar | sk | sl, query the record's name).
@@ -165,6 +170,7 @@ function buildTours(d) {
   const t1Top = [...t1].sort((a, b) => b.rev_m - a.rev_m).slice(0, 8);
   const concern = sl.filter(r => r.drift === 'Concern');
   const US = [-96.5, 38.6];
+  const best3 = aaTop.slice(0, 3);
   return [
     { id: 'overview', name: 'Portfolio overview', stops: [
       { center: [-45, 28], zoom: 1.25, cap: `${num(nMapped)} places across four portfolio companies` },
@@ -174,6 +180,10 @@ function buildTours(d) {
     { id: 'aa-top', name: 'Aero top 10 targets', co: 'aa', stops: [
       { center: US, zoom: 3.2, cap: 'Aero Accessories · top 10 targets by fit', focus: rec('aa', aaTop) },
       ...rec('aa', aaTop).map(s => ({ ...s, cap: `${s.r.name} · ${place(s.r)} · Fit ${s.r.fit}` })),
+    ] },
+    { id: 'best3', name: 'Best 3 add-on targets', co: 'aa', stops: [
+      { center: US, zoom: 3.2, cap: 'Aero Accessories · the 3 best-fitting repair stations · sample', focus: rec('aa', best3) },
+      ...rec('aa', best3).map((s, k) => ({ ...s, zoom: 6.2, cap: `${k + 1}. ${s.r.name} · ${place(s.r)} · Fit ${s.r.fit}` })),
     ] },
     { id: 'sk-top', name: 'SkyMark top airports', co: 'sk', stops: [
       { center: US, zoom: 3.2, cap: 'SkyMark + Rampmaster · 10 highest-scoring airports', focus: rec('sk', skTop) },
@@ -276,15 +286,19 @@ function style(P) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
-export async function mountGlobe(host, { data, theme, onOpen } = {}) {
+export async function mountGlobe(host, { data, theme, onOpen, cos, tours: tourOpt = true, find: findOpt = true } = {}) {
   data = data || {}; theme = theme === 'light' ? 'light' : theme === 'dark' ? 'dark' : (document.documentElement.getAttribute('data-sys-theme') === 'light' ? 'light' : 'dark');
-  if (!document.querySelector('link[href*="globe.css"]')) loadCss(new URL('./globe.css', import.meta.url).href, 'atl-globe-css');
-  const tours = buildTours(data);
-  const rows = Object.fromEntries(COS.map(c => [c.id, Array.isArray(data[c.id]) ? data[c.id] : []]));
+  if (!document.querySelector('link[href*="assets/globe.css"]')) loadCss(new URL(`./globe.css${new URL(import.meta.url).search}`, import.meta.url).href, 'atl-globe-css');
+  const allow = Array.isArray(cos) ? new Set(cos) : null;
+  const SHOW = COS.filter(c => !allow || allow.has(c.id));
+  const tours = tourOpt === false ? [] : buildTours(data).filter(t =>
+    (Array.isArray(tourOpt) ? tourOpt.includes(t.id) : true) && (!allow || (t.co ? allow.has(t.co) : allow.size >= COS.length)));
+  const rows = Object.fromEntries(COS.map(c => [c.id, (!allow || allow.has(c.id)) && Array.isArray(data[c.id]) ? data[c.id] : []]));
   const counts = Object.fromEntries(COS.map(c => [c.id, rows[c.id].filter(finite).length]));
   const approxN = Object.fromEntries(COS.map(c => [c.id, rows[c.id].filter(r => finite(r) && r.geo && r.geo !== 'city').length]));
 
   /* ── the frame ── */
+  const uid = Math.random().toString(36).slice(2, 8);
   const root = document.createElement('div'); root.className = 'atl-globe'; root.dataset.theme = theme;
   const narrow = () => root.clientWidth > 0 && root.clientWidth < 600;
   root.innerHTML = `
@@ -292,20 +306,26 @@ export async function mountGlobe(host, { data, theme, onOpen } = {}) {
     <section class="ag-panel" aria-label="Globe layers and tours">
       <button type="button" class="ag-head" aria-expanded="true"><span class="ag-lbl">Globe</span><span class="ag-sum sys-num"></span><span class="ag-chev" aria-hidden="true"></span></button>
       <div class="ag-body">
-        <div class="ag-sec">
+        ${SHOW.length ? `<div class="ag-sec">
           <div class="ag-lbl">Portfolio</div>
-          <ul class="ag-rows">${COS.map(c => `<li><button type="button" class="ag-row" role="switch" aria-checked="true" data-co="${c.id}" data-layer="${c.id}" title="${esc(c.name)} · ${esc(c.what)}"><span class="ag-dot" aria-hidden="true"></span><span class="ag-rn">${esc(c.name)}</span><span class="ag-rv sys-num">${counts[c.id]}</span><span class="ag-tg" aria-hidden="true"></span></button></li>`).join('')}</ul>
+          <ul class="ag-rows">${SHOW.map(c => `<li><button type="button" class="ag-row" role="switch" aria-checked="true" data-co="${c.id}" data-layer="${c.id}" title="${esc(c.name)} · ${esc(c.what)}"><span class="ag-dot" aria-hidden="true"></span><span class="ag-rn">${esc(c.name)}</span><span class="ag-rv sys-num">${counts[c.id]}</span><span class="ag-tg" aria-hidden="true"></span></button></li>`).join('')}</ul>
           <div class="ag-key"><span><i class="ag-k ag-k--on" aria-hidden="true"></i>Exact</span><span><i class="ag-k" aria-hidden="true"></i>Approximate</span></div>
-        </div>
-        <div class="ag-sec">
+        </div>` : `<div class="ag-sec"><div class="ag-lbl">Portfolio</div><p class="ag-none">No portfolio places for this view</p></div>`}
+        ${tours.length ? `<div class="ag-sec">
           <div class="ag-lbl">Tours</div>
           <div class="ag-tours">${tours.map(t => `<button type="button" class="ag-chip" data-tour="${t.id}"${t.co ? ` data-co="${t.co}"` : ''}>${esc(t.name)}</button>`).join('')}</div>
-        </div>
+        </div>` : ''}
+        ${findOpt && SHOW.length ? `<div class="ag-sec ag-findsec">
+          <label class="ag-lbl" for="ag-find-${uid}">Find a place</label>
+          <input id="ag-find-${uid}" class="ag-find" type="search" autocomplete="off" spellcheck="false" placeholder="Name, town, code or country">
+          <ul class="ag-hits" hidden></ul>
+        </div>` : ''}
         <div class="ag-sec">
           <div class="ag-lbl">Live layers <span class="ag-utc sys-num"></span></div>
           <ul class="ag-rows">${LIVE.map(l => `<li><button type="button" class="ag-row ag-row--live" role="switch" aria-checked="false" data-live="${l.id}"><span class="ag-sw ag-sw--${l.id}" aria-hidden="true"></span><span class="ag-rn">${esc(l.name)}</span><span class="ag-rv sys-num">${esc(l.val)}</span><span class="ag-tg" aria-hidden="true"></span></button></li>`).join('')}</ul>
           <p class="ag-src" hidden></p>
         </div>
+        ${SHOW.length ? '<p class="ag-sample"><span class="ag-est">sample</span>Portfolio points are sample data, Apr 2026</p>' : ''}
       </div>
     </section>
     <div class="ag-cap" hidden aria-live="polite">
@@ -340,7 +360,7 @@ export async function mountGlobe(host, { data, theme, onOpen } = {}) {
   /* ── no WebGL or no library: a plain line and the counts ── */
   function fallback(reason) {
     console.warn('[globe] fallback:', reason);
-    $('.ag-map').innerHTML = `<div class="ag-fallback"><p>This device cannot draw the 3D globe.</p><ul>${COS.map(c => `<li data-co="${c.id}"><span class="ag-dot" aria-hidden="true"></span>${esc(c.name)} · <span class="sys-num">${counts[c.id]}</span> ${esc(c.what.toLowerCase())}</li>`).join('')}</ul></div>`;
+    $('.ag-map').innerHTML = `<div class="ag-fallback"><p>This device cannot draw the 3D globe.</p><ul>${SHOW.map(c => `<li data-co="${c.id}"><span class="ag-dot" aria-hidden="true"></span>${esc(c.name)} · <span class="sys-num">${counts[c.id]}</span> ${esc(c.what.toLowerCase())}</li>`).join('')}</ul></div>`;
     root.classList.add('is-fallback');
     return api;
   }
@@ -523,6 +543,43 @@ export async function mountGlobe(host, { data, theme, onOpen } = {}) {
     $src.hidden = !parts.length; $src.textContent = parts.join(' · ');
   }
 
+  /* ── find a place ── */
+  const norm = v => String(v ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const KEYS = { aa: r => [r.name, r.city, r.state], sk: r => [r.code, r.name, r.city, r.state], ar: r => [r.name, r.city, r.state, r.vertical], sl: r => [r.name, r.iata, r.country] };
+  /** The places that match a few words: every word must start a word of the name, town, code or country. */
+  function search(q, max = 6) {
+    const words = norm(q).split(/[^a-z0-9]+/).filter(Boolean); if (!words.length) return [];
+    const out = [];
+    for (const c of SHOW) rows[c.id].forEach((r, i) => {
+      if (!finite(r)) return;
+      const hay = KEYS[c.id](r).map(norm).join(' '), toks = hay.split(/[^a-z0-9]+/);
+      if (!words.every(w => toks.some(t => t.startsWith(w)))) return;
+      const exact = norm(r.name) === words.join(' ') || toks.includes(words[0]) ? 0 : 1;
+      out.push({ co: c.id, i, r, score: exact * 1000 + (r.rank || 0) });
+    });
+    return out.sort((a, b) => a.score - b.score).slice(0, max);
+  }
+  function goPlace(h) {
+    stopTour(); closePop(); hideCaption();
+    if (!coOn[h.co]) setCo(h.co, true);
+    setFocus([{ co: h.co, i: h.i }]);
+    return move({ center: at[`${h.co}:${h.i}`] || [h.r.lng, h.r.lat], zoom: (h.r.geo && h.r.geo !== 'city' ? 4 : 6) + zoff(), pitch: 0 }, 2600)
+      .then(() => { if (!destroyed) showRecord(h.co, h.i); });
+  }
+  const $find = root.querySelector('.ag-find'), $hits = root.querySelector('.ag-hits');
+  let hits = [];
+  if ($find) {
+    const paint = () => {
+      hits = search($find.value);
+      $hits.hidden = !$find.value.trim();
+      $hits.innerHTML = hits.length ? hits.map((h, k) => `<li><button type="button" data-hit="${k}" data-co="${h.co}"><span class="ag-dot" aria-hidden="true"></span><span class="ag-hn">${esc(h.r.name)}</span><span class="ag-hs">${esc(describe(h.co, h.r).sub)}</span></button></li>`).join('')
+        : '<li class="ag-none">No place by that name</li>';
+    };
+    $find.addEventListener('input', paint);
+    $find.addEventListener('keydown', e => { if (e.key === 'Enter' && hits[0]) { e.preventDefault(); goPlace(hits[0]); if (narrow()) setPanel(false); } if (e.key === 'Escape') { $find.value = ''; paint(); } });
+    $hits.addEventListener('click', e => { const b = e.target.closest('[data-hit]'); if (b) { goPlace(hits[+b.dataset.hit]); if (narrow()) setPanel(false); } });
+  }
+
   /* ── camera ── */
   const ease = k => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   function move(cam, ms) {
@@ -537,7 +594,9 @@ export async function mountGlobe(host, { data, theme, onOpen } = {}) {
     });
   }
   const setFocus = list => {
-    const ring = (list || []).map(s => { const r = rows[s.co]?.[s.i]; if (!r) return null; return { type: 'Feature', properties: { co: s.co }, geometry: { type: 'Point', coordinates: at[`${s.co}:${s.i}`] || [r.lng, r.lat] } }; }).filter(Boolean);
+    const ring = (list || []).map(s => {
+      if (Number.isFinite(s?.lng) && Number.isFinite(s?.lat) && s.i == null) return { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [s.lng, s.lat] } };
+      const r = rows[s.co]?.[s.i]; if (!r) return null; return { type: 'Feature', properties: { co: s.co }, geometry: { type: 'Point', coordinates: at[`${s.co}:${s.i}`] || [r.lng, r.lat] } }; }).filter(Boolean);
     map.getSource('focus')?.setData(fc(ring));
   };
   function caption(n, text, { controls = true } = {}) {
@@ -561,14 +620,14 @@ export async function mountGlobe(host, { data, theme, onOpen } = {}) {
     closePop();
     caption(`${i + 1}/${t.stops.length}`, s.cap);
     setFocus(s.focus || (s.co ? [{ co: s.co, i: s.i }] : []));
-    await move({ center: s.center, zoom: s.zoom + zoff(), pitch: s.co ? 28 : 0 }, s.co ? 3400 : 3800);
+    await move({ center: s.center, zoom: s.zoom + zoff(), pitch: s.pitch ?? (s.co ? 28 : 0), bearing: s.bearing ?? 0 }, s.co ? 3400 : 3800);
     if (tok !== run.token || destroyed) return;
     if (s.co && s.r && !narrow()) showRecord(s.co, s.i);
     if (run.paused) return;
     run.timer = setTimeout(() => {
       if (tok !== run.token || destroyed || run.paused) return;
       if (i + 1 < t.stops.length) goStop(i + 1); else endTour();
-    }, HOLD);
+    }, s.hold || HOLD);
   }
   function endTour() { const t = run.tour; stopTour(); if (t) caption('', `${t.name} · end of tour`, { controls: false }); setTimeout(() => { if (!run.tour && $cap.classList.contains('ag-cap--one')) hideCaption(); }, 4000); }
   function capAct(a) {
@@ -602,6 +661,14 @@ export async function mountGlobe(host, { data, theme, onOpen } = {}) {
   ro = new ResizeObserver(() => { try { map?.resize(); } catch { } });
   ro.observe(root);
 
+  function start(t) {
+    stopTour(); $cap.classList.remove('paused', 'ag-cap--fly');
+    root.querySelector(`.ag-chip[data-tour="${t.id}"]`)?.setAttribute('aria-pressed', 'true');
+    run.tour = t; const p = new Promise(res => { run.done = res; });
+    goStop(0);
+    return p;
+  }
+
   /* ── the public face ── */
   Object.assign(api, {
     /** Fly to a point; with a label, a one-line caption and a ring at the point. */
@@ -616,12 +683,27 @@ export async function mountGlobe(host, { data, theme, onOpen } = {}) {
     /** Run a prepared tour by id; resolves when it ends or is stopped. */
     tour(id) {
       const t = tours.find(x => x.id === id); if (!t) return Promise.resolve();
-      stopTour(); $cap.classList.remove('paused', 'ag-cap--fly');
-      root.querySelector(`.ag-chip[data-tour="${id}"]`)?.setAttribute('aria-pressed', 'true');
-      run.tour = t; const p = new Promise(res => { run.done = res; });
-      goStop(0);
-      return p;
+      return start(t);
     },
+    /** Run a one-off tour: { name, stops: [{ lat, lng, zoom, cap, pitch, bearing, hold, co }], marks: [{ lat, lng }] }.
+        A stop on a portfolio record (same company, same point) opens that record's popup when it lands. */
+    play({ name, stops = [], marks = [] } = {}) {
+      const ring = marks.filter(m => Number.isFinite(+m?.lat) && Number.isFinite(+m?.lng)).map(m => ({ lat: +m.lat, lng: +m.lng }));
+      const list = stops.filter(s => Number.isFinite(+s?.lat) && Number.isFinite(+s?.lng)).map(s => {
+        const lat = +s.lat, lng = +s.lng, co = rows[s.co] ? s.co : null;
+        const i = co ? rows[co].findIndex(r => Math.abs(r.lat - lat) < 1e-4 && Math.abs(r.lng - lng) < 1e-4) : -1;
+        const stop = { center: [lng, lat], zoom: Math.min(Number.isFinite(+s.zoom) ? +s.zoom : 6, 8), cap: String(s.cap || ''), pitch: s.pitch ?? 0, bearing: s.bearing ?? 0, hold: s.hold, focus: [{ lat, lng }, ...ring] };
+        return i >= 0 ? { ...stop, co, i, r: rows[co][i], focus: [{ co, i }, ...ring] } : stop;
+      });
+      if (!list.length && ring.length) {
+        const c = ring.reduce((a, m) => [a[0] + m.lng / ring.length, a[1] + m.lat / ring.length], [0, 0]);
+        list.push({ center: c, zoom: 3.2, cap: String(name || 'Places'), focus: ring });
+      }
+      if (!list.length) return Promise.resolve();
+      return start({ id: 'cmd', name: String(name || 'Places'), stops: list });
+    },
+    /** The places that match the text (name, town, code, country), best first: [{ co, name, lat, lng }]. */
+    find(q, max) { return search(q, max).map(h => ({ co: h.co, i: h.i, name: h.r.name, lat: h.r.lat, lng: h.r.lng, sub: describe(h.co, h.r).sub })); },
     setTheme(t) { theme = t === 'light' ? 'light' : 'dark'; root.dataset.theme = theme; if (map) requestAnimationFrame(() => { if (!destroyed && map) applyTheme(); }); },
     resize() { try { map?.resize(); } catch { } },
     destroy() {
