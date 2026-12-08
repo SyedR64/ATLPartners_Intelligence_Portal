@@ -232,7 +232,7 @@ function md(src) {
       out.push(`<${ordered ? 'ol' : 'ul'}>${items.map(x => `<li>${inline(x)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`);
     } else if (/^#{1,4}\s+/.test(l)) { out.push(`<p class="ask-cap">${inline(l.replace(/^#+\s+/, ''))}</p>`); i++; }
     else if (!l.trim()) i++;
-    else { const p = []; while (i < lines.length && lines[i].trim() && !/^\s*([-*]|\d+\.)\s+|^\s*\||^#{1,4}\s/.test(lines[i])) p.push(lines[i++]); out.push(`<p>${p.map(inline).join('<br>')}</p>`); }
+    else { const p = [lines[i++]]; while (i < lines.length && lines[i].trim() && !/^\s*([-*]|\d+\.)\s+|^\s*\||^#{1,4}\s/.test(lines[i])) p.push(lines[i++]); out.push(`<p>${p.map(inline).join('<br>')}</p>`); }
   }
   return out.join('');
 }
