@@ -33,7 +33,7 @@
    }
   },
   "triggers": {
-   "rows_kept": 5609,
+   "rows_kept": 5608,
    "fields": {
     "portco": "portco",
     "kind": "kind",
@@ -60,7 +60,8 @@
  ],
  "person_rule": "No row is dropped for its name. Names that read as a person (sole proprietors trading under their own name) are kept as published and flagged individual=1; lead rows carry no street, phone or contact person.",
  "dropped": {
-  "portfolio_sibling": 1
+  "portfolio_sibling": 1,
+  "paid_a_valence_plant": 20
  },
  "flagged_individual": 43,
  "report": {
@@ -96,8 +97,8 @@
   },
   "vl": {
    "accounts": 1500,
-   "triggers": 73,
-   "dated_triggers": 73,
+   "triggers": 72,
+   "dated_triggers": 72,
    "examples": [
     "RTX CORPORATION",
     "BAE SYSTEMS PLC",

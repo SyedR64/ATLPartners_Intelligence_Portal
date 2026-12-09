@@ -44,7 +44,7 @@ COMPANIES = {
 # the portfolio itself and its known add-ons: never a lead for any company
 SIBLINGS = re.compile(r"\b(AERO ACCESSORIES|ARRIVE LOGISTICS|TRIDENT SOLUTIONS|SKYMARK|RAMPMASTER|SKY LEASING|"
                       r"PRECISE AEROSPACE (&|AND) DEFENSE|PRECISE METAL PRODUCTS|VALENCE SURFACE|VAL[AE]NCE (SURFACE|EVERETT|LOS ANGELES)|"
-                      r"CAMETOID|FOUNTAIN PLATING|COAST PLATING|H ?& ?W GLOBAL|B ?& ?M PAINTING|CIL METAL FINISHING|"
+                      r"CAMETOID|FOUNTAIN PLATING|COAST PLATING|H ?& ?W GLOBAL|B ?& ?M PAINTING|CIL METAL FINISHING|CIL ELECTROPLATING|"
                       r"FORESIGHT FINISHING|GLOBAL CRITICAL LOGISTICS|"
                       r"ROCK-?IT (CARGO|COMPANY|GLOBAL)|PILOT FREIGHT)\b", re.I)
 
@@ -190,6 +190,10 @@ def subaward_platers(L):
     agg = collections.defaultdict(lambda: {"usd": 0.0, "shops": set(), "last": ""})
     for r in stage("usaspending_subawards", "subawards"):
         if not PLATER.search(str(r.get("name") or "")) or re.search(r"OPTIC|THIN FILM", str(r.get("name") or ""), re.I):
+            continue
+        # a payment to Valence's own plants (Fountain Plating, CIL, Cametoid...) is an existing customer, not a lead
+        if SIBLINGS.search(str(r.get("name") or "")) or str(r.get("name") or "").upper() in L.own:
+            L.dropped["paid_a_valence_plant"] += 1
             continue
         p = r.get("prime_parent_name") or r.get("prime_name")
         if not p:

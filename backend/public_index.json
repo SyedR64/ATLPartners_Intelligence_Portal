@@ -12,8 +12,8 @@
  },
  "leads_db": {
   "file": "data/public/atl_leads.sqlite.gz",
-  "bytes": 25828316,
-  "sha256": "c72410988079b1bc0b05294a54c70c8424ad0daded4a5e67af7fa0d0008a1e04"
+  "bytes": 25828489,
+  "sha256": "01389b6c7c42a07821b22937de2d250b16aba5855d83adc271e47b6a54b70154"
  },
  "carriers_db": {
   "file": "data/public/atl_carriers.sqlite.gz",
@@ -2945,7 +2945,7 @@
   },
   {
    "name": "leads__triggers",
-   "rows": 5609,
+   "rows": 5608,
    "about": "Buyer leads, triggers: dated public events (open federal notices, contract end dates, airworthiness directives, grants, exhibitions) per portfolio company (portco), with trigger_date, trigger, organisation, source and as_of",
    "columns": [
     "portco",

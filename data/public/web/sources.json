@@ -919,7 +919,7 @@
   "source_as_of": "2026-12-09",
   "refresh": "Rebuilt by build_leads.py after the source fetchers run.",
   "licence_short": "Derived from public records; see each source.",
-  "rows_kept": 11587,
+  "rows_kept": 11586,
   "provenance": "data/public/provenance/leads.json",
   "gaps": [
    "Derived: each row's own source and as-of date are in the row. Accounts are public records of organisations that could buy; they are not customers and no relationship is implied.",
@@ -1299,6 +1299,7 @@
   "rows_kept": 317186,
   "provenance": "data/public/provenance/usaspending_subawards.json",
   "gaps": [
+   "Includes sole proprietors and individual registrants as published (flagged individual=1 / prime_individual=1).",
    "This run is narrowed to prime NAICS 3364, 336992, 3329, 332710, 332811, 332812, 332813, 3345, 3344, 3341; 39 slices (161946 subaward rows by the count endpoint) for 541330, 541715 were left for the next pull: the paged API answered about one slice per thread per minute and they are engineering-services and R&D primes, not the aerospace, defense, electronics and processing core.",
    "The brief asked also to keep rows whose sub-awardee NAICS is 332710, 332811-332813, 3329xx, 3364xx. USAspending publishes no NAICS for sub-awardees (only the prime award's), so that leg could not be applied: a machine shop or plater subcontracting under a prime outside the NAICS list is missed. Join sub_uei to sam_fpds_entities for the sub-awardee's own NAICS.",
    "Prime names are often division names. They are rolled up to a parent only where USAspending's recipient profile gives one (usaspending_awards stage, or fetched here for primes with >= 1,000,000 USD in subawards); other primes keep their name as published and prime_parent_* is null.",
