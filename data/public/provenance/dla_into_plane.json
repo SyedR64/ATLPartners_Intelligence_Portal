@@ -1,0 +1,101 @@
+{
+ "dataset": "dla_into_plane",
+ "title": "DLA Energy Into-Plane Contract Information System: contracts at US airports",
+ "publisher": "Defense Logistics Agency (DLA) Energy",
+ "source_url": "https://cis.energy.dla.mil/ipcis/Download?searchValue=&field=Location&recordType=Contracts",
+ "sources": [
+  {
+   "url": "https://cis.energy.dla.mil/ipcis/Download?searchValue=&field=Location&recordType=Contracts",
+   "file": "ipcis_contracts.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 360616,
+   "sha256": "6908aa04c701e8b44cd81a3863c55ac7a1a7bc0ce02226bf5a69d525fe41e9e4",
+   "source_as_of": "2026-08-27"
+  }
+ ],
+ "landing_url": "https://cis.energy.dla.mil/ipcis/Ipcis",
+ "source_as_of": "2026-08-27",
+ "source_as_of_note": "the file has no publication date; source_as_of is the newest contract period start date on or before the retrieval date among the kept US lines (0 US lines start later). Page build stamp seen on the landing page: 2026.05.28.",
+ "file_banner": "Source Selection Information - See FAR 2.101 and 3.104",
+ "file_total_line": "TOTAL RECORDS: 1542 ",
+ "licence": "U.S. Government work on a public DoD web page, no login. The CSV's first line reads 'Source Selection Information - See FAR 2.101 and 3.104'; unit prices and dollar values are therefore not staged, and republishing beyond internal use should be confirmed. Landing page links the DoD privacy and security notice (https://www.defense.gov/Resources/Privacy); no robots.txt.",
+ "refresh": "rolling as DLA Energy awards or modifies into-plane contracts (cadence not published); rerun monthly, one GET",
+ "filters": "Kept contract lines whose COUNTRY/STATE is a US state, DC or a US territory (PR, GU, VI, AS, MP); 250 foreign or freely-associated-state lines dropped. Vendor names reading as a person's name drop the row; operator names reading as a person's name are blanked with the address. Phone, award price and total dollar value are never staged.",
+ "tables": {
+  "contracts": {
+   "rows_source": 1542,
+   "rows_kept": 1292,
+   "gz_bytes": 42504,
+   "fields": {
+    "icao": "airport ICAO code (ICAO)",
+    "faa_lid": "FAA location identifier from the FAA 5010 stage table, matched on ICAO",
+    "airport": "airport name as published (LOCATION)",
+    "city": "airport city from the FAA 5010 stage table, matched on ICAO (null when no match)",
+    "state": "2-letter state or territory (COUNTRY/STATE; Puerto Rico and Guam mapped to PR, GU)",
+    "lat": "airport latitude from FAA 5010",
+    "lon": "airport longitude from FAA 5010",
+    "name": "fuel vendor on the contract (VENDOR NAME); null when blank",
+    "name_key": "resolve.nm(name)",
+    "operator": "into-plane refueling operator (REFUELING OPERATOR NAME); null when blank or when it reads as a person's name",
+    "operator_key": "resolve.nm(operator)",
+    "operator_street": "operator business address before the city (REFUELING OPERATOR ADDR); the whole address text when city is not separable",
+    "operator_city": "operator city, when the address separates it with double spaces",
+    "operator_state": "operator state (2-letter; full state names mapped)",
+    "operator_zip5": "operator ZIP5",
+    "contract_number": "contract, solicitation or purchase request number (CONTRACT/SOLICIT NO/PR NO)",
+    "start_date": "contract period start (CONTRACT PERIOD), ISO date",
+    "end_date": "contract period end (CONTRACT PERIOD), ISO date",
+    "period_note": "any text after the period (e.g. an effective-date note); null when none",
+    "current": "end_date on or after the retrieval date",
+    "line_item": "contract line item number (LINE ITEM)",
+    "purchase_program": "DLA purchase program code (PURCHASE PROGRAM)",
+    "product": "line product (PRODUCT): turbine fuel grade, federal excise tax, FSII additive, fees ...",
+    "fuel_line": "true when PRODUCT starts 'TURBINE FUEL'",
+    "additives": "additives on the line (ADDITIVES)",
+    "mode": "delivery mode id (MODE ID): AIR, AIRWF, TRUCK ...",
+    "quantity": "estimated quantity for the line over the contract period (QUANTITY), integer as published",
+    "gallons": "quantity on fuel lines only (null on fee, tax and additive lines, which repeat the fuel quantity); the file prints no unit, DLA into-plane quantities are US gallons"
+   },
+   "airports": 323,
+   "airports_with_current_contract": 323,
+   "fuel_lines": 463,
+   "fuel_line_end_years": {
+    "2026": 3,
+    "2027": 200,
+    "2028": 104,
+    "2029": 156
+   },
+   "faa_5010_matched_lines": 1275,
+   "faa_5010_as_of": "2026-11-26"
+  }
+ },
+ "keys": [
+  "icao",
+  "faa_lid",
+  "name (fuel vendor) + name_key",
+  "operator + operator_key",
+  "operator_zip5",
+  "contract_number"
+ ],
+ "person_rule": "Shared screen sam_fpds_entities.person_name_basis (FAA-registry given names and surnames) plus the exim_authorizations two-word supplement (an 'initial' hit on a 25-character name ending in one letter is a cut-off word, not a middle initial), on VENDOR NAME (row dropped) and REFUELING OPERATOR NAME (operator and its address blanked). Phone numbers are never staged.",
+ "person_counts": {},
+ "stats": {
+  "lines_source": 1542,
+  "kept": 1292,
+  "not_us": 250
+ },
+ "web": {
+  "rows": 323,
+  "rule": "one row per US airport with a current contract line; soonest end_date first"
+ },
+ "gaps": [
+  "No publication date in the file; source_as_of is the newest US contract start date up to the retrieval date.",
+  "Quantity unit is not printed; DLA into-plane quantities are US gallons. Quantities are estimates for the full contract period, not annual volumes.",
+  "Award price and total dollar value are left out (the file is bannered as source selection information).",
+  "Airport city comes from the FAA 5010 table by ICAO; 17 lines had no ICAO match.",
+  "Operator addresses written with single spaces do not separate street from city; operator_street then holds both.",
+  "Chain operators (Signature, Atlantic, Million Air, Sheltair ...) appear under several spellings and station suffixes; name_key / operator_key normalise only case and punctuation.",
+  "Some lines have no operator or vendor name in the source."
+ ],
+ "script": "data/public/fetch/dla_into_plane.py"
+}

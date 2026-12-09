@@ -2,29 +2,30 @@
    The order of the exported array is the load, search and tour order (home stays first: it is the default screen). The side
    menu and the tab rows are drawn from the flags set at the bottom of this file, sorted and filtered in assets/core.js.
    Which levels see a module or screen is the LEVELS table below; the shell reads it, nothing is deleted. */
-import home from './home.js?v=20261209i';
-import aa from './aa.js?v=20261209i';
-import ar from './ar.js?v=20261209i';
-import tr from './tr.js?v=20261209i';
-import sk from './sk.js?v=20261209i';
-import sl from './sl.js?v=20261209i';
-import ma from './ma.js?v=20261209i';
-import deal from './deal.js?v=20261209i';
-import pe from './pe.js?v=20261209i';
-import model from './model.js?v=20261209i';
-import signals from './signals.js?v=20261209i';
-import fin from './fin.js?v=20261209i';
-import techos from './techos.js?v=20261209i';
-import mkt from './mkt.js?v=20261209i';
-import connect from './connect.js?v=20261209i';
-import globe from './globe.js?v=20261209i';
+import home from './home.js?v=20261209j';
+import aa from './aa.js?v=20261209j';
+import ar from './ar.js?v=20261209j';
+import tr from './tr.js?v=20261209j';
+import sk from './sk.js?v=20261209j';
+import sl from './sl.js?v=20261209j';
+import ma from './ma.js?v=20261209j';
+import deal from './deal.js?v=20261209j';
+import pe from './pe.js?v=20261209j';
+import model from './model.js?v=20261209j';
+import signals from './signals.js?v=20261209j';
+import fin from './fin.js?v=20261209j';
+import techos from './techos.js?v=20261209j';
+import mkt from './mkt.js?v=20261209j';
+import connect from './connect.js?v=20261209j';
+import globe from './globe.js?v=20261209j';
+import leads from './leads.js?v=20261209j';
 
-export const modules = [home, aa, ar, tr, sk, sl, ma, deal, pe, model, signals, fin, techos, mkt, connect, globe];
+export const modules = [home, aa, ar, tr, sk, sl, ma, deal, pe, model, leads, signals, fin, techos, mkt, connect, globe];
 
 /* ── The firm's side menu: Home, then three groups, one item per module, in this order ──────────
    A group that holds one module of its own name ('Home') is drawn with no heading. A module not listed is off the menu
    (its address, tabs and search entries still work). The company levels use MENUS instead. */
-const RAIL = [['Home', ['home']], ['Portfolio', ['aa', 'ar', 'tr', 'sk', 'sl']], ['Deals', ['ma', 'deal', 'pe', 'model']], ['Value creation', ['signals', 'fin', 'techos', 'mkt', 'connect', 'globe']]];
+const RAIL = [['Home', ['home']], ['Portfolio', ['aa', 'ar', 'tr', 'sk', 'sl']], ['Deals', ['ma', 'deal', 'pe', 'model']], ['Value creation', ['leads', 'signals', 'fin', 'techos', 'mkt', 'connect', 'globe']]];
 const OFF_MENU_GROUP = 'More';
 /* Screens with no tab (the address still opens them). */
 const NO_TAB = {};
@@ -55,6 +56,7 @@ export const LEVELS = {
   'mkt': { to: FIRM },
   'connect': { to: OFFICE },
   'globe': { to: ALL },
+  'leads': { to: FIRM },
 };
 for (const co of COMPANIES) { LEVELS[co] = { to: OFFICE, own: true }; LEVELS[`${co}/overview`] = { to: OFFICE, own: true }; LEVELS[`${co}/tool`] = { to: OFFICE, own: true }; }
 /* the value an own-company parameter takes for a company */

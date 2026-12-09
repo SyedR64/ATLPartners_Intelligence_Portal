@@ -1,0 +1,113 @@
+{
+ "dataset": "irs_eo_museums",
+ "title": "IRS Exempt Organizations Business Master File: museums, visual-arts and performing-arts nonprofits over $10M",
+ "publisher": "Internal Revenue Service, Statistics of Income (Tax Exempt / Government Entities)",
+ "source_url": "https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf",
+ "sources": [
+  {
+   "url": "https://www.irs.gov/pub/irs-soi/eo1.csv",
+   "file": "eo1.csv",
+   "bytes": 49306430,
+   "sha256": "940690f5a66f4620e835ba71be0f4fc2c56ad19f549d6b4e22c1767cfe526162",
+   "rows": 281984,
+   "last_modified": "2026-12-07",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-06-30"
+  },
+  {
+   "url": "https://www.irs.gov/pub/irs-soi/eo2.csv",
+   "file": "eo2.csv",
+   "bytes": 127588127,
+   "sha256": "d97e07b3c8ffb152b21a0e496a84865b4751c4e82c26b3fb80394b13a087d62e",
+   "rows": 730311,
+   "last_modified": "2026-12-07",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-06-30"
+  },
+  {
+   "url": "https://www.irs.gov/pub/irs-soi/eo3.csv",
+   "file": "eo3.csv",
+   "bytes": 167509257,
+   "sha256": "04968a21fd88623ced3150fd3c438c36beb8b5b3d35b5936c2404bd22395df15",
+   "rows": 972661,
+   "last_modified": "2026-12-07",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-06-30"
+  },
+  {
+   "url": "https://www.irs.gov/pub/irs-soi/eo4.csv",
+   "file": "eo4.csv",
+   "bytes": 894682,
+   "sha256": "3da1655ccc347cdaa8b81b773a474d7588aeec573df680f9d7409a2bfcdfa007",
+   "rows": 5103,
+   "last_modified": "2026-12-07",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-06-30"
+  }
+ ],
+ "source_as_of": "2026-06-30",
+ "source_as_of_note": "End of the newest tax period among kept organisations (2026-06; the file gives only year and month). The regional files are dated 2026-12-07 (HTTP Last-Modified).",
+ "licence": "U.S. Government work, public domain (17 U.S.C. 105); IRS public extract, no key or login used.",
+ "refresh": "Monthly: the IRS replaces the four regional files about the second Monday of each month. Re-running streams the four files (about 345 MB in total, 4 requests), keeps only the matching rows in memory and writes no raw file.",
+ "filters": "NTEE code A40, A5x or A6x (45321 organisations in the four files) and REVENUE_AMT above 10000000 (521). Not staged: 1 organisations whose name reads as a person's name, 0 with a blank name. 1 secondary names (SORT_NAME) that read as a person's name were blanked. ICO (in-care-of) and STREET are never read into the stage.",
+ "tables": {
+  "orgs": {
+   "rows_source": 1990059,
+   "rows_kept": 520,
+   "gz_bytes": 28619,
+   "level": "one row per exempt organisation (EIN)",
+   "fields": {
+    "ein": "Employer Identification Number of the exempt organisation (EIN), kept for joins to Form 990 data; never shown in the web file",
+    "name": "organisation name (NAME)",
+    "alt_name": "secondary / sort name (SORT_NAME), blanked when it reads as a person's name",
+    "city": "city (CITY)",
+    "state": "2-letter state (STATE)",
+    "zip5": "first 5 digits of ZIP",
+    "ntee_cd": "NTEE code as published (NTEE_CD)",
+    "ntee_desc": "short NTEE description",
+    "segment": "museum (A5x), visual_arts (A40) or performing_arts (A6x)",
+    "revenue_usd": "total revenue on the latest return, US dollars (REVENUE_AMT)",
+    "income_usd": "income amount on the latest return, US dollars (INCOME_AMT)",
+    "asset_usd": "total assets on the latest return, US dollars (ASSET_AMT)",
+    "tax_period": "tax period of the latest return, YYYY-MM (TAX_PERIOD)",
+    "subsection": "IRC 501(c) subsection code (03 = 501(c)(3))",
+    "ruling_year": "year of the IRS ruling (RULING)",
+    "source_file": "regional file the row came from (eo1..eo4)"
+   }
+  }
+ },
+ "keys": [
+  "ein",
+  "name",
+  "alt_name",
+  "city",
+  "state",
+  "zip5"
+ ],
+ "counts": {
+  "ntee_matches": {
+   "performing_arts": 33635,
+   "museum": 9505,
+   "visual_arts": 2181
+  },
+  "over_threshold": 521,
+  "kept_by_segment": {
+   "museum": 245,
+   "performing_arts": 272,
+   "visual_arts": 3
+  }
+ },
+ "contract_note": "CONTRACT.md says an `ein` is never stored; this round's brief asks to keep source identifiers including ein for joins. Here the EIN is that of a tax-exempt organisation, which the IRS publishes; it is kept in the stage table only and never in the web file.",
+ "person_rule": "The organisation name is screened with the shared sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry's individual registrants) plus the narrow two-word supplement used by exim_authorizations; names holding an arts word (museum, theatre, symphony, opera, ballet, arts, gallery ...) are never treated as people. The in-care-of (ICO) field, which names people, is never read.",
+ "person_rows_dropped": 1,
+ "person_reasons": {
+  "given_first": 1
+ },
+ "gaps": [
+  "Amounts come from each organisation's latest return processed by the IRS; tax periods range over several years, so revenue is not a same-year comparison.",
+  "Organisations filing under a group exemption or as part of a university or city (e.g. a university art museum, a city-run museum) are not listed separately or carry the parent's figures.",
+  "NTEE codes are assigned by the IRS/NCCS and can be wrong or missing; museums coded outside A5x (e.g. zoos D50, historical societies A80) are not included.",
+  "The file has no indicator of touring exhibitions, collections moves or logistics spend."
+ ],
+ "script": "data/public/fetch/irs_eo_museums.py"
+}

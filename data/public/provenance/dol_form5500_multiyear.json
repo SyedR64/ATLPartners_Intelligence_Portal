@@ -1,0 +1,277 @@
+{
+ "dataset": "dol_form5500_multiyear",
+ "title": "DOL Form 5500 plan sponsors by plan year, 2019-2024 (participant trend per sponsor)",
+ "publisher": "U.S. Department of Labor, Employee Benefits Security Administration (EBSA)",
+ "source_url": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+ "source_as_of": "2026-11-24",
+ "source_as_of_note": "newest DATE_RECEIVED among kept filings (the CSV stamps inside the zips are listed per source)",
+ "sources": [
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2019/Latest/F_5500_2019_Latest.zip",
+   "file": "F_5500_2019_Latest.zip",
+   "member": "f_5500_2019_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 31076645,
+   "sha256": "03975860aa0c1a1e96697bc2b4877f2e035b45d37ce7628aad3c1dbe7f4e8ff7",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 247857,
+   "rows_candidate": 15223
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2019/Latest/F_5500_SF_2019_Latest.zip",
+   "file": "F_5500_SF_2019_Latest.zip",
+   "member": "f_5500_sf_2019_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 102892172,
+   "sha256": "f623e0db876f5df10fb2e99be056f06157f506a04c45dc2c8b5b5c4cf6a604b7",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 622466,
+   "rows_candidate": 35114
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2020/Latest/F_5500_2020_Latest.zip",
+   "file": "F_5500_2020_Latest.zip",
+   "member": "f_5500_2020_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 31072981,
+   "sha256": "d1ba2409cb2e4ffc6fa6c236841918faaaa382c1b342e88f8e085dbfda70f7e1",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 249326,
+   "rows_candidate": 14980
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2020/Latest/F_5500_SF_2020_Latest.zip",
+   "file": "F_5500_SF_2020_Latest.zip",
+   "member": "f_5500_sf_2020_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 105502840,
+   "sha256": "cdc38ee34d50316387ce55983035e97ff1d738093fcb3e24d9e04f755f204941",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 640557,
+   "rows_candidate": 35331
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2021/Latest/F_5500_2021_Latest.zip",
+   "file": "F_5500_2021_Latest.zip",
+   "member": "f_5500_2021_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 30622370,
+   "sha256": "63a836216639673d99737332cd3c0ebd333d4544ad63ae89a928995489f279b4",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 243682,
+   "rows_candidate": 14897
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2021/Latest/F_5500_SF_2021_Latest.zip",
+   "file": "F_5500_SF_2021_Latest.zip",
+   "member": "f_5500_sf_2021_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 109808795,
+   "sha256": "4b2a15465c11bc676159cbc99a28e0a3be300e9b14c3431cdc55e51134227487",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 667700,
+   "rows_candidate": 36908
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2022/Latest/F_5500_2022_Latest.zip",
+   "file": "F_5500_2022_Latest.zip",
+   "member": "f_5500_2022_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 30577350,
+   "sha256": "4152dc4cd07fc629143eaadf22f404e4a1e28de2fbc7a2eb7a505d257161e971",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 243248,
+   "rows_candidate": 15050
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2022/Latest/F_5500_SF_2022_Latest.zip",
+   "file": "F_5500_SF_2022_Latest.zip",
+   "member": "f_5500_sf_2022_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 117041421,
+   "sha256": "0f1dfef83ce98f7e94868a8ae0a79702cdc23cacda6df022ff7ae42c325ccaf8",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 713624,
+   "rows_candidate": 39388
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2023/Latest/F_5500_2023_Latest.zip",
+   "file": "F_5500_2023_Latest.zip",
+   "member": "f_5500_2023_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 29398988,
+   "sha256": "c0f8ddc7910117996c9527693b129f4fa9dab5fa54a82e097e7367401fbd4cee",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 232307,
+   "rows_candidate": 14358
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2023/Latest/F_5500_SF_2023_Latest.zip",
+   "file": "F_5500_SF_2023_Latest.zip",
+   "member": "f_5500_sf_2023_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 131238115,
+   "sha256": "f9a8f561f9971c6eb7ec6f09cc0e5398e744306432f6325e317a4148a84d1bd2",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 764885,
+   "rows_candidate": 41583
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2024/Latest/F_5500_2024_Latest.zip",
+   "file": "F_5500_2024_Latest.zip",
+   "member": "f_5500_2024_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 28768822,
+   "sha256": "dd2e819ea02498b5a24be13496ddd5ff9d20b1466174df6cb4dabc0fb5d69acd",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 227233,
+   "rows_candidate": 13976
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2024/Latest/F_5500_SF_2024_Latest.zip",
+   "file": "F_5500_SF_2024_Latest.zip",
+   "member": "f_5500_sf_2024_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 136758786,
+   "sha256": "e8bfe63972693123a88d71792cba07055407a49d3082b884b7263240d249c048",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 801289,
+   "rows_candidate": 41141
+  },
+  {
+   "url": "https://beta.dol.gov/system/files/media/forms-posters/forms/ebsa-5500-instructions-2026.pdf",
+   "file": "ebsa-5500-instructions-2026.pdf",
+   "retrieved": "2026-12-09",
+   "source_as_of": null,
+   "note": "read for the plan characteristic codes 2O, 2P, 2Q ; not staged"
+  }
+ ],
+ "licence": "U.S. government work (DOL EBSA public disclosure FOIA files), public domain; https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+ "refresh": "DOL re-cuts the 'Latest' files about monthly as filings arrive; a plan year is near complete about 18-24 months after it begins (plan year 2024 is still filling in).",
+ "filters": "Form 5500 and 5500-SF 'Latest' CSVs for form years 2019, 2020, 2021, 2022, 2023, 2024, streamed. Kept: plan year begins in one of those years; single-employer plan (5500 entity code 2, SF entity code 1; multiemployer, multiple-employer, DFE and one-participant plans dropped); a valid 9-digit sponsor EIN; sponsor business code starting 3364, 336992, 3329, 3327, 3328, 481, 4881, 484, 4885, 4931, 4247, 3241 or 5413, or the IRS rollup 336990; sponsor name present and not a person's name. The same EIN + plan number + plan year filed twice keeps the latest received filing. Plans are then summed to one row per EIN x plan year (sponsor_years) and one row per EIN (trend).",
+ "counts": {
+  "rows_source": 5654174,
+  "out_of_scope_code": 5141805,
+  "other_plan_year": 68604,
+  "rows_candidate": 317949,
+  "not_single_employer": 123034,
+  "person_rows_dropped": 1654,
+  "blank_or_redacted_name": 6,
+  "duplicate_filings": 1122
+ },
+ "tables": {
+  "sponsor_years": {
+   "rows_kept": 274750,
+   "rows_by_plan_year": {
+    "2019": 42546,
+    "2020": 43580,
+    "2021": 44710,
+    "2022": 46965,
+    "2023": 48308,
+    "2024": 48641
+   },
+   "esop_rows_by_plan_year": {
+    "2019": 875,
+    "2020": 892,
+    "2021": 896,
+    "2022": 909,
+    "2023": 918,
+    "2024": 925
+   },
+   "gz_bytes": 6367424,
+   "fields": {
+    "ein": "sponsor EIN (SPONS_DFE_EIN / SF_SPONS_EIN), 9 digits: the join key. Stage only, never in the web file",
+    "name": "sponsor name as filed, from the sponsor's plan with the most active participants",
+    "city": "sponsor mailing city (location city when no mailing address)",
+    "state": "2-letter state",
+    "zip5": "first 5 digits of the ZIP",
+    "naics": "sponsor business code (6-digit NAICS-based IRS code; codes ending in 0 are rollups), most frequent over that year's plans",
+    "plan_year": "year the plan year begins",
+    "as_of_date": "latest plan-year end date over the plans (the date the counts refer to)",
+    "active_participants": "max over the sponsor's plans of end-of-year active participants (TOT_ACTIVE_PARTCP_CNT / SF_TOT_ACT_PARTCP_EOY_CNT); people",
+    "total_participants": "max over plans of end-of-year active + retired/separated + beneficiaries (TOT_ACT_RTD_SEP_BENEF_CNT / SF_TOT_ACT_RTD_SEP_BENEF_CNT)",
+    "total_participants_boy": "max over plans of beginning-of-year participants (TOT_PARTCP_BOY_CNT / SF_TOT_PARTCP_BOY_CNT)",
+    "n_plans": "single-employer plans the sponsor filed for that plan year (in the kept codes)",
+    "n_pension_plans": "plans with a pension feature code",
+    "n_welfare_plans": "plans with a welfare code",
+    "esop": "any plan has pension feature code 2O or 2P (ESOP, per the DOL instructions)",
+    "esop_leveraged": "any plan has code 2P (leveraged ESOP)",
+    "esop_s_corp": "any plan has code 2Q (employer maintaining the ESOP is an S corporation)",
+    "esop_standalone": "any plan has code 2O or 2P and not 2J (401(k)): a stand-alone ESOP rather than an employer-stock feature of a 401(k) (KSOP)",
+    "esop_plan_name": "any plan name contains 'stock ownership', 'ESOP' or 'KSOP' (name test only; plan names are not stored)",
+    "forms": "'5500', '5500sf' or both",
+    "latest_received_date": "latest DATE_RECEIVED over the plans"
+   }
+  },
+  "trend": {
+   "rows_kept": 62557,
+   "gz_bytes": 2599911,
+   "fields": {
+    "ein": "sponsor EIN (stage only)",
+    "name": "name in the last year",
+    "city": "city in the last year",
+    "state": "state",
+    "zip5": "ZIP5",
+    "naics": "business code in the last year",
+    "first_year": "first plan year present",
+    "last_year": "last plan year present",
+    "active_participants_first": "active_participants in first_year",
+    "active_participants_last": "active_participants in last_year",
+    "total_participants_first": "total_participants in first_year",
+    "total_participants_last": "total_participants in last_year",
+    "change_pct_calc": "computed here: 100 x (last - first) / first active participants; null when one year only or first is 0/null",
+    "years_present": "number of plan years with a kept filing",
+    "years_list": "those plan years, comma separated",
+    "esop_any": "esop true in any year",
+    "esop_last": "esop true in last_year",
+    "esop_standalone_any": "esop_standalone true in any year",
+    "esop_plan_name_any": "esop_plan_name true in any year"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/dol_form5500_multiyear.json",
+  "rule": "sponsors with an ESOP code (2O/2P) and an active count, IRS rollup 336990 left out: their latest ESOP plan year; top 300 by active_participants",
+  "rows": 300
+ },
+ "keys": [
+  "ein",
+  "name",
+  "city",
+  "state",
+  "zip5",
+  "naics"
+ ],
+ "gaps": [
+  "Participant counts are plan participants, not employees: staff not in any plan are missed and a sponsor whose only plan is small undercounts. The max across plans is used, as the review advised.",
+  "Plan year 2024 is still filling in (late filers), so a sponsor's last year can be 2023 for missing reasons.",
+  "A sponsor that changes EIN (merger, reorganisation) shows as two trend rows; one EIN can also cover several sites.",
+  "Business codes are self-reported IRS codes; some sponsors in these industries file under other codes and are missed, and 5413 (architecture/engineering) and 3329 are broad.",
+  "Schedule H/I financials and Schedule E (ESOP annual information) are not read.",
+  "No sponsor files business code 336992 (the IRS list has only the rollup 336990, other transportation equipment: bicycles, motorcycles, RVs, armoured vehicles). 336990 sponsors are in the stage tables (naics 336990) but left out of the web list.",
+  "Multiemployer, multiple-employer (PEO) and one-participant plans are left out.",
+  "Data contract note: CONTRACT.md says EIN is never stored; this round's brief asks for EIN as the trend key in the stage tables. It is kept in stage only, never in the web file."
+ ],
+ "person_rule": "Sponsor names that read as a person's name (shared screen sam_fpds_entities.person_name_basis, given names and surnames counted from the FAA registry's individual registrants, plus the two-word supplement used by exim_authorizations) are not staged.",
+ "person_rows_dropped": 1654,
+ "person_reasons": {
+  "given_name": 288,
+  "initial": 889,
+  "two_name_words": 90,
+  "given_first": 387
+ },
+ "runtime_s": 135.1,
+ "script": "data/public/fetch/dol_form5500_multiyear.py"
+}

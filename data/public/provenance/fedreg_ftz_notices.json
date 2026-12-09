@@ -1,0 +1,145 @@
+{
+ "dataset": "fedreg_ftz_notices",
+ "title": "Foreign-Trade Zones Board Federal Register notices naming a company (production activity, subzones), last 5 years",
+ "publisher": "U.S. Department of Commerce, Foreign-Trade Zones Board, via the Office of the Federal Register",
+ "source_url": "https://www.federalregister.gov/api/v1/documents.json",
+ "sources": [
+  {
+   "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=foreign-trade-zones-board&conditions%5Bpublication_date%5D%5Bgte%5D=2021-12-09&order=newest&per_page=1000&fields%5B%5D=document_number&fields%5B%5D=title&fields%5B%5D=publication_date&fields%5B%5D=html_url&fields%5B%5D=abstract&fields%5B%5D=type&fields%5B%5D=docket_ids",
+   "retrieved": "2026-12-09",
+   "api_count": 925,
+   "pages": 1,
+   "rows": 925,
+   "source_as_of": "2026-12-04"
+  }
+ ],
+ "api_documentation": "https://www.federalregister.gov/developers/documentation/api/v1",
+ "source_as_of": "2026-12-04",
+ "source_as_of_note": "Newest publication date among the kept notices.",
+ "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless; no key, login or registration was used.",
+ "refresh": "The Board publishes a few notices a week. Re-running the script re-reads the last 5 years (one API page, about 1 MB) and rewrites the table; a weekly run is enough.",
+ "filters": "All Foreign-Trade Zones Board documents published 2021-12-09 or later (925). Kept (848): titles naming a company-level action: proposed production activity, (limited) production authorization, production authority applications, subzone applications/approvals and subzone expansions, plus their negatives (not authorized, withdrawals, denials: 31, flagged negative=true). Dropped: 77 zone-level or other notices (grantee designations, Alternative Site Framework reorganizations and expansions, new zones), 0 whose company name reads as a person's.",
+ "tables": {
+  "notices": {
+   "rows_source": 925,
+   "rows_kept": 848,
+   "gz_bytes": 75005,
+   "level": "one row per notice",
+   "fields": {
+    "document_number": "Federal Register document number",
+    "publication_date": "ISO date published",
+    "action": "derived from the title: proposed_production, production_authorized, limited_production_authorized, production_authority_application, subzone_application, subzone_expansion_application, subzone_approved, subzone_expansion_approved, production_not_authorized, withdrawal_production_notification, withdrawal_subzone, withdrawal_production_authority, denial",
+    "negative": "true for not authorized, withdrawal and denial notices",
+    "correction": "true when the title ends '; Correction'",
+    "ftz_number": "foreign-trade zone number (integer)",
+    "subzone": "subzone id when the title gives one (e.g. 18F)",
+    "name": "company named in the title (organisation)",
+    "name_key": "resolve.nm(name)",
+    "activity": "products / activity in parentheses in the title (e.g. 'Vinyl Flooring')",
+    "city": "plant city (or cities) as written in the title",
+    "state": "2-letter state",
+    "docket": "Board docket (e.g. B-45-2026 or S-12-2026) when the API gives one",
+    "title": "title as published",
+    "abstract": "summary as published, when given",
+    "html_url": "Federal Register page of the notice"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "name_key",
+  "city",
+  "state"
+ ],
+ "summary": {
+  "kept": 848,
+  "by_action": {
+   "proposed_production": 328,
+   "production_authority_application": 8,
+   "subzone_expansion_application": 38,
+   "subzone_application": 103,
+   "production_authorized": 193,
+   "subzone_approved": 86,
+   "withdrawal_production_notification": 10,
+   "production_not_authorized": 14,
+   "limited_production_authorized": 31,
+   "withdrawal_subzone": 4,
+   "subzone_expansion_approved": 30,
+   "denial": 3
+  },
+  "negatives": 31,
+  "no_company_parsed": 2,
+  "dropped_kinds_top": [
+   [
+    "Application for Reorganization (Expansion of Service Area) U",
+    9
+   ],
+   [
+    "Foreign-Trade Zone #",
+    7
+   ],
+   [
+    "Application for Reorganization Under Alternative Site Framew",
+    4
+   ],
+   [
+    "Reorganization of Foreign-Trade Zone # Under Alternative Sit",
+    4
+   ],
+   [
+    "Establishment of a Foreign-Trade Zone Under the Alternative ",
+    3
+   ],
+   [
+    "Application for Reorganization and Expansion Under Alternati",
+    3
+   ],
+   [
+    "Application for Reorganization/Expansion",
+    2
+   ],
+   [
+    "Houston, Texas",
+    2
+   ],
+   [
+    "Authorization of Production AFC Specialty Coatings Group, LL",
+    1
+   ],
+   [
+    "Phillips # Company",
+    1
+   ],
+   [
+    "Foreign-Trade Zone #, Berks County, Pennsylvania",
+    1
+   ],
+   [
+    "McAllen, Texas",
+    1
+   ],
+   [
+    "Site Renumbering Notice",
+    1
+   ],
+   [
+    "New Orleans, Louisiana",
+    1
+   ],
+   [
+    "Proposed Foreign-Trade Zone Not Approved-Iberia Parish, Loui",
+    1
+   ]
+  ]
+ },
+ "person_rule": "sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the parsed company name; a notice whose company reads as a person's name is not staged. 0 dropped.",
+ "person_rows_dropped": 0,
+ "person_reasons": {},
+ "gaps": [
+  "Company, products and location are parsed from free-text titles whose punctuation varies (semicolons or commas between parts); a few rows keep part of the location in name or miss the products.",
+  "Notices say a company proposes or is authorized to produce in a zone; they give no volumes, values or inputs in the title (the full text lists foreign-status components and duty rates).",
+  "Subzone and production notices cover zone users that apply to the Board; companies using a zone operator's general-purpose site without production activity do not appear.",
+  "No company identifier (EIN, UEI) is published; joins are by name + state."
+ ],
+ "script": "data/public/fetch/fedreg_ftz_notices.py"
+}

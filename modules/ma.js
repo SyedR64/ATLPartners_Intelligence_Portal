@@ -7,9 +7,9 @@
    The page computes nothing: it sorts, filters and picks a segment.
    Test hook (local only): #/ma/overview?acq=<url of a contract-shaped file>, honoured only when this page and that URL are
    both on a local development host; sources.json is read from the same folder. */
-import { EST, SAMPLE, field } from './copy.js?v=20261209i';
+import { EST, SAMPLE, field } from './copy.js?v=20261209j';
 
-const injectCss = () => { if (!document.getElementById('css-ma')) { const l = document.createElement('link'); l.id = 'css-ma'; l.rel = 'stylesheet'; l.href = 'modules/ma.css?v=20261209i'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-ma')) { const l = document.createElement('link'); l.id = 'css-ma'; l.rel = 'stylesheet'; l.href = 'modules/ma.css?v=20261209j'; document.head.appendChild(l); } };
 
 const REAL = 'data/public/web/acquisition_targets.json';
 const REAL_SOURCES = 'data/public/web/sources.json';
@@ -59,6 +59,10 @@ function realBundle(j, srcFile, fmt) {
       case 'employees_est': return v.n != null ? `About ${fmt.num(v.n)} employees (${srcName(v.source)}${v.year ? `, ${v.year}` : ''})` : null;
       case 'eia_imports': return [v.jet_fuel_kbbl_12m ? `${fmt.num(v.jet_fuel_kbbl_12m)} thousand barrels of jet fuel` : null, v.all_products_kbbl_12m ? `${fmt.num(v.all_products_kbbl_12m)} thousand barrels of all products` : null, Array.isArray(v.ports) && v.ports.length ? `via ${v.ports.slice(0, 3).join('; ')}` : null, v.latest && `latest ${v.latest}`].filter(Boolean).join(', ') || null;
       case 'exim': return [v.deals != null && `${fmt.num(v.deals)} EXIM-financed deal${v.deals === 1 ? '' : 's'}`, v.approved_usd ? `${fmt.moneyFull(v.approved_usd)} approved` : null, v.aircraft_deals ? `${fmt.num(v.aircraft_deals)} aircraft-related` : null, v.latest && `latest ${day(v.latest)}`].filter(Boolean).join(', ') || null;
+      case 'subcontracts': return [v.total_usd != null && `${fmt.moneyFull(v.total_usd)} in ${fmt.num(v.n)} federal subcontract${v.n === 1 ? '' : 's'}`, Array.isArray(v.top_primes) && v.top_primes.length ? `top payer ${v.top_primes[0].name}${v.top_prime_share_calc != null ? ` (${Math.round(v.top_prime_share_calc * 100)}%)` : ''}` : null, v.by_year && Object.keys(v.by_year).length ? Object.entries(v.by_year).slice(-3).map(([y, x]) => `${y} ${fmt.money(x)}`).join(' · ') : null].filter(Boolean).join(', ') || null;
+      case 'contract_ends': return v.n ? `${fmt.num(v.n)} federal contract${v.n === 1 ? '' : 's'} reaching end date${v.obligated_usd ? `, ${fmt.moneyFull(v.obligated_usd)} obligated` : ''}${v.soonest ? `, soonest ${day(v.soonest)}` : ''}` : null;
+      case 'headcount_trend': return v.first != null && v.last != null ? `Plan headcount ${fmt.num(v.first)} (${v.first_year}) to ${fmt.num(v.last)} (${v.last_year})${v.change_pct_calc != null ? `, ${v.change_pct_calc > 0 ? '+' : ''}${v.change_pct_calc}%` : ''}${v.esop_standalone ? ', employee-owned (ESOP)' : v.esop ? ', ESOP plan on file' : ''}` : null;
+      case 'revenue_est': return v.low_usd ? `Revenue est. ${fmt.money(v.low_usd)} to ${fmt.money(v.high_usd)} (Census ${v.susb_year || ''} receipts per employee)` : null;
       case 'fmcsa_activity': return [v.recent_vmt != null && `${fmt.num(v.recent_vmt)} miles${v.recent_vmt_year ? ` in ${v.recent_vmt_year}` : ''}`, v.liability_cover_usd != null && `${fmt.moneyFull(v.liability_cover_usd)} liability cover on file`, v.broker_bond && 'broker bond on file', v.authority_since && `operating authority since ${day(v.authority_since)}`].filter(Boolean).join(', ') || null;
       default: return typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${field(k)} ${typeof x === 'object' ? JSON.stringify(x) : x}`).join(', ') : String(v);
     }

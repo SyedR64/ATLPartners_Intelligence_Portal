@@ -11,7 +11,10 @@ RETRY_AFTER seconds. /health never downloads.
 Trade data (Census port statistics, freight indicators, the EIA and EXIM row files, UK and Canadian trader lists) is a
 second, smaller file, data/public/atl_trade.sqlite.gz, kept out of the main database so the first load stays small. It
 is downloaded and checked the same way, then ATTACHed read-only as schema "trade", only when a query names one of its
-tables (public_index.json lists them with "db": "trade"); unqualified table names resolve across both files.
+tables (public_index.json lists them with "db": "trade"); unqualified table names resolve across the files.
+Lead and trigger data for the portfolio companies' sales views (and the flagged diligence tables) is a third file,
+data/public/atl_leads.sqlite.gz, attached as schema "leads" the same way (tables marked "db": "leads"); FMCSA authority
+events are a fourth, data/public/atl_carriers.sqlite.gz (schema "carriers").
 
 Safety: the database is opened read-only (mode=ro, query_only), an authorizer allows only reads, a progress handler
 stops any statement that runs past QUERY_SECONDS, and results are capped at MAX_ROWS rows and MAX_CHARS characters.
@@ -22,6 +25,7 @@ Environment:
   PUBLIC_DATA_TIMEOUT  seconds for the whole first load (default 45).
   PUBLIC_TRADE_URL     the trade gz URL (default the site's copy).
   PUBLIC_TRADE_PATH    a local trade .sqlite or .sqlite.gz to use instead of downloading.
+  PUBLIC_LEADS_URL / PUBLIC_LEADS_PATH   the same for the leads file.
 
 Standard library only. Author: Syed Rahman.
 """
@@ -42,6 +46,11 @@ INDEX_PATH = os.path.join(HERE, 'public_index.json')
 SITE = 'https://atlpartners-agent.vercel.app/'
 DEFAULT_URL = SITE + 'data/public/atl_public.sqlite.gz'
 TRADE_URL = SITE + 'data/public/atl_trade.sqlite.gz'
+# extra files: schema name -> (public_index.json key, file stem, env prefix, default URL, what to say when it is down)
+EXTRA = {'trade': ('trade_db', 'atl_trade', 'PUBLIC_TRADE', TRADE_URL, 'trade records'),
+         'leads': ('leads_db', 'atl_leads', 'PUBLIC_LEADS', SITE + 'data/public/atl_leads.sqlite.gz', 'lead and trigger records'),
+         'carriers': ('carriers_db', 'atl_carriers', 'PUBLIC_CARRIERS', SITE + 'data/public/atl_carriers.sqlite.gz',
+                      'carrier authority records')}
 MAX_GZ_BYTES = 150_000_000
 RETRY_AFTER = 60.0
 QUERY_SECONDS = 8.0
@@ -49,8 +58,9 @@ MAX_ROWS = 50
 MAX_CHARS = 11000
 
 _lock = threading.Lock()
-_state = {'conn': None, 'error': None, 'failed_at': 0.0, 'index': None, 'trade': False, 'trade_error': None,
-          'trade_failed_at': 0.0}
+_state = {'conn': None, 'error': None, 'failed_at': 0.0, 'index': None}
+for _k in EXTRA:
+    _state.update({_k: False, _k + '_error': None, _k + '_failed_at': 0.0})
 
 
 def index():
@@ -75,14 +85,17 @@ def enabled():
 
 def status():
     return {'enabled': enabled(), 'loaded': _state['conn'] is not None, 'error': _state['error'],
-            'built': index().get('built'), 'trade_loaded': _state['trade'], 'trade_error': _state['trade_error']}
+            'built': index().get('built'),
+            **{f'{k}_loaded': _state[k] for k in EXTRA}, **{f'{k}_error': _state[k + '_error'] for k in EXTRA}}
 
 
 def reset():
     with _lock:
         if _state['conn'] is not None:
             _state['conn'].close()
-        _state.update(conn=None, error=None, failed_at=0.0, index=None, trade=False, trade_error=None, trade_failed_at=0.0)
+        _state.update(conn=None, error=None, failed_at=0.0, index=None)
+        for k in EXTRA:
+            _state.update({k: False, k + '_error': None, k + '_failed_at': 0.0})
 
 
 def _authorizer(action, a1, a2, db, src):
@@ -164,43 +177,56 @@ def _local(local, stem):
     return path
 
 
+def extra_tables(db):
+    return [t['name'] for t in index().get('tables', []) if t.get('db') == db]
+
+
 def trade_tables():
-    return [t['name'] for t in index().get('tables', []) if t.get('db') == 'trade']
+    return extra_tables('trade')
+
+
+def needs(db, sql):
+    sql = (sql or '').lower() if isinstance(sql, str) else ''
+    return any(re.search(r'\b' + re.escape(t.lower()) + r'\b', sql) for t in extra_tables(db))
 
 
 def needs_trade(sql):
-    sql = (sql or '').lower() if isinstance(sql, str) else ''
-    return any(re.search(r'\b' + re.escape(t.lower()) + r'\b', sql) for t in trade_tables())
+    return needs('trade', sql)
 
 
-def trade_ready():
-    """Download and ATTACH the trade file on first use. True when it is attached."""
-    if _state['trade']:
+def extra_ready(db):
+    """Download and ATTACH an extra file (trade, leads) on first use. True when it is attached."""
+    if _state[db]:
         return True
-    meta = index().get('trade_db') or {}
-    local = (os.environ.get('PUBLIC_TRADE_PATH') or '').strip()
+    key, stem, env, default_url, _ = EXTRA[db]
+    meta = index().get(key) or {}
+    local = (os.environ.get(env + '_PATH') or '').strip()
     if not (meta or local) or not ready():
         return False
     with _lock:
-        if _state['trade']:
+        if _state[db]:
             return True
-        if _state['trade_error'] and time.time() - _state['trade_failed_at'] < RETRY_AFTER:
+        if _state[db + '_error'] and time.time() - _state[db + '_failed_at'] < RETRY_AFTER:
             return False
         try:
             deadline = time.time() + float(os.environ.get('PUBLIC_DATA_TIMEOUT') or 45)
-            url = (os.environ.get('PUBLIC_TRADE_URL') or '').strip() or TRADE_URL
-            path = _local(local, 'atl_trade_local') if local else _download(deadline, meta, url, 'atl_trade')
+            url = (os.environ.get(env + '_URL') or '').strip() or default_url
+            path = _local(local, stem + '_local') if local else _download(deadline, meta, url, stem)
             conn = _state['conn']
             conn.set_authorizer(None)
             try:
-                conn.execute('ATTACH DATABASE ? AS trade', (f'file:{path}?mode=ro',))
+                conn.execute(f'ATTACH DATABASE ? AS {db}', (f'file:{path}?mode=ro',))
             finally:
                 conn.set_authorizer(_authorizer)
-            _state.update(trade=True, trade_error=None)
+            _state.update({db: True, db + '_error': None})
             return True
         except Exception as e:   # noqa: BLE001
-            _state.update(trade_error=f'{type(e).__name__}: {e}'[:200], trade_failed_at=time.time())
+            _state.update({db + '_error': f'{type(e).__name__}: {e}'[:200], db + '_failed_at': time.time()})
             return False
+
+
+def trade_ready():
+    return extra_ready('trade')
 
 
 SELECT_ONLY = re.compile(r'^\s*(with|select)\b', re.I)
@@ -236,8 +262,9 @@ def run_tool(args):
     """(text, is_error) for one query_public_data call."""
     if not ready():
         return 'The public-data records are unavailable right now; answer from the portfolio data and say so.', True
-    if needs_trade((args or {}).get('sql')) and not trade_ready():
-        return 'The trade records are unavailable right now; say so and answer from the other public records.', True
+    for db in EXTRA:
+        if needs(db, (args or {}).get('sql')) and not extra_ready(db):
+            return f'The {EXTRA[db][4]} are unavailable right now; say so and answer from the other public records.', True
     try:
         out = run_sql((args or {}).get('sql'))
     except ValueError as e:
@@ -254,7 +281,7 @@ def schema_text():
     lines = []
     for t in ix.get('tables', []):
         cols = ', '.join(t.get('columns', []))
-        where = '; trade file, loaded on first use' if t.get('db') == 'trade' else ''
+        where = f"; {t['db']} file, loaded on first use" if t.get('db') in EXTRA else ''
         lines.append(f"- {t['name']} ({t.get('rows', '?')} rows{where}; {t.get('about', '')}): {cols}")
     return '\n'.join(lines)
 

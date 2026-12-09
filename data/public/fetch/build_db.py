@@ -1272,6 +1272,12 @@ LOAN_MIN_FY = 2010
 # table -> rule. where: SQL on the local table (alias s); drop: columns left out; expr: column -> SQL expression;
 # omit: the table is not published at all. Every rule's text goes into index.json published_db_omits.
 PUBLISH_RULES = {
+    "dol_form5500_multiyear__trend": {"drop": ["ein"], "text": "dol_form5500_multiyear__trend: ein left out (identifiers of this kind are not published); the trend joins to companies by name and state."},
+    "fmcsa_authority_history__events_diligence": {"where": "coalesce(s.individual, 0) = 0", "text": "fmcsa_authority_history__events_diligence: rows flagged individual are left out of this compliance table (their authority events stay in fmcsa_authority_history__events)."},
+    "faa_registry_changes__snapshot_index": {"omit": True, "text": "faa_registry_changes__snapshot_index: kept locally for the week-on-week comparison; not needed to answer questions."},
+    "usaspending_contract_end_dates__contracts": {"drop": ["recipient_hash", "naics_desc", "psc_desc", "days_to_end", "award_key"], "text": "usaspending_contract_end_dates__contracts: recipient_hash, award_key, the NAICS and PSC descriptions and days_to_end are left out for size (award_id, naics and psc stay; days_to_end is pop_end_date minus the as-of date)."},
+    "irs_eo_museums__orgs": {"drop": ["ein"], "text": "irs_eo_museums__orgs: ein left out (identifiers of this kind are not published)."},
+    "dol_form5500_multiyear__sponsor_years": {"omit": True, "text": "dol_form5500_multiyear__sponsor_years: kept locally; the trend table carries the first and last year per sponsor."},
     "ca_cbsa_border_wait_times__snapshot": {"omit": True, "text": "ca_cbsa_border_wait_times__snapshot: left out. CBSA site terms ask for prior written permission before commercial redistribution; staged locally only, not published until that permission is on file."},
     "faa_registry__aircraft": dict(
         where="s.status_code='V' AND coalesce(s.registrant_type,'') <> '5' AND s.rowid NOT IN (SELECT rid FROM "
@@ -2018,7 +2024,7 @@ def screen_web_file(d, fname, sc, left_keys, gov_keys, dropped_entities):
             if any(v in left_keys.get(c, ()) for c, v in kv):
                 st["rows_dropped_record_left_out_of_the_database"] += 1
                 continue
-            if namei is not None and not (trade_name_ok(row[namei], sc) if fname[:-5] in TRADE_NAMED else
+            if namei is not None and "individual" not in cols and not (trade_name_ok(row[namei], sc) if lenient_web(fname) else
                                           sc.is_business_name(row[namei], gov=any(v in gov_keys.get(c, ()) for c, v in kv))):
                 st["rows_dropped_name_not_a_business"] += 1
                 continue
@@ -2054,6 +2060,7 @@ def web_residual(d, fname, sc, gov_keys):
     """Values in a screened web file that the screen does not accept (publish stops unless 0)."""
     bad = collections.Counter()
     gov_names = set()
+    flagged = flagged_web(d)
     if fname != "acquisition_targets.json":
         for cont, ck, rk in _web_tables(d):
             cols = cont[ck]
@@ -2069,7 +2076,7 @@ def web_residual(d, fname, sc, gov_keys):
                 if role == "name":
                     bad[col] += 1
                 continue
-            if role == "name" and not (trade_name_ok(v, sc) if fname[:-5] in TRADE_NAMED else
+            if role == "name" and not flagged and not (trade_name_ok(v, sc) if lenient_web(fname) else
                                        sc.is_business_name(v, gov=v in gov_names)):
                 bad[col] += 1
             elif role == "dba" and not sc.is_trade_name(v):
@@ -2151,14 +2158,48 @@ TRADE_DATASETS = ("census_port_hs6_imports_monthly", "census_port_hs6_exports_mo
                   "exim_authorizations", "cbp_border_wait_times", "ca_cbsa_border_wait_times",
                   "bts_supply_chain_freight_indicators", "imf_portwatch_daily_ports", "stb_ep724_rail_service",
                   "bts_tsi_freight", "faa_cy_all_cargo_airports", "uk_hmrc_traders", "ca_importers_database")
+# Lead and trigger tables for the portfolio companies' buyer-lead views, plus the flagged diligence tables (names ending
+# _diligence), go in a third file, atl_leads.sqlite.gz, loaded the same way. Its own build step, build_leads.py, writes the
+# per-company lead tables (dataset "leads") from the stage files of the datasets below.
+LEADS_DATASETS = ("leads", "usaspending_subawards", "usaspending_contract_end_dates", "usaspending_refueler_awards",
+                  "sam_opps_notice_types", "dla_into_plane", "faa_aip_grants_fy2026", "epa_echo_facilities",
+                  "epa_rcra_generators", "epa_tri_facilities", "fedreg_airworthiness_directives", "fedreg_cso_exhibitions",
+                  "fedreg_ftz_notices", "faa_sdr", "faa_registry_changes", "faa_quarterly_enforcement",
+                  "usda_fsis_establishments", "texas_jeti_agreements", "fmcsa_authority_history", "irs_eo_museums",
+                  "dod_sbir_topics", "gcat_satcat", "dol_form5500_multiyear", "census_susb_receipts", "fed_h15_rates",
+                  "epa_rcra_generators", "epa_tri_facilities", "usaspending_contracts_delta")
+# FMCSA authority events (160k rows) get their own lazily loaded file so the leads file stays small
+CARRIER_DATASETS = ("fmcsa_authority_history",)
+LEADS_DATASETS = tuple(d for d in LEADS_DATASETS if d not in CARRIER_DATASETS)
+EXTRA_DBS = {"trade": TRADE_DATASETS, "leads": LEADS_DATASETS, "carriers": CARRIER_DATASETS}
 TRADE_GZ_PATH = os.path.join(PUBLIC, "atl_trade.sqlite.gz")
 TRADE_GZ_MAX_BYTES = 15_000_000
-TRADE_NAME_COLS = ("name", "importer", "receiver", "exporter", "company", "trader")
+EXTRA_GZ_MAX_BYTES = {"trade": 15_000_000, "leads": 30_000_000, "carriers": 15_000_000}
+TRADE_NAME_COLS = ("name", "importer", "receiver", "exporter", "company", "trader", "operator", "prime_name", "parent_name",
+                   "dba", "vendor")
 TRADE_NAMED = ("eia_company_level_imports", "exim_authorizations", "uk_hmrc_traders", "ca_importers_database")
 
 
+def flagged_web(d):
+    """Web files that carry an "individual" column flag person-shaped names instead of dropping them (the lead files)."""
+    try:
+        return any("individual" in (cont[ck] or []) for cont, ck, rk in _web_tables(d))
+    except Exception:   # noqa: BLE001
+        return False
+
+
+def lenient_web(fname):
+    """Web files whose company names take trade_name_ok (company lists already person-screened by their fetchers)."""
+    return fname[:-5] in TRADE_NAMED or fname[:-5] in LEADS_DATASETS or fname[:-5] in CARRIER_DATASETS or fname.startswith("leads_")
+
+
+def extra_db_of(t):
+    ds = t.partition("__")[0]
+    return next((db for db, dss in EXTRA_DBS.items() if ds in dss), None)
+
+
 def is_trade_table(t):
-    return t.partition("__")[0] in TRADE_DATASETS
+    return extra_db_of(t) is not None
 
 
 TRADE_PERSON_REASONS = ("empty", "given_name", "personal_suffix", "person_shape", "initials_and_name", "person_and_co",
@@ -2181,16 +2222,21 @@ def trade_name_ok(name, sc=None):
 
 
 def publish_trade(index_path=INDEX_PATH, gz_path=TRADE_GZ_PATH):
+    return publish_extra("trade", index_path, gz_path)
+
+
+def publish_extra(db, index_path=INDEX_PATH, gz_path=None):
     """Writes atl_trade.sqlite.gz from the trade tables in the local database (PUBLISH_RULES apply), drops rows whose
     company name does not read as a business (the same allow-list as the main file), and adds trade_db and the trade
     tables (marked "db": "trade") to index.json. Returns the index entry, or None when there are no trade tables."""
     src = sqlite3.connect(DB_PATH)
-    tabs = [t for (t,) in src.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name") if is_trade_table(t)]
+    gz_path = gz_path or os.path.join(PUBLIC, "atl_%s.sqlite.gz" % db)
+    tabs = [t for (t,) in src.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name") if extra_db_of(t) == db]
     src.close()
     if not tabs:
-        log("trade file: no trade tables in the local database; skipped")
+        log("%s file: no tables in the local database; skipped" % db)
         return None
-    path = os.path.join(STAGE, "atl_trade_publish.sqlite")
+    path = os.path.join(STAGE, "atl_%s_publish.sqlite" % db)
     if os.path.exists(path):
         os.remove(path)
     pub = sqlite3.connect(path)
@@ -2205,7 +2251,7 @@ def publish_trade(index_path=INDEX_PATH, gz_path=TRADE_GZ_PATH):
         where = ("WHERE " + rule["where"]) if rule.get("where") else ""
         pub.execute('CREATE TABLE "%s" (%s)' % (t, ", ".join('"%s"' % c for c in keep)))
         pub.execute('INSERT INTO "%s" SELECT %s FROM src."%s" s %s' % (t, ", ".join('s."%s"' % c for c in keep), t, where))
-        ncols = [] if t.partition("__")[0] not in TRADE_NAMED else [
+        ncols = [] if (t.partition("__")[0] not in TRADE_NAMED or db != "trade") else [
             c for c in keep if c in TRADE_NAME_COLS or (c.endswith("_name") and c.startswith(("importer", "receiver", "exporter", "company", "trader")))]
         primary = next((c for c in ("name", "exporter", "importer", "trader", "company") if c in ncols), None)
         for c in ncols:     # the row's own company name decides the row; any other name column is blanked
@@ -2228,29 +2274,29 @@ def publish_trade(index_path=INDEX_PATH, gz_path=TRADE_GZ_PATH):
     entries = []
     for t in tables:
         n = pub.execute('SELECT count(*) FROM "%s"' % t).fetchone()[0]
-        entries.append({"name": t, "rows": n, "db": "trade", "about": TABLE_ABOUT.get(t) or old_about.get(t),
+        entries.append({"name": t, "rows": n, "db": db, "about": TABLE_ABOUT.get(t) or old_about.get(t),
                         "columns": table_cols(pub, t), "rows_dropped_name_not_a_business": dropped[t],
                         "names_blanked_not_a_business": blanked[t]})
     pub.close()
     tmp, gzb, sha = write_gz(path, gz_path)
-    if gzb > TRADE_GZ_MAX_BYTES:
+    if gzb > EXTRA_GZ_MAX_BYTES[db]:
         os.remove(tmp)
-        sys.exit("trade gz is %.2f MB, over the %.0f MB limit" % (gzb / 1e6, TRADE_GZ_MAX_BYTES / 1e6))
+        sys.exit("%s gz is %.2f MB, over the %.0f MB limit" % (db, gzb / 1e6, EXTRA_GZ_MAX_BYTES[db] / 1e6))
     if file_has(path, [b"/Users/", HOME.encode(), b"public-data-cache/"]):
         os.remove(tmp)
-        sys.exit("the trade file contains a local path; nothing was written")
+        sys.exit("the %s file contains a local path; nothing was written" % db)
     os.replace(tmp, gz_path)
     ix = old
-    ix["trade_db"] = {"file": "data/public/atl_trade.sqlite.gz", "bytes": gzb, "sha256": sha,
-                      "sqlite_bytes": os.path.getsize(path), "limit_bytes": TRADE_GZ_MAX_BYTES,
-                      "note": "Second file, loaded by the backend only when a query names one of its tables."}
-    ix["tables"] = [x for x in ix.get("tables") or [] if x.get("db") != "trade"] + entries
+    ix["%s_db" % db] = {"file": "data/public/atl_%s.sqlite.gz" % db, "bytes": gzb, "sha256": sha,
+                         "sqlite_bytes": os.path.getsize(path), "limit_bytes": EXTRA_GZ_MAX_BYTES[db],
+                         "note": "Extra file, loaded by the backend only when a query names one of its tables."}
+    ix["tables"] = [x for x in ix.get("tables") or [] if x.get("db") != db] + entries
     with open(index_path + ".tmp", "w", encoding="utf-8") as f:
         json.dump(ix, f, ensure_ascii=False, indent=1)
     os.replace(index_path + ".tmp", index_path)
-    log("trade file: %d tables, %d rows dropped by the name screen, gz %.2f MB" % (
-        len(entries), sum(dropped.values()), gzb / 1e6))
-    return ix["trade_db"]
+    log("%s file: %d tables, %d rows dropped by the name screen, gz %.2f MB" % (
+        db, len(entries), sum(dropped.values()), gzb / 1e6))
+    return ix["%s_db" % db]
 
 
 def publish(built, out_dir=None, without_acq=False):
@@ -2509,7 +2555,8 @@ def publish(built, out_dir=None, without_acq=False):
         os.replace(dest + ".tmp", dest)
     log("wrote %d screened web files to %s" % (len(scr["web"]), "data/public/web" if not out_dir else web_out))
     if not out_dir:
-        publish_trade(index_path)
+        for db in EXTRA_DBS:
+            publish_extra(db, index_path)
 
 
 def person_sql_pub(pub, t):
@@ -2608,6 +2655,38 @@ TABLE_ABOUT = {
     "resolution_meta": "the resolution rules as text, join counts and the integrity checks of this build (no record data)",
     "usaspending_awards__naics_desc": "NAICS code -> description, as given on the awards",
     "usaspending_awards__psc_desc": "PSC code -> description, as given on the awards",
+    'leads__accounts': 'Buyer leads, accounts: organisations that could buy from a portfolio company (portco: aa, pv, vl, tr, sk, ar, rk), with why, size signal, city, state, source and as_of. individual=1 marks a name that reads as a person (sole proprietor). Public records, not customers',
+    'leads__triggers': 'Buyer leads, triggers: dated public events (open federal notices, contract end dates, airworthiness directives, grants, exhibitions) per portfolio company (portco), with trigger_date, trigger, organisation, source and as_of',
+    'sam_opps_notice_types__notices': 'SAM.gov contract opportunities, last 18 months, active notices: notice_type, posted_date, response_deadline_date, title, department, sub_tier, office, naics, psc, set_aside, place of performance, segment_hint (aero_parts, electronics, fuel, freight, processing, other); award notices carry awardee name and award_amount_usd',
+    'dla_into_plane__contracts': 'DLA Energy into-plane fuel contracts at US airports: icao, faa_lid, airport, city, state, operator (the into-plane fueler), name (fuel vendor), contract start_date and end_date, product, gallons (estimated quantity for the whole contract period, turbine-fuel lines only)',
+    'faa_aip_grants_fy2026__grants': 'FAA Airport Improvement Program grants, FY2026: sponsor (name), airport (faa_lid, icao, city, state), grant_date, amount_usd and funding buckets, description, fuel_farm and equipment flags',
+    'usaspending_refueler_awards__awards': 'USAspending federal awards for refuelers and aviation fuel equipment: agency, recipient, amount_usd, dates, product description',
+    'epa_echo_facilities__facilities': 'EPA ECHO facilities in aerospace, machining, finishing and related NAICS: name, city, state, lat, lon, naics, program flags (air, water, RCRA, TRI). Account map for Valence and Precise',
+    'epa_echo_facilities__facilities_diligence': 'DILIGENCE ONLY. EPA ECHO compliance history per facility: inspections, informal and formal actions, penalties, quarters with noncompliance. Not used in lead lists or scores',
+    'epa_echo_facilities__portfolio_sites': 'Portfolio company plants located in EPA ECHO (company, name, city, state, lat, lon): used to measure distance and to keep portfolio plants out of lead lists',
+    'fedreg_airworthiness_directives__ads': 'Federal Register airworthiness directives: publication_date, effective_date, name (type certificate holder), product, ad_number, abstract',
+    'fedreg_cso_exhibitions__notices': 'Federal Register State Department notices of imported objects of cultural significance (loan exhibitions): exhibition, venues and dates',
+    'usda_fsis_establishments__establishments': 'USDA FSIS meat, poultry and egg establishments: name, city, state, activities, size',
+    'texas_jeti_agreements__agreements': 'Texas JETI (Jobs, Energy, Technology and Innovation) current agreements: company, county, project, investment and jobs where listed',
+    'dol_form5500_multiyear__trend': 'Form 5500 single-employer plan sponsors, plan years 2019-2024: name, city, state, naics, active participants first and last year, change_pct_calc, ESOP flags (esop_any, esop_standalone_any)',
+    'dol_form5500_multiyear__sponsor_years': 'Form 5500 plan sponsors by plan year: active and total participants, plan counts and ESOP codes per year',
+    'census_susb_receipts__receipts': 'Census Statistics of US Businesses 2022: firms, establishments, employment, payroll_usd, receipts_usd and receipts_per_employee_calc by NAICS and enterprise size class, national and by state',
+    'fed_h15_rates__rates': 'Federal Reserve H.15: daily 3-month, 2-year and 10-year Treasury yields and effective fed funds rate (percent)',
+    'usaspending_contract_end_dates__contracts': 'USAspending federal prime contracts in aerospace, defense, electronics and metal NAICS whose period of performance ends between 90 days ago and 24 months ahead: name (holder), recipient_uei, city, state, agency, sub_agency, naics, psc, amount_usd, start_date, pop_end_date',
+    'fmcsa_authority_history__events': 'FMCSA operating-authority events (Motus), 2025-06 to 2026-12: dot_number, mc_number, name, dba, individual (1 = sole proprietor or person-shaped name), street, city, state, zip5, phone, authority_type, action (granted, reinstated, application_pending ...), action_date, power_units, drivers. Includes sole proprietors as published',
+    'fmcsa_authority_history__events_diligence': 'DILIGENCE ONLY. FMCSA authority suspensions, revocations and out-of-service events for organisations (individual rows left out)',
+    'faa_quarterly_enforcement__cases_diligence': 'DILIGENCE ONLY. FAA quarterly enforcement case reports, Q3 2025 to Q2 2026, organisations only: name, entity type, known_date, action, sanction, sanction_amount_usd, report_quarter',
+    'faa_registry_changes__adds': 'FAA registry, business registrants with aircraft certificates issued or acted on in the 12 months to the as-of date: aircraft_added_12m (includes 7-year renewals), by class (jets, turboprops, pistons, rotorcraft), fleet_now, models_added, latest_added_date',
+    'faa_registry_changes__snapshot_index': 'FAA registry snapshot per business registrant: valid aircraft count and a hash of its N-numbers, for week-on-week change detection',
+    'faa_sdr__reports': 'FAA Service Difficulty Reports 2025-2026 for accessory, instrument and avionics chapters: difficulty date, ATA chapter, aircraft make/model, part maker (name, often an FAA code), part name and number, condition. No operator or tail number',
+    'fedreg_ftz_notices__notices': 'Federal Register foreign-trade zone notices, 5 years: company (name), activity, ftz_number, subzone, city, state, action, negative flag (denials, withdrawals)',
+    'epa_rcra_generators__handlers': 'EPA RCRAInfo hazardous-waste handlers in aerospace, machining and finishing NAICS: name, city, state, lat, lon, naics, generator_size (LQG, SQG, VSQG)',
+    'epa_rcra_generators__handlers_diligence': 'DILIGENCE ONLY. RCRAInfo violation and enforcement counts and dates per handler',
+    'epa_tri_facilities__facilities': 'EPA Toxics Release Inventory 2024 plants in aerospace, machining and finishing NAICS: name, parent_name, city, state, lat, lon, naics, chemicals_reported',
+    'epa_tri_facilities__facilities_diligence': 'DILIGENCE ONLY. TRI release and production-waste totals (pounds) per plant',
+    'irs_eo_museums__orgs': 'IRS exempt organisations: museums and performing-arts organisations with revenue over $10M: name, city, state, ntee_cd, revenue_usd, income_usd, asset_usd, tax_period',
+    'gcat_satcat__objects': 'GCAT (J. McDowell, CC-BY) US payloads launched since 2021-12 plus older active ones: owner and manufacturer codes, launch date, orbit, bus, mass',
+    'gcat_satcat__operators': 'GCAT US spacecraft operators: name, owner_code, objects launched in 5 years, active objects, latest launch, top manufacturers, buses, orbits',
 }
 
 

@@ -1,0 +1,104 @@
+{
+ "dataset": "texas_jeti_agreements",
+ "title": "Texas JETI (Jobs, Energy, Technology and Innovation Act) applications and executed agreements",
+ "publisher": "Texas Comptroller of Public Accounts (Economic Development and Community Investment Division)",
+ "source_url": "https://comptroller.texas.gov/economy/development/prop-tax/jeti/current-agreements.php",
+ "sources": [
+  {
+   "url": "https://comptroller.texas.gov/economy/development/prop-tax/jeti/current-agreements.php",
+   "file": "current-agreements.html",
+   "retrieved": "2026-12-09",
+   "bytes": 90009,
+   "sha256": "02cb537dce6b736cbe708c2e13acf5e57e0ead37f70109e61415aef4fc009891",
+   "source_as_of": "2026-12-08"
+  },
+  {
+   "url": "https://api.comptroller.texas.gov/open-data/v1/tables/jeti",
+   "file": "jeti_open_data.json",
+   "retrieved": "2026-12-09",
+   "bytes": 85862,
+   "sha256": "0505912e90af2c03e3143edb3320d73ad29c043039497a8605d7ce377bfc3465",
+   "source_as_of": "2026-12-08"
+  },
+  {
+   "url": "https://www2.census.gov/geo/docs/reference/codes2020/cou/st48_tx_cou2020.txt",
+   "file": "st48_tx_cou2020.txt",
+   "retrieved": "2026-12-09",
+   "bytes": 9882,
+   "sha256": "c6db038bc0fab0a141e57892fcfbce6d1c0e47ae888bdb0be0e9437af0ecc0ec",
+   "source_as_of": "2020-01-01"
+  }
+ ],
+ "api_meta": {
+  "count": 42,
+  "lastUpdated_field": "2023-09-15 09:30:16",
+  "downloadLink": "https://assets.comptroller.texas.gov/open-data-files/jeti.csv",
+  "note": "the API's lastUpdated field (2023) and its downloadLink CSV are stale (the CSV answered 403 when checked); per-record document posted dates are used instead"
+ },
+ "source_as_of": "2026-12-08",
+ "source_as_of_note": "Newest posted date of any application, agreement or report document (2026-12-08); the agreements page itself carries no date.",
+ "licence": "Texas Comptroller: 'Information on CPA's sites is public domain and may be copied and used as permitted by law, with the exception of pictures, official symbols, and registered service marked names and logos' (https://comptroller.texas.gov/about/policies/privacy.php). robots.txt allows /economy/. No key, login or registration was used.",
+ "refresh": "Irregular: rows are added as applications are filed and agreements executed (several a month in 2026). Re-running the script makes 3 requests (page, API, county codes) and rewrites every file; diff on application_number to find new applications and new executed agreements.",
+ "filters": "All applications in the open-data API plus any application number on the current agreements page (0 page-only rows). Applicants whose name reads as a person's name would be dropped (0).",
+ "tables": {
+  "agreements": {
+   "rows_source": 42,
+   "rows_kept": 42,
+   "gz_bytes": 2805,
+   "level": "one row per JETI application number (several numbers can be phases of one project)",
+   "fields": {
+    "application_number": "JETI application number, e.g. J0002",
+    "name": "applicant company as written on the current agreements page, else as in the API",
+    "applicant_api": "applicant as written in the open-data API (spelling can differ slightly)",
+    "state": "TX",
+    "city": "null: no project city is published",
+    "school_district": "school district party to the agreement",
+    "school_district_cdn": "Texas county-district number of the school district (6 digits), from the API; null when the API gives an invalid number",
+    "district_county": "county named by the first three digits of the district number (Texas county number 1-254, alphabetical; names from Census 2020 county codes); the project site can lie in another county of a multi-county district",
+    "district_county_fips": "5-digit FIPS of district_county",
+    "project_type": "project type (NAICS industry title) from the agreements page",
+    "investment_usd": "proposed investment in US dollars parsed from the page text ('$1.7 billion')",
+    "investment_text": "proposed investment as written",
+    "limitation_pct": "percentage reduction of taxable value (50 or 75)",
+    "min_jobs": "minimum required jobs; null when 'N/A' (electric generation is exempt)",
+    "jobs_requirement_waived": "true when the page marks the jobs figure with its footnote (electric generation facility)",
+    "status": "'agreement_executed' (on the current agreements page or an agreement document is posted) or 'application_posted'",
+    "on_current_agreements_page": "true when listed in the Current JETI Agreements table",
+    "negative_recommendation": "true when the Comptroller marks a negative recommendation",
+    "application_date": "posted date of the application document",
+    "agreement_date": "posted date of the (first) agreement document",
+    "amended_agreements": "number of amended-agreement documents posted",
+    "biennial_reports": "number of biennial compliance reports posted",
+    "latest_document_date": "newest posted date of any document for the application",
+    "record_created_date": "date the API record was created (UTC date of createdAt)",
+    "documents_url": "Comptroller page listing the posted documents"
+   }
+  }
+ },
+ "keys": [
+  "application_number",
+  "name",
+  "school_district",
+  "district_county",
+  "state"
+ ],
+ "counts": {
+  "status": {
+   "agreement_executed": 26,
+   "application_posted": 16
+  },
+  "no_district_county": 1,
+  "executed_without_agreement_document": 0
+ },
+ "person_rule": "The applicant name is screened with the shared sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry's individual registrants); a person-like applicant would not be staged. Contact names and emails in the posted PDFs are never read.",
+ "person_rows_dropped": 0,
+ "person_reasons": {},
+ "gaps": [
+  "No project city or street is published in the table or API; the site address is only inside the posted application PDFs, which are not parsed. district_county stands in for location.",
+  "Investment, limitation and jobs are published only for executed agreements; pending applications carry only applicant, district and dates.",
+  "Dates are document posted dates, not signing dates.",
+  "Texas only; the legacy Chapter 313 agreements (a PDF report) are not included.",
+  "The API's own lastUpdated field reads 2023-09-15 and its CSV download link answered 403, so neither is used."
+ ],
+ "script": "data/public/fetch/texas_jeti_agreements.py"
+}

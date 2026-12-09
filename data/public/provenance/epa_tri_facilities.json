@@ -1,0 +1,242 @@
+{
+ "dataset": "epa_tri_facilities",
+ "title": "EPA Toxics Release Inventory basic data file, reporting year 2024: metal-finishing, machining, aerospace and metals plants",
+ "publisher": "US Environmental Protection Agency, Toxics Release Inventory Program",
+ "source_url": "https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present",
+ "sources": [
+  {
+   "url": "https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2024_US/csv",
+   "file": "2024_us.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 60550684,
+   "sha256": "06dfa3a67bb4c5bd38d9e9f0f7b8bff10b95254a63169423632d7f6f251e1506",
+   "rows": 77295,
+   "reporting_year": 2024,
+   "source_as_of": "2024-12-31"
+  }
+ ],
+ "year_probes": [
+  {
+   "url": "https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2026_US/csv",
+   "found": false
+  },
+  {
+   "url": "https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2025_US/csv",
+   "found": false
+  },
+  {
+   "url": "https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2024_US/csv",
+   "found": true
+  }
+ ],
+ "data_dictionary": "https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-guide",
+ "source_as_of": "2024-12-31",
+ "source_as_of_note": "TRI reports cover a calendar year; reporting year 2024 is the newest basic data file EPA serves (later years answered 404), so the as-of date is the last day of that year. EPA revises prior years when facilities resubmit.",
+ "licence": "US Government work, not subject to copyright in the US (17 U.S.C. 105); TRI data are public with no key or registration (https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present).",
+ "refresh": "Annual: reporting-year data are due 1 July and EPA publishes the basic data files from late July, with revisions through the year. A scheduled run each August (and after revisions) probes the current calendar year downwards and stages the newest year (one ~60 MB download).",
+ "filters": "Kept: facilities with a target NAICS code (prefixes 3327, 33281, 3329, 3364, 336992, 3345, 3344, 331, 3399, 488190, 481; coarse codes 3328, 48819) among PRIMARY NAICS and NAICS 2-6, rolled up from facility x chemical rows to one row per TRIFD. 12247 of 77295 chemical rows matched; 2 facilities were not staged because the name read as a person's name (10 person-like names were kept because the plant reports a corporate parent or the name recurs at 2+ plants); 1 parent names were blanked by the same screen. Street, document numbers, chemical-level and per-medium rows are never staged.",
+ "tables": {
+  "facilities": {
+   "rows_source": 77295,
+   "rows_kept": 4117,
+   "gz_bytes": 376061,
+   "level": "one row per TRI facility (TRIFD) for the reporting year; no release quantities",
+   "fields": {
+    "trifd": "TRI facility id (TRIFD); ECHO facilities.tri_ids lists these",
+    "registry_id": "FRS ID (joins epa_echo_facilities.registry_id)",
+    "name": "FACILITY NAME",
+    "name_key": "resolve.nm(name)",
+    "parent_name": "PARENT CO NAME as reported ('NA' -> null; blanked if it reads as a person)",
+    "parent_standard_name": "STANDARD PARENT CO NAME (EPA-standardised; same screen)",
+    "parent_key": "resolve.nm(parent_standard_name, else parent_name)",
+    "foreign_parent_standard_name": "STANDARD FOREIGN PARENT CO NAME ('NA' -> null)",
+    "parent_duns": "PARENT CO DB NUM (Dun & Bradstreet number as published) when a parent is kept",
+    "city": "CITY",
+    "county": "COUNTY",
+    "state": "ST",
+    "zip5": "ZIP first 5",
+    "lat": "LATITUDE (5 dp)",
+    "lon": "LONGITUDE (5 dp)",
+    "naics": "PRIMARY NAICS when it is a target code, else the first target code among NAICS 2-6",
+    "naics_primary": "PRIMARY NAICS",
+    "naics_list": "PRIMARY NAICS then NAICS 2-6",
+    "naics_group": "plain-English group of naics",
+    "industry_sector": "INDUSTRY SECTOR",
+    "federal_facility": "FEDERAL FACILITY = YES",
+    "year": "reporting year",
+    "chemicals_reported": "distinct TRI chemicals (or compound categories) reported",
+    "name_trade_only": "only the trade name of 'OWNER DBA TRADE NAME' was kept",
+    "name_restored_company": "name reads as a person's but the plant reports a corporate parent or the name recurs at 2+ plants, so it is kept as a company name",
+    "source_as_of": "last day of the reporting year"
+   }
+  },
+  "facilities_diligence": {
+   "rows_kept": 4117,
+   "gz_bytes": 181842,
+   "flagged": "diligence",
+   "sensitive": true,
+   "level": "one row per facility in 'facilities': reported release and waste totals for the year, pounds. Environmental metric; never used in web files, titles or notes.",
+   "fields": {
+    "trifd": "TRIFD",
+    "name": "as in facilities",
+    "state": "ST",
+    "year": "reporting year",
+    "total_releases_lb": "sum of TOTAL RELEASES over the facility's chemicals, pounds (gram-reported dioxin rows converted at 453.59237 g/lb)",
+    "on_site_releases_lb": "sum of ON-SITE RELEASE TOTAL, pounds",
+    "off_site_releases_lb": "sum of OFF-SITE RELEASE TOTAL, pounds",
+    "production_waste_lb": "sum of PRODUCTION WSTE (8.1-8.7), pounds",
+    "chemicals_reported": "distinct chemicals",
+    "form_a_chemicals": "chemical rows filed on Form A (no quantities reported)",
+    "dioxin_gram_rows_converted": "rows reported in grams and converted",
+    "source_as_of": "last day of the reporting year"
+   }
+  }
+ },
+ "naics_groups_kept": {
+  "Primary metals (mills, foundries)": 1404,
+  "Coating, engraving, heat treating, plating": 877,
+  "Other fabricated metal products": 563,
+  "Electronic components": 398,
+  "Aerospace products and parts": 275,
+  "Machine shops, turned products, screws": 266,
+  "Other miscellaneous manufacturing": 183,
+  "Instruments": 147,
+  "Military armored vehicles": 4
+ },
+ "top_parents": [
+  {
+   "parent_key": "BERKSHIRE HATHAWAY",
+   "plants": 75
+  },
+  {
+   "parent_key": "AZZ",
+   "plants": 50
+  },
+  {
+   "parent_key": "NUCOR",
+   "plants": 49
+  },
+  {
+   "parent_key": "RTX",
+   "plants": 42
+  },
+  {
+   "parent_key": "PARKER HANNIFIN",
+   "plants": 35
+  },
+  {
+   "parent_key": "GENERAL ELECTRIC CO GE",
+   "plants": 27
+  },
+  {
+   "parent_key": "HONEYWELL INTERNATIONAL",
+   "plants": 21
+  },
+  {
+   "parent_key": "CLEVELAND CLIFFS",
+   "plants": 20
+  },
+  {
+   "parent_key": "HYDRO EXTRUSION USA",
+   "plants": 20
+  },
+  {
+   "parent_key": "HOWMET AEROSPACE",
+   "plants": 20
+  },
+  {
+   "parent_key": "VALMONT INDUSTRIES",
+   "plants": 17
+  },
+  {
+   "parent_key": "NUMIT",
+   "plants": 17
+  },
+  {
+   "parent_key": "BOEING",
+   "plants": 15
+  },
+  {
+   "parent_key": "MCWANE",
+   "plants": 15
+  },
+  {
+   "parent_key": "TTM TECHNOLOGIES",
+   "plants": 15
+  },
+  {
+   "parent_key": "AMPHENOL",
+   "plants": 15
+  },
+  {
+   "parent_key": "AMETEK",
+   "plants": 15
+  },
+  {
+   "parent_key": "STEEL DYNAMICS",
+   "plants": 14
+  },
+  {
+   "parent_key": "EMERSON ELECTRIC",
+   "plants": 14
+  },
+  {
+   "parent_key": "WIELAND HOLDINGS",
+   "plants": 14
+  },
+  {
+   "parent_key": "ATI",
+   "plants": 14
+  },
+  {
+   "parent_key": "WORTHINGTON STEEL",
+   "plants": 13
+  },
+  {
+   "parent_key": "NOVELIS",
+   "plants": 13
+  },
+  {
+   "parent_key": "TEXTRON",
+   "plants": 12
+  },
+  {
+   "parent_key": "NORTHROP GRUMMAN",
+   "plants": 12
+  }
+ ],
+ "keys": [
+  "trifd",
+  "registry_id",
+  "name",
+  "name_key",
+  "parent_key",
+  "city",
+  "state",
+  "zip5",
+  "lat",
+  "lon",
+  "naics"
+ ],
+ "summary": {
+  "facilities": 4117,
+  "with_parent": 2975,
+  "with_coordinates": 4117,
+  "web_rows": 3000,
+  "reporting_year": 2024
+ },
+ "person_rule": "Organisation names only. A name is screened with the shared person-name screen (sam_fpds_entities.person_name_basis, given names and surnames counted from the FAA registry's individual registrants, plus the two-word supplement in exim_authorizations.person_basis). The screen is skipped for names holding an industrial or trade word (EXTRA_BUSINESS in epa_echo_facilities: plating, foundry, machinery, mfg ...), a legal form written with spaces at the end ('L P') or a single hyphenated token ('CURTISS-WRIGHT'). 'C/O' and 'ATTN' tails are cut. A name that reads as a person's name is not staged; for 'OWNER DBA TRADE NAME' whose owner reads as a person only the trade name is kept. A name that reads as a person but recurs at 3+ sites or in 2+ states is kept as a company name (e.g. a two-surname company). No contacts, emails, phones or street addresses are stored. For TRI the recurrence rule is replaced by: a person-like facility name is kept when the plant reports a corporate parent or the name recurs at 2+ plants. Parent-company names that read as a person are blanked unless the same parent name is reported by 2+ plants in the year's file.",
+ "person_rows_dropped": 2,
+ "person_reasons": {
+  "initial": 1,
+  "two_name_words": 1,
+  "parent_given_first": 1
+ },
+ "gaps": [
+  "Only plants with 10+ full-time employees that exceed a TRI chemical threshold report, so many small machine shops and platers are missing (ECHO and RCRAInfo cover more of them).",
+  "Reporting year 2024 is the newest basic data file; 2026, 2025 answered 404 at retrieval.",
+  "Release totals are chemical pounds, a rough activity proxy, and are kept only in facilities_diligence.",
+  "Facility, parent and NAICS fields are as reported for the year; parents change after acquisitions."
+ ],
+ "script": "data/public/fetch/epa_tri_facilities.py"
+}

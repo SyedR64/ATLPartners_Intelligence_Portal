@@ -211,6 +211,69 @@
   ]
  },
  {
+  "dataset": "census_susb_receipts",
+  "title": "Census SUSB 2022: firms, employment, payroll and receipts by NAICS and enterprise size",
+  "publisher": "U.S. Census Bureau",
+  "source_url": "https://www.census.gov/data/tables/2022/econ/susb/2022-susb-annual.html",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2022-12-31",
+  "refresh": "SUSB is annual (employment and payroll); receipts only in Economic Census years (2022, next 2027, published about 2.5 years later). Re-run when the 2027 tables appear.",
+  "licence_short": "U.S. government work, public domain (Census Bureau data products); https://www.census.gov/data/tables/2022/econ/susb/2022-susb-annual.html.",
+  "rows_kept": 73653,
+  "provenance": "data/public/provenance/census_susb_receipts.json",
+  "gaps": [
+   "Receipts are gross. For freight arrangement / brokerage (NAICS 4885, 488510) they include purchased transportation, so receipts per employee overstate a broker's net revenue (review caveat).",
+   "2022 is the latest receipts year; employment-only SUSB years after 2022 carry no receipts.",
+   "State rows use 9 broad size classes; detailed classes exist only for U.S. rows below the sector level.",
+   "Ratios for small classes are noisy (noise flags) and swing widely (e.g. tiny airlines); use with est.",
+   "SUSB uses NAICS 2017; codes revised in NAICS 2022 (e.g. retail 447/454) differ from QCEW.",
+   "Size classes are enterprise (whole company) employment, not establishment size."
+  ]
+ },
+ {
+  "dataset": "dla_into_plane",
+  "title": "DLA Energy Into-Plane Contract Information System: contracts at US airports",
+  "publisher": "Defense Logistics Agency (DLA) Energy",
+  "source_url": "https://cis.energy.dla.mil/ipcis/Download?searchValue=&field=Location&recordType=Contracts",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-08-27",
+  "refresh": "rolling as DLA Energy awards or modifies into-plane contracts (cadence not published); rerun monthly, one GET",
+  "licence_short": "U.S. Government work on a public DoD web page, no login. The CSV's first line reads 'Source Selection Information - See FAR 2.101 and 3.104'; unit prices and dollar values are therefore not staged, and republishing beyond internal use should be confirmed.",
+  "rows_kept": 1292,
+  "provenance": "data/public/provenance/dla_into_plane.json",
+  "gaps": [
+   "No publication date in the file; source_as_of is the newest US contract start date up to the retrieval date.",
+   "Quantity unit is not printed; DLA into-plane quantities are US gallons. Quantities are estimates for the full contract period, not annual volumes.",
+   "Award price and total dollar value are left out (the file is bannered as source selection information).",
+   "Airport city comes from the FAA 5010 table by ICAO; 17 lines had no ICAO match.",
+   "Operator addresses written with single spaces do not separate street from city; operator_street then holds both.",
+   "Chain operators (Signature, Atlantic, Million Air, Sheltair ...) appear under several spellings and station suffixes; name_key / operator_key normalise only case and punctuation.",
+   "Some lines have no operator or vendor name in the source."
+  ]
+ },
+ {
+  "dataset": "dol_form5500_multiyear",
+  "title": "DOL Form 5500 plan sponsors by plan year, 2019-2024 (participant trend per sponsor)",
+  "publisher": "U.S. Department of Labor, Employee Benefits Security Administration (EBSA)",
+  "source_url": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-11-25",
+  "refresh": "DOL re-cuts the 'Latest' files about monthly as filings arrive; a plan year is near complete about 18-24 months after it begins (plan year 2024 is still filling in).",
+  "licence_short": "U.S. government work (DOL EBSA public disclosure FOIA files), public domain; https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets.",
+  "rows_kept": 337307,
+  "provenance": "data/public/provenance/dol_form5500_multiyear.json",
+  "gaps": [
+   "Participant counts are plan participants, not employees: staff not in any plan are missed and a sponsor whose only plan is small undercounts. The max across plans is used, as the review advised.",
+   "Plan year 2024 is still filling in (late filers), so a sponsor's last year can be 2023 for missing reasons.",
+   "A sponsor that changes EIN (merger, reorganisation) shows as two trend rows; one EIN can also cover several sites.",
+   "Business codes are self-reported IRS codes; some sponsors in these industries file under other codes and are missed, and 5413 (architecture/engineering) and 3329 are broad.",
+   "Schedule H/I financials and Schedule E (ESOP annual information) are not read.",
+   "No sponsor files business code 336992 (the IRS list has only the rollup 336990, other transportation equipment: bicycles, motorcycles, RVs, armoured vehicles). 336990 sponsors are in the stage tables (naics 336990) but left out of the web list.",
+   "Multiemployer, multiple-employer (PEO) and one-participant plans are left out.",
+   "Data contract note: CONTRACT.md says EIN is never stored; this round's brief asks for EIN as the trend key in the stage tables. It is kept in stage only, never in the web file."
+  ]
+ },
+ {
   "dataset": "dol_form_5500",
   "title": "DOL EBSA Form 5500 and Form 5500-SF filings: plan sponsors and participant counts",
   "publisher": "U.S. Department of Labor, Employee Benefits Security Administration (EBSA)",
@@ -273,6 +336,63 @@
   ]
  },
  {
+  "dataset": "epa_echo_facilities",
+  "title": "EPA ECHO facility register (ECHO Exporter): metal-finishing, machining, aerospace and metals NAICS",
+  "publisher": "US Environmental Protection Agency, Enforcement and Compliance History Online (ECHO)",
+  "source_url": "https://echo.epa.gov/tools/data-downloads",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-04",
+  "refresh": "Weekly (ECHO rebuilds the exporter each weekend). Re-running the script downloads the zip (about 450 MB, one request plus a HEAD), streams the CSV and rewrites all outputs; a scheduled weekly run after Monday picks up the new file.",
+  "licence_short": "US Government work, not subject to copyright in the US (17 U.S.C. 105); ECHO downloads are public with no key or registration (https://echo.epa.gov/tools/data-downloads).",
+  "rows_kept": 118180,
+  "provenance": "data/public/provenance/epa_echo_facilities.json",
+  "gaps": [
+   "ECHO lists regulated facilities, so plants outside every EPA program are missing; NAICS codes are self-reported or program-assigned, often missing (many facilities carry SIC only) and sometimes stale.",
+   "ECHO does not mark a primary NAICS code; 'naics' is the first listed code when it is a target, else the first target code (see fields).",
+   "Facility names often differ from the legal entity and there is no parent-company field (TRI has one); matching is by name + city/state or by registry_id.",
+   "Inactive facilities are kept (active = false) because ECHO's flag lags closures and openings.",
+   "3399xx (other miscellaneous manufacturing) is broad: it includes jewelry, signs, sporting goods and medical supplies, not only aerospace suppliers.",
+   "Compliance, inspection and penalty fields are only in facilities_diligence (flagged), never in the web file; they describe EPA records, not findings about a company."
+  ]
+ },
+ {
+  "dataset": "epa_rcra_generators",
+  "title": "EPA RCRAInfo handler sites (ECHO RCRA download): metal-finishing, machining, aerospace and metals NAICS",
+  "publisher": "US Environmental Protection Agency (RCRAInfo, via ECHO data downloads)",
+  "source_url": "https://echo.epa.gov/tools/data-downloads",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-04",
+  "refresh": "Weekly. Re-running the script downloads the zip (about 120 MB, one request plus a HEAD), streams the tables and rewrites all outputs.",
+  "licence_short": "US Government work, not subject to copyright in the US (17 U.S.C. 105); ECHO downloads are public with no key or registration (https://echo.epa.gov/tools/data-downloads).",
+  "rows_kept": 54754,
+  "provenance": "data/public/provenance/epa_rcra_generators.json",
+  "gaps": [
+   "NAICS sits in a separate self-reported table; many handlers have none and are missed, and codes can be stale. Several codes per id, none marked primary.",
+   "No registration or notification date is in the facility table, so this is an account list, not a trigger.",
+   "The ACTIVE_SITE flag string is undocumented in the download summary; 'active' reads its first position ('H' = active handler) and the raw string is kept.",
+   "Many sites lack coordinates (lat/lon null); they stay in the stage table but not in the web map.",
+   "Generator class is the latest notification, a rough size proxy only; competing platers (33281x) appear alongside buyers."
+  ]
+ },
+ {
+  "dataset": "epa_tri_facilities",
+  "title": "EPA Toxics Release Inventory basic data file, reporting year 2024: metal-finishing, machining, aerospace and metals plants",
+  "publisher": "US Environmental Protection Agency, Toxics Release Inventory Program",
+  "source_url": "https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2024-12-31",
+  "refresh": "Annual: reporting-year data are due 1 July and EPA publishes the basic data files from late July, with revisions through the year. A scheduled run each August (and after revisions) probes the current calendar year downwards and stages the newest year (one ~60 MB download).",
+  "licence_short": "US Government work, not subject to copyright in the US (17 U.S.C. 105); TRI data are public with no key or registration (https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present).",
+  "rows_kept": 8234,
+  "provenance": "data/public/provenance/epa_tri_facilities.json",
+  "gaps": [
+   "Only plants with 10+ full-time employees that exceed a TRI chemical threshold report, so many small machine shops and platers are missing (ECHO and RCRAInfo cover more of them).",
+   "Reporting year 2024 is the newest basic data file; 2026, 2025 answered 404 at retrieval.",
+   "Release totals are chemical pounds, a rough activity proxy, and are kept only in facilities_diligence.",
+   "Facility, parent and NAICS fields are as reported for the year; parents change after acquisitions."
+  ]
+ },
+ {
   "dataset": "exim_authorizations",
   "title": "Export-Import Bank of the United States authorizations (FY2007 to date): US primary exporters",
   "publisher": "Export-Import Bank of the United States",
@@ -291,6 +411,24 @@
    "Amounts are authorization amounts at decision, not shipments: approved_usd for multi-buyer insurance is a policy limit, and disbursed/shipped amounts are as of the file date.",
    "No exporter identifier (UEI, EIN) is published, so exporters join the company table only by name + state. Case, punctuation, legal forms and a trailing ', The' are normalised, but other spelling variants (e.g. 'GE' and 'General Electric') stay separate, and a company published with several states (The Boeing Company: WA, IL, SC) has one row per state.",
    "The product code is NAICS for most rows and SIC for older ones; the aircraft flag uses NAICS 3364 plus description words, so an aircraft product filed under a broad wholesale code and a vague description is missed, and non-aircraft engines are included (see aircraft_rule)."
+  ]
+ },
+ {
+  "dataset": "faa_aip_grants_fy2026",
+  "title": "FAA Airport Improvement Program grant detail, fiscal year 2026",
+  "publisher": "Federal Aviation Administration, Office of Airports",
+  "source_url": "https://www.faa.gov/sites/faa.gov/files/2026-11/FY2026-AIP-grants.xlsx",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-09-24",
+  "refresh": "FAA posts each fiscal year's grant detail workbook in the autumn after the year closes (this one last modified Wed, 04 Nov 2026 18:15:48 GMT); rerun yearly with FY and the landing page changed for the next year",
+  "licence_short": "U.S. Government work (FAA), public; not subject to U.S. copyright (17 U.S.C. 105).",
+  "rows_kept": 3717,
+  "provenance": "data/public/provenance/faa_aip_grants_fy2026.json",
+  "gaps": [
+   "The fuel operator / FBO at the airport is not named; the sponsor is the airport owner.",
+   "A grant often covers several projects; amount_usd is the whole grant, not the fuel-farm share.",
+   "Flags are text matches on the project summary, not FAA work codes.",
+   "Only FY2026 is read; earlier years have their own pages and workbooks."
   ]
  },
  {
@@ -372,6 +510,24 @@
   ]
  },
  {
+  "dataset": "faa_quarterly_enforcement",
+  "title": "FAA quarterly case report (organisations), diligence table",
+  "publisher": "Federal Aviation Administration, Office of the Chief Counsel",
+  "source_url": "https://www.faa.gov/about/office_org/headquarters_offices/agc/practice_areas/enforcement/reports",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-03-31",
+  "refresh": "Quarterly. The FAA adds one xlsx per quarter, usually a few weeks after it ends (the page was last updated 2026-07-17). Re-running reads every xlsx linked from the page, rebuilds the table and deletes the downloads.",
+  "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). Public download, no key or login.",
+  "rows_kept": 110,
+  "provenance": "data/public/provenance/faa_quarterly_enforcement.json",
+  "gaps": [
+   "Only four quarters are published as xlsx (Q3 2025 to Q2 2026). Quarters from 2006 to Q1 2021 are PDFs and are not read; Q2 2021 to Q2 2025 are not on the page.",
+   "The files carry no violation category or regulation cited; only the action and sanction.",
+   "The report lists closed cases above the FAA's reporting threshold; a missing name is weak evidence of a clean record.",
+   "The Q3 2025 file's title row reads 07/01/2025 - 9/30/2024 (a typo in the source); the quarter is taken from the file name."
+  ]
+ },
+ {
   "dataset": "faa_registry",
   "title": "FAA Releasable Aircraft Registry",
   "publisher": "Federal Aviation Administration",
@@ -392,6 +548,24 @@
    "No street address or co-owner names are kept for private persons. Their rows exist only in the stage aircraft file (not in git) and must never be published in a web file or the published database.",
    "Person detection reads the published name and registrant type. A personal name registered under a corporation or LLC code (types 3/7/8) with no trustee wording cannot be told apart from a company and is kept as a business; a co-owned or partnership name that happens to contain a business word (e.g. a surname such as City or State) is kept as a business.",
    "FAA engine-type codes contain errors that this build does not correct: ACFTREF codes the Cessna T182T (a turbocharged piston, ~850 valid aircraft) as Turbo-prop, and some ENGINE records code the PT6A turboprop as Reciprocating. class follows ACFTREF as published, so turboprop counts include those T182T aircraft."
+  ]
+ },
+ {
+  "dataset": "faa_registry_changes",
+  "title": "FAA aircraft registry: business registrants adding aircraft in the last 12 months",
+  "publisher": "Federal Aviation Administration, Civil Aviation Registry (AFS-750)",
+  "source_url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
+  "retrieved": "2026-12-08",
+  "source_as_of": "2026-12-07",
+  "refresh": "Weekly: re-run faa_registry.py (the FAA rebuilds the releasable database every business day), keep the previous snapshot_index.jsonl.gz, then run this script with --previous-index pointing at it. Each adds row then carries fleet_change_since_previous, and a registrant whose nnum_hash changed while its count did not has swapped aircraft. No extra download.",
+  "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). Public download, no key or login.",
+  "rows_kept": 92479,
+  "provenance": "data/public/provenance/faa_registry_changes.json",
+  "gaps": [
+   "The registry has no 'date added' field. A certificate is reissued on a change of owner and on renewal (registrations now run 7 years), so aircraft_added_12m mixes real acquisitions with renewals. A true add needs two snapshots: run weekly with --previous-index and use fleet_change_since_previous and nnum_hash.",
+   "Deregistered aircraft (sold abroad, scrapped) leave the releasable file, so disposals are only visible by diffing snapshots.",
+   "Registrants are grouped by normalised name and state; one company registering under several LLCs shows as several rows, and aircraft held by trustee banks for a beneficial owner show under the bank.",
+   "Registrant type 4/9 co-owned groups and government bodies are left out by brief."
   ]
  },
  {
@@ -416,6 +590,99 @@
    "The list has no holder-type field, so certificates held by individuals are found from the shape of the published name (is_person_calc): 28 in all, 28 of them US. The screen can miss an individual whose name looks like a firm's, or flag a firm whose name looks like a person's.",
    "Named individuals (Accountable Manager, Liaison) and agency emails are deliberately not stored.",
    "Foreign stations (1084) are in the stage table only, not in the web file."
+  ]
+ },
+ {
+  "dataset": "faa_sdr",
+  "title": "FAA Service Difficulty Reports (2026, 2025): accessory, instrument, avionics, hydraulic, fuel, electrical and landing-gear components",
+  "publisher": "Federal Aviation Administration, Flight Standards Service (Service Difficulty Reporting System)",
+  "source_url": "https://www.faa.gov/av-info/download_SDR",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-08",
+  "refresh": "The FAA appends reports daily to the current year's file. Re-running the script downloads this year's and last year's files whole (about 60 MB; the server ignores Range requests and the files are oldest first), rebuilds the table and deletes the raw files. Weekly is enough for a watch list. The FAA notes SDRS is being upgraded, so the file URL may change.",
+  "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). Public download, no key, login or registration used.",
+  "rows_kept": 18619,
+  "provenance": "data/public/provenance/faa_sdr.json",
+  "gaps": [
+   "Operator designators are deliberately not staged (brief), so the feed cannot say which airline or charter operator filed a report; it is a part-maker and component watch list, not an operator lead list.",
+   "74% of kept reports give neither a part maker nor a component maker, and many no part number; those rows keep name null and are left out of the watch list (4776 of 18619 kept rows have a maker).",
+   "Part makers are FAA manufacturer codes (HNYWL, HMLTNSNSTRND, RKWELL, CNDAIR); they are not expanded to company names and do not join the company table without a code list.",
+   "Reports are filed mainly by large air carriers (submitter type A); small operators and general aviation are under-represented, so counts reflect fleet size as much as part reliability.",
+   "The 2026 file is cumulative to the newest submission; difficulty dates can be weeks older than submission dates."
+  ]
+ },
+ {
+  "dataset": "fed_h15_rates",
+  "title": "Federal Reserve H.15 selected interest rates, daily (Treasury 3-month, 2-year, 10-year; effective fed funds)",
+  "publisher": "Board of Governors of the Federal Reserve System",
+  "source_url": "https://www.federalreserve.gov/releases/h15/",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-07",
+  "refresh": "Daily (business days); H.15 is posted each business afternoon.",
+  "licence_short": "Federal Reserve Board public data; the Board's data are free to use with attribution (https://www.federalreserve.gov/disclaimer.htm).",
+  "rows_kept": 2987,
+  "provenance": "data/public/provenance/fed_h15_rates.json",
+  "gaps": [
+   "Baa: Moody's Baa corporate yield is not in H.15 after 2016-10-07 (the Board stopped publishing Moody's series), so it is not shown.",
+   "The Board will retire DDP preformatted packages on 2027-03-31 and remove the DDP pages on 2027-07-01 (notice in the file header). After that this script needs a new source: the H.15 release page's data files, or FRED (fredgraph.csv failed from a plain client in the research check and the FRED API needs a key).",
+   "No credit spreads or leveraged-loan rates; Treasuries and fed funds only.",
+   "H.15 can revise recent days; re-run to refresh."
+  ]
+ },
+ {
+  "dataset": "fedreg_airworthiness_directives",
+  "title": "FAA Airworthiness Directives (final rules) published in the Federal Register, last 24 months",
+  "publisher": "Office of the Federal Register (National Archives) / Federal Aviation Administration",
+  "source_url": "https://www.federalregister.gov/api/v1/documents.json",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-09",
+  "refresh": "The Federal Register publishes each federal business day. Re-running the script re-queries the last 24 months (one or two API pages, about 1 MB) and rewrites the table; a weekly run is enough.",
+  "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless (see the API documentation); no key, login or registration was used.",
+  "rows_kept": 655,
+  "provenance": "data/public/provenance/fedreg_airworthiness_directives.json",
+  "gaps": [
+   "Titles name the airframe, engine or appliance type-certificate holder, never the operators, owners or repair stations who must comply; fleet exposure needs the FAA registry (make/model) and the AD text.",
+   "Applicability (models, serial ranges) and compliance times are in the document body, not API fields; only the abstract is staged.",
+   "Covers final rules only: proposed ADs (NPRMs) and emergency ADs sent directly to owners before Federal Register publication are not included. The FAA Dynamic Regulatory System is not used (it refused an automated client in research).",
+   "Company names are parsed from free-text titles and are not normalised across spelling variants (e.g. 'Leonardo S.p.A.' and 'Leonardo S.p.a.', 'Bombardier Inc.' and 'Bombardier, Inc.').",
+   "Appliance-level ADs (seats, oxygen, air data computers) are a small minority; most ADs are on airplanes, helicopters and engines."
+  ]
+ },
+ {
+  "dataset": "fedreg_cso_exhibitions",
+  "title": "State Department notices: culturally significant objects imported for exhibition (all years)",
+  "publisher": "U.S. Department of State, Bureau of Educational and Cultural Affairs (United States Information Agency before October 1999), via the Office of the Federal Register",
+  "source_url": "https://www.federalregister.gov/api/v1/documents.json",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-02",
+  "refresh": "Several notices a month. Re-running the script re-reads every notice (3 API pages, about 4 MB) and rewrites the table; a weekly run is enough.",
+  "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless; no key, login or registration was used.",
+  "rows_kept": 3326,
+  "provenance": "data/public/provenance/fedreg_cso_exhibitions.json",
+  "gaps": [
+   "Fine art and museum loans only: the notices cover objects borrowed from abroad for which immunity from seizure was sought, not domestic tours, private sales, gallery or auction shipments.",
+   "Venues and dates come from the abstract only. Notices since about 2020 name the venue(s) but give no dates in the abstract (dates are in the full text, which is not fetched); older notices state 'from on or about ... until on or about ...'.",
+   "Notices published before about 1998 have short abstracts with no venue; those keep one row with name null. Some notices name galleries inside a museum, or several objects with different dates; the venue text is kept as written.",
+   "The notice can appear shortly before the opening, after the shipping contract is let; later venues on a tour and the same lenders' next loans are the stronger leads.",
+   "Lenders (foreign owners or custodians) are not named in the abstract."
+  ]
+ },
+ {
+  "dataset": "fedreg_ftz_notices",
+  "title": "Foreign-Trade Zones Board Federal Register notices naming a company (production activity, subzones), last 5 years",
+  "publisher": "U.S. Department of Commerce, Foreign-Trade Zones Board, via the Office of the Federal Register",
+  "source_url": "https://www.federalregister.gov/api/v1/documents.json",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-04",
+  "refresh": "The Board publishes a few notices a week. Re-running the script re-reads the last 5 years (one API page, about 1 MB) and rewrites the table; a weekly run is enough.",
+  "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless; no key, login or registration was used.",
+  "rows_kept": 848,
+  "provenance": "data/public/provenance/fedreg_ftz_notices.json",
+  "gaps": [
+   "Company, products and location are parsed from free-text titles whose punctuation varies (semicolons or commas between parts); a few rows keep part of the location in name or miss the products.",
+   "Notices say a company proposes or is authorized to produce in a zone; they give no volumes, values or inputs in the title (the full text lists foreign-status components and duty rates).",
+   "Subzone and production notices cover zone users that apply to the Board; companies using a zone operator's general-purpose site without production activity do not appear.",
+   "No company identifier (EIN, UEI) is published; joins are by name + state."
   ]
  },
  {
@@ -458,6 +725,28 @@
    "Intrastate-only carriers, passenger operators and carriers under 3 power units are outside the scope filter unless their USDOT is already in the layer's entity keys.",
    "75 entity-key USDOT numbers were not found in the census at all.",
    "The legacy /api/views/<id>/rows.csv export carries a Sunset header for 2026-12-22; this script uses the /resource/ SODA path instead."
+  ]
+ },
+ {
+  "dataset": "fmcsa_authority_history",
+  "title": "FMCSA operating-authority status changes (Motus), last 18 months, with census carrier details",
+  "publisher": "Federal Motor Carrier Safety Administration (US DOT), via data.transportation.gov",
+  "source_url": "https://data.transportation.gov/d/yu5v-wbh6",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-09",
+  "refresh": "FMCSA updates the Motus file daily. Re-running the script reads the status changes since the cutoff (about 6 requests of 50,000 rows) and looks up names in batches of 400 USDOT numbers (about 261 requests at 1 per second, 5 to 10 minutes).",
+  "licence_short": "US Government open data on data.transportation.gov (Socrata licence field: None); public domain (17 U.S.C. 105). No key, login or registration was used.",
+  "rows_kept": 185426,
+  "provenance": "data/public/provenance/fmcsa_authority_history.json",
+  "gaps": [
+   "Motus starts in 2025; older history sits in the legacy AuthHist file (frozen 2026-05-14) and is not read.",
+   "Names, city and fleet size are today's census values, not values at the time of the change.",
+   "Includes sole-proprietor carriers under their registered legal names, as published by FMCSA.",
+   "Many grants go to new owner-operators that never haul a load.",
+   "individual is a flag from business_org_desc and a name test; it misses some individuals and can flag a company whose name is a person's name.",
+   "456 rows have no census record for their USDOT number, so name, address and fleet size are null.",
+   "Status changes are not trucking activity, and 'Pending' rows are applications that may never be granted.",
+   "The web file caps at 1000 rows, which covers only the newest days of the 90-day window."
   ]
  },
  {
@@ -525,6 +814,25 @@
   ]
  },
  {
+  "dataset": "gcat_satcat",
+  "title": "GCAT (J. McDowell): US-owned payloads of the last 5 years and active US payloads, with owners and makers",
+  "publisher": "Jonathan C. McDowell (Harvard-Smithsonian Center for Astrophysics), GCAT at planet4589.org",
+  "source_url": "https://planet4589.org/space/gcat/",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-05",
+  "refresh": "Several times a week. Re-running downloads 5 files (about 23 MB) at 1 request per second and rewrites every output.",
+  "licence_short": "CC-BY 4.0: 'GCAT is released under the Creative Commons CC-BY licence. You are free to use the data in GCAT as long as you include a citation to it.' Cite as: data from GCAT (J. McDowell, planet4589.org/space/gcat) (https://planet4589.org/space/gcat/).",
+  "rows_kept": 14725,
+  "provenance": "data/public/provenance/gcat_satcat.json",
+  "gaps": [
+   "No planned (not yet launched) objects: GCAT's public catalogs hold launched objects only.",
+   "The 5-year count is dominated by SpaceX Starlink and Amazon Kuiper, which build their own satellites; for buyer lists exclude vertically integrated makers.",
+   "Classified payloads carry thin descriptions and 'unknown US manufacturer' codes.",
+   "Owner and manufacturer codes resolve through orgs.tsv; joint codes ('A/B') list both names, unknown codes are kept as the code.",
+   "Only US-owned (State US) payloads; US makers building for foreign owners are not counted here."
+  ]
+ },
+ {
   "dataset": "gleif_lei",
   "title": "GLEIF Legal Entity Identifier (LEI) Golden Copy: US-registered and US-headquartered entities",
   "publisher": "Global Legal Entity Identifier Foundation (GLEIF)",
@@ -585,6 +893,42 @@
   ]
  },
  {
+  "dataset": "irs_eo_museums",
+  "title": "IRS Exempt Organizations Business Master File: museums, visual-arts and performing-arts nonprofits over $10M",
+  "publisher": "Internal Revenue Service, Statistics of Income (Tax Exempt / Government Entities)",
+  "source_url": "https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-06-30",
+  "refresh": "Monthly: the IRS replaces the four regional files about the second Monday of each month. Re-running streams the four files (about 345 MB in total, 4 requests), keeps only the matching rows in memory and writes no raw file.",
+  "licence_short": "U.S. Government work, public domain (17 U.S.C. 105); IRS public extract, no key or login used.",
+  "rows_kept": 520,
+  "provenance": "data/public/provenance/irs_eo_museums.json",
+  "gaps": [
+   "Amounts come from each organisation's latest return processed by the IRS; tax periods range over several years, so revenue is not a same-year comparison.",
+   "Organisations filing under a group exemption or as part of a university or city (e.g. a university art museum, a city-run museum) are not listed separately or carry the parent's figures.",
+   "NTEE codes are assigned by the IRS/NCCS and can be wrong or missing; museums coded outside A5x (e.g. zoos D50, historical societies A80) are not included.",
+   "The file has no indicator of touring exhibitions, collections moves or logistics spend."
+  ]
+ },
+ {
+  "dataset": "leads",
+  "title": "Buyer leads for the portfolio companies (built from the public records listed)",
+  "publisher": "ATL public-data layer (derived)",
+  "source_url": "",
+  "retrieved": null,
+  "source_as_of": "2026-12-09",
+  "refresh": "Rebuilt by build_leads.py after the source fetchers run.",
+  "licence_short": "Derived from public records; see each source.",
+  "rows_kept": 14182,
+  "provenance": "data/public/provenance/leads.json",
+  "gaps": [
+   "Derived: each row's own source and as-of date are in the row. Accounts are public records of organisations that could buy; they are not customers and no relationship is implied.",
+   "No contact people. Enrich organisation names in a contact tool.",
+   "Portfolio companies and their known add-ons are excluded from every list.",
+   "Includes sole proprietors and individual registrants as published, flagged individual=1."
+  ]
+ },
+ {
   "dataset": "sam_fpds_entities",
   "title": "Federal contractor entity identifiers: SAM.gov public entity registrations, FPDS cross-check, USAspending recipients",
   "publisher": "General Services Administration (SAM.gov Entity Registration; FPDS-NG); U.S. Treasury (USAspending.gov)",
@@ -624,6 +968,27 @@
    "Description text and point-of-contact columns are deliberately not staged.",
    "Only the most recent complete fiscal year archive and the current partial-year archive are read; FY2020-FY2025 archives (about 1.1 GB each) are listed keyless and can be added with --archive-fy.",
    "The SAM.gov Get Opportunities API (which carries more fields) needs an API key and was not used."
+  ]
+ },
+ {
+  "dataset": "sam_opps_notice_types",
+  "title": "SAM.gov Contract Opportunities by notice type: aviation, parts, processing, fuel, ground support and freight (last 18 months)",
+  "publisher": "U.S. General Services Administration (GSA), SAM.gov Data Services",
+  "source_url": "https://s3.amazonaws.com/falextracts/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-08",
+  "refresh": "the full extract is rewritten nightly; rerun the script (daily or weekly) to refresh",
+  "licence_short": "Public federal data on SAM.gov Data Services (object metadata privacy=Public); U.S. Government work, not subject to U.S. copyright (17 U.S.C. 105).",
+  "rows_kept": 15639,
+  "provenance": "data/public/provenance/sam_opps_notice_types.json",
+  "gaps": [
+   "The full extract holds only active notices; notices archived in the last 18 months are in the yearly archive files (about 1.1 GB each) that sam_opportunities.py reads, not here.",
+   "No awardee UEI or CAGE in the extract; awardee matching is by parsed name + ZIP5 / state only.",
+   "Awardee is free text; city/state/ZIP are parsed when the text carries them (see awardee_parse).",
+   "PSC R4xx (named in the brief as freight) is professional support services; R4xx-only rows are staged with segment_hint 'other' and left out of the web file.",
+   "NAICS 3345xx includes many VA medical-equipment buys; those with a 65xx PSC get segment_hint 'other'.",
+   "segment_hint is a code rule, not a reading of the notice text.",
+   "The SAM.gov Get Opportunities API (more fields) needs an API key and was not used."
   ]
  },
  {
@@ -797,6 +1162,25 @@
   ]
  },
  {
+  "dataset": "texas_jeti_agreements",
+  "title": "Texas JETI (Jobs, Energy, Technology and Innovation Act) applications and executed agreements",
+  "publisher": "Texas Comptroller of Public Accounts (Economic Development and Community Investment Division)",
+  "source_url": "https://comptroller.texas.gov/economy/development/prop-tax/jeti/current-agreements.php",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-08",
+  "refresh": "Irregular: rows are added as applications are filed and agreements executed (several a month in 2026). Re-running the script makes 3 requests (page, API, county codes) and rewrites every file; diff on application_number to find new applications and new executed agreements.",
+  "licence_short": "Texas Comptroller: 'Information on CPA's sites is public domain and may be copied and used as permitted by law, with the exception of pictures, official symbols, and registered service marked names and logos' (https://comptroller.texas.gov/about/policies/privacy.php).",
+  "rows_kept": 42,
+  "provenance": "data/public/provenance/texas_jeti_agreements.json",
+  "gaps": [
+   "No project city or street is published in the table or API; the site address is only inside the posted application PDFs, which are not parsed. district_county stands in for location.",
+   "Investment, limitation and jobs are published only for executed agreements; pending applications carry only applicant, district and dates.",
+   "Dates are document posted dates, not signing dates.",
+   "Texas only; the legacy Chapter 313 agreements (a PDF report) are not included.",
+   "The API's own lastUpdated field reads 2023-09-15 and its CSV download link answered 403, so neither is used."
+  ]
+ },
+ {
   "dataset": "treasury_psp",
   "title": "U.S. Treasury Payroll Support Program (PSP1, PSP2, PSP3) recipients",
   "publisher": "U.S. Department of the Treasury",
@@ -860,6 +1244,67 @@
    "pop_end is the current end with exercised options only; an award can run longer if options are exercised (see potential_end_date where fetched).",
    "The async bulk download (POST /api/v2/download/awards/) stayed queued in research testing and files.usaspending.gov/award_data_archive is not listable (403), so the paged search API was used.",
    "Only awarding agencies DoD, DHS and NASA and the listed NAICS codes are covered; IDV master vehicles (IDV_A to IDV_E) are excluded."
+  ]
+ },
+ {
+  "dataset": "usaspending_contract_end_dates",
+  "title": "USAspending prime contracts in aerospace, defense, electronics and metal NAICS with a period-of-performance end from 90 days ago to 24 months ahead",
+  "publisher": "U.S. Department of the Treasury, Bureau of the Fiscal Service (USAspending.gov); contract data from FPDS-NG",
+  "source_url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-07",
+  "refresh": "USAspending loads FPDS contract data daily. A scheduled refresh (weekly is enough: the window moves by days) re-runs this script with the default --retrieved (today); this run made 706 requests.",
+  "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api).",
+  "rows_kept": 60214,
+  "provenance": "data/public/provenance/usaspending_contract_end_dates.json",
+  "gaps": [
+   "Awards below 100,000 USD obligated to date are not kept (about a million small purchase orders in these NAICS since FY2022 would otherwise swamp the table); re-run with --min-usd 0 to keep them.",
+   "pop_end_date is the current end with exercised options only. The ceiling (base_and_all_options), the potential end date with all options and the last date to order are only on each award's detail record (GET /api/v2/awards/<id>/), not fetched here for every row; usaspending_awards fetches them for its largest expiring DoD/DHS/NASA awards.",
+   "IDV master vehicles (IDIQs, GWACs, BPAs) are excluded; their orders are in as delivery orders and BPA calls.",
+   "The award search's time_period starts at FY2017: an award with no transaction since 30 September 2016 but a current end inside the window is missed (rare).",
+   "DoD publishes contract actions with a 90-day delay, so recent DoD awards and modifications (including extensions that would move an end date) are missing.",
+   "Classified contracts do not appear in USAspending.",
+   "Bulk download files (files.usaspending.gov) answered HTTP 403 to this client, so the paged search API is used; it is throttled at the edge, so the script waits at least 1.0 s between calls."
+  ]
+ },
+ {
+  "dataset": "usaspending_refueler_awards",
+  "title": "USAspending federal contract awards for aircraft refuelers and fuel dispensing equipment (FY2024 to date)",
+  "publisher": "U.S. Department of the Treasury, Bureau of the Fiscal Service (USAspending.gov); contract data from FPDS-NG",
+  "source_url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-03",
+  "refresh": "USAspending loads FPDS contract data daily (DoD with a 90-day publication delay). A scheduled refresh re-runs this script (about 55 requests, under a minute of API time).",
+  "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api).",
+  "rows_kept": 3792,
+  "provenance": "data/public/provenance/usaspending_refueler_awards.json",
+  "gaps": [
+   "PSC 4930 is fuel dispensing and lubrication equipment of every kind (pumps, nozzles, hose reels, fuel dispensers, some refueling trucks); it is not limited to aircraft refuelers. Use match_basis and the description to separate refuelers.",
+   "The API keyword search also matches recipient names, so every PSC 2320/3805 award to SkyMark Refuelers LLC is returned (including e.g. septic pump trucks); keyword_in_description separates awards whose description mentions refuel or fuel truck.",
+   "The keyword leg depends on the API's text search; refueler orders coded under other PSCs (e.g. 2330 trailers or 4930 itself) or described without the word 'refuel' or 'fuel truck' are missed.",
+   "amount_usd is obligations to date; unit counts appear only in some descriptions (e.g. '100EA 6000GALLON REFUELERS') and are not parsed.",
+   "DoD publishes contract actions with a 90-day delay, so DoD orders of the last quarter are incomplete.",
+   "Bulk download files (files.usaspending.gov) answered HTTP 403 to this client, so the paged search API is used; it is throttled at the edge, so the script waits at least 1.0 s between calls."
+  ]
+ },
+ {
+  "dataset": "usda_fsis_establishments",
+  "title": "USDA FSIS Meat, Poultry and Egg Product Inspection Directory: inspected establishments",
+  "publisher": "U.S. Department of Agriculture, Food Safety and Inspection Service (FSIS)",
+  "source_url": "https://www.fsis.usda.gov/inspection/establishment/meat-poultry-and-egg-product-inspection-directory",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-04",
+  "refresh": "FSIS replaces the file as establishments are granted, withdrawn or changed (in practice weekly). Re-running the script downloads the one CSV again (1 request, about 1.8 MB).",
+  "licence_short": "U.S. Government work, public domain (17 U.S.C. 105); published by FSIS for public download. No key, login or registration was used.",
+  "rows_kept": 7244,
+  "provenance": "data/public/provenance/usda_fsis_establishments.json",
+  "gaps": [
+   "grant_date is not an opening date: FSIS issues a new grant on a change of ownership or re-grant, so many long-established plants carry recent dates.",
+   "Size is FSIS's HACCP size class (by employees and sales), not shipment volume; 810 rows give N/A or no size.",
+   "Only federally inspected plants (and some Talmadge-Aiken / cooperative plants listed by FSIS); state-inspected and custom-exempt plants are not in this file.",
+   "The establishment name is the plant's legal name and often differs from the brand; dba carries brands.",
+   "DUNS is blank for most rows; there is no UEI or EIN, so plants join other tables by name, city and state.",
+   "The FSIS file path has changed before; if it moves the script stops and names the landing page."
   ]
  }
 ]

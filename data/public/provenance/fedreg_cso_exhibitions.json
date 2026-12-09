@@ -1,0 +1,106 @@
+{
+ "dataset": "fedreg_cso_exhibitions",
+ "title": "State Department notices: culturally significant objects imported for exhibition (all years)",
+ "publisher": "U.S. Department of State, Bureau of Educational and Cultural Affairs (United States Information Agency before October 1999), via the Office of the Federal Register",
+ "source_url": "https://www.federalregister.gov/api/v1/documents.json",
+ "sources": [
+  {
+   "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=%22Culturally+Significant+Objects%22&conditions%5Bagencies%5D%5B%5D=state-department&conditions%5Bagencies%5D%5B%5D=united-states-information-agency&order=newest&per_page=1000&fields%5B%5D=document_number&fields%5B%5D=title&fields%5B%5D=publication_date&fields%5B%5D=html_url&fields%5B%5D=abstract&fields%5B%5D=type",
+   "retrieved": "2026-12-09",
+   "api_count": 2537,
+   "pages": 3,
+   "rows": 2537,
+   "source_as_of": "2026-12-02"
+  }
+ ],
+ "api_documentation": "https://www.federalregister.gov/developers/documentation/api/v1",
+ "source_as_of": "2026-12-02",
+ "source_as_of_note": "Newest publication date among the kept notices.",
+ "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless; no key, login or registration was used.",
+ "refresh": "Several notices a month. Re-running the script re-reads every notice (3 API pages, about 4 MB) and rewrites the table; a weekly run is enough.",
+ "filters": "State Department (and, before October 1999, USIA) Federal Register notices matching \"Culturally Significant Objects\" whose title mentions culturally significant objects or importation for exhibition, or whose abstract determines objects to be 'of cultural significance' (2509 of 2537 results; 28 others dropped). One row per notice and venue parsed from the abstract; notices with no venue found keep one row with name null. Fine art and museum loans only.",
+ "tables": {
+  "notices": {
+   "rows_source": 2537,
+   "rows_kept": 3326,
+   "notices": 2509,
+   "gz_bytes": 217470,
+   "level": "one row per notice x venue",
+   "fields": {
+    "document_number": "Federal Register document number",
+    "publication_date": "ISO date the notice was published",
+    "exhibition": "exhibition title parsed from the notice title (quoted text)",
+    "notice_kind": "'determination', 'correction', 'amendment' or 'other' (title/abstract wording)",
+    "title": "notice title as published",
+    "venue_seq": "order of the venue in the notice (1 = first named), null when none was found",
+    "venue_count": "venues kept for the notice",
+    "name": "venue (host museum or institution) as written in the abstract",
+    "name_key": "resolve.nm(name)",
+    "city": "venue city as written",
+    "state": "2-letter state",
+    "open_date": "ISO date the display opens at this venue ('from on or about'), when stated",
+    "close_date": "ISO date the display closes at this venue ('until on or about'), when stated",
+    "html_url": "Federal Register page of the notice"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "name_key",
+  "city",
+  "state"
+ ],
+ "summary": {
+  "notices": 2509,
+  "notices_with_venue": 2147,
+  "notices_with_dates": 1604,
+  "stage_rows": 3326,
+  "web_rows": 983,
+  "notices_by_year": {
+   "1994": 1,
+   "1995": 32,
+   "1996": 29,
+   "1997": 30,
+   "1998": 78,
+   "1999": 68,
+   "2000": 85,
+   "2001": 66,
+   "2002": 75,
+   "2003": 69,
+   "2004": 77,
+   "2005": 75,
+   "2006": 95,
+   "2007": 92,
+   "2008": 111,
+   "2009": 72,
+   "2010": 93,
+   "2011": 92,
+   "2012": 104,
+   "2013": 91,
+   "2014": 102,
+   "2015": 97,
+   "2016": 97,
+   "2017": 108,
+   "2018": 91,
+   "2019": 85,
+   "2020": 29,
+   "2021": 75,
+   "2022": 82,
+   "2023": 87,
+   "2024": 72,
+   "2025": 84,
+   "2026": 65
+  }
+ },
+ "person_rule": "sam_fpds_entities.person_name_basis (the layer's shared screen) is run on each venue name unless the name holds an institution word (museum, gallery, library, foundation, center, university, ...), because museums are often named after people (e.g. a founder's name + 'Museum'). A venue that reads as a person's name is not staged. 0 dropped.",
+ "person_rows_dropped": 0,
+ "person_reasons": {},
+ "gaps": [
+  "Fine art and museum loans only: the notices cover objects borrowed from abroad for which immunity from seizure was sought, not domestic tours, private sales, gallery or auction shipments.",
+  "Venues and dates come from the abstract only. Notices since about 2020 name the venue(s) but give no dates in the abstract (dates are in the full text, which is not fetched); older notices state 'from on or about ... until on or about ...'.",
+  "Notices published before about 1998 have short abstracts with no venue; those keep one row with name null. Some notices name galleries inside a museum, or several objects with different dates; the venue text is kept as written.",
+  "The notice can appear shortly before the opening, after the shipping contract is let; later venues on a tour and the same lenders' next loans are the stronger leads.",
+  "Lenders (foreign owners or custodians) are not named in the abstract."
+ ],
+ "script": "data/public/fetch/fedreg_cso_exhibitions.py"
+}

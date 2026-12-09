@@ -1,0 +1,86 @@
+{
+ "dataset": "faa_aip_grants_fy2026",
+ "title": "FAA Airport Improvement Program grant detail, fiscal year 2026",
+ "publisher": "Federal Aviation Administration, Office of Airports",
+ "source_url": "https://www.faa.gov/sites/faa.gov/files/2026-11/FY2026-AIP-grants.xlsx",
+ "sources": [
+  {
+   "url": "https://www.faa.gov/sites/faa.gov/files/2026-11/FY2026-AIP-grants.xlsx",
+   "file": "FY2026-AIP-grants.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 484421,
+   "sha256": "39ab1deb5a863d2369958cabb7de0ee4e9a5d989d16a49240cdf74ac34fdfdd8",
+   "source_as_of": "2026-09-24",
+   "stated_as_of": "2026-10-02",
+   "last_modified_http": "Wed, 04 Nov 2026 18:15:48 GMT",
+   "found": "linked from https://www.faa.gov/airports/aip/grant_histories/2026"
+  }
+ ],
+ "landing_url": "https://www.faa.gov/airports/aip/grant_histories/2026",
+ "source_as_of": "2026-09-24",
+ "source_as_of_note": "newest Award Date in the workbook; the workbook title states 'As of 2026-10-02'",
+ "licence": "U.S. Government work (FAA), public; not subject to U.S. copyright (17 U.S.C. 105).",
+ "refresh": "FAA posts each fiscal year's grant detail workbook in the autumn after the year closes (this one last modified Wed, 04 Nov 2026 18:15:48 GMT); rerun yearly with FY and the landing page changed for the next year",
+ "filters": "All grant rows kept except 0 whose sponsor reads as a person's name. Flags as described in fields.",
+ "tables": {
+  "grants": {
+   "rows_source": 3717,
+   "rows_kept": 3717,
+   "gz_bytes": 189864,
+   "fields": {
+    "name": "sponsor (airport owner) as published (Sponsor)",
+    "name_key": "resolve.nm(name)",
+    "city": "airport city (City)",
+    "state": "2-letter state or territory (State)",
+    "faa_lid": "FAA location identifier (LocID); a leading * marks a state block grant",
+    "icao": "ICAO code from the FAA 5010 stage table matched on LocID (null when none)",
+    "lat": "airport latitude from FAA 5010",
+    "lon": "airport longitude from FAA 5010",
+    "worksite": "worksite / airport name (Worksite)",
+    "block_grant": "LocID starts with *",
+    "grant_number": "AIP grant number (Grant Number)",
+    "grant_date": "award date (Award Date, Excel serial), ISO date",
+    "amount_usd": "total grant amount in US dollars (Total Amount)",
+    "description": "project summary as published (Project Summary); several projects joined with commas",
+    "fuel_farm": "description mentions fuel farm, fuel storage, fueling facility or fuel system",
+    "equipment": "description names equipment or a vehicle (airfield, snow removal, ARFF, weather ...), not counting '... Equipment Building' alone",
+    "entitlement_usd": "funding from the Entitlement bucket, US dollars (Entitlement)",
+    "discretionary_usd": "funding from the Discretionary bucket, US dollars (Discretionary)",
+    "discretionary_noise_usd": "funding from the Discretionary Noise bucket, US dollars (Discretionary Noise)",
+    "discretionary_map_usd": "funding from the Discretionary MAP bucket, US dollars (Discretionary MAP)",
+    "supp_discretionary_usd": "funding from the Supp Discretionary bucket, US dollars (Supp Discretionary)",
+    "cares_usd": "funding from the CARES bucket, US dollars (CARES)",
+    "econ_recover_usd": "funding from the Econ Recover bucket, US dollars (Econ Recover)",
+    "aig_usd": "funding from the AIG bucket, US dollars (AIG)",
+    "fct_usd": "funding from the FCT bucket, US dollars (FCT)",
+    "fct2_usd": "funding from the FCT2 bucket, US dollars (FCT2)",
+    "afr_usd": "funding from the AFR bucket, US dollars (AFR)",
+    "atrm_usd": "funding from the ATRM bucket, US dollars (ATRM)"
+   },
+   "fuel_farm_rows": 81,
+   "equipment_rows": 402,
+   "block_grant_rows": 351,
+   "faa_5010_matched": 3355
+  }
+ },
+ "keys": [
+  "faa_lid",
+  "icao",
+  "name (sponsor) + state",
+  "grant_number"
+ ],
+ "person_rule": "Shared screen sam_fpds_entities.person_name_basis (FAA-registry given names and surnames) on Sponsor; matching rows are not staged, only counted.",
+ "person_rows_dropped": 0,
+ "person_basis_counts": {},
+ "web": {
+  "rows": 81,
+  "rule": "fuel_farm true, largest amount_usd first"
+ },
+ "gaps": [
+  "The fuel operator / FBO at the airport is not named; the sponsor is the airport owner.",
+  "A grant often covers several projects; amount_usd is the whole grant, not the fuel-farm share.",
+  "Flags are text matches on the project summary, not FAA work codes.",
+  "Only FY2026 is read; earlier years have their own pages and workbooks."
+ ],
+ "script": "data/public/fetch/faa_aip_grants_fy2026.py"
+}

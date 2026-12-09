@@ -5,11 +5,11 @@
    Who sees what: the firm levels see every company and every tour; a company role sees its own company's places and
    tours (Trident's federal bids have no map places); the field level sees the live layers and typed places only.
    window.ATLSite.lookup(text) finds a portfolio place by name or town and flies the globe there (the Ask panel calls it). */
-import { Session } from '../assets/session.js?v=20261209i';
-import { MapCmd } from '../assets/mapcmd.js?v=20261209i';
-import { Theme, Data } from '../assets/core.js?v=20261209i';
+import { Session } from '../assets/session.js?v=20261209j';
+import { MapCmd } from '../assets/mapcmd.js?v=20261209j';
+import { Theme, Data } from '../assets/core.js?v=20261209j';
 
-const V = new URL(import.meta.url).search || '?v=20261209i';
+const V = new URL(import.meta.url).search || '?v=20261209j';
 const MAPPED = ['aa', 'sk', 'ar', 'sl'];                 // the companies whose sample records carry a place
 const TOOL_AS_OF = 'Apr 2026';
 const ALIAS = { 'best3-aa': 'best3' };                  // the Ask panel's per-company id for Aero's best three

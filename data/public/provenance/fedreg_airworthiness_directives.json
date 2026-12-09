@@ -1,0 +1,118 @@
+{
+ "dataset": "fedreg_airworthiness_directives",
+ "title": "FAA Airworthiness Directives (final rules) published in the Federal Register, last 24 months",
+ "publisher": "Office of the Federal Register (National Archives) / Federal Aviation Administration",
+ "source_url": "https://www.federalregister.gov/api/v1/documents.json",
+ "sources": [
+  {
+   "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=federal-aviation-administration&conditions%5Btype%5D%5B%5D=RULE&conditions%5Bterm%5D=%22airworthiness+directives%22&conditions%5Bpublication_date%5D%5Bgte%5D=2024-12-09&order=newest&per_page=1000&fields%5B%5D=document_number&fields%5B%5D=title&fields%5B%5D=publication_date&fields%5B%5D=effective_on&fields%5B%5D=docket_ids&fields%5B%5D=html_url&fields%5B%5D=action&fields%5B%5D=abstract&fields%5B%5D=correction_of",
+   "retrieved": "2026-12-09",
+   "api_count": 658,
+   "pages": 1,
+   "rows": 658,
+   "source_as_of": "2026-12-09"
+  }
+ ],
+ "api_documentation": "https://www.federalregister.gov/developers/documentation/api/v1",
+ "source_as_of": "2026-12-09",
+ "source_as_of_note": "Newest publication date among the kept ADs.",
+ "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless (see the API documentation); no key, login or registration was used.",
+ "refresh": "The Federal Register publishes each federal business day. Re-running the script re-queries the last 24 months (one or two API pages, about 1 MB) and rewrites the table; a weekly run is enough.",
+ "filters": "FAA documents of type RULE matching the term \"airworthiness directives\", published 2024-12-09 or later. Kept: titles starting 'Airworthiness Directives;' (655). Dropped: 3 other FAA rules returned by the term search. Corrections are kept and flagged.",
+ "tables": {
+  "ads": {
+   "rows_source": 658,
+   "rows_kept": 655,
+   "gz_bytes": 123967,
+   "level": "one row per AD final rule document",
+   "fields": {
+    "document_number": "Federal Register document number",
+    "publication_date": "ISO date published in the Federal Register",
+    "effective_date": "ISO date the rule takes effect (effective_on)",
+    "title": "title as published",
+    "name": "type-certificate holder parsed from the title (organisation); null when the title names no company (e.g. 'Various Airplanes')",
+    "product": "product type parsed from the title (e.g. Airplanes, Engines, Helicopters, or an appliance such as 'Digital Air Data Computers'); null when the title gives none",
+    "product_class": "derived: airplanes, helicopters, engines, gliders, balloons, propellers or appliance, from product (or from the company name when the title gives no product, e.g. 'Airbus Helicopters Deutschland GmbH')",
+    "tc_history": "parenthetical type-certificate history from the title (previous holders)",
+    "correction": "true for a correction to an earlier AD",
+    "action": "action line as published (e.g. 'Final rule.', 'Final rule; request for comments.')",
+    "ad_number": "AD number (e.g. 2026-24-10) from the docket identifiers",
+    "amendment": "14 CFR part 39 amendment number (e.g. 39-23534)",
+    "docket": "regulations.gov docket (e.g. FAA-2026-15288)",
+    "project_identifier": "FAA project identifier (e.g. AD-2026-00143-E, MCAI-...)",
+    "abstract": "summary as published (affected models, reason, required action)",
+    "html_url": "Federal Register page of the rule (full text, applicability, compliance times)"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "document_number",
+  "ad_number",
+  "docket"
+ ],
+ "summary": {
+  "ads": 655,
+  "with_name": 649,
+  "top_tc_holders": [
+   [
+    "Airbus SAS",
+    113
+   ],
+   [
+    "The Boeing Company",
+    103
+   ],
+   [
+    "Airbus Helicopters",
+    90
+   ],
+   [
+    "Airbus Canada Limited Partnership",
+    27
+   ],
+   [
+    "ATR-GIE Avions de Transport Régional",
+    22
+   ],
+   [
+    "Bombardier, Inc.",
+    21
+   ],
+   [
+    "Rolls-Royce Deutschland Ltd & Co KG",
+    19
+   ],
+   [
+    "Bell Textron Canada Limited",
+    18
+   ],
+   [
+    "Embraer S.A.",
+    14
+   ],
+   [
+    "General Electric Company",
+    13
+   ]
+  ],
+  "by_product_class": {
+   "engines": 74,
+   "airplanes": 397,
+   "helicopters": 163,
+   "none": 6,
+   "gliders": 7,
+   "appliance": 8
+  }
+ },
+ "person_rule": "sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the parsed TC holder name; a name that reads as a person's is blanked. 0 blanked.",
+ "person_rows_dropped": 0,
+ "gaps": [
+  "Titles name the airframe, engine or appliance type-certificate holder, never the operators, owners or repair stations who must comply; fleet exposure needs the FAA registry (make/model) and the AD text.",
+  "Applicability (models, serial ranges) and compliance times are in the document body, not API fields; only the abstract is staged.",
+  "Covers final rules only: proposed ADs (NPRMs) and emergency ADs sent directly to owners before Federal Register publication are not included. The FAA Dynamic Regulatory System is not used (it refused an automated client in research).",
+  "Company names are parsed from free-text titles and are not normalised across spelling variants (e.g. 'Leonardo S.p.A.' and 'Leonardo S.p.a.', 'Bombardier Inc.' and 'Bombardier, Inc.').",
+  "Appliance-level ADs (seats, oxygen, air data computers) are a small minority; most ADs are on airplanes, helicopters and engines."
+ ],
+ "script": "data/public/fetch/fedreg_airworthiness_directives.py"
+}

@@ -1,0 +1,87 @@
+{
+ "dataset": "census_susb_receipts",
+ "title": "Census SUSB 2022: firms, employment, payroll and receipts by NAICS and enterprise size",
+ "publisher": "U.S. Census Bureau",
+ "source_url": "https://www.census.gov/data/tables/2022/econ/susb/2022-susb-annual.html",
+ "source_as_of": "2022-12-31",
+ "source_as_of_note": "SUSB reference year 2022; year only, so the last day of the year is used",
+ "sources": [
+  {
+   "url": "https://www2.census.gov/programs-surveys/susb/tables/2022/us_state_naics_detailedsizes_2022.txt",
+   "file": "us_state_naics_detailedsizes_2022.txt",
+   "retrieved": "2026-12-09",
+   "bytes": 6995555,
+   "sha256": "f07eef547763a7a21cb453bf6f4119f768f5939dc499a65850a532ea74489ccf",
+   "source_as_of": "2022-12-31",
+   "source_as_of_note": "reference year 2022 (employment is mid-March, payroll and receipts the calendar year); the source gives a year only, so its last day is used. HTTP Last-Modified 2025-04-10"
+  },
+  {
+   "url": "https://www2.census.gov/programs-surveys/susb/tables/2022/us_state_6digitnaics_2022.txt",
+   "file": "us_state_6digitnaics_2022.txt",
+   "retrieved": "2026-12-09",
+   "bytes": 56000447,
+   "sha256": "6f7b2f2b14cbad9dbfeb31d3bfc9f729368a0e971727de4eda88c9f83f77a513",
+   "source_as_of": "2022-12-31",
+   "source_as_of_note": "reference year 2022 (employment is mid-March, payroll and receipts the calendar year); the source gives a year only, so its last day is used. HTTP Last-Modified 2025-04-10"
+  }
+ ],
+ "licence": "U.S. government work, public domain (Census Bureau data products); https://www.census.gov/data/tables/2022/econ/susb/2022-susb-annual.html",
+ "refresh": "SUSB is annual (employment and payroll); receipts only in Economic Census years (2022, next 2027, published about 2.5 years later). Re-run when the 2027 tables appear.",
+ "filters": "U.S. rows (STATE 00) of us_state_naics_detailedsizes_2022.txt at every NAICS level and every detailed size class; state rows of us_state_6digitnaics_2022.txt (9 broader size classes) for NAICS codes starting 3364, 336992, 3329, 3327, 3328, 481, 4881, 484, 4885, 4931, 4247, 3241, 5413. State rows of the detailed file (2-digit sectors only) and all other state x NAICS rows are left out.",
+ "tables": {
+  "receipts": {
+   "rows_source": 637972,
+   "rows_kept": 73653,
+   "rows_us": 43980,
+   "rows_state": 29673,
+   "gz_bytes": 1705542,
+   "fields": {
+    "year": "reference year",
+    "geo": "'US' or 'state'",
+    "state": "2-letter state (null for U.S.)",
+    "state_fips": "STATE (00 = U.S.)",
+    "naics": "NAICS 2017 code, 2-6 digits (null = all industries)",
+    "naics_level": "digits in naics",
+    "naics_label": "NAICSDSCR",
+    "size_code": "ENTRSIZE (file-specific code; read with size_detail)",
+    "size_class": "ENTRSIZEDSCR without its number, e.g. '<5', '20-24', '5,000+', 'Total'",
+    "size_min_employees": "lower bound of the enterprise employment class (0 for '<N')",
+    "size_max_employees": "upper bound (null for 'N+' and Total)",
+    "size_cumulative": "true for '<N' subtotal classes (overlap the classes they sum)",
+    "size_detail": "'detailed' (U.S. rows, detailed sizes file) or 'broad' (state rows, 6-digit file)",
+    "firms": "FIRM, enterprises",
+    "establishments": "ESTB",
+    "employment": "EMPL, mid-March employees",
+    "payroll_usd": "PAYR x 1,000, annual payroll USD",
+    "receipts_usd": "RCPT x 1,000, receipts USD (gross)",
+    "receipts_per_employee_calc": "computed here: receipts_usd / employment, USD, rounded",
+    "employment_noise_flag": "EMPLFL_N (G low <2%, H moderate 2-5%, J high 5%+ noise)",
+    "payroll_noise_flag": "PAYRFL_N",
+    "receipts_noise_flag": "RCPTFL_N"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/census_susb_receipts.json",
+  "rule": "U.S. rows for the NAICS list, every detailed size class",
+  "rows": 2408
+ },
+ "keys": [
+  "naics",
+  "state",
+  "size_min_employees",
+  "size_max_employees"
+ ],
+ "gaps": [
+  "Receipts are gross. For freight arrangement / brokerage (NAICS 4885, 488510) they include purchased transportation, so receipts per employee overstate a broker's net revenue (review caveat).",
+  "2022 is the latest receipts year; employment-only SUSB years after 2022 carry no receipts.",
+  "State rows use 9 broad size classes; detailed classes exist only for U.S. rows below the sector level.",
+  "Ratios for small classes are noisy (noise flags) and swing widely (e.g. tiny airlines); use with est.",
+  "SUSB uses NAICS 2017; codes revised in NAICS 2022 (e.g. retail 447/454) differ from QCEW.",
+  "Size classes are enterprise (whole company) employment, not establishment size."
+ ],
+ "person_rule": "Not applicable: statistical aggregates, no organisation or person rows.",
+ "person_rows_dropped": 0,
+ "runtime_s": 4.8,
+ "script": "data/public/fetch/census_susb_receipts.py"
+}
