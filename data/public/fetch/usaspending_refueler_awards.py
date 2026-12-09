@@ -36,6 +36,7 @@ import argparse
 import collections
 import datetime as dt
 import gzip
+import http.client
 import json
 import os
 import re
@@ -115,7 +116,7 @@ def request(method, path, body=None, tries=7):
                 delay *= 2
                 continue
             raise RuntimeError("HTTP %s on %s: %s" % (e.code, path, msg))
-        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError, OSError, ValueError) as e:
             if attempt < tries - 1:
                 log("network error on %s (%s), retry in %.0fs" % (path, e, delay))
                 _stats["retries"] += 1

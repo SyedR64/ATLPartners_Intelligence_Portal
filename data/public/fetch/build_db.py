@@ -2161,7 +2161,7 @@ TRADE_DATASETS = ("census_port_hs6_imports_monthly", "census_port_hs6_exports_mo
 # Lead and trigger tables for the portfolio companies' buyer-lead views, plus the flagged diligence tables (names ending
 # _diligence), go in a third file, atl_leads.sqlite.gz, loaded the same way. Its own build step, build_leads.py, writes the
 # per-company lead tables (dataset "leads") from the stage files of the datasets below.
-LEADS_DATASETS = ("leads", "usaspending_subawards", "usaspending_contract_end_dates", "usaspending_refueler_awards",
+LEADS_DATASETS = ("leads", "usaspending_contract_end_dates", "usaspending_refueler_awards",
                   "sam_opps_notice_types", "dla_into_plane", "faa_aip_grants_fy2026", "epa_echo_facilities",
                   "epa_rcra_generators", "epa_tri_facilities", "fedreg_airworthiness_directives", "fedreg_cso_exhibitions",
                   "fedreg_ftz_notices", "faa_sdr", "faa_registry_changes", "faa_quarterly_enforcement",
@@ -2171,10 +2171,12 @@ LEADS_DATASETS = ("leads", "usaspending_subawards", "usaspending_contract_end_da
 # FMCSA authority events (160k rows) get their own lazily loaded file so the leads file stays small
 CARRIER_DATASETS = ("fmcsa_authority_history",)
 LEADS_DATASETS = tuple(d for d in LEADS_DATASETS if d not in CARRIER_DATASETS)
-EXTRA_DBS = {"trade": TRADE_DATASETS, "leads": LEADS_DATASETS, "carriers": CARRIER_DATASETS}
+SUBAWARD_DATASETS = ("usaspending_subawards",)
+EXTRA_DBS = {"trade": TRADE_DATASETS, "leads": LEADS_DATASETS, "carriers": CARRIER_DATASETS,
+             "subawards": SUBAWARD_DATASETS}
 TRADE_GZ_PATH = os.path.join(PUBLIC, "atl_trade.sqlite.gz")
 TRADE_GZ_MAX_BYTES = 15_000_000
-EXTRA_GZ_MAX_BYTES = {"trade": 15_000_000, "leads": 30_000_000, "carriers": 15_000_000}
+EXTRA_GZ_MAX_BYTES = {"trade": 15_000_000, "leads": 30_000_000, "carriers": 15_000_000, "subawards": 20_000_000}
 TRADE_NAME_COLS = ("name", "importer", "receiver", "exporter", "company", "trader", "operator", "prime_name", "parent_name",
                    "dba", "vendor")
 TRADE_NAMED = ("eia_company_level_imports", "exim_authorizations", "uk_hmrc_traders", "ca_importers_database")
@@ -2672,6 +2674,8 @@ TABLE_ABOUT = {
     'dol_form5500_multiyear__sponsor_years': 'Form 5500 plan sponsors by plan year: active and total participants, plan counts and ESOP codes per year',
     'census_susb_receipts__receipts': 'Census Statistics of US Businesses 2022: firms, establishments, employment, payroll_usd, receipts_usd and receipts_per_employee_calc by NAICS and enterprise size class, national and by state',
     'fed_h15_rates__rates': 'Federal Reserve H.15: daily 3-month, 2-year and 10-year Treasury yields and effective fed funds rate (percent)',
+    'usaspending_subawards__subawards': 'USAspending federal subaward reports (FFATA/FSRS) under prime contracts in aerospace, defense, electronics and metal-finishing NAICS, FY2022 on (separate subawards file): prime_name, prime_uei, prime_parent_name, prime_naics, prime_psc, agency, sub_agency, name (sub-awardee), individual (1 = name reads as a person or sole proprietor), sub_uei, city, state, amount_usd (reported, not paid), action_date, fiscal_year, description',
+    'usaspending_subawards__pairs': 'One row per prime x sub-awardee from the subaward reports: prime_name, prime_parent_name, name, individual, sub_uei, city, state, n reports, total_usd, usd_fyNNNN per fiscal year, first_date, last_date, prime_awards, prime_naics_top, agencies',
     'usaspending_contract_end_dates__contracts': 'USAspending federal prime contracts in aerospace, defense, electronics and metal NAICS whose period of performance ends between 90 days ago and 24 months ahead: name (holder), recipient_uei, city, state, agency, sub_agency, naics, psc, amount_usd, start_date, pop_end_date',
     'fmcsa_authority_history__events': 'FMCSA operating-authority events (Motus), 2025-06 to 2026-12: dot_number, mc_number, name, dba, individual (1 = sole proprietor or person-shaped name), street, city, state, zip5, phone, authority_type, action (granted, reinstated, application_pending ...), action_date, power_units, drivers. Includes sole proprietors as published',
     'fmcsa_authority_history__events_diligence': 'DILIGENCE ONLY. FMCSA authority suspensions, revocations and out-of-service events for organisations (individual rows left out)',

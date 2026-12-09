@@ -14,7 +14,7 @@
  ],
  "tables": {
   "accounts": {
-   "rows_kept": 5584,
+   "rows_kept": 5978,
    "fields": {
     "portco": "portco",
     "kind": "kind",
@@ -33,7 +33,7 @@
    }
   },
   "triggers": {
-   "rows_kept": 5926,
+   "rows_kept": 5609,
    "fields": {
     "portco": "portco",
     "kind": "kind",
@@ -62,16 +62,16 @@
  "dropped": {
   "portfolio_sibling": 1
  },
- "flagged_individual": 51,
+ "flagged_individual": 43,
  "report": {
   "aa": {
    "accounts": 1500,
-   "triggers": 1500,
-   "dated_triggers": 1500,
+   "triggers": 1121,
+   "dated_triggers": 1121,
    "examples": [
-    "TERRAPLEX AG LLC",
     "UNITED AIRLINES INC",
-    "DELTA AIR LINES INC"
+    "DELTA AIR LINES INC",
+    "AMERICAN AIRLINES INC"
    ],
    "sources": [
     "faa_registry_changes",
@@ -80,50 +80,56 @@
    ]
   },
   "pv": {
-   "accounts": 0,
+   "accounts": 186,
    "triggers": 1500,
    "dated_triggers": 1500,
-   "examples": [],
+   "examples": [
+    "LOCKHEED MARTIN CORPORATION",
+    "THE BOEING COMPANY",
+    "RTX CORPORATION"
+   ],
    "sources": [
     "sam_opps_notice_types",
-    "usaspending_contract_end_dates"
+    "usaspending_contract_end_dates",
+    "usaspending_subawards"
    ]
   },
   "vl": {
    "accounts": 1500,
-   "triggers": 3,
-   "dated_triggers": 3,
+   "triggers": 73,
+   "dated_triggers": 73,
    "examples": [
-    "MORGAN AERO PRODUCTS",
-    "SMITH & SMITH AIRCRAFT INTERNATIONAL, LTD.",
-    "UNISON ENGINE COMPONENTS"
+    "RTX CORPORATION",
+    "BAE SYSTEMS PLC",
+    "THE BOEING COMPANY"
    ],
    "sources": [
     "epa_echo_facilities",
-    "epa_rcra_generators",
-    "epa_tri_facilities",
-    "sam_opps_notice_types"
+    "sam_opps_notice_types",
+    "usaspending_contract_end_dates",
+    "usaspending_subawards"
    ]
   },
   "tr": {
-   "accounts": 240,
+   "accounts": 448,
    "triggers": 1500,
    "dated_triggers": 1500,
    "examples": [
-    "SpaceX (Seattle)",
-    "Kuiper Systems LLC",
-    "National Reconnaissance Office"
+    "LOCKHEED MARTIN CORPORATION",
+    "RTX CORPORATION",
+    "THE BOEING COMPANY"
    ],
    "sources": [
     "gcat_satcat",
     "sam_opps_notice_types",
-    "usaspending_contract_end_dates"
+    "usaspending_contract_end_dates",
+    "usaspending_subawards"
    ]
   },
   "sk": {
    "accounts": 325,
-   "triggers": 460,
-   "dated_triggers": 460,
+   "triggers": 452,
+   "dated_triggers": 452,
    "examples": [
     "ATLANTIC AVIATION",
     "PORT CITY AIR",

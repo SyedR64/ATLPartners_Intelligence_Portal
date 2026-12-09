@@ -30,14 +30,16 @@ async function leadsView(ctx) {
   el.innerHTML = ui.loading();
   const head = () => `${ui.pageHead({ title: 'Buyer leads', sub: 'Organisations that could buy from each company, and dated public events that say one may need something now. Public records only; a lead is not a customer.' })}
     <div data-co-seg></div>
-    ${ui.panel({ title: '<span data-title></span>', sub: '<span data-sub></span>', actions: '<div data-kind></div>', body: '<div data-fil></div><div data-tbl></div>' })}
+    ${ui.panel({ title: '<span data-title></span>', sub: '<span data-sub></span>', actions: '<div data-kind></div><button type="button" class="sys-chip" data-csv>⇩ CSV of shown rows</button>', body: '<div data-fil></div><div data-tbl></div>' })}
     <p class="sys-src" data-lnote></p>`;
   el.innerHTML = head();
-  let t = null, f = null;
+  let t = null, f = null, shown = [];
+  // the CSV carries the lead fields themselves (not the display columns): no internal keys
+  const EXPORT = ['name', 'individual', 'kind', 'why', 'size', 'trigger_date', 'trigger', 'city', 'state', 'source', 'as_of'].map(key => ({ key }));
   const columns = [
     { key: 'name', label: 'Organisation', wrap: true, fmt: (v, r) => `<b>${esc(v || '')}</b>${r.individual ? ' <span class="sys-chip" title="Registered under a person\'s name, as published">Individual</span>' : ''}` },
     { key: 'why', label: 'Why it is listed', wrap: true, fmt: v => esc(v || '') },
-    { key: 'size', label: 'Size signal', wrap: true, fmt: v => v ? esc(v) : '<span class="text-2">—</span>', sort: (a, b) => (+a.size_value || 0) - (+b.size_value || 0) },
+    { key: 'size', label: 'Size signal', wrap: true, fmt: v => v ? esc(v) : '<span class="text-2">—</span>', sort: (a, b) => a._i - b._i },
     { key: 'trigger_date', label: 'Trigger', wrap: true, fmt: (v, r) => v ? `<span class="sys-num">${esc(day(v))}</span><br><span class="sys-src">${esc(r.trigger || '')}</span>` : '<span class="text-2">—</span>' },
     { key: 'place', label: 'Where', fmt: (v, r) => esc([r.city, r.state].filter(Boolean).join(', ')) },
     { key: 'source', label: 'Source, as of', wrap: true, fmt: (v, r) => `<span class="sys-src">${esc(v || '')}${r.as_of ? ` · ${esc(day(r.as_of))}` : ''}</span>` },
@@ -51,7 +53,8 @@ async function leadsView(ctx) {
   });
   async function draw() {
     const d = await getJSON(WEB + CO[co].file);
-    const all = rowsOf(d).map(r => ({ ...r, place: [r.city, r.state].filter(Boolean).join(', ') }));
+    // _i keeps the file's order (largest first): sorting the size column restores it
+    const all = rowsOf(d).map((r, i) => ({ ...r, _i: i, place: [r.city, r.state].filter(Boolean).join(', ') }));
     const acc = all.filter(r => r.kind === 'account').length, trg = all.filter(r => r.kind === 'trigger').length;
     el.querySelector('[data-title]').textContent = CO[co].name;
     el.querySelector('[data-sub]').textContent = d ? `${acc} accounts · ${trg} dated triggers` : 'Not published yet';
@@ -61,14 +64,15 @@ async function leadsView(ctx) {
       && (!st.q || `${r.name} ${r.why} ${r.trigger || ''} ${r.city || ''}`.toLowerCase().includes(st.q.toLowerCase())));
     const $f = el.querySelector('[data-fil]'); $f.innerHTML = ''; t = null;
     f = ui.filters($f, [{ key: 'q', label: 'Search leads…', type: 'search' }, { key: 'state', label: 'State', options: states }, { key: 'org', label: 'Organisations only', type: 'toggle' }], st => {
-      const rows = filt(st); f.setCount(`${rows.length} / ${all.length}`);
-      t ? t.update(rows) : (t = ui.table(el.querySelector('[data-tbl]'), { columns, rows, pageSize: 40, exportName: `leads_${co}`, onRow: open }));
+      const rows = filt(st); shown = rows; f.setCount(`${rows.length} / ${all.length}`);
+      t ? t.update(rows) : (t = ui.table(el.querySelector('[data-tbl]'), { columns, rows, pageSize: 40, onRow: open }));
     });
-    const rows = filt({}); f.setCount(`${rows.length} / ${all.length}`);
+    const rows = filt({}); shown = rows; f.setCount(`${rows.length} / ${all.length}`);
     el.querySelector('[data-tbl]').innerHTML = '';
-    t = ui.table(el.querySelector('[data-tbl]'), { columns, rows, pageSize: 40, exportName: `leads_${co}`, onRow: open });
+    t = ui.table(el.querySelector('[data-tbl]'), { columns, rows, pageSize: 40, onRow: open });
     if (d) ui.setAsOf(`${day(d.source_as_of)} · newest source`);
   }
+  el.querySelector('[data-csv]').onclick = () => ui.exportCSV(shown, EXPORT, `leads_${co}`);
   ui.seg(el.querySelector('[data-co-seg]'), Object.entries(CO).map(([k, c]) => ({ value: k, label: c.name.split(' ')[0] })), co, v => { co = v; draw(); });
   ui.seg(el.querySelector('[data-kind]'), [{ value: 'all', label: 'All' }, { value: 'account', label: 'Accounts' }, { value: 'trigger', label: 'Triggers' }], kind, v => { kind = v; draw(); });
   ui.addSource('<p class="sys-src">Built from public records (USAspending, SAM.gov, DLA Energy, FAA, EPA, Federal Register, USDA, IRS, FMCSA and others). Each row names its source and as-of date; sources.json lists gaps.</p>');

@@ -2,8 +2,8 @@
  "built": "2026-12-09",
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 46440375,
-  "sha256": "a0ce5d2bbf737122deabf01b59a5f6548b46721a204b86ba1b9cf8d1ef925cde"
+  "bytes": 46774316,
+  "sha256": "3fc62e8d0c8abe3e4a20c00d2cbfdb1d12462d886a68361e091a466bf7139f5e"
  },
  "trade_db": {
   "file": "data/public/atl_trade.sqlite.gz",
@@ -12,13 +12,18 @@
  },
  "leads_db": {
   "file": "data/public/atl_leads.sqlite.gz",
-  "bytes": 25810502,
-  "sha256": "57ef27d7e5cf7c055fb62c3d16e228208d73db2c653d824e10054e29de5d4783"
+  "bytes": 25828316,
+  "sha256": "c72410988079b1bc0b05294a54c70c8424ad0daded4a5e67af7fa0d0008a1e04"
  },
  "carriers_db": {
   "file": "data/public/atl_carriers.sqlite.gz",
   "bytes": 11548222,
   "sha256": "3bf2f0e10a1aa6e956b3f4245bca9bbac73043b317bb88c53cd16c2b5baee47c"
+ },
+ "subawards_db": {
+  "file": "data/public/atl_subawards.sqlite.gz",
+  "bytes": 15880781,
+  "sha256": "1f77f0e8cf9819795502729cfe9dbc4065cf6b4681cbcf788465b83af986a7ed"
  },
  "datasets": [
   {
@@ -524,6 +529,14 @@
    "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
    "retrieved": "2026-12-09",
    "source_as_of": "2026-12-03"
+  },
+  {
+   "key": "usaspending_subawards",
+   "title": "USAspending subawards: prime-to-subcontractor payments under aerospace, defense, electronics, metal and engineering prime contracts (FY2022 to date)",
+   "publisher": "U.S. Department of the Treasury, Bureau of the Fiscal Service (USAspending.gov); subaward data are primes' FFATA reports (FSRS / SAM.gov)",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-07"
   },
   {
    "key": "usda_fsis_establishments",
@@ -2910,7 +2923,7 @@
   },
   {
    "name": "leads__accounts",
-   "rows": 5584,
+   "rows": 5978,
    "about": "Buyer leads, accounts: organisations that could buy from a portfolio company (portco: aa, pv, vl, tr, sk, ar, rk), with why, size signal, city, state, source and as_of. individual=1 marks a name that reads as a person (sole proprietor). Pub",
    "columns": [
     "portco",
@@ -2932,7 +2945,7 @@
   },
   {
    "name": "leads__triggers",
-   "rows": 5926,
+   "rows": 5609,
    "about": "Buyer leads, triggers: dated public events (open federal notices, contract end dates, airworthiness directives, grants, exhibitions) per portfolio company (portco), with trigger_date, trigger, organisation, source and as_of",
    "columns": [
     "portco",
@@ -3171,6 +3184,72 @@
     "diligence"
    ],
    "db": "carriers"
+  },
+  {
+   "name": "usaspending_subawards__pairs",
+   "rows": 34022,
+   "about": "One row per prime x sub-awardee from the subaward reports: prime_name, prime_parent_name, name, individual, sub_uei, city, state, n reports, total_usd, usd_fyNNNN per fiscal year, first_date, last_date, prime_awards, prime_naics_top, agenci",
+   "columns": [
+    "prime_key",
+    "sub_key",
+    "prime_name",
+    "prime_uei",
+    "prime_parent_name",
+    "prime_parent_uei",
+    "name",
+    "sub_uei",
+    "individual",
+    "city",
+    "state",
+    "zip5",
+    "n",
+    "total_usd",
+    "first_date",
+    "last_date",
+    "usd_fy2022",
+    "usd_fy2023",
+    "usd_fy2024",
+    "usd_fy2025",
+    "usd_fy2026",
+    "usd_fy2027",
+    "prime_awards",
+    "prime_naics_top",
+    "agencies"
+   ],
+   "db": "subawards"
+  },
+  {
+   "name": "usaspending_subawards__subawards",
+   "rows": 283164,
+   "about": "USAspending federal subaward reports (FFATA/FSRS) under prime contracts in aerospace, defense, electronics and metal-finishing NAICS, FY2022 on (separate subawards file): prime_name, prime_uei, prime_parent_name, prime_naics, prime_psc, age",
+   "columns": [
+    "prime_award_key",
+    "prime_award_id",
+    "prime_name",
+    "prime_uei",
+    "prime_parent_name",
+    "prime_parent_uei",
+    "prime_parent_source",
+    "prime_naics",
+    "prime_psc",
+    "agency",
+    "sub_agency",
+    "sub_award_number",
+    "name",
+    "individual",
+    "prime_individual",
+    "sub_uei",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "sub_naics",
+    "amount_usd",
+    "action_date",
+    "fiscal_year",
+    "description"
+   ],
+   "db": "subawards"
   }
  ]
 }

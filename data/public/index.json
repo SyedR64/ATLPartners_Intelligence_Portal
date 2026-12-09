@@ -1,7 +1,7 @@
 {
  "built": "2026-12-09",
  "script": "data/public/fetch/build_db.py publish (entity resolution: data/public/fetch/resolve.py)",
- "note": "Public records only; nothing invented (a value the source does not give is null). Only business names are published, and streets only from the street number on. 226,835 rows about people or with a name that does not read as a business are left out of the database, and 2,199 rows of the web files. An audit that read every published name and street found, in the screened name columns of the database, 1,255 person-like names, 3,863 names that join parties (split and read part by part, as the rule does) of which 235 with a part that reads like a person's name, 959 names with initials or a word in no word list next to an industry word and no legal form (government bodies and public institutions coded by their own source, which the rule lets through, and words in brackets or after DBA, which the audit reads and the rule does not), and 5,877 names with a 2-4 letter acronym there (allowed by the rule); 39 person-like names and 227 names with initials or such a word next to an industry word in airline and lender names (not screened; banks, credit unions and airlines); 5 street values with a part that still reads like a name; and in the web files 1,736 names with initials or a word in no word list next to an industry word and no legal form (see privacy.audit and privacy.web_files). The acquisition score in acq_targets is modelled (est.).",
+ "note": "Public records only; nothing invented (a value the source does not give is null). Only business names are published, and streets only from the street number on. 226,835 rows about people or with a name that does not read as a business are left out of the database, and 2,199 rows of the web files. An audit that read every published name and street found, in the screened name columns of the database, 1,255 person-like names, 3,863 names that join parties (split and read part by part, as the rule does) of which 235 with a part that reads like a person's name, 959 names with initials or a word in no word list next to an industry word and no legal form (government bodies and public institutions coded by their own source, which the rule lets through, and words in brackets or after DBA, which the audit reads and the rule does not), and 5,877 names with a 2-4 letter acronym there (allowed by the rule); 39 person-like names and 227 names with initials or such a word next to an industry word in airline and lender names (not screened; banks, credit unions and airlines); 5 street values with a part that still reads like a name; and in the web files 1,787 names with initials or a word in no word list next to an industry word and no legal form (see privacy.audit and privacy.web_files). The acquisition score in acq_targets is modelled (est.).",
  "datasets": [
   {
    "key": "bts_carrier_stats",
@@ -2480,6 +2480,43 @@
    "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api).",
    "refresh": "USAspending loads FPDS contract data daily (DoD with a 90-day publication delay). A scheduled refresh re-runs this script (about 55 requests, under a minute of API time).",
    "provenance": "data/public/provenance/usaspending_refueler_awards.json.json"
+  },
+  {
+   "key": "usaspending_subawards",
+   "dataset": "usaspending_subawards",
+   "title": "USAspending subawards: prime-to-subcontractor payments under aerospace, defense, electronics, metal and engineering prime contracts (FY2022 to date)",
+   "publisher": "U.S. Department of the Treasury, Bureau of the Fiscal Service (USAspending.gov); subaward data are primes' FFATA reports (FSRS / SAM.gov)",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-07",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+     "file": null,
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-07",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://api.usaspending.gov/api/v2/recipient/<recipient_hash>/",
+     "file": null,
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://api.usaspending.gov/api/v2/awards/last_updated/",
+     "file": null,
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-09",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api).",
+   "refresh": "USAspending loads subaward reports daily to monthly as primes file them. A scheduled refresh re-runs this script (this run: 0 subaward pages and 37 recipient profiles, about 38 requests in all at <= 1.25 requests/s). A cheaper incremental refresh would re-read only the last two fiscal quarters, since late reports keep arriving for months.",
+   "provenance": "data/public/provenance/usaspending_subawards.json.json"
   },
   {
    "key": "usda_fsis_establishments",
@@ -5092,7 +5129,7 @@
   },
   {
    "name": "leads__accounts",
-   "rows": 5584,
+   "rows": 5978,
    "db": "leads",
    "about": "Buyer leads, accounts: organisations that could buy from a portfolio company (portco: aa, pv, vl, tr, sk, ar, rk), with why, size signal, city, state, source and as_of. individual=1 marks a name that reads as a person (sole proprietor). Public records, not customers",
    "columns": [
@@ -5116,7 +5153,7 @@
   },
   {
    "name": "leads__triggers",
-   "rows": 5926,
+   "rows": 5609,
    "db": "leads",
    "about": "Buyer leads, triggers: dated public events (open federal notices, contract end dates, airworthiness directives, grants, exhibitions) per portfolio company (portco), with trigger_date, trigger, organisation, source and as_of",
    "columns": [
@@ -5368,6 +5405,76 @@
     "power_units",
     "drivers",
     "diligence"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "usaspending_subawards__pairs",
+   "rows": 34022,
+   "db": "subawards",
+   "about": "One row per prime x sub-awardee from the subaward reports: prime_name, prime_parent_name, name, individual, sub_uei, city, state, n reports, total_usd, usd_fyNNNN per fiscal year, first_date, last_date, prime_awards, prime_naics_top, agencies",
+   "columns": [
+    "prime_key",
+    "sub_key",
+    "prime_name",
+    "prime_uei",
+    "prime_parent_name",
+    "prime_parent_uei",
+    "name",
+    "sub_uei",
+    "individual",
+    "city",
+    "state",
+    "zip5",
+    "n",
+    "total_usd",
+    "first_date",
+    "last_date",
+    "usd_fy2022",
+    "usd_fy2023",
+    "usd_fy2024",
+    "usd_fy2025",
+    "usd_fy2026",
+    "usd_fy2027",
+    "prime_awards",
+    "prime_naics_top",
+    "agencies"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "usaspending_subawards__subawards",
+   "rows": 283164,
+   "db": "subawards",
+   "about": "USAspending federal subaward reports (FFATA/FSRS) under prime contracts in aerospace, defense, electronics and metal-finishing NAICS, FY2022 on (separate subawards file): prime_name, prime_uei, prime_parent_name, prime_naics, prime_psc, agency, sub_agency, name (sub-awardee), individual (1 = name reads as a person or sole proprietor), sub_uei, city, state, amount_usd (reported, not paid), action_date, fiscal_year, description",
+   "columns": [
+    "prime_award_key",
+    "prime_award_id",
+    "prime_name",
+    "prime_uei",
+    "prime_parent_name",
+    "prime_parent_uei",
+    "prime_parent_source",
+    "prime_naics",
+    "prime_psc",
+    "agency",
+    "sub_agency",
+    "sub_award_number",
+    "name",
+    "individual",
+    "prime_individual",
+    "sub_uei",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "sub_naics",
+    "amount_usd",
+    "action_date",
+    "fiscal_year",
+    "description"
    ],
    "rows_dropped_name_not_a_business": 0,
    "names_blanked_not_a_business": 0
@@ -6209,29 +6316,29 @@
    "rule": "build_db.py publish screens this file like the database: a row is dropped when its name does not read as a business (the allow-list in index.json privacy.published) or when the database row with its key (faa_cert, dot_number, uei or lei; the entity id for acquisition targets) was left out for privacy; a trade name (dba) is blanked unless it passes the industry-word and dictionary rule, other names (parent names) unless they read as a business; streets keep only the part from the street number on; HTML entities in names (&amp;, &#39;) are decoded. counts_since_fetch adds up every publish since the fetch script last wrote the file.",
    "not_screened": "bts_t100.json, faa_airports_fuel.json, faa_airport_5010.json, bts_carrier_stats.json, eia_jet_fuel.json, freight_flows.json, census_business_patterns.json, sources.json, state_registries.json, census_port_hs6_imports_monthly.json, census_port_hs6_exports_monthly.json, cbp_border_wait_times.json, bts_supply_chain_freight_indicators.json, imf_portwatch_daily_ports.json, stb_ep724_rail_service.json, bts_tsi_freight.json, faa_cy_all_cargo_airports.json: airline names, airport names, per-state counts and the Sources list (no business or person names).",
    "totals": {
-    "rows_read_this_publish": 65658,
-    "rows_listed": 65658,
+    "rows_read_this_publish": 66235,
+    "rows_listed": 66235,
     "rows_dropped_name_not_a_business": 1918,
     "rows_dropped_record_left_out_of_the_database": 281,
     "trade_names_blanked": 3724,
     "other_names_blanked": 188,
     "streets_cut_to_the_number": 205,
     "streets_blanked": 17,
-    "html_entities_decoded": 6
+    "html_entities_decoded": 7
    },
    "totals_note": "rows_read_this_publish and rows_listed are this publish; the other totals add up every publish since each fetch script last wrote its file (counts_since_fetch per file).",
    "audit_totals": {
-    "acronym_next_to_industry_word": 2114,
+    "acronym_next_to_industry_word": 1309,
     "initials_next_to_industry_word": 31,
-    "known_firm_named_after_people": 950,
-    "legal_entity_named_like_a_person": 629,
-    "legal_entity_with_initials_next_to_industry_word": 977,
-    "legal_entity_with_non_dictionary_word_next_to_industry_word": 10684,
-    "multi_party_part_reads_like_a_person": 46,
-    "multi_party_values": 1968,
-    "non_dictionary_word_next_to_industry_word": 1705,
-    "person_like_no_business_word": 410,
-    "values_read": 72542
+    "known_firm_named_after_people": 1104,
+    "legal_entity_named_like_a_person": 635,
+    "legal_entity_with_initials_next_to_industry_word": 971,
+    "legal_entity_with_non_dictionary_word_next_to_industry_word": 10898,
+    "multi_party_part_reads_like_a_person": 49,
+    "multi_party_values": 1712,
+    "non_dictionary_word_next_to_industry_word": 1756,
+    "person_like_no_business_word": 408,
+    "values_read": 73119
    },
    "files": {
     "acquisition_targets.json": {
@@ -6254,7 +6361,7 @@
       "html_entities_decoded": 0
      },
      "rows_dropped_by_segment": {},
-     "bytes": 2480278,
+     "bytes": 2539645,
      "audit": {
       "rows.name": {
        "kind": "name",
@@ -7310,8 +7417,8 @@
      }
     },
     "leads_aa.json": {
-     "rows_before": 3000,
-     "rows_after": 3000,
+     "rows_before": 2621,
+     "rows_after": 2621,
      "rows_dropped_name_not_a_business": 0,
      "rows_dropped_record_left_out_of_the_database": 0,
      "trade_names_blanked": 0,
@@ -7328,19 +7435,20 @@
       "streets_blanked": 0,
       "html_entities_decoded": 0
      },
-     "bytes": 969788,
+     "bytes": 892770,
      "audit": {
       "rows.name": {
        "kind": "name",
-       "acronym_next_to_industry_word": 655,
-       "known_firm_named_after_people": 6,
+       "acronym_next_to_industry_word": 391,
+       "initials_next_to_industry_word": 1,
+       "known_firm_named_after_people": 35,
        "legal_entity_named_like_a_person": 5,
-       "legal_entity_with_initials_next_to_industry_word": 28,
-       "legal_entity_with_non_dictionary_word_next_to_industry_word": 245,
-       "multi_party_values": 309,
-       "non_dictionary_word_next_to_industry_word": 18,
+       "legal_entity_with_initials_next_to_industry_word": 29,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 297,
+       "multi_party_values": 203,
+       "non_dictionary_word_next_to_industry_word": 78,
        "person_like_no_business_word": 1,
-       "values_read": 3000
+       "values_read": 2621
       }
      }
     },
@@ -7363,7 +7471,7 @@
       "streets_blanked": 0,
       "html_entities_decoded": 0
      },
-     "bytes": 573307,
+     "bytes": 567511,
      "audit": {
       "rows.name": {
        "kind": "name",
@@ -7382,8 +7490,8 @@
      }
     },
     "leads_pv.json": {
-     "rows_before": 1500,
-     "rows_after": 1500,
+     "rows_before": 1686,
+     "rows_after": 1686,
      "rows_dropped_name_not_a_business": 0,
      "rows_dropped_record_left_out_of_the_database": 0,
      "trade_names_blanked": 0,
@@ -7400,14 +7508,17 @@
       "streets_blanked": 0,
       "html_entities_decoded": 0
      },
-     "bytes": 578494,
+     "bytes": 691106,
      "audit": {
       "rows.name": {
        "kind": "name",
-       "acronym_next_to_industry_word": 380,
-       "multi_party_values": 152,
-       "non_dictionary_word_next_to_industry_word": 9,
-       "values_read": 1500
+       "acronym_next_to_industry_word": 135,
+       "known_firm_named_after_people": 12,
+       "legal_entity_with_initials_next_to_industry_word": 1,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 29,
+       "multi_party_values": 71,
+       "non_dictionary_word_next_to_industry_word": 6,
+       "values_read": 1686
       }
      }
     },
@@ -7430,7 +7541,7 @@
       "streets_blanked": 0,
       "html_entities_decoded": 0
      },
-     "bytes": 162659,
+     "bytes": 156497,
      "audit": {
       "rows.name": {
        "kind": "name",
@@ -7447,8 +7558,8 @@
      }
     },
     "leads_sk.json": {
-     "rows_before": 785,
-     "rows_after": 785,
+     "rows_before": 777,
+     "rows_after": 777,
      "rows_dropped_name_not_a_business": 0,
      "rows_dropped_record_left_out_of_the_database": 0,
      "trade_names_blanked": 0,
@@ -7465,22 +7576,22 @@
       "streets_blanked": 0,
       "html_entities_decoded": 0
      },
-     "bytes": 222990,
+     "bytes": 213626,
      "audit": {
       "rows.name": {
        "kind": "name",
-       "acronym_next_to_industry_word": 33,
+       "acronym_next_to_industry_word": 32,
        "legal_entity_with_non_dictionary_word_next_to_industry_word": 10,
-       "multi_party_values": 10,
+       "multi_party_values": 9,
        "non_dictionary_word_next_to_industry_word": 72,
        "person_like_no_business_word": 4,
-       "values_read": 785
+       "values_read": 777
       }
      }
     },
     "leads_tr.json": {
-     "rows_before": 1740,
-     "rows_after": 1740,
+     "rows_before": 1948,
+     "rows_after": 1948,
      "rows_dropped_name_not_a_business": 0,
      "rows_dropped_record_left_out_of_the_database": 0,
      "trade_names_blanked": 0,
@@ -7497,31 +7608,33 @@
       "streets_blanked": 0,
       "html_entities_decoded": 0
      },
-     "bytes": 667290,
+     "bytes": 800233,
      "audit": {
       "rows.name": {
        "kind": "name",
-       "acronym_next_to_industry_word": 352,
+       "acronym_next_to_industry_word": 46,
        "initials_next_to_industry_word": 1,
-       "known_firm_named_after_people": 2,
-       "legal_entity_with_non_dictionary_word_next_to_industry_word": 18,
+       "known_firm_named_after_people": 13,
+       "legal_entity_named_like_a_person": 2,
+       "legal_entity_with_initials_next_to_industry_word": 2,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 55,
        "multi_party_part_reads_like_a_person": 6,
-       "multi_party_values": 209,
-       "non_dictionary_word_next_to_industry_word": 58,
-       "values_read": 1740
+       "multi_party_values": 119,
+       "non_dictionary_word_next_to_industry_word": 63,
+       "values_read": 1948
       }
      }
     },
     "leads_vl.json": {
-     "rows_before": 1503,
-     "rows_after": 1503,
+     "rows_before": 1573,
+     "rows_after": 1573,
      "rows_dropped_name_not_a_business": 0,
      "rows_dropped_record_left_out_of_the_database": 0,
      "trade_names_blanked": 0,
      "other_names_blanked": 0,
      "streets_cut_to_the_number": 0,
      "streets_blanked": 0,
-     "html_entities_decoded": 0,
+     "html_entities_decoded": 1,
      "counts_since_fetch": {
       "rows_dropped_name_not_a_business": 0,
       "rows_dropped_record_left_out_of_the_database": 0,
@@ -7529,23 +7642,23 @@
       "other_names_blanked": 0,
       "streets_cut_to_the_number": 0,
       "streets_blanked": 0,
-      "html_entities_decoded": 0
+      "html_entities_decoded": 1
      },
-     "bytes": 430957,
+     "bytes": 457850,
      "audit": {
       "rows.name": {
        "kind": "name",
-       "acronym_next_to_industry_word": 52,
-       "initials_next_to_industry_word": 13,
-       "known_firm_named_after_people": 60,
-       "legal_entity_named_like_a_person": 11,
-       "legal_entity_with_initials_next_to_industry_word": 40,
-       "legal_entity_with_non_dictionary_word_next_to_industry_word": 193,
-       "multi_party_part_reads_like_a_person": 2,
-       "multi_party_values": 53,
-       "non_dictionary_word_next_to_industry_word": 166,
-       "person_like_no_business_word": 23,
-       "values_read": 1503
+       "acronym_next_to_industry_word": 63,
+       "initials_next_to_industry_word": 12,
+       "known_firm_named_after_people": 118,
+       "legal_entity_named_like_a_person": 8,
+       "legal_entity_with_initials_next_to_industry_word": 27,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 179,
+       "multi_party_part_reads_like_a_person": 4,
+       "multi_party_values": 67,
+       "non_dictionary_word_next_to_industry_word": 153,
+       "person_like_no_business_word": 21,
+       "values_read": 1573
       }
      }
     },
@@ -8019,6 +8132,40 @@
        "multi_party_values": 5,
        "non_dictionary_word_next_to_industry_word": 9,
        "values_read": 3792
+      }
+     }
+    },
+    "usaspending_subawards.json": {
+     "rows_before": 500,
+     "rows_after": 500,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 0,
+      "rows_dropped_record_left_out_of_the_database": 0,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 79550,
+     "audit": {
+      "rows.name": {
+       "kind": "name",
+       "known_firm_named_after_people": 44,
+       "legal_entity_named_like_a_person": 7,
+       "legal_entity_with_initials_next_to_industry_word": 3,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 110,
+       "multi_party_part_reads_like_a_person": 1,
+       "multi_party_values": 8,
+       "non_dictionary_word_next_to_industry_word": 2,
+       "values_read": 500
       }
      }
     },
@@ -10667,7 +10814,7 @@
  },
  "size_budget": {
   "limit_bytes": 47000000,
-  "gz_bytes": 46440375,
+  "gz_bytes": 46774316,
   "gz_bytes_without_acq_targets": 42299567,
   "columns_left_out_for_size": {
    "usaspending_awards__awards": [
@@ -10694,9 +10841,9 @@
    {
     "cut": "rows scoring 25 or more, facts on every row",
     "rows": 49069,
-    "acq_gz_bytes_est": 4140585,
+    "acq_gz_bytes_est": 4474025,
     "fits_estimate": true,
-    "gz_bytes": 46440375
+    "gz_bytes": 46774316
    }
   ],
   "note": "The gz must stay at or under limit_bytes (GitHub warns at 50 MB); publish stops without writing anything when it would not. acq_targets takes the first cut in acq_targets_cuts_tried that fits. acq_gz_bytes_est is measured on a copy holding only that cut, so it is an estimate (est.)."
@@ -10843,7 +10990,7 @@
    "file": "data/public/web/acquisition_targets.json",
    "top_n": 500,
    "rows": 1881,
-   "bytes": 2478778,
+   "bytes": 2538145,
    "cut": {
     "mro": {
      "last_score": 53.8,
@@ -10904,7 +11051,7 @@
    "web_rows_per_segment_target": 500,
    "web_duplicate_entity_rows": 0,
    "web_same_name_same_state_extra_rows": 0,
-   "web_file_bytes": 2478778,
+   "web_file_bytes": 2538145,
    "web_file_within_3mb": true,
    "merged_links_below_0_9_used": 0,
    "targets_without_segment_basis": 0,
@@ -10972,14 +11119,14 @@
    "web_rows_whose_entity_is_left_out_by_the_privacy_rules": 0,
    "fingerprint": "49069|2039289.7000|34e97d0ca19db9ef",
    "fingerprint_basis": "rows|total score|first 16 hex of sha256 over the sorted 'entity_id|segment|score' lines of the published acq_targets table",
-   "fingerprint_local": null
+   "fingerprint_local": "112432|2514065.9000|112432"
   }
  },
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 46440375,
-  "sha256": "a0ce5d2bbf737122deabf01b59a5f6548b46721a204b86ba1b9cf8d1ef925cde",
-  "sqlite_bytes": 210366464,
+  "bytes": 46774316,
+  "sha256": "3fc62e8d0c8abe3e4a20c00d2cbfdb1d12462d886a68361e091a466bf7139f5e",
+  "sqlite_bytes": 211869696,
   "limit_bytes": 47000000
  },
  "trade_db": {
@@ -10992,9 +11139,9 @@
  },
  "leads_db": {
   "file": "data/public/atl_leads.sqlite.gz",
-  "bytes": 25810502,
-  "sha256": "57ef27d7e5cf7c055fb62c3d16e228208d73db2c653d824e10054e29de5d4783",
-  "sqlite_bytes": 94679040,
+  "bytes": 25828316,
+  "sha256": "c72410988079b1bc0b05294a54c70c8424ad0daded4a5e67af7fa0d0008a1e04",
+  "sqlite_bytes": 94994432,
   "limit_bytes": 30000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
  },
@@ -11004,6 +11151,14 @@
   "sha256": "3bf2f0e10a1aa6e956b3f4245bca9bbac73043b317bb88c53cd16c2b5baee47c",
   "sqlite_bytes": 42250240,
   "limit_bytes": 15000000,
+  "note": "Extra file, loaded by the backend only when a query names one of its tables."
+ },
+ "subawards_db": {
+  "file": "data/public/atl_subawards.sqlite.gz",
+  "bytes": 15880781,
+  "sha256": "1f77f0e8cf9819795502729cfe9dbc4065cf6b4681cbcf788465b83af986a7ed",
+  "sqlite_bytes": 122728448,
+  "limit_bytes": 20000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
  }
 }

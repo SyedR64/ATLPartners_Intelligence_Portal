@@ -14,7 +14,8 @@ is downloaded and checked the same way, then ATTACHed read-only as schema "trade
 tables (public_index.json lists them with "db": "trade"); unqualified table names resolve across the files.
 Lead and trigger data for the portfolio companies' sales views (and the flagged diligence tables) is a third file,
 data/public/atl_leads.sqlite.gz, attached as schema "leads" the same way (tables marked "db": "leads"); FMCSA authority
-events are a fourth, data/public/atl_carriers.sqlite.gz (schema "carriers").
+events are a fourth, data/public/atl_carriers.sqlite.gz (schema "carriers"). Federal subaward reports are a fifth,
+data/public/atl_subawards.sqlite.gz (schema "subawards").
 
 Safety: the database is opened read-only (mode=ro, query_only), an authorizer allows only reads, a progress handler
 stops any statement that runs past QUERY_SECONDS, and results are capped at MAX_ROWS rows and MAX_CHARS characters.
@@ -50,7 +51,9 @@ TRADE_URL = SITE + 'data/public/atl_trade.sqlite.gz'
 EXTRA = {'trade': ('trade_db', 'atl_trade', 'PUBLIC_TRADE', TRADE_URL, 'trade records'),
          'leads': ('leads_db', 'atl_leads', 'PUBLIC_LEADS', SITE + 'data/public/atl_leads.sqlite.gz', 'lead and trigger records'),
          'carriers': ('carriers_db', 'atl_carriers', 'PUBLIC_CARRIERS', SITE + 'data/public/atl_carriers.sqlite.gz',
-                      'carrier authority records')}
+                      'carrier authority records'),
+         'subawards': ('subawards_db', 'atl_subawards', 'PUBLIC_SUBAWARDS', SITE + 'data/public/atl_subawards.sqlite.gz',
+                       'federal subaward records')}
 MAX_GZ_BYTES = 150_000_000
 RETRY_AFTER = 60.0
 QUERY_SECONDS = 8.0

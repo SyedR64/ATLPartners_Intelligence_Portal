@@ -1900,14 +1900,15 @@ def buyside_facts(conn, ents, views_all, emp):
 
     # subcontracts received (the company is the subawardee)
     agg = collections.defaultdict(lambda: {"by_year": collections.Counter(), "primes": collections.Counter(), "n": 0})
-    for r in rows("usaspending_subawards__subawards", ["name", "state", "uei", "prime_name", "amount_usd", "action_date"]):
-        e = one(r.get("name"), r.get("state"), r.get("uei"))
+    for r in rows("usaspending_subawards__subawards", ["name", "state", "uei", "sub_uei", "prime_name", "prime_parent_name",
+                                                       "amount_usd", "action_date"]):
+        e = one(r.get("name"), r.get("state"), r.get("uei") or r.get("sub_uei"))
         if not e:
             continue
         a = agg[e]
         usd = num(r.get("amount_usd")) or 0
         a["by_year"][str(r.get("action_date") or "")[:4]] += usd
-        a["primes"][r.get("prime_name") or "unknown"] += usd
+        a["primes"][r.get("prime_parent_name") or r.get("prime_name") or "unknown"] += usd
         a["n"] += 1
     for e, a in agg.items():
         tot = sum(a["primes"].values())
