@@ -14,9 +14,9 @@
            Chat.mount(document.querySelector('#hero-chat'), { persona: 'portal', mode: 'inline' });
            Chat.mount(null, { persona: 'portal', mode: 'floating' });
    ═══════════════════════════════════════════════════════════════════════════ */
-import { Data, Fmt, Live, esc } from './core.js?v=20261208p';
-import { Session } from './session.js?v=20261208p';
-import * as GI from './globe-intents.js?v=20261208p';
+import { Data, Fmt, Live, esc } from './core.js?v=20261209f';
+import { Session } from './session.js?v=20261209f';
+import * as GI from './globe-intents.js?v=20261209f';
 
 const ROOT = new URL('../', import.meta.url).href;              // repo root, works from any page depth
 const APP = ROOT + 'app.html';
@@ -56,7 +56,7 @@ let ACTIVE = null;
 const progress = t => { try { ACTIVE?.progress?.(t); } catch { /* status only */ } };
 
 /* ── Hosted backend: imported and discovered on first use; every path degrades to the grounded engine ── */
-const BACKEND_JS = './backend.js?v=20261208p';
+const BACKEND_JS = './backend.js?v=20261209f';
 let BE = null, BE_P = null, BE_RETRY = 0;
 function backend() {
   // The check on page load can land on a cold start and miss: when the backend looked offline, check again (at most every 15 s).
@@ -189,7 +189,9 @@ const TOOL = {
 };
 const toolHash = co => `#/${co}/tool`;
 const coHash = co => `#/${co}/overview`;
-const STATUS = { current: 'Current', 'partially exited': 'Partially exited', exited: 'Exited' };
+const STATUS = { current: 'Current', 'partially exited': 'Partially exited', exited: 'Realized' };
+const fundUsd = v => `<span class="ch-num">${v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : `$${(v / 1e6).toFixed(1).replace(/\.0$/, '')}M`}</span>`;
+const FUND_KIND = { 'sold to date': ' sold to date (Form D)', sold: ' sold (Form D)', 'final close': ' at final close' };
 
 async function portfolio() {
   const f = await firmData(); if (!f?.portcos) return { html: `<p>The firm record is ${NOT_ON_FILE}.</p>` };
@@ -202,7 +204,7 @@ async function portfolio() {
 async function profile(q) {
   const co = coOf(q); if (!co) return portfolio();
   const [f, t] = await Promise.all([firmData(), toolData()]); const p = portcoOf(f, co);
-  const facts = p ? `<ul><li><b>What it does:</b> ${esc(p.what || NOT_ON_FILE)}</li><li><b>Status:</b> ${esc(STATUS[p.status] || p.status || NOT_ON_FILE)}</li><li><b>With ATL since:</b> ${esc(p.invested ? when(p.invested) : NOT_ON_FILE)}</li><li><b>Fund:</b> ${esc(p.fund || NOT_ON_FILE)}</li><li><b>Headquarters:</b> ${esc(p.hq || NOT_ON_FILE)}</li><li><b>Add-ons:</b> ${p.add_ons?.length ? p.add_ons.map(a => `${esc(a.name)} (${esc(when(a.date))})`).join('; ') : 'none on file'}</li></ul>` : `<p>The firm record for ${esc(COS[co])} is ${NOT_ON_FILE}.</p>`;
+  const facts = p ? `<ul><li><b>What it does:</b> ${esc(p.what || NOT_ON_FILE)}</li><li><b>Status:</b> ${esc(STATUS[p.status] || p.status || NOT_ON_FILE)}</li><li><b>With ATL since:</b> ${esc(p.invested ? when(p.invested) : NOT_ON_FILE)}</li><li><b>Fund:</b> ${esc(p.fund || NOT_ON_FILE)}</li>${p.co_investors?.length ? `<li><b>Co-investors:</b> ${esc(p.co_investors.join(', '))}</li>` : ''}${p.note ? `<li><b>Note:</b> ${esc(p.note)}</li>` : ''}<li><b>Headquarters:</b> ${esc(p.hq || NOT_ON_FILE)}</li><li><b>Add-ons:</b> ${p.add_ons?.length ? p.add_ons.map(a => `${esc(a.name)} (${esc(when(a.date))})`).join('; ') : 'none on file'}</li></ul>` : `<p>The firm record for ${esc(COS[co])} is ${NOT_ON_FILE}.</p>`;
   const rows = (t?.[co] || []).slice().sort((a, b) => TOOL[co].rank(a) - TOOL[co].rank(b)).slice(0, 3);
   const top = rows.length ? `<h4>${esc(TOOL[co].label)} ${SAMPLE}</h4>${tbl(['Name', 'Detail', TOOL[co].unit], rows.map(TOOL[co].line))}<p class="ch-muted">Sample data from the company's tool, built Apr 2026.</p>` : '';
   return { html: `<h4>${esc(COS_S[co])}</h4>${facts}${top}`, links: [srcLink(p?.source, 'Firm announcement'), app(coHash(co), `${COS_S[co]} overview`), app(toolHash(co), TOOL[co].label)].filter(Boolean), followups: [`Top ${TOOL[co].label.toLowerCase()} for ${COS_S[co]}`, 'What are the latest deals?'] };
@@ -210,7 +212,7 @@ async function profile(q) {
 async function firmSize() {
   const f = await firmData(); if (!f) return { html: `<p>The firm record is ${NOT_ON_FILE}.</p>` };
   const a = f.aum || {};
-  const funds = (f.funds || []).map(x => [esc(x.name), esc(String(x.vintage ?? '—')), x.size_usd ? usd(x.size_usd) : NOT_ON_FILE, esc(x.status || '')]);
+  const funds = (f.funds || []).map(x => [esc(x.name), esc(String(x.vintage ?? '—')), x.size_usd ? fundUsd(x.size_usd) + (FUND_KIND[x.size_kind] || '') : NOT_ON_FILE, esc([x.status, x.note].filter(Boolean).join('. '))]);
   return { html: `<h4>ATL Partners at a glance</h4><p>Regulatory assets under management: <b>${usd(a.value_usd)}</b>, as of ${esc(when(a.as_of))} (Form ADV).</p>${funds.length ? tbl(['Fund', 'Vintage', 'Size', 'Status'], funds) : ''}<p>${esc(f.firm?.focus || '')}. Headquarters: ${esc(f.firm?.hq || NOT_ON_FILE)}.</p>`,
     links: [srcLink(a.source, 'Form ADV'), srcLink((f.funds || []).find(x => x.source)?.source, 'Fund announcement')].filter(Boolean), followups: ['Which companies does ATL own?', 'What are the latest deals?'] };
 }
@@ -218,7 +220,7 @@ async function deals(q) {
   const f = await firmData(); if (!f?.deals) return { html: `<p>The deal record is ${NOT_ON_FILE}.</p>` };
   const co = coOf(q); const list = f.deals.filter(d => !co || d.company === COS[co]).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
   if (!list.length) return { html: `<p>No deals for ${esc(COS_S[co])} are on file.</p>`, links: [app(coHash(co), `${COS_S[co]} overview`)] };
-  const rows = list.map(d => [esc(when(d.date)), esc(d.type || ''), esc(d.company || ''), esc(d.counterparty || '—'), d.value_usd ? usd(d.value_usd) : 'not disclosed']);
+  const rows = list.map(d => [esc(when(d.date)), esc(d.type || ''), esc(d.company || ''), esc(d.counterparty || '—'), d.value_usd ? usd(d.value_usd) + (d.value_note ? ` ${esc(d.value_note)}` : '') : 'not disclosed']);
   return { html: `<h4>${co ? `${esc(COS_S[co])} deals` : 'Latest ATL Partners deals'}</h4>${tbl(['Date', 'Type', 'Company', 'Counterparty', 'Value'], rows)}<p class="ch-muted">${f.deals.length} deals on file, from the firm's announcements.</p>`,
     links: [srcLink(list[0].source, 'Latest announcement'), app('#/deal/overview', 'Deals')].filter(Boolean), followups: co ? [`Tell me about ${COS_S[co]}`] : ['Which companies does ATL own?', 'How big is the firm?'] };
 }
@@ -239,7 +241,7 @@ const CO_NAME_RX = 'aero accessories|arrive(?: logistics)?|trident(?: solutions)
 const PROFILE_RX = new RegExp(`^(?:what (?:does|do|is) (?:${CO_NAME_RX})(?: actually| really)?(?: do)?|who (?:is|are) (?:${CO_NAME_RX})|tell me (?:more )?about (?:${CO_NAME_RX})|(?:give me |show me )?(?:a |an )?(?:profile|overview|summary) (?:of|for) (?:${CO_NAME_RX}))`, 'i');
 const PORTFOLIO_RX = /\b(?:portfolio|which compan(?:y|ies)|what compan(?:y|ies)|how many compan(?:y|ies))\b.*\b(?:atl|own|hold|firm|portfolio)\b|^\s*(?:the |atl'?s )?portfolio\s*[?.!]*$|\bwho (?:is|are) atl(?: partners)?\b|\bwhat (?:is|does) atl(?: partners)?(?: do| own)?\s*[?.!]*$/i;
 /* Typed commands with no model call (assets/globe-intents.js); both are off for ATL until the globe worker adds tours (GI.ENABLED). */
-const GLOBE_MAP_JS = './mapcmd.js?v=20261208p';
+const GLOBE_MAP_JS = './mapcmd.js?v=20261209f';
 const framed = () => { try { return window.parent && window.parent !== window; } catch { return true; } };
 /** Send one map command: the shell's bus when this page is the shell, postMessage to the shell when the agent sits in its frame. */
 async function sendMap(widget, detail) {
@@ -761,7 +763,7 @@ export const Chat = {
     let personaId = opts.persona || 'portal';
     if (opts.mode === 'full' && !(PERSONAS[personaId] || SITE_BASE[personaId])) personaId = 'portal';
     const persona = resolvePersona(personaId, opts);
-    if (!document.getElementById('atl-chat-css')) { const l = document.createElement('link'); l.id = 'atl-chat-css'; l.rel = 'stylesheet'; l.href = ROOT + 'assets/chat.css?v=20261208p'; document.head.appendChild(l); }
+    if (!document.getElementById('atl-chat-css')) { const l = document.createElement('link'); l.id = 'atl-chat-css'; l.rel = 'stylesheet'; l.href = ROOT + 'assets/chat.css?v=20261209f'; document.head.appendChild(l); }
     return new Widget(el, persona, personaId, opts);
   },
 };

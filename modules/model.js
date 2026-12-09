@@ -3,9 +3,9 @@
    company presets and no market benchmarks. It opens on round example inputs, labelled as such; every output is an
    estimate and carries est. The maths is Broad Sky OS's model (modules/deal-lib.js there: irr, lbo, rollup, sensTable,
    solveEntry), ported unchanged. A link carries the inputs (#/model/overview?rev=…), and the year table exports as CSV. */
-import { EST } from './copy.js?v=20261208p';
+import { EST } from './copy.js?v=20261209f';
 
-const injectCss = () => { if (!document.getElementById('css-model')) { const l = document.createElement('link'); l.id = 'css-model'; l.rel = 'stylesheet'; l.href = 'modules/model.css?v=20261208p'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-model')) { const l = document.createElement('link'); l.id = 'css-model'; l.rel = 'stylesheet'; l.href = 'modules/model.css?v=20261209f'; document.head.appendChild(l); } };
 
 /* ── the maths (from Broad Sky OS deal-lib.js) ── */
 const H = 7;   // horizon in years; the exit year is 2 to 7

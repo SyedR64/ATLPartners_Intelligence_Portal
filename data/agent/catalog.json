@@ -222,12 +222,12 @@
       {
        "id": "portcos",
        "label": "Companies",
-       "count": 9
+       "count": 11
       },
       {
        "id": "deals",
        "label": "Deals",
-       "count": 17
+       "count": 19
       }
      ],
      "wont": []
@@ -315,13 +315,13 @@
      },
      {
       "label": "Portfolio companies",
-      "value": "9",
-      "sub": "On file, current and exited",
+      "value": "11",
+      "sub": "On file, current and realized",
       "modeled": false
      },
      {
       "label": "Deals on file",
-      "value": "17",
+      "value": "19",
       "sub": "Latest Nov 23, 2026",
       "modeled": false
      }
@@ -395,12 +395,12 @@
       {
        "id": "portcos",
        "label": "Companies",
-       "count": 9
+       "count": 11
       },
       {
        "id": "deals",
        "label": "Deals",
-       "count": 17
+       "count": 19
       }
      ],
      "wont": []
@@ -488,13 +488,13 @@
      },
      {
       "label": "Portfolio companies",
-      "value": "9",
-      "sub": "On file, current and exited",
+      "value": "11",
+      "sub": "On file, current and realized",
       "modeled": false
      },
      {
       "label": "Deals on file",
-      "value": "17",
+      "value": "19",
       "sub": "Latest Nov 23, 2026",
       "modeled": false
      }
@@ -730,12 +730,12 @@
       {
        "id": "portcos",
        "label": "Companies",
-       "count": 9
+       "count": 11
       },
       {
        "id": "deals",
        "label": "Deals",
-       "count": 17
+       "count": 19
       }
      ],
      "wont": []
@@ -912,12 +912,12 @@
       {
        "id": "portcos",
        "label": "Companies",
-       "count": 9
+       "count": 11
       },
       {
        "id": "deals",
        "label": "Deals",
-       "count": 17
+       "count": 19
       }
      ],
      "wont": []
@@ -935,13 +935,13 @@
      },
      {
       "label": "Portfolio companies",
-      "value": "9",
-      "sub": "On file, current and exited",
+      "value": "11",
+      "sub": "On file, current and realized",
       "modeled": false
      },
      {
       "label": "Deals on file",
-      "value": "17",
+      "value": "19",
       "sub": "Latest Nov 23, 2026",
       "modeled": false
      }
@@ -1029,12 +1029,12 @@
       {
        "id": "portcos",
        "label": "Companies",
-       "count": 9
+       "count": 11
       },
       {
        "id": "deals",
        "label": "Deals",
-       "count": 17
+       "count": 19
       }
      ],
      "wont": []
@@ -1042,7 +1042,7 @@
    ],
    "home": {
     "title": "At a glance",
-    "lead": "Aero Accessories has been with ATL since Nov 3, 2022; status: current.",
+    "lead": "Aero Accessories has been with ATL since Nov 2022; status: current.",
     "kpis": [
      {
       "label": "Repair-station targets",
@@ -1061,7 +1061,7 @@
      {
       "label": "Add-ons with ATL",
       "value": "4",
-      "sub": "Since Nov 3, 2022",
+      "sub": "Since Nov 2022",
       "modeled": false
      }
     ],
@@ -1335,12 +1335,12 @@
       {
        "id": "portcos",
        "label": "Companies",
-       "count": 9
+       "count": 11
       },
       {
        "id": "deals",
        "label": "Deals",
-       "count": 17
+       "count": 19
       }
      ],
      "wont": []
@@ -1348,7 +1348,7 @@
    ],
    "home": {
     "title": "At a glance",
-    "lead": "Arrive Logistics has been with ATL since Apr 28, 2021; status: partially exited.",
+    "lead": "Arrive Logistics has been with ATL since Apr 2021; status: current.",
     "kpis": [
      {
       "label": "Carriers screened",
@@ -1367,7 +1367,7 @@
      {
       "label": "Add-ons with ATL",
       "value": "1",
-      "sub": "Since Apr 28, 2021",
+      "sub": "Since Apr 2021",
       "modeled": false
      }
     ],
@@ -1641,12 +1641,12 @@
       {
        "id": "portcos",
        "label": "Companies",
-       "count": 9
+       "count": 11
       },
       {
        "id": "deals",
        "label": "Deals",
-       "count": 17
+       "count": 19
       }
      ],
      "wont": []
@@ -1654,7 +1654,7 @@
    ],
    "home": {
     "title": "At a glance",
-    "lead": "Trident Solutions has been with ATL since Aug 19, 2021; status: current.",
+    "lead": "Trident Solutions has been with ATL since Aug 2021; status: current.",
     "kpis": [
      {
       "label": "Federal opportunities",
@@ -1673,7 +1673,7 @@
      {
       "label": "Add-ons with ATL",
       "value": "3",
-      "sub": "Since Aug 19, 2021",
+      "sub": "Since Aug 2021",
       "modeled": false
      }
     ],
@@ -1947,12 +1947,12 @@
       {
        "id": "portcos",
        "label": "Companies",
-       "count": 9
+       "count": 11
       },
       {
        "id": "deals",
        "label": "Deals",
-       "count": 17
+       "count": 19
       }
      ],
      "wont": []
@@ -1960,7 +1960,7 @@
    ],
    "home": {
     "title": "At a glance",
-    "lead": "SkyMark + Rampmaster has been with ATL since Jan 7, 2026; status: current.",
+    "lead": "SkyMark + Rampmaster has been with ATL since Dec 2025; status: current.",
     "kpis": [
      {
       "label": "Airports scored",
@@ -1978,8 +1978,8 @@
      },
      {
       "label": "Add-ons with ATL",
-      "value": "0",
-      "sub": "Since Jan 7, 2026",
+      "value": "1",
+      "sub": "Since Dec 2025",
       "modeled": false
      }
     ],
@@ -2253,12 +2253,12 @@
       {
        "id": "portcos",
        "label": "Companies",
-       "count": 9
+       "count": 11
       },
       {
        "id": "deals",
        "label": "Deals",
-       "count": 17
+       "count": 19
       }
      ],
      "wont": []

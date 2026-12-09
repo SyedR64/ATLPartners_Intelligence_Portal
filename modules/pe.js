@@ -1,13 +1,15 @@
 /* Private equity: ATL Partners as a fund manager. Regulatory AUM (SEC Form ADV, with its as-of date), the funds, the
    portfolio and the exits, all from data/firm.json, every line with its source. No fund marks, returns or company financials
    are on file for ATL, so none are shown. #/pe/overview?co=<company name> opens that company's panel. */
-const injectCss = () => { if (!document.getElementById('css-deal')) { const l = document.createElement('link'); l.id = 'css-deal'; l.rel = 'stylesheet'; l.href = 'modules/deal.css?v=20261208p'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-deal')) { const l = document.createElement('link'); l.id = 'css-deal'; l.rel = 'stylesheet'; l.href = 'modules/deal.css?v=20261209f'; document.head.appendChild(l); } };
 
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = s => { const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(String(s || '')); return !m ? '' : m[3] ? `${MON[m[2] - 1]} ${+m[3]}, ${m[1]}` : m[2] ? `${MON[m[2] - 1]} ${m[1]}` : m[1]; };
 const monYr = s => { const m = /^(\d{4})(?:-(\d{2}))?/.exec(String(s || '')); return !m ? '' : m[2] ? `${MON[m[2] - 1]} ${m[1]}` : m[1]; };
-const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partly exited', 'info'], exited: ['Exited', ''] };
+const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partly exited', 'info'], exited: ['Realized', ''] };
+const fund$ = v => v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : `$${(v / 1e6).toFixed(1).replace(/\.0$/, '')}M`;
+const KIND = { 'sold to date': 'Sold to date (Form D)', sold: 'Sold (Form D)', 'final close': 'Final close' };
 const stChip = s => { const [l, st] = STATUS[s] || ['Not on file', '']; return `<span class="sys-chip${st ? ` sys-chip--${st}` : ''}">${h(l)}</span>`; };
 const MOD = { 'Aero Accessories': 'aa', 'Arrive Logistics': 'ar', 'Trident Solutions': 'tr', 'SkyMark + Rampmaster': 'sk', 'SKY Leasing': 'sl' };
 const aum$ = v => v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : `$${Math.round(v / 1e6)}M`;
@@ -29,7 +31,7 @@ async function overview(ctx) {
   const openCo = p => {
     const id = MOD[p.name], ds = dealsOf(deals, p.name), adds = p.add_ons || [];
     inspector.open({ title: h(p.name), sub: h(p.what || ''), color: id ? `var(--co-${id})` : 'var(--sys-brand)', sections: [
-      { label: 'At a glance', html: ui.kv({ Status: stChip(p.status), 'With ATL since': h(day(p.invested) || 'Not on file'), Fund: h(p.fund || 'Not on file'), Headquarters: h(p.hq || 'Not on file') }) },
+      { label: 'At a glance', html: ui.kv({ Status: stChip(p.status), 'With ATL since': h(day(p.invested) || 'Not on file'), ...(p.announced ? { Announced: h(day(p.announced)) } : {}), ...(p.exited ? { Realized: h(day(p.exited)) } : {}), Fund: h(p.fund || 'Not on file'), ...(p.co_investors?.length ? { 'Co-investors': h(p.co_investors.join(', ')) } : {}), Headquarters: h(p.hq || 'Not on file') }) + (p.note ? `<p class="small">${h(p.note)}</p>` : '') },
       { label: `Add-ons · ${adds.length}`, html: adds.length ? ui.timeline(adds.map(a => ({ date: day(a.date), html: `${h(a.name)}${a.source ? ` <a class="dim" href="${h(a.source)}" target="_blank" rel="noopener" aria-label="Source">↗</a>` : ''}` }))) : '<div class="small dim">None on file</div>' },
       ds.length ? { label: `Deals on file · ${ds.length}`, html: ui.timeline(ds.map(d => ({ date: day(d.date), html: `${h(d.company)}${d.counterparty ? ` <span class="dim">· ${h(d.counterparty)}</span>` : ''} <a class="dim" href="${h(d.source)}" target="_blank" rel="noopener" aria-label="Source">↗</a>` }))) } : null,
       p.source ? { label: 'Sources', html: `<div class="small"><a href="${h(p.source)}" target="_blank" rel="noopener">ATL Partners announcement</a></div>` } : null,
@@ -41,17 +43,18 @@ async function overview(ctx) {
     ${ui.kpis([
       { label: 'Regulatory AUM', value: aum.value_usd ? h(aum$(aum.value_usd)) : 'Not on file', sub: aum.as_of ? `Form ADV · as of ${h(day(aum.as_of))}` : '' },
       { label: 'Funds', value: String(funds.length), sub: h(funds.filter(x => /investing/i.test(x.status || '')).map(x => `${x.name} investing`).join(' · ')) },
-      { label: 'Portfolio companies', value: String(cos.length), sub: `${count('current')} current · ${count('partially exited')} partly exited · ${count('exited')} exited` },
+      { label: 'Portfolio companies', value: String(cos.length), sub: [`${count('current')} current`, count('partially exited') && `${count('partially exited')} partly exited`, `${count('exited')} realized`].filter(Boolean).join(' · ') },
       { label: 'Exits on file', value: String(exits.length), sub: `${exits.filter(d => d.type === 'exit').length} full · ${exits.filter(d => d.type === 'partial exit').length} partial` },
     ])}
-    <section class="dl-sec" aria-labelledby="pe-funds-h"><div class="sys-sec-head"><h2 id="pe-funds-h">Funds</h2><p>Size only where disclosed</p></div>
-      <div class="dl-funds">${funds.map(x => `<div class="dl-fund"><b>${h(x.name)}</b><span class="dim small">Vintage ${h(x.vintage ?? 'not on file')}</span><span class="v${typeof x.size_usd === 'number' ? '' : ' dim'}">${typeof x.size_usd === 'number' ? h(fmt.money(x.size_usd)) : 'Not disclosed'}</span><span class="small">${h(x.status ? x.status.charAt(0).toUpperCase() + x.status.slice(1) : '')}</span>${x.source ? `<a class="small" href="${h(x.source)}" target="_blank" rel="noopener">Source</a>` : ''}</div>`).join('')}</div>
+    <section class="dl-sec" aria-labelledby="pe-funds-h"><div class="sys-sec-head"><h2 id="pe-funds-h">Funds</h2><p>Final close where announced, otherwise sold per SEC Form D</p></div>
+      <div class="dl-funds">${funds.map(x => `<div class="dl-fund"><b>${h(x.name)}</b><span class="dim small">Vintage ${h(x.vintage ?? 'not on file')}</span><span class="v${typeof x.size_usd === 'number' ? '' : ' dim'}">${typeof x.size_usd === 'number' ? h(fund$(x.size_usd)) : 'Not disclosed'}</span>${KIND[x.size_kind] ? `<span class="dim small">${KIND[x.size_kind]}</span>` : ''}<span class="small">${h(x.status ? x.status.charAt(0).toUpperCase() + x.status.slice(1) : '')}</span>${x.note ? `<span class="dim small">${h(x.note)}</span>` : ''}${x.source ? `<a class="small" href="${h(x.source)}" target="_blank" rel="noopener">Source</a>` : ''}</div>`).join('')}</div>
     </section>
+    ${f.track_record?.items?.length ? `<section class="dl-sec" aria-labelledby="pe-tr-h"><div class="sys-sec-head"><h2 id="pe-tr-h">Track record</h2><p>As ATL reports it, ${h(f.track_record.as_of || '')}</p></div>${ui.kpis(f.track_record.items.map(x => ({ label: h(x.label), value: h(x.value), sub: 'ATL website' })))}<p class="sys-src">${ui.source('ATL Partners home page', f.track_record.source, f.track_record.as_of)}</p></section>` : ''}
     <div class="grid-main">
       ${ui.panel({ title: 'Portfolio', sub: 'Every company ATL has announced', body: '<div class="pe-table"></div>' })}
-      ${ui.panel({ title: 'Exits', sub: exits.length ? `Latest ${h(day(exits[0].date))}` : '', body: exits.length ? ui.timeline(exits.map(d => ({ date: day(d.date), html: `<b>${h(d.company)}</b> <span class="dim">· ${d.type === 'exit' ? 'sold' : 'partial exit'}${d.counterparty ? ` to ${h(d.counterparty)}` : ''}${typeof d.value_usd === 'number' ? ` · ${h(fmt.money(d.value_usd))}` : ''}</span> <a class="dim" href="${h(d.source)}" target="_blank" rel="noopener" aria-label="Source">↗</a>` }))) : '<p class="small dim">None on file</p>' })}
+      ${ui.panel({ title: 'Exits', sub: exits.length ? `Latest ${h(day(exits[0].date))}` : '', body: exits.length ? ui.timeline(exits.map(d => ({ date: day(d.date), html: `<b>${h(d.company)}</b> <span class="dim">· ${d.type === 'exit' ? 'sold' : 'partial exit'}${d.counterparty ? ` to ${h(d.counterparty)}` : ''}${typeof d.value_usd === 'number' ? ` · ${h(fmt.money(d.value_usd))}${d.value_note ? ` ${h(d.value_note)}` : ''}` : ''}${d.note ? ` · ${h(d.note)}` : ''}</span> <a class="dim" href="${h(d.source)}" target="_blank" rel="noopener" aria-label="Source">↗</a>` }))) : '<p class="small dim">None on file</p>' })}
     </div>
-    ${ui.panel({ title: 'The firm', body: ui.kv({ Adviser: h(f.adviser || 'Not on file'), Headquarters: h(f.hq || 'Not on file'), Founded: h(f.founded ?? 'Not on file'), Focus: h(f.focus || 'Not on file'), 'Form ADV filed': h(day(aum.filed) || 'Not on file') }) })}
+    ${ui.panel({ title: 'The firm', body: ui.kv({ Adviser: h(f.adviser || 'Not on file'), Headquarters: h(f.hq || 'Not on file'), Founded: h(f.founded ?? 'Not on file'), ...(f.first_fund ? { 'First fund': h(f.first_fund) } : {}), Focus: h(f.focus || 'Not on file'), 'Form ADV filed': h(day(aum.filed) || 'Not on file') }) })}
     ${asOf ? `<span data-asof>${h(asOf)}</span>` : ''}
     <p class="sys-src" data-src>Regulatory AUM: ${aum.source ? `<a href="${h(aum.source)}" target="_blank" rel="noopener">SEC Form ADV</a>` : 'SEC Form ADV'}, as of ${h(day(aum.as_of))}, filed ${h(day(aum.filed))}.</p>
     <p class="sys-src" data-src>Funds, portfolio and exits: ${ui.source('ATL Partners portfolio and news pages', f.website ? `${f.website}/portfolio/` : null, asOf)}; each line links to its own announcement.</p>

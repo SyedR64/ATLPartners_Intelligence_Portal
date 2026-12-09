@@ -1,11 +1,11 @@
 /* The five company modules share one shape: an Overview (reported facts from data/firm.json, the tool's own figures from
    data/atl.json marked "sample") and the company's tool shown full-bleed. Each modules/<co>.js passes its config to
    companyModule(); companyLinks() is the row of links on each Overview. */
-import { embedView } from './embed.js?v=20261208p';
-import { SAMPLE } from './copy.js?v=20261208p';
+import { embedView } from './embed.js?v=20261209f';
+import { SAMPLE } from './copy.js?v=20261209f';
 
 const TOOLS_AS_OF = 'Apr 2026';   // the five tools' data build (scripts/build_data.py TOOLS_AS_OF)
-const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partially exited', 'info'], exited: ['Exited', 'warn'] };
+const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partially exited', 'info'], exited: ['Realized', 'warn'] };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** 2024-02-20 → Feb 20, 2024 (no time zone shift: the date is read as written). */
 export const day = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/); return !m ? (s || '') : m[3] ? `${MON[m[2] - 1]} ${+m[3]}, ${m[1]}` : `${MON[m[2] - 1]} ${m[1]}`; };
@@ -38,7 +38,10 @@ export function companyModule(cfg) {
       'What it does': esc(p.what || 'Not on file'),
       'Status': st ? st[0] : 'Not on file',
       'With ATL since': p.invested ? esc(day(p.invested)) : 'Not on file',
+      ...(p.announced ? { 'Announced': esc(day(p.announced)) } : {}),
       'Fund': esc(p.fund || 'Not on file'),
+      ...(p.co_investors?.length ? { 'Co-investors': esc(p.co_investors.join(', ')) } : {}),
+      ...(p.note ? { 'Note': esc(p.note) } : {}),
       'Headquarters': esc(p.hq || 'Not on file'),
       'Add-ons': addOns,
     }) : '<p class="sys-src">The firm record for this company is not on file.</p>';

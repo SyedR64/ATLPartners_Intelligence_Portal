@@ -4,11 +4,11 @@
    date and a source) or the role catalogue (data/agent/catalog.json, built from the same file and the tools); tool figures
    carry the sample chip. Where Broad Sky shows fund marks, revenue or EBITDA, ATL has none on file, so the home shows what
    ATL has (regulatory AUM, companies, deals). The 'agent' view is the shell worker's, unchanged. */
-import { embedView } from './embed.js?v=20261208p';
-import { Session } from '../assets/session.js?v=20261208p';
-import { SAMPLE, EST } from './copy.js?v=20261208p';
+import { embedView } from './embed.js?v=20261209f';
+import { Session } from '../assets/session.js?v=20261209f';
+import { SAMPLE, EST } from './copy.js?v=20261209f';
 
-const injectCss = () => { if (!document.getElementById('css-home')) { const l = document.createElement('link'); l.id = 'css-home'; l.rel = 'stylesheet'; l.href = 'modules/home.css?v=20261208p'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-home')) { const l = document.createElement('link'); l.id = 'css-home'; l.rel = 'stylesheet'; l.href = 'modules/home.css?v=20261209f'; document.head.appendChild(l); } };
 
 const APPROVALS_KEY = 'atl-os-approvals';   // drafts the agent made that wait for the person's OK (assets/agent.js writes it)
 const AGENT = '#/home/agent';
@@ -21,7 +21,7 @@ const homeKind = r => FUND_ONLY.has(r.id) ? 'company' : r.level === 'firm_leader
 const MOD = { 'Aero Accessories': 'aa', 'Arrive Logistics': 'ar', 'Trident Solutions': 'tr', 'SkyMark + Rampmaster': 'sk', 'SKY Leasing': 'sl' };
 const CO_IDS = new Set(Object.values(MOD));
 const coAttr = id => CO_IDS.has(id) ? `data-co="${id}"` : 'data-co="" style="--co:var(--sys-mute-2)"';
-const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partly exited', 'info'], exited: ['Exited', ''] };
+const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partly exited', 'info'], exited: ['Realized', ''] };
 const TYPE = { platform: ['New platform', 'good'], 'add-on': ['Add-on', 'info'], exit: ['Exit', 'warn'], 'partial exit': ['Partial exit', 'warn'] };
 const HOLD_SCALE = 6;      // the hold bar's scale in years; the striped zone from 4 is the typical exit window (system.css)
 const WINDOW_YRS = 4;
@@ -184,7 +184,7 @@ function openCompany(ctx, firm, r) {
   const { ui, inspector } = ctx, p = r.p;
   const deals = dealsOf(firm, p.name).sort((a, b) => String(b.date).localeCompare(String(a.date)));
   inspector.open({ title: h(p.name), sub: h(p.what || ''), color: r.id ? `var(--co-${r.id})` : 'var(--sys-brand)', sections: [
-    { label: 'At a glance', html: ui.kv({ Status: r.st[0], 'With ATL since': h(dayTxt(p.invested) || 'Not on file'), Held: h(heldTxt(r)), Fund: h(p.fund || 'Not on file'), Headquarters: h(p.hq || 'Not on file') }) },
+    { label: 'At a glance', html: ui.kv({ Status: r.st[0], 'With ATL since': h(dayTxt(p.invested) || 'Not on file'), ...(p.announced ? { Announced: h(dayTxt(p.announced)) } : {}), Held: h(heldTxt(r)), Fund: h(p.fund || 'Not on file'), ...(p.co_investors?.length ? { 'Co-investors': h(p.co_investors.join(', ')) } : {}), Headquarters: h(p.hq || 'Not on file') }) + (p.note ? `<p class="small">${h(p.note)}</p>` : '') },
     { label: `Add-ons · ${r.adds}`, html: r.adds ? ui.timeline(p.add_ons.map(a => ({ date: dayTxt(a.date), html: `${h(a.name)}${a.source ? ` <a class="dim" href="${h(a.source)}" target="_blank" rel="noopener" aria-label="Source">↗</a>` : ''}` }))) : '<div class="small dim">None on file</div>' },
     deals.length ? { label: `Deals on file · ${deals.length}`, html: ui.timeline(deals.map(d => ({ date: dayTxt(d.date), html: `${h((TYPE[d.type] || [d.type])[0])}: ${h(d.company)}${d.counterparty ? ` <span class="dim">· ${h(d.counterparty)}</span>` : ''} <a class="dim" href="${h(d.source)}" target="_blank" rel="noopener" aria-label="Source">↗</a>` }))) } : null,
     p.source ? { label: 'Sources', html: `<div class="small">${ui.source('ATL Partners announcement', p.source)}</div>` } : null,
@@ -203,7 +203,7 @@ async function firmHome(ctx, role, live) {
   const aum = firm.aum;
   const figs = [
     aum?.value_usd ? { label: 'Regulatory AUM', value: h(aum$(aum.value_usd)), sub: h(`Form ADV · ${dayTxt(aum.as_of)}`) } : { label: 'Regulatory AUM', value: 'Not on file', sub: '' },
-    { label: 'Current companies', value: String(cur.length), sub: h([part.length && `${part.length} partly exited`, gone.length && `${gone.length} exited`].filter(Boolean).join(' · ')) },
+    { label: 'Current companies', value: String(cur.length), sub: h([part.length && `${part.length} partly exited`, gone.length && `${gone.length} realized`].filter(Boolean).join(' · ')) },
     { label: 'Deals on file', value: String(deals.length), sub: deals[0] ? h(`Latest ${dayTxt(deals[0].date)}`) : '' },
   ];
   const asOf = dayTxt(firm.as_of);

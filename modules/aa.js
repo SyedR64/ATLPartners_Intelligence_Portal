@@ -1,5 +1,5 @@
 /* Aero Accessories: Overview (reported facts and the tool's sample figures) and the company's tool. Shape: modules/company-links.js. */
-import { companyModule } from './company-links.js?v=20261208p';
+import { companyModule } from './company-links.js?v=20261209f';
 
 export default companyModule({
   id: 'aa', name: 'Aero Accessories', tag: 'MRO', tagline: 'Independent repair for aircraft components',

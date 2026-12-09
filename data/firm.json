@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-08",
+ "as_of": "2026-12-09",
  "firm": {
   "name": "ATL Partners",
   "adviser": "ATL Advisor LP",
@@ -9,7 +9,34 @@
   "website": "https://www.atlpartners.com",
   "sources": [
    "https://www.atlpartners.com/portfolio/"
-  ]
+  ],
+  "first_fund": 2015,
+  "track_record": {
+   "as_of": "Q4 2025",
+   "source": "https://www.atlpartners.com/",
+   "items": [
+    {
+     "label": "Invested capital",
+     "value": "$2.0bn+"
+    },
+    {
+     "label": "Co-investment from LPs",
+     "value": "$1bn+"
+    },
+    {
+     "label": "Capital returned (gross)",
+     "value": "$2.2bn+"
+    },
+    {
+     "label": "Platforms",
+     "value": "9"
+    },
+    {
+     "label": "Add-ons",
+     "value": "45"
+    }
+   ]
+  }
  },
  "aum": {
   "value_usd": 1573446000,
@@ -21,24 +48,31 @@
  "funds": [
   {
    "name": "Fund I",
-   "vintage": 2014,
-   "size_usd": null,
-   "status": "size not disclosed",
-   "source": "https://www.atlpartners.com/news/atl-advisor-closes-the-aerospace-transportation-and-logistics-fund-ii-lp/"
+   "vintage": 2015,
+   "size_usd": 516800000,
+   "size_kind": "sold",
+   "status": "per Form D amendments filed Feb 2016 and Feb 2017",
+   "as_of": "2017-02-21",
+   "source": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=D&CIK=1632437"
   },
   {
    "name": "Fund II",
    "vintage": 2019,
    "size_usd": 575000000,
-   "status": "final close Apr 2019",
+   "size_kind": "final close",
+   "status": "announced Apr 2019",
+   "as_of": "2019-04-04",
+   "note": "A Form D filed in Mar 2019, before the final close, shows $475M sold.",
    "source": "https://www.atlpartners.com/news/atl-advisor-closes-the-aerospace-transportation-and-logistics-fund-ii-lp/"
   },
   {
    "name": "Fund III",
-   "vintage": 2026,
-   "size_usd": null,
-   "status": "investing; size not disclosed",
-   "source": "https://www.atlpartners.com/news/atl-partners-acquires-skymark-and-rampmaster-to-create-a-leading-specialty-vehicle-equipment-platform-serving-the-aviation-and-transportation-related-end-markets/"
+   "vintage": 2025,
+   "size_usd": 293254000,
+   "size_kind": "sold to date",
+   "status": "investing and still raising; first sale Nov 2025",
+   "as_of": "2026-10-14",
+   "source": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=D&CIK=1956967"
   }
  ],
  "portcos": [
@@ -46,7 +80,7 @@
    "name": "Aero Accessories",
    "what": "Independent MRO for aerospace components",
    "status": "current",
-   "invested": "2022-11-03",
+   "invested": "2022-11",
    "fund": "",
    "hq": "Miramar, FL",
    "add_ons": [
@@ -71,13 +105,14 @@
      "source": "https://www.atlpartners.com/news/aero-accessories-acquires-new-generation-aerospace-and-tri-county-aerospace/"
     }
    ],
-   "source": "https://www.atlpartners.com/news/atl-partners-announces-majority-investment-in-aero-accessories/"
+   "source": "https://www.atlpartners.com/portfolio/aero-accessories/",
+   "announced": "2022-11-03"
   },
   {
    "name": "Arrive Logistics",
    "what": "North American truckload freight brokerage",
-   "status": "partially exited",
-   "invested": "2021-04-28",
+   "status": "current",
+   "invested": "2021-04",
    "fund": "",
    "hq": "Austin, TX",
    "add_ons": [
@@ -87,25 +122,32 @@
      "source": "https://www.atlpartners.com/news/arrive-logistics-acquires-cross-border-business-from-forager/"
     }
    ],
-   "source": "https://www.atlpartners.com/news/atl-partners-completes-partial-exit-of-investment-in-arrive-logistics/"
+   "source": "https://www.atlpartners.com/portfolio/arrive-logistics/",
+   "announced": "2021-04-28",
+   "co_investors": [
+    "The Baupost Group",
+    "BCI",
+    "Temasek"
+   ],
+   "note": "Partial exit Nov 2026: ATL recapitalized its stake with Mubadala Capital and kept a meaningful stake."
   },
   {
    "name": "Trident Solutions",
    "what": "Defense electronics and national-security space",
    "status": "current",
-   "invested": "2021-08-19",
+   "invested": "2021-08",
    "fund": "",
    "hq": "Fairfax, VA",
    "add_ons": [
     {
      "name": "Ophir Corporation",
-     "date": null,
-     "source": "https://www.atlpartners.com/news/atl-partners-forms-leading-space-and-airborne-platform-lightridge-solutions/"
+     "date": "2022-11",
+     "source": "https://www.atlpartners.com/portfolio/lightridgesolutions/"
     },
     {
      "name": "Trident Systems",
-     "date": "2023-07-17",
-     "source": "https://www.atlpartners.com/news/lightridge-solutions-acquires-trident-systems/"
+     "date": "2023-06",
+     "source": "https://www.atlpartners.com/portfolio/lightridgesolutions/"
     },
     {
      "name": "Ibeos",
@@ -113,17 +155,25 @@
      "source": "https://www.atlpartners.com/news/trident-solutions-acquires-ibeos-to-expand-its-space-technology-portfolio-and-deliver-integrated-advanced-on-orbit-compute-and-power-solutions/"
     }
    ],
-   "source": "https://www.atlpartners.com/news/atl-partners-announces-investment-in-geost-llc/"
+   "source": "https://www.atlpartners.com/portfolio/lightridgesolutions/",
+   "announced": "2021-08-19"
   },
   {
    "name": "SkyMark + Rampmaster",
    "what": "Aircraft refuelers and specialty vehicles",
    "status": "current",
-   "invested": "2026-01-07",
+   "invested": "2025-12",
    "fund": "Fund III",
    "hq": "Kansas City",
-   "add_ons": [],
-   "source": "https://www.atlpartners.com/news/atl-partners-acquires-skymark-and-rampmaster-to-create-a-leading-specialty-vehicle-equipment-platform-serving-the-aviation-and-transportation-related-end-markets/"
+   "add_ons": [
+    {
+     "name": "Rampmaster",
+     "date": "2025-12",
+     "source": "https://www.atlpartners.com/portfolio/skymark/"
+    }
+   ],
+   "source": "https://www.atlpartners.com/portfolio/skymark/",
+   "announced": "2026-01-07"
   },
   {
    "name": "SKY Leasing",
@@ -133,23 +183,29 @@
    "fund": "",
    "hq": "Dublin, Ireland",
    "add_ons": [],
-   "source": "https://www.atlpartners.com/news/atl-partners-and-psp-investments-launch-aviation-leasing-platform-with-industry-veteran-richard-wiley/"
+   "source": "https://www.atlpartners.com/portfolio/sky-leasing/",
+   "exited": "2018-09",
+   "co_investors": [
+    "PSP Investments"
+   ],
+   "note": "Realized Sep 2018 with the sale of its aircraft assets to Goshawk."
   },
   {
    "name": "Precise Aerospace & Defense",
    "what": "Precision components for aerospace, defense and space",
    "status": "current",
-   "invested": "2026-10-13",
+   "invested": "2026-09",
    "fund": "",
    "hq": "Phoenix, AZ",
    "add_ons": [],
-   "source": "https://www.atlpartners.com/news/atl-partners-launches-new-precise-aerospace-defense-platform-with-acquisition-of-precise-metal-products-from-staple-street-capital/"
+   "source": "https://www.atlpartners.com/portfolio/precise-aerospace-defense/",
+   "announced": "2026-10-13"
   },
   {
    "name": "Valence Surface Technologies",
    "what": "Aerospace surface finishing",
    "status": "current",
-   "invested": "2019-07-08",
+   "invested": "2019-06",
    "fund": "",
    "hq": "El Segundo, CA",
    "add_ons": [
@@ -184,20 +240,54 @@
      "source": "https://www.atlpartners.com/news/valence-surface-technologies-acquires-cametoid-technologies/"
     }
    ],
-   "source": "https://www.atlpartners.com/news/atl-partners-and-bci-acquire-valence-surface-technologies-llc/"
+   "source": "https://www.atlpartners.com/portfolio/valence-surface-technologies/",
+   "announced": "2019-07-08",
+   "co_investors": [
+    "BCI"
+   ]
   },
   {
    "name": "Global Critical Logistics",
    "what": "Specialty logistics for live events and luxury goods",
-   "status": "partially exited",
+   "status": "exited",
    "invested": "2018-07-31",
    "fund": "Fund II",
    "hq": "New York",
    "add_ons": [
     {
+     "name": "Triple M Entertainment Logistics",
+     "date": "2019-09",
+     "source": "https://www.atlpartners.com/portfolio/global-critical-logistics/"
+    },
+    {
      "name": "Dynamic International Freight Services and Dynamic Dox (UK)",
      "date": "2021-12-09",
      "source": "https://www.atlpartners.com/news/global-critical-logistics-gcl-acquires-dynamic-international-freight-services-and-dynamic-dox/"
+    },
+    {
+     "name": "Asesores de Flete (ADF)",
+     "date": "2022-06",
+     "source": "https://www.atlpartners.com/portfolio/global-critical-logistics/"
+    },
+    {
+     "name": "CARS",
+     "date": "2023-01",
+     "source": "https://www.atlpartners.com/portfolio/global-critical-logistics/"
+    },
+    {
+     "name": "Xtreme",
+     "date": "2023-03",
+     "source": "https://www.atlpartners.com/portfolio/global-critical-logistics/"
+    },
+    {
+     "name": "Dell Will",
+     "date": "2023-09",
+     "source": "https://www.atlpartners.com/portfolio/global-critical-logistics/"
+    },
+    {
+     "name": "Time Frame",
+     "date": "2023-10",
+     "source": "https://www.atlpartners.com/portfolio/global-critical-logistics/"
     },
     {
      "name": "SOS Global (New Bern, NC; from NEP Group)",
@@ -208,19 +298,171 @@
      "name": "Magusa Global Cargo (Miami)",
      "date": "2024-12-03",
      "source": "https://www.atlpartners.com/news/gcl-acquires-magusa-global-cargo-driving-further-expansion-in-the-latin-act-market/"
+    },
+    {
+     "name": "Horizon Entertainment Cargo",
+     "date": "2025-05",
+     "source": "https://www.atlpartners.com/portfolio/global-critical-logistics/"
     }
    ],
-   "source": "https://www.atlpartners.com/news/atl-partners-completes-sale-of-majority-stake-in-gcl/"
+   "source": "https://www.atlpartners.com/portfolio/global-critical-logistics/",
+   "exited": "2025-08-01",
+   "note": "Majority sold to Providence Equity Partners in Aug 2025; ATL kept a minority stake. Renamed The Rock-It Company in Dec 2025."
   },
   {
    "name": "Pilot Freight Services",
    "what": "Big-and-bulky, last-mile and expedited freight",
    "status": "exited",
-   "invested": "2016",
+   "invested": "2016-10",
    "fund": "Fund II",
    "hq": "",
+   "add_ons": [
+    {
+     "name": "Air Charter",
+     "date": "2017-08",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Prestige and Integrated Warehousing",
+     "date": "2017-09",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Express Logistics",
+     "date": "2017-12",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Miramar, A&O and Premier CHB",
+     "date": "2018-01",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Kerry Rockford",
+     "date": "2018-02",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "G.D. Paine",
+     "date": "2018-04",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "P-Force",
+     "date": "2018-04",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Tikiting",
+     "date": "2018-04",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "TC and Altitude Logistics",
+     "date": "2018-06",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Manna",
+     "date": "2018-07",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Olympic Express and Rush Transportation",
+     "date": "2020-06",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Value Air",
+     "date": "2020-06",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "RJ Delivery and Surfrider",
+     "date": "2020-10",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Skinner and Astro Cartage",
+     "date": "2021-02",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Escape Air and Tiger Logistics",
+     "date": "2021-02",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Aspire and Diamond Transportation",
+     "date": "2021-02",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "DSI",
+     "date": "2021-03",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "HP and WSB Enterprises",
+     "date": "2021-07",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "American Linehaul",
+     "date": "2021-07",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    },
+    {
+     "name": "Transmark",
+     "date": "2021-08",
+     "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/"
+    }
+   ],
+   "source": "https://www.atlpartners.com/portfolio/pilot-freight-services/",
+   "exited": "2022-05",
+   "co_investors": [
+    "BCI"
+   ]
+  },
+  {
+   "name": "Geost",
+   "what": "Space-based electro-optical and infrared payloads",
+   "status": "exited",
+   "invested": "2021-08",
+   "exited": "2025-08-12",
+   "fund": "",
+   "hq": "",
+   "note": "Held through LightRidge Solutions (now Trident Solutions); sold to Rocket Lab.",
    "add_ons": [],
-   "source": "https://www.atlpartners.com/news/atl-partners-and-bci-announce-sale-of-pilot-freight-services-for-17-billion/"
+   "source": "https://www.atlpartners.com/news/atl-partners-completes-sale-of-geost-to-rocket-lab-and-advances-trident-solutions-as-a-defense-electronics-platform/"
+  },
+  {
+   "name": "Noranco",
+   "what": "Precision machined aerospace components",
+   "status": "exited",
+   "invested": "2013-04",
+   "exited": "2015-10",
+   "fund": "",
+   "hq": "",
+   "note": "Made by ATL's founders at MidOcean Partners, before ATL was formed; sold to Precision Castparts.",
+   "add_ons": [
+    {
+     "name": "Arnold Engineering",
+     "date": "2013-12",
+     "source": "https://www.atlpartners.com/portfolio/noranco/"
+    },
+    {
+     "name": "Procesos Termicos",
+     "date": "2014-11",
+     "source": "https://www.atlpartners.com/portfolio/noranco/"
+    },
+    {
+     "name": "Andrews Laser Works",
+     "date": "2015-07",
+     "source": "https://www.atlpartners.com/portfolio/noranco/"
+    }
+   ],
+   "source": "https://www.atlpartners.com/portfolio/noranco/"
   }
  ],
  "deals": [
@@ -283,10 +525,13 @@
   {
    "date": "2025-08-12",
    "type": "exit",
-   "company": "Geost (sold by LightRidge, now Trident Solutions)",
+   "company": "Geost",
    "counterparty": "Rocket Lab USA, Inc.",
-   "value_usd": null,
-   "source": "https://www.atlpartners.com/news/atl-partners-completes-sale-of-geost-to-rocket-lab-and-advances-trident-solutions-as-a-defense-electronics-platform/"
+   "value_usd": 275000000,
+   "source": "https://www.atlpartners.com/news/atl-partners-completes-sale-of-geost-to-rocket-lab-and-advances-trident-solutions-as-a-defense-electronics-platform/",
+   "value_note": "plus up to $50M earnout",
+   "value_source": "https://www.sec.gov/Archives/edgar/data/1819994/000162828025027920/rklb-20250522.htm",
+   "note": "Sold by LightRidge Solutions (now Trident Solutions)."
   },
   {
    "date": "2025-08-04",
@@ -299,10 +544,11 @@
   {
    "date": "2025-08-01",
    "type": "partial exit",
-   "company": "Global Critical Logistics (GCL)",
+   "company": "Global Critical Logistics",
    "counterparty": "Providence Equity Partners",
    "value_usd": null,
-   "source": "https://www.atlpartners.com/news/atl-partners-completes-sale-of-majority-stake-in-gcl/"
+   "source": "https://www.atlpartners.com/news/atl-partners-completes-sale-of-majority-stake-in-gcl/",
+   "note": "ATL kept a minority stake."
   },
   {
    "date": "2025-05-27",
@@ -359,10 +605,28 @@
    "counterparty": "A.P. Moller-Maersk",
    "value_usd": 1700000000,
    "source": "https://www.atlpartners.com/news/atl-partners-and-bci-announce-sale-of-pilot-freight-services-for-17-billion/"
+  },
+  {
+   "date": "2018-09",
+   "type": "exit",
+   "company": "SKY Leasing",
+   "counterparty": "Goshawk",
+   "value_usd": null,
+   "source": "https://www.atlpartners.com/portfolio/sky-leasing/"
+  },
+  {
+   "date": "2015-10-30",
+   "type": "exit",
+   "company": "Noranco",
+   "counterparty": "Precision Castparts",
+   "value_usd": null,
+   "note": "Made at MidOcean Partners, before ATL was formed.",
+   "source": "https://prnewswire.com/news-releases/midocean-partners-completes-the-sale-of-noranco-inc-to-precision-castparts-corp-300170215.html"
   }
  ],
  "notes": [
-  "Fund names are shown only where a source states them.",
+  "Fund sizes are final closes where ATL announced one, otherwise the amount sold shown in SEC Form D filings.",
+  "Investment months are ATL's own; announcement dates are the press releases.",
   "Deal values are shown only where ATL or the buyer disclosed them.",
   "Deals are dated by completion where both signing and completion dates were announced."
  ]

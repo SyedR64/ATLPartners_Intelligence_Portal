@@ -97,9 +97,11 @@ def test_every_fact_has_a_source():
 def test_undisclosed_values_say_so():
     funds = P.firm_facts({'topic': 'funds'})['facts']
     assert any('Fund II' in f['text'] and '$575M' in f['text'] for f in funds)
-    assert any('Fund I ' in f['text'] and 'not disclosed' in f['text'] for f in funds)
+    assert any('Fund I ' in f['text'] and '$516.8M sold per SEC Form D' in f['text'] for f in funds)
+    assert any('Fund III' in f['text'] and 'not a final size' in f['text'] for f in funds)   # sold to date, still raising
     deals = P.firm_facts({'topic': 'deals'})['facts']
     assert len(deals) == len(P.firm()['deals'])
+    assert any('value not disclosed' in f['text'] for f in deals)
     assert any('Arrive Logistics' in f['text'] and 'Mubadala' in f['text'] and 'not disclosed' in f['text'] for f in deals)
 
 

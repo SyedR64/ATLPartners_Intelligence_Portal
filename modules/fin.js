@@ -4,7 +4,9 @@
    #/fin/overview?co=<name> opens one company. */
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = s => { const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(String(s || '')); return !m ? '' : m[3] ? `${MON[m[2] - 1]} ${+m[3]}, ${m[1]}` : m[2] ? `${MON[m[2] - 1]} ${m[1]}` : m[1]; };
-const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partially exited', 'info'], exited: ['Exited', 'warn'] };
+const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partially exited', 'info'], exited: ['Realized', 'warn'] };
+const fund$ = v => v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : `$${(v / 1e6).toFixed(1).replace(/\.0$/, '')}M`;
+const KIND = { 'sold to date': 'sold to date', sold: 'sold', 'final close': 'final close' };
 const TOOL = { 'Aero Accessories': 'aa', 'Arrive Logistics': 'ar', 'Trident Solutions': 'tr', 'SkyMark + Rampmaster': 'sk', 'SKY Leasing': 'sl' };
 const NOT = '<span class="text-2">Not on file</span>';
 /** Years from a reported date to `to` (a full date; a year alone counts from mid-year, shown rounded). */
@@ -56,21 +58,21 @@ async function portfolio(ctx) {
   const held = cos.filter(c => c.status !== 'exited' && c.held != null);
   const cur = cos.filter(c => c.status === 'current');
   const avg = cur.length ? cur.reduce((s, c) => s + c.held, 0) / cur.length : null;
-  const f2 = (firm.funds || []).find(f => f.size_usd), undisclosed = (firm.funds || []).filter(f => !f.size_usd).map(f => f.name);
+  const f2 = (firm.funds || []).filter(f => f.size_usd).sort((a, b) => b.size_usd - a.size_usd)[0], undisclosed = (firm.funds || []).filter(f => !f.size_usd).map(f => f.name);
   const exits = (firm.deals || []).filter(x => /exit/.test(x.type));
 
-  el.innerHTML = `${ui.pageHead({ title: 'Fundamentals', sub: `${cur.length} current companies, ${cos.length - cur.length} exited in full or in part. Financials are not public, so none are shown.` })}
+  el.innerHTML = `${ui.pageHead({ title: 'Fundamentals', sub: `${cur.length} current companies, ${cos.length - cur.length} realized in full or in part. Financials are not public, so none are shown.` })}
     ${ui.kpis([
-      { label: 'Regulatory AUM', value: esc(fmt.money(firm.aum?.value_usd)), sub: `Form ADV · ${day(firm.aum?.as_of)}` },
-      { label: 'Largest fund on file', value: f2 ? esc(fmt.money(f2.size_usd)) : '—', sub: f2 ? `${esc(f2.name)} · ${f2.vintage}${undisclosed.length ? ` · ${undisclosed.join(', ')} not disclosed` : ''}` : '' },
+      { label: 'Regulatory AUM', value: firm.aum?.value_usd ? esc(fund$(firm.aum.value_usd)) : 'Not on file', sub: `Form ADV · ${day(firm.aum?.as_of)}` },
+      { label: 'Largest fund on file', value: f2 ? esc(fund$(f2.size_usd)) : '—', sub: f2 ? `${esc(f2.name)} · ${f2.vintage}${KIND[f2.size_kind] ? ` · ${KIND[f2.size_kind]}` : ''}${undisclosed.length ? ` · ${undisclosed.join(', ')} not disclosed` : ''}` : '' },
       { label: 'Current companies', value: String(cur.length), sub: `of ${cos.length} on file · ${cos.reduce((s, c) => s + c.n_add, 0)} add-ons reported` },
       { label: 'Average time held', value: avg == null ? '—' : `${avg.toFixed(1)} yrs`, sub: 'Current companies, from reported dates' },
     ])}
     ${ui.panel({ title: 'Companies', sub: 'Click a company for its facts and add-ons', body: '<div data-tbl></div>', cls: 'fn-gap' })}
     <div class="sys-grid fn-grid">
       ${ui.panel({ title: 'Time held', sub: 'Years since ATL invested · companies still held', body: charts.hbar(held.sort((a, b) => b.held - a.held).map(c => ({ label: c.name, value: +c.held.toFixed(1) })), { fmt: v => `${v} yrs`, labelW: 190, color: 'var(--sys-brand)' }) })}
-      ${ui.panel({ title: 'Funds', sub: 'Size where a close was announced', body: ui.kv(Object.fromEntries((firm.funds || []).map(f => [`${f.name} · ${f.vintage}`, f.size_usd ? `<span class="sys-num">${esc(fmt.money(f.size_usd))}</span>` : '<span class="text-2">Size not disclosed</span>']))) })}
-      ${ui.panel({ title: 'Exits', sub: 'Full and partial, as reported', body: exits.length ? ui.timeline(exits.map(x => ({ date: day(x.date), html: `${esc(x.company)} · ${esc(x.counterparty || 'buyer not named')}${x.value_usd ? ` · <span class="sys-num">${esc(fmt.money(x.value_usd))}</span>` : ''}` }))) : '<p class="text-2">None on file</p>' })}
+      ${ui.panel({ title: 'Funds', sub: 'Final close where announced, otherwise sold per SEC Form D', body: ui.kv(Object.fromEntries((firm.funds || []).map(f => [`${f.name} · ${f.vintage}`, f.size_usd ? `<span class="sys-num">${esc(fund$(f.size_usd))}</span>${KIND[f.size_kind] ? ` <span class="text-2">${KIND[f.size_kind]}</span>` : ''}` : '<span class="text-2">Size not disclosed</span>']))) })}
+      ${ui.panel({ title: 'Exits', sub: 'Full and partial, as reported', body: exits.length ? ui.timeline(exits.map(x => ({ date: day(x.date), html: `${esc(x.company)} · ${esc(x.counterparty || 'buyer not named')}${x.value_usd ? ` · <span class="sys-num">${esc(fmt.money(x.value_usd))}</span>${x.value_note ? ` ${esc(x.value_note)}` : ''}` : ''}` }))) : '<p class="text-2">None on file</p>' })}
     </div>
     <p class="sys-src" data-method>Time held runs from the reported investment date to today (to the exit date for a full exit). A year with no month counts from mid-year and is rounded. Revenue, EBITDA, debt and valuation marks are not published for ATL's companies, so they are not on file.</p>`;
 
