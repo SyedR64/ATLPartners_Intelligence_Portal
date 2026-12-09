@@ -2,8 +2,8 @@
  "built": "2026-12-09",
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 46359367,
-  "sha256": "bcdcd0ca378155d1e6528983d9a8f14109bb702c4ad1644134427a718b187d61"
+  "bytes": 46591492,
+  "sha256": "280646aaf2889bf9f43583433e63aa41369b0ced89a516ea5324b5e88a751ea6"
  },
  "datasets": [
   {
@@ -103,6 +103,14 @@
    "source_as_of": "2026-12-08"
   },
   {
+   "key": "fmcsa_safety_activity",
+   "title": "FMCSA carrier fleet, recent mileage and insurance on file",
+   "publisher": "Federal Motor Carrier Safety Administration (US DOT), published on data.transportation.gov",
+   "url": "https://data.transportation.gov/resource/fx4q-ay7w.csv?%24select=dot_number%2C%20count%28%2A%29%20as%20n%2C%20max%28insp_date%29%20as%20last%2C%20max%28insp_carrier_name%29%20as%20nm%2C%20max%28insp_carrier_state%29%20as%20st&%24order=dot_number&%24limit=50000&%24offset=0&%24where=insp_date%20%3E%3D%20%2720241207%27&%24group=dot_number",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-06"
+  },
+  {
    "key": "freight_flows",
    "title": "Freight flows: FAF5 state-to-state tons and value by mode, and BTS inbound border freight crossings",
    "publisher": "Bureau of Transportation Statistics and Federal Highway Administration (FAF5, hosted by Oak Ridge National Laboratory); Bureau of Transportation Statistics with U.S. Customs and Border Protection counts (border crossings)",
@@ -167,6 +175,14 @@
    "source_as_of": "2026-12-01"
   },
   {
+   "key": "screening_list",
+   "title": "Consolidated Screening List (organisations only) - exclusion flag",
+   "publisher": "International Trade Administration, U.S. Department of Commerce (trade.gov)",
+   "url": "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.json",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-09"
+  },
+  {
    "key": "state_fuel_licences",
    "title": "State fuel-tax licence holders (Texas, Washington, Missouri) with an aviation-fuel flag",
    "publisher": "Texas Comptroller of Public Accounts; Washington State Department of Licensing; Missouri Department of Revenue",
@@ -211,7 +227,7 @@
   {
    "name": "acq_targets",
    "rows": 49069,
-   "about": "",
+   "about": "scored targets, one row per company per segment: score (est.), size_band, size_basis, facts JSON (fleet, awards, employees_est; fmcsa_activity: recent_vmt, liability_cover_usd, broker_bond, authority_since, authority_active)",
    "columns": [
     "entity_id",
     "segment",
@@ -231,7 +247,7 @@
   {
    "name": "bts_carrier_stats__employees",
    "rows": 796,
-   "about": "",
+   "about": "BTS Form 41 P-1(a): airline employees (full-time, part-time, FTE) per carrier and year",
    "columns": [
     "name",
     "dba",
@@ -256,7 +272,7 @@
   {
    "name": "bts_carrier_stats__fleet_age",
    "rows": 1153,
-   "about": "",
+   "about": "BTS Form 41 B-43: airline fleet count and average aircraft age per carrier",
    "columns": [
     "name",
     "dba",
@@ -284,7 +300,7 @@
   {
    "name": "bts_carrier_stats__operating_revenue",
    "rows": 697,
-   "about": "",
+   "about": "BTS Form 41 P-1.2: airline operating revenue per carrier and year (USD)",
    "columns": [
     "name",
     "dba",
@@ -398,7 +414,7 @@
   {
    "name": "census_business_patterns__qcew",
    "rows": 4859,
-   "about": "",
+   "about": "BLS QCEW: establishments, employment and average pay by NAICS, state and year",
    "columns": [
     "year",
     "geo_level",
@@ -422,7 +438,7 @@
   {
    "name": "eia_jet_fuel__prime_supplier_jet",
    "rows": 2340,
-   "about": "",
+   "about": "EIA prime supplier jet fuel sales by state, annual (thousand bbl/day)",
    "columns": [
     "series_id",
     "product",
@@ -443,7 +459,7 @@
   {
    "name": "eia_jet_fuel__seds_jet",
    "rows": 24960,
-   "about": "",
+   "about": "EIA SEDS jet fuel consumption and expenditure by state and year",
    "columns": [
     "series_id",
     "msn",
@@ -500,7 +516,7 @@
   {
    "name": "faa_airport_5010__airports",
    "rows": 5006,
-   "about": "",
+   "about": "FAA 5010 public-use airports: fuel grades, repair, storage, services, NPIAS role, ATCT",
    "columns": [
     "site_no",
     "site_id",
@@ -618,7 +634,7 @@
   {
    "name": "faa_part135_operators__operators",
    "rows": 1726,
-   "about": "",
+   "about": "FAA Part 121/135 certificate holders: aircraft counts by type (jets, turboprops, helicopters), top types, registry-owned aircraft",
    "columns": [
     "designator",
     "name",
@@ -756,7 +772,7 @@
   {
    "name": "fmc_oti__oti_applicants",
    "rows": 3022,
-   "about": "",
+   "about": "FMC licensed ocean transportation intermediaries (freight forwarders, NVOCCs) from Federal Register notices; match joins to entities by name",
    "columns": [
     "name",
     "dba",
@@ -872,7 +888,7 @@
   {
    "name": "freight_flows__border_crossings",
    "rows": 264,
-   "about": "",
+   "about": "BTS border crossings: inbound trucks and containers per border state and year",
    "columns": [
     "state",
     "state_name",
@@ -891,7 +907,7 @@
   {
    "name": "freight_flows__faf_state_totals",
    "rows": 2652,
-   "about": "",
+   "about": "FAF5 freight tons and value in, out and within each state by mode and year",
    "columns": [
     "state",
     "state_fips",
@@ -1023,7 +1039,7 @@
   {
    "name": "gleif_relationships_global__parent_names",
    "rows": 1424,
-   "about": "",
+   "about": "GLEIF parent companies of US subsidiaries: country, US and worldwide child counts",
    "columns": [
     "parent_lei",
     "name",
@@ -1143,7 +1159,7 @@
   {
    "name": "sam_opportunities__notices",
    "rows": 0,
-   "about": "",
+   "about": "SAM.gov open contract opportunities (response deadline not passed): title, agency, NAICS, PSC, set-aside, place of performance, link",
    "columns": [
     "notice_id",
     "title",
@@ -1237,7 +1253,7 @@
   {
    "name": "size_estimates",
    "rows": 36518,
-   "about": "",
+   "about": "one employee estimate (est.) per company in acq_targets: employees_est, source (bts_carrier_stats, dol_form_5500, sbir_awards or sba_ppp), source_year, other_sources; join on entity_id",
    "columns": [
     "entity_id",
     "employees_est",
@@ -1251,7 +1267,7 @@
   {
    "name": "state_fuel_licences__holders",
    "rows": 6297,
-   "about": "",
+   "about": "TX, WA and MO motor and aviation fuel licence holders, one row per company: states and licence types, aviation flag",
    "columns": [
     "name_key",
     "zip5",
@@ -1305,7 +1321,7 @@
   {
    "name": "treasury_psp__companies",
    "rows": 685,
-   "about": "",
+   "about": "Treasury Payroll Support Program recipients (airlines and airline contractors): PSP1-3 awards in USD",
    "columns": [
     "name",
     "dba",

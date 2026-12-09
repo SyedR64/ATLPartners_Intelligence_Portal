@@ -227,7 +227,7 @@
    "No phone, bond amount, surety or renewal date in the notices (those are in the OTI list workbook).",
    "Addresses are parsed from free text: 37 of 3049 rows have no zip5 (26 outside the US, 7 US lines without a readable ZIP, 4 with no recognisable locality), and a foreign city whose region looks like a US state code (one Panama City address ends ', PA') is read as US.",
    "Grouping is by name_key + zip5: a company that moved ZIP between notices appears twice; a renamed company appears under both names (renamed_to links the old row to the new name when quoted).",
-   "The FMC's monthly licence revocation and surrender lists and the non-compliant NVOCC list were not used (enforcement content is out of scope for this layer)."
+   "The FMC's monthly licence revocation and surrender lists and the non-compliant NVOCC list were not used; this layer lists current licensees only."
   ]
  },
  {
@@ -252,6 +252,26 @@
    "Officer names, phone, fax and e-mail columns exist in the source but are deliberately never downloaded or stored.",
    "The census and authority files write 0 where a value is missing (mcs150_mileage_year, dun_bradstreet_no, dba_name, fleetsize, postal codes 00000, USDOT number 0 on some legacy broker rows). These are stored as null, never as 0; mcs150_mileage filed as 0 is null in mcs150_miles with mcs150_miles_filed_zero = true. Counts the carrier filed (power units, trucks, buses, drivers) are kept as filed, including 0.",
    "Intrastate-only carriers, private fleets and carriers under 10 power units are outside the stage filter."
+  ]
+ },
+ {
+  "dataset": "fmcsa_safety_activity",
+  "title": "FMCSA carrier fleet, recent mileage and insurance on file",
+  "publisher": "Federal Motor Carrier Safety Administration (US DOT), published on data.transportation.gov",
+  "source_url": "https://data.transportation.gov/resource/fx4q-ay7w.csv?%24select=dot_number%2C%20count%28%2A%29%20as%20n%2C%20max%28insp_date%29%20as%20last%2C%20max%28insp_carrier_name%29%20as%20nm%2C%20max%28insp_carrier_state%29%20as%20st&%24order=dot_number&%24limit=50000&%24offset=0&%24where=insp_date%20%3E%3D%20%2720241207%27&%24group=dot_number",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-06",
+  "refresh": "SMS files (4y6x-dmck, h9zy-gjn8, kjg3-diqy): monthly snapshot (this run: 2026-11-13). Vehicle Inspection File, Company Census and Motus insurance files: daily. Legacy insurance and carrier files: frozen 2026-05-14. Re-run monthly after the SMS snapshot.",
+  "licence_short": "No licence text published: data.transportation.gov metadata license = None for every dataset used; US federal government data (public domain under 17 U.S.C. 105).",
+  "rows_kept": 391623,
+  "provenance": "data/public/provenance/fmcsa_safety_activity.json",
+  "gaps": [
+   "SMS 'average power units' and 'carrier segment' are not in the published SMS PassProperty or SMS census files on data.transportation.gov; power_units is the registration figure (nbr_power_unit) from the SMS census instead.",
+   "The task's insurance id ypjt-5ydn is the legacy L&I file, frozen 2026-05-14 ('will no longer be updated'); current filings come from the Motus file c5y8-a4uz instead, with legacy rows only for dockets not yet in Motus. Legacy rows may be stale (cancelled since the freeze); they carry source = legacy_frozen and as_of 2026-05-14.",
+   "Legacy file publishes coverage in thousands of dollars and gives 00000 for cargo and bond rows, so legacy cargo/bond coverage_usd is null.",
+   "The legacy InsHist file (6sqe-dvqs) was not read: cancellations are taken from Motus history only.",
+   "Insurance is published per docket; filings for dockets with no USDOT in Motus and none in the legacy carrier file cannot be placed and are not staged.",
+   "Activity counts from the SMS and vehicle files are kept in the local database only; the published layer carries fleet, recent mileage, liability cover and broker bond figures, and none of it is scored."
   ]
  },
  {
@@ -421,6 +441,25 @@
    "Older awards often have no UEI (UEI replaced DUNS in 2022); those firms roll up on name + ZIP5, so a firm that moved or renamed can appear as more than one row.",
    "Ownership-demographic flags (HUBZone, socially and economically disadvantaged, woman-owned) and all contact, principal-investigator and research-institution person columns are deliberately not kept.",
    "Award abstracts are only in the larger award_data.csv (with abstracts, no UEI); not used."
+  ]
+ },
+ {
+  "dataset": "screening_list",
+  "title": "Consolidated Screening List (organisations only) - exclusion flag",
+  "publisher": "International Trade Administration, U.S. Department of Commerce (trade.gov)",
+  "source_url": "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.json",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-09",
+  "refresh": "Publisher re-imports the constituent lists hourly and rebuilds the file (Last-Modified changes daily or more often). Re-run this script before each target-list build.",
+  "licence_short": "U.S. Government work published by the International Trade Administration; the downloadable files are offered openly with no key or login on https://www.trade.gov/consolidated-screening-list.",
+  "rows_kept": 14121,
+  "provenance": "data/public/provenance/screening_list.json",
+  "gaps": [
+   "The Commerce and State lists in the file leave the entry type blank and mix people with organisations; blank-type entries without an organisation marker in the name (1820) are not staged, so some organisations with brand-only names are missing from the flag.",
+   "The source publishes no UEI, CAGE, DUNS or DOT number; matching is by normalised name plus US ZIP or state only. Most entries have only non-US addresses, so place-based matches are rare; name-only hits are flagged separately (name_key_hit) and can be false positives.",
+   "The trade.gov search API needs a subscription key, so it is not used; the keyless downloadable file carries the same rows.",
+   "ID documents and registration numbers in the source (ids) are not staged.",
+   "Used only to leave a matching company unscored; the list itself is not published, shown or searchable in Ask."
   ]
  },
  {
