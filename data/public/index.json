@@ -1,7 +1,7 @@
 {
  "built": "2026-12-09",
  "script": "data/public/fetch/build_db.py publish (entity resolution: data/public/fetch/resolve.py)",
- "note": "Public records only; nothing invented (a value the source does not give is null). Only business names are published, and streets only from the street number on. 226,835 rows about people or with a name that does not read as a business are left out of the database, and 965 rows of the web files. An audit that read every published name and street found, in the screened name columns of the database, 1,255 person-like names, 3,863 names that join parties (split and read part by part, as the rule does) of which 235 with a part that reads like a person's name, 959 names with initials or a word in no word list next to an industry word and no legal form (government bodies and public institutions coded by their own source, which the rule lets through, and words in brackets or after DBA, which the audit reads and the rule does not), and 5,877 names with a 2-4 letter acronym there (allowed by the rule); 39 person-like names and 227 names with initials or such a word next to an industry word in airline and lender names (not screened; banks, credit unions and airlines); 9 street values with a part that still reads like a name; and in the web files 6 names with initials or a word in no word list next to an industry word and no legal form (see privacy.audit and privacy.web_files). The acquisition score in acq_targets is modelled (est.).",
+ "note": "Public records only; nothing invented (a value the source does not give is null). Only business names are published, and streets only from the street number on. 226,835 rows about people or with a name that does not read as a business are left out of the database, and 977 rows of the web files. An audit that read every published name and street found, in the screened name columns of the database, 1,255 person-like names, 3,863 names that join parties (split and read part by part, as the rule does) of which 235 with a part that reads like a person's name, 959 names with initials or a word in no word list next to an industry word and no legal form (government bodies and public institutions coded by their own source, which the rule lets through, and words in brackets or after DBA, which the audit reads and the rule does not), and 5,877 names with a 2-4 letter acronym there (allowed by the rule); 39 person-like names and 227 names with initials or such a word next to an industry word in airline and lender names (not screened; banks, credit unions and airlines); 5 street values with a part that still reads like a name; and in the web files 67 names with initials or a word in no word list next to an industry word and no legal form (see privacy.audit and privacy.web_files). The acquisition score in acq_targets is modelled (est.).",
  "datasets": [
   {
    "key": "bts_carrier_stats",
@@ -41,6 +41,29 @@
    "provenance": "data/public/provenance/bts_carrier_stats.json.json"
   },
   {
+   "key": "bts_supply_chain_freight_indicators",
+   "dataset": "bts_supply_chain_freight_indicators",
+   "title": "BTS Supply Chain and Freight Indicators: port queues, rail service, trucking rates, ocean and barge rates",
+   "publisher": "U.S. Bureau of Transportation Statistics (compiled from MARAD, STB, FHWA, BLS, USDA, Census, EIA, FMCSA and private rate sources named in each row's source field)",
+   "url": "https://data.bts.gov/d/y5ut-ibwt",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-08",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://data.bts.gov/resource/y5ut-ibwt.csv",
+     "file": "y5ut-ibwt.csv",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "Socrata licence field 'Public Domain U.S. Government' (https://data.bts.gov/d/y5ut-ibwt); U.S. government work. Some rows carry figures BTS cites from private sources (e.g. truck spot rates, container rates; see each row's source field).",
+   "refresh": "Publisher: rows updated weekly (last 2026-12-08T20:38:39Z); weekly series (containership counts, diesel, rail service, spot rates) lag days to a week, monthly series (port TEUs, imports, employment, TSI) one to three months.",
+   "provenance": "data/public/provenance/bts_supply_chain_freight_indicators.json.json"
+  },
+  {
    "key": "bts_t100",
    "dataset": "bts_t100",
    "title": "BTS T-100 Segment (All Carriers)",
@@ -62,6 +85,112 @@
    "licence_short": "US government work. TranStats pages carry no licence text, and Data.gov describes the related BTS T-100 data as free of US copyright and open to unrestricted public use.",
    "refresh": "Monthly; BTS publishes each month roughly 10 weeks after it ends. Re-run this script to roll the window.",
    "provenance": "data/public/provenance/bts_t100.json.json"
+  },
+  {
+   "key": "bts_tsi_freight",
+   "dataset": "bts_tsi_freight",
+   "title": "BTS Transportation Services Index: freight index and freight components, monthly",
+   "publisher": "U.S. Bureau of Transportation Statistics",
+   "url": "https://data.bts.gov/d/bw6n-ddqk",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-10-31",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://data.bts.gov/resource/bw6n-ddqk.csv?%24limit=1000&%24order=obs_date",
+     "file": "bw6n-ddqk.csv",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-10-31",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "Socrata licence field 'Public Domain U.S. Government' (https://data.bts.gov/d/bw6n-ddqk); U.S. government work.",
+   "refresh": "Publisher: monthly, about two months after the data month (release schedule https://www.bts.gov/newsroom/transportation-services-index-release-schedule).",
+   "provenance": "data/public/provenance/bts_tsi_freight.json.json"
+  },
+  {
+   "key": "ca_cbsa_border_wait_times",
+   "dataset": "ca_cbsa_border_wait_times",
+   "title": "CBSA border wait times: Canada-bound commercial and traveller delays at Canada-U.S. land crossings",
+   "publisher": "Canada Border Services Agency (CBSA)",
+   "url": "https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-09",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv",
+     "file": "bwt-eng.csv",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-09",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "CBSA website terms (https://www.cbsa-asfc.gc.ca/help-aide/in-ai-eng.html): material may be reproduced for personal or public non-commercial purposes with attribution and a link to the CBSA original; reproduction for commercial redistribution needs prior written permission.",
+   "refresh": "Publisher: within the hour (each crossing is restamped at its own time, mostly hourly; the file's Last-Modified changes several times an hour). No history is kept by CBSA; one snapshot per run here.",
+   "provenance": "data/public/provenance/ca_cbsa_border_wait_times.json.json"
+  },
+  {
+   "key": "ca_importers_database",
+   "dataset": "ca_importers_database",
+   "title": "Canadian importers of aircraft, aircraft parts and gas turbines (Canadian Importers Database, HS chapter 88 and heading 8411)",
+   "publisher": "Innovation, Science and Economic Development Canada (ISED), from Canada Border Services Agency data; catalogued on open.canada.ca",
+   "url": "https://ised-isde.canada.ca/site/ised/en/research-and-business-intelligence/canadian-importers-database",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2024",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://open.canada.ca/data/api/action/package_search?q=Canadian+Importers+Database&rows=50",
+     "file": null,
+     "retrieved": "2026-12-09",
+     "source_as_of": "2024",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://ised-isde.canada.ca/site/ised/sites/default/files/documents/cid-bdic-majorimportersbyhs62024.xls",
+     "file": "cid-bdic-majorimportersbyhs62024.xls",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2024",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://ised-isde.canada.ca/site/ised/sites/default/files/documents/cid-bdic-majorimportersbyhs102024.xls",
+     "file": "cid-bdic-majorimportersbyhs102024.xls",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2024",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "Open Government Licence - Canada (https://open.canada.ca/en/open-government-licence-canada; catalogue licence id 'ca-ogl-lgo').",
+   "refresh": "Annual: ISED publishes each data year about 21 months after it ends (data year 2024 was catalogued 2026-09-24). The script asks the catalogue for the newest 'Canadian Importers Database (YYYY)' package on every run.",
+   "provenance": "data/public/provenance/ca_importers_database.json.json"
+  },
+  {
+   "key": "cbp_border_wait_times",
+   "dataset": "cbp_border_wait_times",
+   "title": "CBP border wait times: commercial and passenger lanes at U.S. land ports on the Canada and Mexico borders",
+   "publisher": "U.S. Customs and Border Protection (CBP)",
+   "url": "https://bwt.cbp.gov/",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-09",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://bwt.cbp.gov/api/bwtnew",
+     "file": "bwtnew.json",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-09",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "U.S. Government work (CBP); no licence or terms statement is shown on https://bwt.cbp.gov/ or in the feed. Treated as public domain U.S. government information; attribute U.S. Customs and Border Protection.",
+   "refresh": "Publisher: about hourly (lane stamps on the hour or half hour, feed regenerated each hour). The feed keeps no history; this dataset is one snapshot per run.",
+   "provenance": "data/public/provenance/cbp_border_wait_times.json.json"
   },
   {
    "key": "census_business_patterns",
@@ -106,6 +235,94 @@
    "licence_short": "U.S. government works, public domain. Census: 'Data and statistics published by the Census Bureau are in the public domain' (https://www.census.gov/about/policies/open-gov/open-data.html).",
    "refresh": "CBP: annual, about 18 months after the reference year (2024 county file not yet posted on 2026-12-09: the cbp24co.zip URL returns an HTML page). SUSB: annual, about two years after the reference year. QCEW: quarterly; annual averages about eight months after the year ends (2025 annual file last modified 2026-08-21). Re-run this script after each release (update the *_YEAR constants).",
    "provenance": "data/public/provenance/census_business_patterns.json.json"
+  },
+  {
+   "key": "census_port_hs6_exports_monthly",
+   "dataset": "census_port_hs6_exports_monthly",
+   "title": "Census Port HS6 exports, monthly: aerospace (HS 88, 8411) by port and country, and all goods by port",
+   "publisher": "U.S. Census Bureau (Foreign Trade Division, as the Schedule C and D lists sign it)",
+   "url": "https://www.census.gov/trade/downloads/2026/Port/ex_hs6_m/PORTHS6XM2610.ZIP",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-10-31",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://www.census.gov/trade/downloads/2026/Port/ex_hs6_m/PORTHS6XM2610.ZIP",
+     "file": "PORTHS6XM2610.ZIP",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-10-31",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.census.gov/foreign-trade/schedules/c/country.txt",
+     "file": "country.txt",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-08-19",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.census.gov/foreign-trade/schedules/d/dist.txt",
+     "file": "dist.txt",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-04-09",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.census.gov/foreign-trade/schedules/d/dist2.txt",
+     "file": "dist2.txt",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-04-09",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "U.S. Census Bureau data products are U.S. government works in the public domain; Census asks users to cite the source, e.g. 'Source: U.S. Census Bureau' (https://www.census.gov/about/policies/citation.html).",
+   "refresh": "Monthly. Census posts each month's Port HS6 file after the monthly trade release (October 2026 data: file Last-Modified 2026-12-08; later months are listed but not yet linked on the data products page). Re-run monthly; the script tries YYMM from the current month downward and takes the first file that exists (this run tried 2026-12, 2026-11 first).",
+   "provenance": "data/public/provenance/census_port_hs6_exports_monthly.json.json"
+  },
+  {
+   "key": "census_port_hs6_imports_monthly",
+   "dataset": "census_port_hs6_imports_monthly",
+   "title": "Census Port HS6 imports, monthly: aerospace (HS 88, 8411) by port and country, and all goods by port",
+   "publisher": "U.S. Census Bureau (Foreign Trade Division, as the Schedule C and D lists sign it)",
+   "url": "https://www.census.gov/trade/downloads/2026/Port/im_hs6_m/PORTHS6MM2610.ZIP",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-10-31",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://www.census.gov/trade/downloads/2026/Port/im_hs6_m/PORTHS6MM2610.ZIP",
+     "file": "PORTHS6MM2610.ZIP",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-10-31",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.census.gov/foreign-trade/schedules/c/country.txt",
+     "file": "country.txt",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-08-19",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.census.gov/foreign-trade/schedules/d/dist.txt",
+     "file": "dist.txt",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-04-09",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.census.gov/foreign-trade/schedules/d/dist2.txt",
+     "file": "dist2.txt",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-04-09",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "U.S. Census Bureau data products are U.S. government works in the public domain; Census asks users to cite the source, e.g. 'Source: U.S. Census Bureau' (https://www.census.gov/about/policies/citation.html).",
+   "refresh": "Monthly. Census posts each month's Port HS6 file after the monthly trade release (October 2026 data: file Last-Modified 2026-12-08; later months are listed but not yet linked on the data products page). Re-run monthly; the script tries YYMM from the current month downward and takes the first file that exists (this run tried 2026-12, 2026-11 first).",
+   "provenance": "data/public/provenance/census_port_hs6_imports_monthly.json.json"
   },
   {
    "key": "dol_form_5500",
@@ -180,6 +397,106 @@
    "provenance": "data/public/provenance/dol_form_5500.json.json"
   },
   {
+   "key": "eia_company_level_imports",
+   "dataset": "eia_company_level_imports",
+   "title": "EIA company-level imports (Form EIA-814): petroleum imports by importer, product, port, origin country and receiving site, last 12 published months",
+   "publisher": "U.S. Energy Information Administration",
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2025/2025_10/data/import.xlsx",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-09",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2025/2025_10/data/import.xlsx",
+     "file": "import_2025_10.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2025/2025_11/data/import.xlsx",
+     "file": "import_2025_11.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2025/2025_12/data/import.xlsx",
+     "file": "import_2025_12.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_01/data/import.xlsx",
+     "file": "import_2026_01.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_02/data/import.xlsx",
+     "file": "import_2026_02.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_03/data/import.xlsx",
+     "file": "import_2026_03.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_04/data/import.xlsx",
+     "file": "import_2026_04.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_05/data/import.xlsx",
+     "file": "import_2026_05.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_06/data/import.xlsx",
+     "file": "import_2026_06.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_07/data/import.xlsx",
+     "file": "import_2026_07.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_08/data/import.xlsx",
+     "file": "import_2026_08.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_09/data/import.xlsx",
+     "file": "import_2026_09.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "EIA content is in the public domain and may be reused freely (https://www.eia.gov/about/copyrights_reuse.php). No key, login or registration was used.",
+   "refresh": "Monthly: EIA posts each month's file about two months after the data month (September 2026 data was released 30 November 2026). Re-running the script finds the newest month and refetches the 12-month window (13 to 20 requests, under a minute).",
+   "provenance": "data/public/provenance/eia_company_level_imports.json.json"
+  },
+  {
    "key": "eia_jet_fuel",
    "dataset": "eia_jet_fuel",
    "title": "EIA jet fuel by state: prime supplier sales (EIA-782C) and SEDS consumption",
@@ -208,6 +525,29 @@
    "licence_short": "EIA: 'U.S. government publications are in the public domain and are not subject to copyright protection'; EIA asks for attribution (source: U.S. Energy Information Administration).",
    "refresh": "Prime supplier (EIA-782C): stopped; last release 2022-05-19 with data through March 2022, next release TBD. SEDS: annual (series last_updated dates are in sources); PET.zip and SEDS.zip are rebuilt by EIA when series in them change (manifest last_updated); re-run this script after each SEDS release.",
    "provenance": "data/public/provenance/eia_jet_fuel.json.json"
+  },
+  {
+   "key": "exim_authorizations",
+   "dataset": "exim_authorizations",
+   "title": "Export-Import Bank of the United States authorizations (FY2007 to date): US primary exporters",
+   "publisher": "Export-Import Bank of the United States",
+   "url": "https://img.exim.gov/s3fs-public/dataset/vbhv-d8am/data-gov_fy26-q3.csv",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-06-30",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://img.exim.gov/s3fs-public/dataset/vbhv-d8am/data-gov_fy26-q3.csv",
+     "file": "data-gov_fy26-q3.csv",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-06-30",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). Published on data.gov by the bank as open data; no key, login or registration was used.",
+   "refresh": "Quarterly: the bank replaces the CSV each quarter under a new name (data-gov_fyYY-qN.csv). Re-running the script finds the newest name from the data.gov catalog page and by probing the next quarter names (4 to 5 requests, about 20 MB).",
+   "provenance": "data/public/provenance/exim_authorizations.json.json"
   },
   {
    "key": "faa_airport_5010",
@@ -303,6 +643,29 @@
    "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no named open licence.",
    "refresh": "NASR: 28-day cycle (this build: cycle effective 2026-11-26; FAA TXT subscriber files end after 2026, CSV is used). TAF: annual (about Feb-Mar), actuals lag 1-2 fiscal years. Enplanements/all-cargo: annual by calendar year, final data about late August-September of the following year.",
    "provenance": "data/public/provenance/faa_airports_fuel.json.json"
+  },
+  {
+   "key": "faa_cy_all_cargo_airports",
+   "dataset": "faa_cy_all_cargo_airports",
+   "title": "FAA all-cargo landed weight by U.S. airport, calendar year",
+   "publisher": "U.S. Federal Aviation Administration, Office of Airports (Air Carrier Activity Information System)",
+   "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2025-12-31",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/ARP-CY2025-all-cargo-airports.xlsx",
+     "file": "ARP-CY2025-all-cargo-airports.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2025-12-31",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "U.S. government work (FAA); no licence statement on the page.",
+   "refresh": "Publisher: yearly (calendar-year data, posted about nine months after the year ends).",
+   "provenance": "data/public/provenance/faa_cy_all_cargo_airports.json.json"
   },
   {
    "key": "faa_part135_operators",
@@ -736,6 +1099,36 @@
    "licence_short": "GLEIF: LEI data, including Level 2 relationship data, is free of charge under the Creative Commons CC0 1.0 public domain dedication (https://www.gleif.org/en/about/open-data).",
    "refresh": "Golden Copy republished three times a day (the file URL changes each publish; read from the index API). Weekly rebuild is enough for the portal; rerun after gleif_lei so the US set matches.",
    "provenance": "data/public/provenance/gleif_relationships_global.json.json"
+  },
+  {
+   "key": "imf_portwatch_daily_ports",
+   "dataset": "imf_portwatch_daily_ports",
+   "title": "IMF PortWatch daily port calls and estimated trade volumes, U.S. ports",
+   "publisher": "International Monetary Fund, PortWatch (with the University of Oxford; AIS data from UN Global Platform)",
+   "url": "https://portwatch.imf.org/",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-04",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0",
+     "file": "daily_usa.jsonl",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-04",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0",
+     "file": null,
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "IMF terms of use (https://www.imf.org/external/terms.htm), as named on the ArcGIS item; PortWatch asks for attribution to IMF PortWatch.",
+   "refresh": "Publisher: weekly batch of new days (newest day lags a few days to a week); history is also revised.",
+   "provenance": "data/public/provenance/imf_portwatch_daily_ports.json.json"
   },
   {
    "key": "sam_fpds_entities",
@@ -1197,6 +1590,29 @@
    "provenance": "data/public/provenance/state_registries_ext.json.json"
   },
   {
+   "key": "stb_ep724_rail_service",
+   "dataset": "stb_ep724_rail_service",
+   "title": "STB EP 724 rail service data: Class I train speed, terminal dwell and cars online, weekly",
+   "publisher": "U.S. Surface Transportation Board (data filed by the Class I railroads under docket EP 724)",
+   "url": "https://www.stb.gov/reports-data/rail-service-data/",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-02",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://www.stb.gov/wp-content/uploads/files/rsir/All%20Class%201%20Railroads/EP724%20Consolidated%20Data%20through%202026-12-02.xlsx",
+     "file": "EP724 Consolidated Data through 2026-12-02.xlsx",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-02",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "U.S. government publication (STB); public data filed in a public docket. No licence statement on the page.",
+   "refresh": "Publisher: weekly (railroads file each Wednesday for the prior week; consolidated file posted after).",
+   "provenance": "data/public/provenance/stb_ep724_rail_service.json.json"
+  },
+  {
    "key": "treasury_psp",
    "dataset": "treasury_psp",
    "title": "U.S. Treasury Payroll Support Program (PSP1, PSP2, PSP3) recipients",
@@ -1239,6 +1655,43 @@
    "licence_short": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). Treasury's site policies page (https://home.treasury.gov/subfooter/site-policies-and-notices) sets no reuse restriction on these files.",
    "refresh": "Static: the programme is closed (Treasury reports closeout as of May 2024). PSP1 data current as of 2023-08-17, PSP2 and PSP3 as of 2022-07-27; Treasury re-posted the CSV files in August 2026 (file_posted). Re-run on demand to pick up any re-posting.",
    "provenance": "data/public/provenance/treasury_psp.json.json"
+  },
+  {
+   "key": "uk_hmrc_traders",
+   "dataset": "uk_hmrc_traders",
+   "title": "UK importers and exporters of aircraft, aircraft parts and gas turbines (HMRC monthly trader lists, HS chapter 88 and heading 8411)",
+   "publisher": "HM Revenue & Customs (HMRC), published on www.uktradeinfo.com",
+   "url": "https://www.uktradeinfo.com/trade-data/latest-bulk-data-sets/",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-09",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://www.uktradeinfo.com/trade-data/latest-bulk-data-sets/",
+     "file": null,
+     "retrieved": "2026-12-09",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.uktradeinfo.com/media/abnk2thi/importers2609.zip",
+     "file": "importers2609.zip",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-09",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.uktradeinfo.com/media/r1ibub35/exporters2609.zip",
+     "file": "exporters2609.zip",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-09",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), stated in the uktradeinfo.com footer ('All content is available under the Open Government Licence v3.0, except where otherwise stated').",
+   "refresh": "Monthly: HMRC publishes each month's trader lists about six weeks after the trade month. The zip folder names change every month, so the script reads the links from https://www.uktradeinfo.com/trade-data/latest-bulk-data-sets/ on every run.",
+   "provenance": "data/public/provenance/uk_hmrc_traders.json.json"
   },
   {
    "key": "usaspending_awards",
@@ -2282,7 +2735,6 @@
     "dba",
     "parent_uei",
     "parent_name",
-    "street",
     "city",
     "state",
     "zip5",
@@ -2622,28 +3074,669 @@
     "is_person",
     "is_person_basis"
    ]
+  },
+  {
+   "name": "bts_supply_chain_freight_indicators__indicators",
+   "rows": 11263,
+   "db": "trade",
+   "about": "BTS supply chain and freight indicators, long form: series, group, indicator, date, value, unit, frequency (ports, trucking, rail, air cargo, prices)",
+   "columns": [
+    "series",
+    "group",
+    "indicator",
+    "measure1",
+    "measure2",
+    "measure1_description",
+    "measure2_description",
+    "date",
+    "value",
+    "unit",
+    "source",
+    "row_id",
+    "frequency"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "bts_tsi_freight__tsi",
+   "rows": 5469,
+   "db": "trade",
+   "about": "BTS Transportation Services Index, freight and components, monthly: series, date, value, unit, seasonally_adjusted (index, 2000 = 100)",
+   "columns": [
+    "series",
+    "date",
+    "value",
+    "unit",
+    "seasonally_adjusted",
+    "label",
+    "row_id"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "ca_importers_database__importers",
+   "rows": 785,
+   "db": "trade",
+   "about": "Canadian Importers Database (2024), aerospace codes (HS 88, 8411) only; reference, not US companies: company, city, province, FSA, HS codes, products",
+   "columns": [
+    "name",
+    "city",
+    "province",
+    "province_published",
+    "country",
+    "postal_fsa",
+    "hs6_codes",
+    "hs10_codes",
+    "products",
+    "listed_in",
+    "data_year",
+    "as_of"
+   ],
+   "rows_dropped_name_not_a_business": 6,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "cbp_border_wait_times__snapshot",
+   "rows": 85,
+   "db": "trade",
+   "about": "CBP land border wait times, dated snapshot (not live): per port and crossing, commercial (cv_) and passenger (pv_) lanes open, delay minutes and status, feed time",
+   "columns": [
+    "snapshot_date",
+    "snapshot_utc",
+    "port_code",
+    "port_name",
+    "crossing_name",
+    "border",
+    "hours",
+    "port_status",
+    "feed_time_local",
+    "feed_zone",
+    "cv_max_lanes",
+    "pv_max_lanes",
+    "cv_std_status",
+    "cv_std_delay_min",
+    "cv_std_lanes_open",
+    "cv_std_update_text",
+    "cv_std_update_local",
+    "cv_std_update_zone",
+    "cv_std_update_utc",
+    "cv_fast_status",
+    "cv_fast_delay_min",
+    "cv_fast_lanes_open",
+    "cv_fast_update_text",
+    "cv_fast_update_local",
+    "cv_fast_update_zone",
+    "cv_fast_update_utc",
+    "pv_std_status",
+    "pv_std_delay_min",
+    "pv_std_lanes_open",
+    "pv_std_update_text",
+    "pv_std_update_local",
+    "pv_std_update_zone",
+    "pv_std_update_utc",
+    "pv_nexus_sentri_status",
+    "pv_nexus_sentri_delay_min",
+    "pv_nexus_sentri_lanes_open",
+    "pv_nexus_sentri_update_text",
+    "pv_nexus_sentri_update_local",
+    "pv_nexus_sentri_update_zone",
+    "pv_nexus_sentri_update_utc",
+    "pv_ready_status",
+    "pv_ready_delay_min",
+    "pv_ready_lanes_open",
+    "pv_ready_update_text",
+    "pv_ready_update_local",
+    "pv_ready_update_zone",
+    "pv_ready_update_utc",
+    "has_commercial_lanes"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "census_port_hs6_exports_monthly__aero_hs6",
+   "rows": 11607,
+   "db": "trade",
+   "about": "Census exports by port and destination country, HS chapter 88 and heading 8411 at HS6: month and year-to-date value (USD) and weight (kg) by air, vessel and container",
+   "columns": [
+    "period",
+    "year",
+    "month",
+    "as_of",
+    "hs6",
+    "hs4",
+    "hs_chapter",
+    "hs4_label",
+    "port_code",
+    "port_name",
+    "port_label",
+    "district_code",
+    "district_name",
+    "state",
+    "cty_code",
+    "country",
+    "country_iso",
+    "value_mo_usd",
+    "air_value_mo_usd",
+    "air_weight_mo_kg",
+    "vessel_value_mo_usd",
+    "vessel_weight_mo_kg",
+    "cnt_value_mo_usd",
+    "cnt_weight_mo_kg",
+    "value_ytd_usd",
+    "air_value_ytd_usd",
+    "air_weight_ytd_kg",
+    "vessel_value_ytd_usd",
+    "vessel_weight_ytd_kg",
+    "cnt_value_ytd_usd",
+    "cnt_weight_ytd_kg",
+    "other_value_mo_usd_calc",
+    "other_value_ytd_usd_calc"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "census_port_hs6_exports_monthly__aero_port",
+   "rows": 1435,
+   "db": "trade",
+   "about": "Census aerospace (HS 88, 8411) exports per port and HS6, countries summed; month and year-to-date value and weight by mode",
+   "columns": [
+    "period",
+    "year",
+    "month",
+    "as_of",
+    "port_code",
+    "port_name",
+    "port_label",
+    "district_code",
+    "district_name",
+    "state",
+    "hs6",
+    "hs4",
+    "hs_chapter",
+    "hs4_label",
+    "source_rows",
+    "countries",
+    "countries_mo",
+    "value_mo_usd",
+    "air_value_mo_usd",
+    "air_weight_mo_kg",
+    "vessel_value_mo_usd",
+    "vessel_weight_mo_kg",
+    "cnt_value_mo_usd",
+    "cnt_weight_mo_kg",
+    "value_ytd_usd",
+    "air_value_ytd_usd",
+    "air_weight_ytd_kg",
+    "vessel_value_ytd_usd",
+    "vessel_weight_ytd_kg",
+    "cnt_value_ytd_usd",
+    "cnt_weight_ytd_kg",
+    "other_value_mo_usd_calc",
+    "air_share_mo_pct_calc"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "census_port_hs6_exports_monthly__port_mode",
+   "rows": 392,
+   "db": "trade",
+   "about": "Census all-goods exports per port: value and weight by air, vessel and container (month and YTD) with HS 88 and 8411 subtotals",
+   "columns": [
+    "period",
+    "year",
+    "month",
+    "as_of",
+    "port_code",
+    "port_name",
+    "port_label",
+    "port_listed",
+    "district_code",
+    "district_name",
+    "state",
+    "source_rows",
+    "countries",
+    "value_mo_usd",
+    "air_value_mo_usd",
+    "air_weight_mo_kg",
+    "vessel_value_mo_usd",
+    "vessel_weight_mo_kg",
+    "cnt_value_mo_usd",
+    "cnt_weight_mo_kg",
+    "value_ytd_usd",
+    "air_value_ytd_usd",
+    "air_weight_ytd_kg",
+    "vessel_value_ytd_usd",
+    "vessel_weight_ytd_kg",
+    "cnt_value_ytd_usd",
+    "cnt_weight_ytd_kg",
+    "other_value_mo_usd_calc",
+    "other_value_ytd_usd_calc",
+    "air_share_mo_pct_calc",
+    "ch88_value_mo_usd",
+    "ch88_air_value_mo_usd",
+    "ch88_value_ytd_usd",
+    "ch88_air_value_ytd_usd",
+    "hs8411_value_mo_usd",
+    "hs8411_air_value_mo_usd",
+    "hs8411_value_ytd_usd",
+    "hs8411_air_value_ytd_usd"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "census_port_hs6_imports_monthly__aero_hs6",
+   "rows": 7305,
+   "db": "trade",
+   "about": "Census imports by port of unlading and origin country, HS chapter 88 and heading 8411 at HS6: month and year-to-date value (USD) and weight (kg) by air, vessel and container",
+   "columns": [
+    "period",
+    "year",
+    "month",
+    "as_of",
+    "hs6",
+    "hs4",
+    "hs_chapter",
+    "hs4_label",
+    "port_code",
+    "port_name",
+    "port_label",
+    "district_code",
+    "district_name",
+    "state",
+    "cty_code",
+    "country",
+    "country_iso",
+    "value_mo_usd",
+    "air_value_mo_usd",
+    "air_weight_mo_kg",
+    "vessel_value_mo_usd",
+    "vessel_weight_mo_kg",
+    "cnt_value_mo_usd",
+    "cnt_weight_mo_kg",
+    "value_ytd_usd",
+    "air_value_ytd_usd",
+    "air_weight_ytd_kg",
+    "vessel_value_ytd_usd",
+    "vessel_weight_ytd_kg",
+    "cnt_value_ytd_usd",
+    "cnt_weight_ytd_kg",
+    "other_value_mo_usd_calc",
+    "other_value_ytd_usd_calc"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "census_port_hs6_imports_monthly__aero_port",
+   "rows": 1407,
+   "db": "trade",
+   "about": "Census aerospace (HS 88, 8411) imports per port and HS6, countries summed; month and year-to-date value and weight by mode",
+   "columns": [
+    "period",
+    "year",
+    "month",
+    "as_of",
+    "port_code",
+    "port_name",
+    "port_label",
+    "district_code",
+    "district_name",
+    "state",
+    "hs6",
+    "hs4",
+    "hs_chapter",
+    "hs4_label",
+    "source_rows",
+    "countries",
+    "countries_mo",
+    "value_mo_usd",
+    "air_value_mo_usd",
+    "air_weight_mo_kg",
+    "vessel_value_mo_usd",
+    "vessel_weight_mo_kg",
+    "cnt_value_mo_usd",
+    "cnt_weight_mo_kg",
+    "value_ytd_usd",
+    "air_value_ytd_usd",
+    "air_weight_ytd_kg",
+    "vessel_value_ytd_usd",
+    "vessel_weight_ytd_kg",
+    "cnt_value_ytd_usd",
+    "cnt_weight_ytd_kg",
+    "other_value_mo_usd_calc",
+    "air_share_mo_pct_calc"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "census_port_hs6_imports_monthly__port_mode",
+   "rows": 367,
+   "db": "trade",
+   "about": "Census all-goods imports per port: value and weight by air, vessel and container (month and YTD) with HS 88 and 8411 subtotals",
+   "columns": [
+    "period",
+    "year",
+    "month",
+    "as_of",
+    "port_code",
+    "port_name",
+    "port_label",
+    "port_listed",
+    "district_code",
+    "district_name",
+    "state",
+    "source_rows",
+    "countries",
+    "value_mo_usd",
+    "air_value_mo_usd",
+    "air_weight_mo_kg",
+    "vessel_value_mo_usd",
+    "vessel_weight_mo_kg",
+    "cnt_value_mo_usd",
+    "cnt_weight_mo_kg",
+    "value_ytd_usd",
+    "air_value_ytd_usd",
+    "air_weight_ytd_kg",
+    "vessel_value_ytd_usd",
+    "vessel_weight_ytd_kg",
+    "cnt_value_ytd_usd",
+    "cnt_weight_ytd_kg",
+    "other_value_mo_usd_calc",
+    "other_value_ytd_usd_calc",
+    "air_share_mo_pct_calc",
+    "ch88_value_mo_usd",
+    "ch88_air_value_mo_usd",
+    "ch88_value_ytd_usd",
+    "ch88_air_value_ytd_usd",
+    "hs8411_value_mo_usd",
+    "hs8411_air_value_mo_usd",
+    "hs8411_value_ytd_usd",
+    "hs8411_air_value_ytd_usd"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "eia_company_level_imports__companies",
+   "rows": 256,
+   "db": "trade",
+   "about": "EIA-814 importers and receivers, one row per company: jet fuel and all-product thousand barrels over 12 months, ports, products, match_key",
+   "columns": [
+    "name",
+    "name_key",
+    "role",
+    "jet_fuel_kbbl_12m",
+    "all_products_kbbl_12m",
+    "importer_jet_fuel_kbbl_12m",
+    "importer_all_products_kbbl_12m",
+    "receiver_jet_fuel_kbbl_12m",
+    "receiver_all_products_kbbl_12m",
+    "rows",
+    "months_active",
+    "jet_fuel_months",
+    "ports",
+    "jet_fuel_ports",
+    "products",
+    "origin_countries",
+    "jet_fuel_origin_countries",
+    "receiving_sites",
+    "receiving_states",
+    "first_period",
+    "last_period",
+    "latest_jet_fuel_period",
+    "source_as_of",
+    "match",
+    "match_key"
+   ],
+   "rows_dropped_name_not_a_business": 1,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "eia_company_level_imports__imports",
+   "rows": 18252,
+   "db": "trade",
+   "about": "EIA-814 company-level petroleum imports, monthly rows: importer, receiver and state, product (jet_fuel flag), port, origin country, thousand barrels",
+   "columns": [
+    "period",
+    "importer",
+    "importer_name_key",
+    "product_code",
+    "product",
+    "jet_fuel",
+    "port_code",
+    "port",
+    "port_state",
+    "port_padd",
+    "origin_country",
+    "quantity_kbbl",
+    "sulfur_pct",
+    "api_gravity",
+    "receiver",
+    "receiver_name_key",
+    "receiver_site",
+    "receiver_state",
+    "receiver_padd"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 534
+  },
+  {
+   "name": "exim_authorizations__authorizations",
+   "rows": 51087,
+   "db": "trade",
+   "about": "EXIM Bank authorizations to 2026-06-30: US exporter, city, state, buyer country, program, product, decision, approved and shipped USD, aircraft_related flag",
+   "columns": [
+    "fiscal_year",
+    "decision_date",
+    "decision",
+    "deal_cancelled",
+    "buyer_country",
+    "program",
+    "policy_type",
+    "term",
+    "naics_sic",
+    "code_system",
+    "product_description",
+    "exporter",
+    "exporter_city",
+    "exporter_state",
+    "approved_usd",
+    "disbursed_shipped_usd",
+    "small_business_usd",
+    "aircraft_related",
+    "aircraft_basis",
+    "exporter_name_key"
+   ],
+   "rows_dropped_name_not_a_business": 162,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "exim_authorizations__exporters",
+   "rows": 10069,
+   "db": "trade",
+   "about": "EXIM-financed US exporters, one row per name and state: deals, approved USD, aircraft-related deals and USD, latest decision, match_key",
+   "columns": [
+    "name",
+    "name_key",
+    "city",
+    "state",
+    "deals",
+    "authorizations",
+    "approved_usd",
+    "disbursed_shipped_usd",
+    "small_business_usd",
+    "aircraft_deals",
+    "aircraft_authorizations",
+    "aircraft_approved_usd",
+    "cancelled_authorizations",
+    "declined_authorizations",
+    "first_decision",
+    "latest_decision",
+    "latest_aircraft_decision",
+    "first_fiscal_year",
+    "last_fiscal_year",
+    "programs",
+    "buyer_countries",
+    "top_buyer_countries",
+    "products",
+    "aircraft_products",
+    "naics_sic",
+    "source_as_of",
+    "match",
+    "match_key"
+   ],
+   "rows_dropped_name_not_a_business": 52,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "faa_cy_all_cargo_airports__airports",
+   "rows": 155,
+   "db": "trade",
+   "about": "FAA all-cargo airports, calendar year 2025: rank, airport (locid, name, city, state), service level, hub, landed weight in pounds this year and prior year",
+   "columns": [
+    "year",
+    "rank",
+    "rank_as_published",
+    "locid",
+    "airport_name",
+    "city",
+    "state",
+    "faa_region",
+    "faa_ado",
+    "service_level",
+    "hub",
+    "landed_weight_lbs",
+    "landed_weight_lbs_prior_year",
+    "change_pct_published",
+    "change_lbs_calc"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "imf_portwatch_daily_ports__daily",
+   "rows": 10620,
+   "db": "trade",
+   "about": "IMF PortWatch, US ports, daily for 90 days (satellite AIS estimates): port calls by vessel type and import/export tonnes by cargo type; port_name, locode",
+   "columns": [
+    "date",
+    "portid",
+    "port_name",
+    "locode",
+    "portcalls_container",
+    "portcalls_dry_bulk",
+    "portcalls_general_cargo",
+    "portcalls_roro",
+    "portcalls_tanker",
+    "portcalls_cargo",
+    "portcalls",
+    "import_container",
+    "import_dry_bulk",
+    "import_general_cargo",
+    "import_roro",
+    "import_tanker",
+    "import_cargo",
+    "import",
+    "export_container",
+    "export_dry_bulk",
+    "export_general_cargo",
+    "export_roro",
+    "export_tanker",
+    "export_cargo",
+    "export"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "stb_ep724_rail_service__weekly",
+   "rows": 8849,
+   "db": "trade",
+   "about": "STB EP 724 Class I railroad service data, weekly: railroad, metric (train speed, terminal dwell, cars online), variable, system_level, week, value, unit",
+   "columns": [
+    "railroad",
+    "metric",
+    "variable",
+    "system_level",
+    "week",
+    "value",
+    "unit",
+    "measure"
+   ],
+   "rows_dropped_name_not_a_business": 0,
+   "names_blanked_not_a_business": 0
+  },
+  {
+   "name": "uk_hmrc_traders__traders",
+   "rows": 1792,
+   "db": "trade",
+   "about": "HMRC UK trader lists, aerospace codes (HS 88, 8411) only; reference, not US companies: company, town, postcode district, region, import or export, codes, month",
+   "columns": [
+    "name",
+    "town",
+    "postcode_district",
+    "postcode_area",
+    "region",
+    "direction",
+    "aero_codes",
+    "aero_chapter_only_entry",
+    "products",
+    "n_codes_month",
+    "month",
+    "as_of"
+   ],
+   "rows_dropped_name_not_a_business": 17,
+   "names_blanked_not_a_business": 0
   }
  ],
  "published_db_omits": [
-  "Privacy: only business names are published. 199,425 rows are left out because their source marks them as a person, an individual or a sole proprietor (or resolve.py found a person's name), 13,463 rows because their name does not read as a business (privacy.published states the rule), and 13,947 rows because they belong to a left-out row (an SBA borrower's loans, a recipient's awards, a left-out entity's links and acquisition scores). 31,959 trade names, 439 other name values and 30,669 name-list entries that do not read as a business are blanked or removed. Every street is published from its street number on: 8,946 street values had text before the number or a C/O or ATTN part cut off, and 2,072 street values with no street number are blank. 1 e-mail address was removed. Counts per table are in privacy.by_table and per web file in privacy.web_files.",
+  "Privacy: only business names are published. 199,425 rows are left out because their source marks them as a person, an individual or a sole proprietor (or resolve.py found a person's name), 13,463 rows because their name does not read as a business (privacy.published states the rule), and 13,947 rows because they belong to a left-out row (an SBA borrower's loans, a recipient's awards, a left-out entity's links and acquisition scores). 31,959 trade names, 439 other name values and 30,669 name-list entries that do not read as a business are blanked or removed. Every street is published from its street number on: 8,165 street values had text before the number or a C/O or ATTN part cut off, and 1,166 street values with no street number are blank. 1 e-mail address was removed. Counts per table are in privacy.by_table and per web file in privacy.web_files.",
+  "ca_cbsa_border_wait_times__snapshot: left out. CBSA site terms ask for prior written permission before commercial redistribution; staged locally only, not published until that permission is on file.",
+  "census_business_patterns__cbp_county: county detail stays in the local database (state-level SUSB and QCEW are published).",
+  "census_business_patterns__susb_state: stays in the local database (QCEW state and county employment by NAICS is published).",
+  "dol_form_5500__plans: plan-level filings stay in the local database.",
+  "dol_form_5500__sponsors: sponsor rows stay in the local database; each matched company's active-participant count is published in size_estimates.",
   "eia_jet_fuel__prime_supplier_jet: annual series only (monthly series stay in the local database).",
   "entities: entities whose only record is an FAA registry owner of a single aircraft (mostly one-aircraft holding companies), and entities whose only record is an SBA borrower whose last loan was approved before fiscal year 2010, are left out with their owner or borrower row, their aircraft and their links; they stay in the local database. The entity street is dropped (it is the street of the entity's anchor record, which is in that record's table; join through links).",
   "faa_airport_5010__airports: public-use facilities only (private-use strips stay in the local database).",
+  "faa_part135_operators__aircraft: aircraft on each certificate stay in the local database (operator counts are in faa_part135_operators__operators).",
   "faa_registry__aircraft: only valid registrations (status V) owned by businesses. Aircraft registered to individuals or co-owned by individuals (is_person), to government bodies, and with any status other than V are left out (model counts for every aircraft are in faa_registry__models), and so are aircraft of owners left out under entities below; the owner's street, city and ZIP (the owner's city and ZIP are in faa_registry__owners) and the columns street2, serial, mfr_mdl_code, other_names, kit_mfr, kit_model, mode_s_hex, region, certification, last_action_date, airworthiness_date, is_person and person_basis are dropped.",
+  "fmcsa_all_carriers__carriers: stays in the local database; each target carrier's first authority grant and active authority are in acq_targets facts (fmcsa_activity).",
   "fmcsa_census__carriers: dockets (the raw docket list; mc_number keeps the MC docket and the local database keeps every docket) and postal_code (a copy of zip5) are dropped.",
+  "fmcsa_safety_activity__activity: stays in the local database; each target carrier's recent vehicle miles are in acq_targets facts (fmcsa_activity).",
+  "fmcsa_safety_activity__insurance: filing rows stay in the local database; each carrier's largest liability cover and broker bond are in acq_targets facts and fmcsa_safety_activity__activity.",
+  "freight_flows__faf_state_mode: state-to-state pairs stay in the local database (state totals are published).",
   "gleif_lei__entities: only LEI records that are part of an entity or a candidate link, keyword hits, and the direct and ultimate parents of those (the full US file stays in the local database); raw postal and region strings, name_norm, managing_lou, conformity and validation_sources are dropped.",
   "gleif_lei__relationships: only relationships whose child LEI is published, and none that name a sole proprietor.",
+  "gleif_relationships_global__parents: the global parent list stays in the local database (parent_names is published).",
+  "gleif_relationships_global__us_children: stays in the local database.",
   "links: child records (aircraft, awards, SBA loans) are not listed one by one; each follows its parent record with the parent's confidence (aircraft by faa_registry__owners name_key and state, awards by recipient UEI, loans by borrower_id); record_entity_id is given for candidate links only (for a merged link it equals entity_id).",
   "sam_fpds_entities__entities: the street of records whose address came from Dun & Bradstreet (evs_source D&B) is left out, as D&B's licence bars bulk reuse of its name-and-address data; the full naics list and url are dropped (primary_naics is kept), and cages is given only when there is more than one CAGE code (otherwise it equals cage).",
+  "sam_opportunities__awards: award notices (awardee names) stay in the local database.",
   "sam_opportunities__notices: only active notices whose response deadline has not passed (open bids in the five sectors); awardee columns, source_file and kept_by are dropped.",
   "sba_loans__loans: only loans approved in fiscal year 2010 or later (sba_loans__borrowers keeps each borrower's totals and first and last approval over every year); the borrower's name, street, city and ZIP are dropped (they are in sba_loans__borrowers; join on borrower_id), and so are source_file and lender_location_id.",
+  "sba_ppp__borrowers: borrower rows stay in the local database; each matched company's jobs reported is published in size_estimates.",
+  "sba_ppp__loans: loan rows stay in the local database.",
+  "sbir_awards__awards: award rows stay in the local database.",
+  "sbir_awards__firms: firm rows stay in the local database; each matched firm's stated employees is published in size_estimates.",
+  "screening_list__entities: used only to leave matching companies unscored; never published.",
   "size_estimates: one employee estimate (est.) per company in acq_targets, with its source and year; source bts_carrier_stats = BTS P-1(a) employees, dol_form_5500 = active participants of single-employer plans, sbir_awards = employees stated on the latest SBIR award, sba_ppp = jobs reported on a PPP loan (2020-21). The ranking is in acquisition.size_rule (P10); the local database also lists other scored companies.",
+  "state_fuel_licences__licences: licence rows stay in the local database (one row per holder is published in state_fuel_licences__holders).",
   "state_registries__entities: only registrations that are part of an entity or a candidate link; the full NY, CO, OR, CT and TX keyword-filtered files stay in the local database.",
+  "state_registries_ext__entities: the IA, PA and VA keyword-filtered files stay in the local database until they are linked to entities.",
+  "treasury_psp__recipients: agreement rows stay in the local database (one row per company is published in treasury_psp__companies).",
   "usaspending_awards__awards: only awards with at least $100,000 obligated that started in fiscal year 2021 or later (plus every award listed in expiring_awards); recipient totals in usaspending_awards__recipients cover every award. The recipient's name, state, country and parent_uei are dropped (they are in usaspending_awards__recipients; join on uei). award_id and idv_piid are dropped as they are part of award_key (CONT_AWD_<award_id>_<agency>_<idv_piid>_<agency>). The raw award description, the recipient address (it is in recipients), place-of-performance city, ZIP and country, recipient_hash, funding agency and sub-agency, last_modified, parent_name and the always-empty cage and office columns are dropped; naics_desc and psc_desc move to the lookup tables usaspending_awards__naics_desc and usaspending_awards__psc_desc.",
   "usaspending_awards__expiring_awards: only award_key plus the columns not already in usaspending_awards__awards (join on award_key); the raw description is dropped.",
   "usaspending_awards__recipients: recipient_hashes is dropped (the published awards carry no recipient_hash).",
   "No indexes are shipped, to keep the file small; create them after download if needed (for example CREATE INDEX ON links(entity_id)). Postal_code duplicates of zip5 in the FMCSA tables are dropped.",
-  "Size: to keep the file at or under 44 MB, these lower-value columns are left out (the local database keeps them): usaspending_awards__awards.pop_start (the period-of-performance start; base_obligation_date and start_fy stay), usaspending_awards__expiring_awards.rank_by_obligated (re-rank on obligated if needed), faa_registry__aircraft.cert_issue_date and expiration_date, sam_fpds_entities__entities.registered_updated, and sba_loans__loans.sba_district_office, congressional_district and lender_city. entities rows are stored ordered by anchor source, state, city and name (this packs better); entity_id is the key, the rowid has no meaning."
+  "Size: to keep the file at or under 44 MB, these lower-value columns are left out (the local database keeps them): usaspending_awards__awards.pop_start (the period-of-performance start; base_obligation_date and start_fy stay), usaspending_awards__expiring_awards.rank_by_obligated (re-rank on obligated if needed), faa_registry__aircraft.cert_issue_date and expiration_date, sam_fpds_entities__entities.registered_updated and street (city, state and ZIP stay), and sba_loans__loans.sba_district_office, congressional_district and lender_city. entities rows are stored ordered by anchor source, state, city and name (this packs better); entity_id is the key, the rowid has no meaning."
  ],
  "published_db_tables": {
   "bts_carrier_stats__employees": {
@@ -2830,6 +3923,7 @@
    "rows_local": 69401,
    "rows_published": 59339,
    "columns_dropped": [
+    "street",
     "url",
     "registered_updated",
     "naics"
@@ -3036,8 +4130,8 @@
    "trade_names_blanked": 31959,
    "other_names_blanked": 439,
    "name_list_entries_removed": 30669,
-   "streets_cut_to_the_number": 8946,
-   "streets_blanked": 2072,
+   "streets_cut_to_the_number": 8165,
+   "streets_blanked": 1166,
    "emails_removed": 1
   },
   "by_table": {
@@ -3306,9 +4400,7 @@
     },
     "government_coded_rows": 564,
     "trade_names_blanked": 8464,
-    "other_names_blanked": 24,
-    "streets_cut_to_the_number": 781,
-    "streets_blanked": 906
+    "other_names_blanked": 24
    },
    "sam_fpds_entities__fpds_xcheck": {
     "rows_local": 150,
@@ -3436,11 +4528,11 @@
   },
   "web_files": {
    "rule": "build_db.py publish screens this file like the database: a row is dropped when its name does not read as a business (the allow-list in index.json privacy.published) or when the database row with its key (faa_cert, dot_number, uei or lei; the entity id for acquisition targets) was left out for privacy; a trade name (dba) is blanked unless it passes the industry-word and dictionary rule, other names (parent names) unless they read as a business; streets keep only the part from the street number on; HTML entities in names (&amp;, &#39;) are decoded. counts_since_fetch adds up every publish since the fetch script last wrote the file.",
-   "not_screened": "bts_t100.json, faa_airports_fuel.json, faa_airport_5010.json, bts_carrier_stats.json, eia_jet_fuel.json, freight_flows.json, census_business_patterns.json, sources.json, state_registries.json: airline names, airport names, per-state counts and the Sources list (no business or person names).",
+   "not_screened": "bts_t100.json, faa_airports_fuel.json, faa_airport_5010.json, bts_carrier_stats.json, eia_jet_fuel.json, freight_flows.json, census_business_patterns.json, sources.json, state_registries.json, census_port_hs6_imports_monthly.json, census_port_hs6_exports_monthly.json, cbp_border_wait_times.json, bts_supply_chain_freight_indicators.json, imf_portwatch_daily_ports.json, stb_ep724_rail_service.json, bts_tsi_freight.json, faa_cy_all_cargo_airports.json: airline names, airport names, per-state counts and the Sources list (no business or person names).",
    "totals": {
-    "rows_read_this_publish": 27399,
-    "rows_listed": 27368,
-    "rows_dropped_name_not_a_business": 688,
+    "rows_read_this_publish": 29289,
+    "rows_listed": 29289,
+    "rows_dropped_name_not_a_business": 700,
     "rows_dropped_record_left_out_of_the_database": 277,
     "trade_names_blanked": 1574,
     "other_names_blanked": 188,
@@ -3450,15 +4542,17 @@
    },
    "totals_note": "rows_read_this_publish and rows_listed are this publish; the other totals add up every publish since each fetch script last wrote its file (counts_since_fetch per file).",
    "audit_totals": {
-    "acronym_next_to_industry_word": 299,
-    "known_firm_named_after_people": 454,
-    "legal_entity_named_like_a_person": 388,
-    "legal_entity_with_initials_next_to_industry_word": 593,
-    "legal_entity_with_non_dictionary_word_next_to_industry_word": 6244,
-    "multi_party_part_reads_like_a_person": 12,
-    "multi_party_values": 428,
-    "non_dictionary_word_next_to_industry_word": 6,
-    "values_read": 32961
+    "acronym_next_to_industry_word": 314,
+    "initials_next_to_industry_word": 3,
+    "known_firm_named_after_people": 465,
+    "legal_entity_named_like_a_person": 405,
+    "legal_entity_with_initials_next_to_industry_word": 625,
+    "legal_entity_with_non_dictionary_word_next_to_industry_word": 6705,
+    "multi_party_part_reads_like_a_person": 14,
+    "multi_party_values": 544,
+    "non_dictionary_word_next_to_industry_word": 64,
+    "person_like_no_business_word": 3,
+    "values_read": 34882
    },
    "files": {
     "acquisition_targets.json": {
@@ -3481,7 +4575,7 @@
       "html_entities_decoded": 0
      },
      "rows_dropped_by_segment": {},
-     "bytes": 2296255,
+     "bytes": 2302274,
      "audit": {
       "rows.name": {
        "kind": "name",
@@ -3497,6 +4591,41 @@
        "kind": "name",
        "legal_entity_named_like_a_person": 2,
        "values_read": 14
+      }
+     }
+    },
+    "ca_importers_database.json": {
+     "rows_before": 710,
+     "rows_after": 710,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 4,
+      "rows_dropped_record_left_out_of_the_database": 0,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 73607,
+     "audit": {
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 8,
+       "known_firm_named_after_people": 4,
+       "legal_entity_named_like_a_person": 6,
+       "legal_entity_with_initials_next_to_industry_word": 8,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 169,
+       "multi_party_part_reads_like_a_person": 2,
+       "multi_party_values": 37,
+       "non_dictionary_word_next_to_industry_word": 26,
+       "values_read": 710
       }
      }
     },
@@ -3537,6 +4666,68 @@
        "multi_party_values": 56,
        "non_dictionary_word_next_to_industry_word": 1,
        "values_read": 1417
+      }
+     }
+    },
+    "eia_company_level_imports.json": {
+     "rows_before": 22,
+     "rows_after": 22,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 0,
+      "rows_dropped_record_left_out_of_the_database": 0,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 5048,
+     "audit": {
+      "rows.name": {
+       "kind": "name",
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 4,
+       "multi_party_values": 1,
+       "non_dictionary_word_next_to_industry_word": 1,
+       "values_read": 22
+      }
+     }
+    },
+    "exim_authorizations.json": {
+     "rows_before": 197,
+     "rows_after": 197,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 0,
+      "rows_dropped_record_left_out_of_the_database": 0,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 26959,
+     "audit": {
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 2,
+       "known_firm_named_after_people": 1,
+       "legal_entity_with_initials_next_to_industry_word": 4,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 52,
+       "non_dictionary_word_next_to_industry_word": 4,
+       "values_read": 197
       }
      }
     },
@@ -3690,11 +4881,11 @@
      }
     },
     "fmcsa_all_carriers.json": {
-     "rows_before": 2000,
+     "rows_before": 1969,
      "rows_after": 1969,
-     "rows_dropped_name_not_a_business": 31,
+     "rows_dropped_name_not_a_business": 0,
      "rows_dropped_record_left_out_of_the_database": 0,
-     "trade_names_blanked": 580,
+     "trade_names_blanked": 0,
      "other_names_blanked": 0,
      "streets_cut_to_the_number": 0,
      "streets_blanked": 0,
@@ -3708,7 +4899,7 @@
       "streets_blanked": 0,
       "html_entities_decoded": 0
      },
-     "bytes": 307791,
+     "bytes": 307788,
      "audit": {
       "rows.dba": {
        "kind": "trade_name",
@@ -4164,6 +5355,42 @@
       }
      }
     },
+    "uk_hmrc_traders.json": {
+     "rows_before": 992,
+     "rows_after": 992,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 8,
+      "rows_dropped_record_left_out_of_the_database": 0,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 130905,
+     "audit": {
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 5,
+       "initials_next_to_industry_word": 3,
+       "known_firm_named_after_people": 6,
+       "legal_entity_named_like_a_person": 11,
+       "legal_entity_with_initials_next_to_industry_word": 20,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 236,
+       "multi_party_values": 78,
+       "non_dictionary_word_next_to_industry_word": 27,
+       "person_like_no_business_word": 3,
+       "values_read": 992
+      }
+     }
+    },
     "usaspending_awards.json": {
      "rows_before": 490,
      "rows_after": 490,
@@ -4241,9 +5468,9 @@
     "multi_party_part_reads_like_a_person": 235,
     "multi_party_values": 11514,
     "non_dictionary_word_next_to_industry_word": 1143,
-    "part_reads_like_a_person": 9,
+    "part_reads_like_a_person": 5,
     "person_like_no_business_word": 1294,
-    "values_read": 794594
+    "values_read": 736253
    },
    "columns": {
     "bts_carrier_stats__employees.name": {
@@ -4611,11 +5838,6 @@
      "legal_entity_with_non_dictionary_word_next_to_industry_word": 143,
      "multi_party_values": 7,
      "values_read": 934
-    },
-    "sam_fpds_entities__entities.street": {
-     "kind": "street",
-     "part_reads_like_a_person": 4,
-     "values_read": 58341
     },
     "sam_fpds_entities__fpds_xcheck.vendor_name_fpds": {
      "kind": "name",
@@ -6823,8 +8045,8 @@
  },
  "size_budget": {
   "limit_bytes": 47000000,
-  "gz_bytes": 46789302,
-  "gz_bytes_without_acq_targets": 43048068,
+  "gz_bytes": 46056058,
+  "gz_bytes_without_acq_targets": 42299567,
   "columns_left_out_for_size": {
    "usaspending_awards__awards": [
     "pop_start"
@@ -6837,7 +8059,8 @@
     "expiration_date"
    ],
    "sam_fpds_entities__entities": [
-    "registered_updated"
+    "registered_updated",
+    "street"
    ],
    "sba_loans__loans": [
     "sba_district_office",
@@ -6849,9 +8072,9 @@
    {
     "cut": "rows scoring 25 or more, facts on every row",
     "rows": 49069,
-    "acq_gz_bytes_est": 3740354,
+    "acq_gz_bytes_est": 3755838,
     "fits_estimate": true,
-    "gz_bytes": 46789302
+    "gz_bytes": 46056058
    }
   ],
   "note": "The gz must stay at or under limit_bytes (GitHub warns at 50 MB); publish stops without writing anything when it would not. acq_targets takes the first cut in acq_targets_cuts_tried that fits. acq_gz_bytes_est is measured on a copy holding only that cut, so it is an estimate (est.)."
@@ -6998,7 +8221,7 @@
    "file": "data/public/web/acquisition_targets.json",
    "top_n": 500,
    "rows": 1881,
-   "bytes": 2294755,
+   "bytes": 2300774,
    "cut": {
     "mro": {
      "last_score": 53.8,
@@ -7059,7 +8282,7 @@
    "web_rows_per_segment_target": 500,
    "web_duplicate_entity_rows": 0,
    "web_same_name_same_state_extra_rows": 0,
-   "web_file_bytes": 2294755,
+   "web_file_bytes": 2300774,
    "web_file_within_3mb": true,
    "merged_links_below_0_9_used": 0,
    "targets_without_segment_basis": 0,
@@ -7132,9 +8355,17 @@
  },
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 46789302,
-  "sha256": "856db86c7952b358e6bc88d70d510671ee1d8fe938ffc844551cedf4a9d08b41",
-  "sqlite_bytes": 208785408,
+  "bytes": 46056058,
+  "sha256": "be4f6f5c05fa3002349223d0a0c40c4f1b1af35f104136532bd31e7ed921a031",
+  "sqlite_bytes": 207560704,
   "limit_bytes": 47000000
+ },
+ "trade_db": {
+  "file": "data/public/atl_trade.sqlite.gz",
+  "bytes": 5525635,
+  "sha256": "6d3f67ca34b905569c9fe435291e7643e0818817b0ccd34642957ac79580f33f",
+  "sqlite_bytes": 27529216,
+  "limit_bytes": 15000000,
+  "note": "Second file, loaded by the backend only when a query names one of its tables."
  }
 }

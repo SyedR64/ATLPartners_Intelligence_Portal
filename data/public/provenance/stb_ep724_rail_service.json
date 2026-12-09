@@ -1,0 +1,56 @@
+{
+ "dataset": "stb_ep724_rail_service",
+ "title": "STB EP 724 rail service data: Class I train speed, terminal dwell and cars online, weekly",
+ "publisher": "U.S. Surface Transportation Board (data filed by the Class I railroads under docket EP 724)",
+ "source_url": "https://www.stb.gov/reports-data/rail-service-data/",
+ "sources": [
+  {
+   "url": "https://www.stb.gov/wp-content/uploads/files/rsir/All%20Class%201%20Railroads/EP724%20Consolidated%20Data%20through%202026-12-02.xlsx",
+   "file": "EP724 Consolidated Data through 2026-12-02.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 7875077,
+   "sha256": "3f8595c81c389f335e981077646abd6003632a84a22d668c539bca52913b8890",
+   "source_as_of": "2026-12-02",
+   "source_as_of_note": "Newest week column in the workbook (Excel serial header); the file name says 'through 2026-12-02'. HTTP Last-Modified Thu, 03 Dec 2026 13:42:25 GMT.",
+   "note": "Link read from https://www.stb.gov/reports-data/rail-service-data/; XLSX parsed with zipfile + ElementTree (first sheet)."
+  }
+ ],
+ "licence": "U.S. government publication (STB); public data filed in a public docket. No licence statement on the page.",
+ "refresh": "Publisher: weekly (railroads file each Wednesday for the prior week; consolidated file posted after).",
+ "filters": "Categories 1-3 only: 'Average Train Speed (MPH)', 'Average Terminal Dwell Time (Excluding Cars on Run Through Trains) (Hours)', 'Cars On Line (Count)'; railroads BNSF, CN, CPKC, CSX, NS, UP, CP, KCS ('Chicago' gateway rows left out); last 53 week columns (2025-12-03 to 2026-12-02); blank cells skipped (3394).",
+ "tables": {
+  "weekly": {
+   "rows_source": 3838,
+   "rows_kept": 8849,
+   "rows_source_note": "non-empty data rows in the sheet (each a metric x variable series across 506 weeks); 231 of them are used; stage rows are series x week",
+   "fields": {
+    "railroad": "Railroad/Region as published (reporting mark: BNSF, CN, CPKC, CSX, NS, UP; CP and KCS before CPKC)",
+    "metric": "train_speed, terminal_dwell or cars_online (set here from Category No. and Measure)",
+    "variable": "Variable as published: train type, terminal yard or car type; 'System' / 'Total' for the railroad as a whole (CN: 'System (U.S.)')",
+    "system_level": "true for the railroad-wide row ('System' or 'System (U.S.)' for speed and dwell, 'Total' for cars online)",
+    "week": "reporting week, from the column's Excel date serial (ISO)",
+    "value": "value as published",
+    "unit": "miles per hour, hours or cars",
+    "measure": "Measure as published (whitespace normalised)"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/stb_ep724_rail_service.json",
+  "rule": "one row per railroad: system-level speed, dwell and cars online for its latest week and 52 weeks earlier; changes computed here."
+ },
+ "keys": [
+  "railroad, metric, variable, week"
+ ],
+ "gaps": [
+  "Railroads measure speed and dwell with their own methods (methodology PDFs on the STB page); compare within a railroad.",
+  "CPKC rows start in 2025; earlier weeks are filed as CP and KCS, so a year-earlier CPKC value may be missing until the merged series is a year old.",
+  "Train types, yards and car types differ by railroad; some cells are blank in some weeks.",
+  "Only three of the EP 724 measures are kept; trains held, cars not moved, grain car orders and others are left out."
+ ],
+ "person_rule": "Not applicable: railroad aggregates.",
+ "person_rows_dropped": 0,
+ "entity_match": "Railroads are named by reporting mark; no matching to other company tables is done here.",
+ "runtime_s": 13.8,
+ "script": "data/public/fetch/stb_ep724_rail_service.py"
+}

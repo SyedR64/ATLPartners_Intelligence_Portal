@@ -10,6 +10,7 @@
   if (!TOOL || document.getElementById('pub-btn')) return;
   const BASE = new URL('./web/', me.src).href;
 
+  const TRADE_FRAME = 'Trade statistics and public lists only: US shipment-level (bill of lading) data is sold, not published, so nothing here names a US importer per shipment.';
   const n0 = v => (v == null || v === '' ? null : Number(v));
   const int = v => (n0(v) == null || isNaN(n0(v)) ? '' : Math.round(n0(v)).toLocaleString('en-US'));
   const usd = v => { const x = n0(v); if (x == null || isNaN(x)) return ''; const a = Math.abs(x);
@@ -28,16 +29,28 @@
       { file: 'sba_loans.json', label: 'SBA loans', cols: [['name', 'Borrower'], ['city', 'City'], ['state', 'State'], ['program', 'Program'], ['approval_date', 'Approved'], ['gross_approval', 'Amount', usd, 1], ['jobs_supported', 'Jobs', int, 1], ['lender_name', 'Lender']] },
       { file: 'dol_form_5500.json', label: 'Employers (Form 5500)', cols: [['name', 'Employer'], ['city', 'City'], ['state', 'State'], ['plan_year', 'Plan year'], ['active_participants_eoy', 'Active participants (≈ employees, est.)', int, 1], ['active_change', 'Change vs year before', int, 1], ['n_plans', 'Plans', int, 1]] },
       { file: 'faa_part135_operators.json', label: 'Part 121/135 operators', cols: [['name', 'Operator'], ['cfr', 'Rule'], ['aircraft', 'Aircraft', int, 1], ['jets', 'Jets', int, 1], ['turboprops', 'Turboprops', int, 1], ['helicopters', 'Helicopters', int, 1], ['top_types', 'Top types']] },
+      { file: 'census_port_hs6_exports_monthly.json', label: 'Aerospace exports by port', cols: [['port', 'Port'], ['state', 'State'], ['month', 'Month'], ['aero_value_usd', 'Aerospace value', usd, 1], ['aero_air_value_usd', 'By air', usd, 1], ['air_share_pct_calc', 'Air share (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1], ['top_partner_country', 'Top partner'], ['aero_value_ytd_usd', 'Year to date', usd, 1], ['all_goods_value_usd', 'All goods', usd, 1], ['all_goods_air_share_pct_calc', 'All goods by air (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
+      { file: 'census_port_hs6_imports_monthly.json', label: 'Aerospace imports by port', cols: [['port', 'Port'], ['state', 'State'], ['month', 'Month'], ['aero_value_usd', 'Aerospace value', usd, 1], ['aero_air_value_usd', 'By air', usd, 1], ['air_share_pct_calc', 'Air share (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1], ['top_partner_country', 'Top partner'], ['aero_value_ytd_usd', 'Year to date', usd, 1], ['all_goods_value_usd', 'All goods', usd, 1], ['all_goods_air_share_pct_calc', 'All goods by air (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
+      { file: 'exim_authorizations.json', label: 'EXIM-financed exporters', cols: [['name', 'Exporter'], ['city', 'City'], ['state', 'State'], ['deals', 'Deals', int, 1], ['approved_usd', 'Approved', usd, 1], ['aircraft_deals', 'Aircraft deals', int, 1], ['aircraft_approved_usd', 'Aircraft approved', usd, 1], ['latest_decision', 'Latest'], ['products', 'Products']] },
+      { file: 'uk_hmrc_traders.json', label: 'UK aerospace traders (reference)', cols: [['name', 'Company'], ['town', 'Town'], ['region', 'Region'], ['direction', 'Trade'], ['products', 'Products'], ['month', 'Month']] },
+      { file: 'ca_importers_database.json', label: 'Canada aerospace importers (reference)', cols: [['name', 'Company'], ['city', 'City'], ['province', 'Province'], ['products', 'Products'], ['year', 'Year']] },
       { file: 'treasury_psp.json', label: 'Payroll support (Treasury)', cols: [['name', 'Company'], ['city', 'City'], ['state', 'State'], ['recipient_type', 'Type'], ['total_usd', 'Total support', usd, 1], ['first_agreement_date', 'First agreement']] },
     ],
     ar: [
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'logistics' },
       { file: 'fmcsa_census.json', label: 'FMCSA carriers', cols: [['name', 'Carrier'], ['city', 'City'], ['state', 'State'], ['power_units', 'Trucks', int, 1], ['drivers', 'Drivers', int, 1], ['mcs150_miles', 'Miles (MCS-150)', int, 1], ['mcs150_year', 'Mileage year'], ['safety_rating', 'Safety rating']] },
       { file: 'sba_loans.json', label: 'SBA loans', cols: [['name', 'Borrower'], ['city', 'City'], ['state', 'State'], ['program', 'Program'], ['approval_date', 'Approved'], ['gross_approval', 'Amount', usd, 1], ['jobs_supported', 'Jobs', int, 1]] },
+      { file: 'cbp_border_wait_times.json', label: 'Border waits (live)', live: 'cbp', cols: [['port_name', 'Port'], ['crossing_name', 'Crossing'], ['border', 'Border'], ['commercial_std_delay_min', 'Truck delay (min)', int, 1], ['commercial_std_lanes_open', 'Truck lanes open', int, 1], ['commercial_fast_delay_min', 'FAST delay (min)', int, 1], ['commercial_fast_lanes_open', 'FAST lanes open', int, 1], ['commercial_std_status', 'Status'], ['commercial_update_local', 'Updated']] },
+      { file: 'imf_portwatch_daily_ports.json', label: 'Port calls (PortWatch)', cols: [['port_name', 'Port'], ['port_calls_last30_calc', 'Calls, last 30 days', int, 1], ['port_calls_change_pct_calc', 'vs prior 30 (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1], ['container_calls_last30_calc', 'Container', int, 1], ['tanker_calls_last30_calc', 'Tanker', int, 1], ['import_t_last30_calc', 'Imports (t, est.)', int, 1], ['export_t_last30_calc', 'Exports (t, est.)', int, 1]] },
+      { file: 'stb_ep724_rail_service.json', label: 'Rail service (STB)', cols: [['railroad', 'Railroad'], ['week', 'Week'], ['train_speed_mph', 'Train speed (mph)', int, 1], ['train_speed_change_pct_calc', 'vs year ago (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1], ['terminal_dwell_h', 'Terminal dwell (h)', x => (n0(x) == null ? '' : n0(x).toFixed(1)), 1], ['cars_online', 'Cars online', int, 1], ['cars_online_change_pct_calc', 'vs year ago (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
+      { file: 'faa_cy_all_cargo_airports.json', label: 'All-cargo airports (FAA)', cols: [['locid', 'Code'], ['airport_name', 'Airport'], ['city', 'City'], ['state', 'State'], ['landed_weight_lbs_2025', 'Landed weight 2025 (lb)', int, 1], ['change_pct', 'vs 2024', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
+      { file: 'bts_supply_chain_freight_indicators.json', label: 'Freight indicators', cols: [['group', 'Group'], ['indicator', 'Indicator'], ['unit', 'Unit'], ['latest_date', 'Latest'], ['latest_value', 'Value', int, 1], ['year_ago_value', 'Year earlier', int, 1], ['change_pct_calc', 'Change (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
+      { file: 'bts_tsi_freight.json', label: 'Freight index (TSI)', cols: [['series', 'Series'], ['unit', 'Unit'], ['latest_month', 'Month'], ['latest_value', 'Value', x => (n0(x) == null ? '' : n0(x).toFixed(1)), 1], ['year_ago_value', 'Year earlier', x => (n0(x) == null ? '' : n0(x).toFixed(1)), 1], ['change_pct_calc', 'Change (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
       { file: 'fmcsa_safety_activity.json', label: 'Largest fleets', cols: [['name', 'Carrier'], ['city', 'City'], ['state', 'State'], ['power_units', 'Trucks', int, 1], ['drivers', 'Drivers', int, 1], ['recent_vmt', 'Recent miles', int, 1], ['recent_vmt_year', 'Miles year'], ['bipd_coverage_usd', 'Liability cover', usd, 1], ['broker_bond_on_file', 'Broker bond', yes]] },
       { file: 'fmcsa_all_carriers.json', label: 'For-hire carriers', cols: [['name', 'Carrier'], ['city', 'City'], ['state', 'State'], ['operation', 'Operation'], ['power_units', 'Trucks', int, 1], ['drivers', 'Drivers', int, 1], ['mcs150_miles', 'Miles (MCS-150)', int, 1], ['first_authority_year', 'Authority since'], ['authority', 'Authority'], ['broker_too', 'Also a broker', yes]] },
       { file: 'fmc_oti.json', label: 'Freight forwarders (FMC)', cols: [['name', 'Company'], ['dba', 'Also known as'], ['city', 'City'], ['state', 'State'], ['type', 'Licence type'], ['first_notice', 'First notice'], ['latest_notice', 'Latest notice']] },
       { file: 'sba_ppp.json', label: 'PPP borrowers', cols: [['name', 'Borrower'], ['city', 'City'], ['state', 'State'], ['jobs_reported_max', 'Jobs reported', int, 1], ['loan_amount_total', 'Loans', usd, 1], ['first_approval', 'First approved']] },
+      { file: 'census_port_hs6_imports_monthly.json', label: 'Air cargo imports (aerospace) by port', cols: [['port', 'Port'], ['state', 'State'], ['month', 'Month'], ['aero_value_usd', 'Aerospace value', usd, 1], ['aero_air_value_usd', 'By air', usd, 1], ['air_share_pct_calc', 'Air share (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1], ['top_partner_country', 'Top partner'], ['aero_value_ytd_usd', 'Year to date', usd, 1], ['all_goods_value_usd', 'All goods', usd, 1], ['all_goods_air_share_pct_calc', 'All goods by air (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
       { file: 'freight_flows.json', label: 'Freight by state', cols: [['state_name', 'State'], ['year', 'Year'], ['truck_out_value_musd', 'Truck out ($M)', int, 1], ['truck_in_value_musd', 'Truck in ($M)', int, 1], ['air_out_value_musd', 'Air out ($M)', int, 1], ['three_mode_share_pct_calc', 'Truck/air/mail share (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
       { file: 'census_business_patterns.json', label: 'Industry employment', cols: [['industry', 'Industry'], ['year', 'Year'], ['establishments', 'Establishments', int, 1], ['employment', 'Employment', int, 1], ['avg_annual_pay_usd', 'Average pay', usd, 1], ['employment_yoy_pct', 'vs year before', pct, 1], ['firms_lt20_pct', 'Firms under 20 staff', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
     ],
@@ -45,6 +58,7 @@
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'defense' },
       { file: 'usaspending_awards.json', label: 'Expiring awards', cols: [['name', 'Recipient'], ['parent_name', 'Parent'], ['state', 'State'], ['sub_agency', 'Agency'], ['psc_desc', 'What'], ['obligated', 'Obligated', usd, 1], ['base_and_all_options', 'With options', usd, 1], ['pop_end', 'Ends'], ['set_aside', 'Set-aside']] },
       { file: 'sam_opportunities.json', label: 'Open bids (SAM.gov)', cols: [['title', 'Notice'], ['type', 'Type'], ['agency', 'Agency'], ['naics', 'NAICS'], ['set_aside', 'Set-aside'], ['state', 'State'], ['posted', 'Posted'], ['deadline', 'Respond by']] },
+      { file: 'exim_authorizations.json', label: 'EXIM-financed exporters', cols: [['name', 'Exporter'], ['city', 'City'], ['state', 'State'], ['deals', 'Deals', int, 1], ['approved_usd', 'Approved', usd, 1], ['aircraft_deals', 'Aircraft deals', int, 1], ['aircraft_approved_usd', 'Aircraft approved', usd, 1], ['latest_decision', 'Latest'], ['products', 'Products']] },
       { file: 'sbir_awards.json', label: 'SBIR firms', cols: [['name', 'Firm'], ['city', 'City'], ['state', 'State'], ['agencies', 'Agencies'], ['awards', 'Awards', int, 1], ['total_amount', 'Total', usd, 1], ['latest_award_year', 'Latest'], ['number_employees', 'Employees (stated)', int, 1]] },
       { file: 'dol_form_5500.json', label: 'Employers (Form 5500)', cols: [['name', 'Employer'], ['city', 'City'], ['state', 'State'], ['plan_year', 'Plan year'], ['active_participants_eoy', 'Active participants (≈ employees, est.)', int, 1], ['active_change', 'Change vs year before', int, 1], ['n_plans', 'Plans', int, 1]] },
       { file: 'gleif_relationships_global.json', label: 'Parent groups (GLEIF)', cols: [['parent_name', 'Parent'], ['parent_country', 'Country'], ['us_subsidiaries_nonfund', 'US subsidiaries', int, 1], ['subsidiaries_worldwide', 'Worldwide', int, 1]] },
@@ -53,6 +67,7 @@
     sk: [
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'fueling' },
       { file: 'faa_airports_fuel.json', label: 'Jet-fuel airports', cols: [['name', 'Airport'], ['icao', 'Code'], ['city', 'City'], ['state', 'State'], ['jet_grades', 'Jet fuel'], ['ops_total', 'Operations a year', int, 1], ['ops_air_carrier', 'Air carrier ops', int, 1], ['based_jet', 'Based jets', int, 1]] },
+      { file: 'eia_company_level_imports.json', label: 'Jet fuel importers (EIA)', cols: [['name', 'Company'], ['role', 'Role'], ['jet_fuel_kbbl_12m', 'Jet fuel, 12 mo (k bbl)', int, 1], ['all_products_kbbl_12m', 'All products, 12 mo (k bbl)', int, 1], ['ports', 'Ports'], ['origin_countries', 'From'], ['latest_month', 'Latest']] },
       { file: 'state_fuel_licences.json', label: 'Fuel licence holders', cols: [['name', 'Company'], ['dba', 'Also known as'], ['city', 'City'], ['state', 'State'], ['licensed_in', 'Licensed in'], ['current_licence_types', 'Licence types'], ['aviation_fuel', 'Aviation fuel', yes]] },
       { file: 'faa_airport_5010.json', label: 'Airport services (FAA 5010)', cols: [['name', 'Airport'], ['icao', 'Code'], ['city', 'City'], ['state', 'State'], ['jet_grades', 'Jet fuel'], ['ops_total_taf', 'Operations a year (FAA TAF)', int, 1], ['airframe_repair', 'Airframe repair'], ['powerplant_repair', 'Engine repair'], ['transient_storage', 'Storage']] },
       { file: 'eia_jet_fuel.json', label: 'Jet fuel by state (EIA)', cols: [['state_name', 'State'], ['year', 'Year'], ['jet_fuel_million_gal_calc', 'Million gallons (calc.)', x => (n0(x) == null ? '' : n0(x).toFixed(1)), 1], ['share_of_us_pct_calc', 'Share of US (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1], ['yoy_pct_calc', 'vs year before (calc.)', pct, 1], ['expenditure_million_usd', 'Spend ($M)', int, 1]] },
@@ -125,7 +140,8 @@
       show = cols.filter(c => !hide.test(c)).map(c => [c, c.replace(/_/g, ' ').replace(/^./, m => m.toUpperCase()),
         /pct$/.test(c) ? pct : /(usd|amount|obligat|value)/.test(c) ? usd : null, rows.some(r => typeof r[c] === 'number') ? 1 : 0]);
     }
-    return { rows, cols: show, src: d, note: d.note || '' };
+    const frame = /^(census_port_hs6|eia_company_level|exim_authorizations)/.test(v.file || '') ? TRADE_FRAME + ' ' : '';
+    return { rows, cols: show, src: d, note: frame + (d.note || '') };
   }
 
   function draw() {
@@ -134,7 +150,7 @@
     const q = $('input').value.trim().toLowerCase();
     const cell = (r, c) => (typeof c[0] === 'function' ? c[0](r) : r[c[0]]);
     let rows = model.rows;
-    if (q) rows = rows.filter(r => ['name', 'dba', 'city', 'state', 'city_name', 'parent_name', 'airport_code', 'icao', 'carrier', 'title', 'agency', 'industry', 'state_name'].some(k => r[k] && String(r[k]).toLowerCase().includes(q)));
+    if (q) rows = rows.filter(r => ['name', 'dba', 'city', 'state', 'city_name', 'parent_name', 'airport_code', 'icao', 'carrier', 'title', 'agency', 'industry', 'state_name', 'port', 'crossing', 'port_name', 'crossing_name', 'airport_name', 'railroad', 'indicator', 'town', 'province', 'products'].some(k => r[k] && String(r[k]).toLowerCase().includes(q)));
     if (sortI >= 0) { const c = model.cols[sortI]; rows = rows.slice().sort((a, b) => { const x = cell(a, c), y = cell(b, c);
       return (x == null || x === '') - (y == null || y === '') || (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * sortDir; }); }
     const shown = rows.slice(0, 500);
@@ -150,11 +166,37 @@
     $('.cnt').textContent = `${rows.length.toLocaleString('en-US')} records${rows.length > shown.length ? `, first ${shown.length} shown` : ''}`;
   }
 
+  // Border waits: fetched from CBP at view time (the feed allows browser requests); the dated snapshot file is the fallback.
+  const CBP = 'https://bwt.cbp.gov/api/bwtnew';
+  const mins = v => (v === '' || v == null || isNaN(+v) ? null : +v);
+  async function liveCBP() {
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(CBP, { cache: 'no-store', signal: ctl.signal }); clearTimeout(t);
+      if (!r.ok) return null;
+      const j = await r.json(); if (!Array.isArray(j) || !j.length) return null;
+      const cols = ['port_name', 'crossing_name', 'border', 'commercial_std_delay_min', 'commercial_std_lanes_open', 'commercial_fast_delay_min', 'commercial_fast_lanes_open', 'commercial_std_status', 'commercial_update_local'];
+      const rows = j.filter(p => p.commercial_vehicle_lanes && p.commercial_vehicle_lanes.maximum_lanes && p.commercial_vehicle_lanes.maximum_lanes !== 'N/A').map(p => {
+        const c = p.commercial_vehicle_lanes, s = c.standard_lanes || {}, f = c.FAST_lanes || {};
+        return [p.port_name, p.crossing_name, String(p.border || '').replace(/ Border$/, ''), mins(s.delay_minutes), mins(s.lanes_open),
+          mins(f.delay_minutes), mins(f.lanes_open), s.operational_status || p.port_status || '', s.update_time || `${p.date} ${p.time}`];
+      });
+      const now = new Date();
+      return { dataset: 'cbp_border_wait_times', title: 'US land border wait times for commercial trucks (CBP), fetched when you opened this tab',
+        source_url: 'https://bwt.cbp.gov/', retrieved: now.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
+        source_as_of: 'times as posted by each port (Updated column)', cols, rows,
+        note: 'Fetched from U.S. Customs and Border Protection when you opened this tab; ports post updates about hourly. Delay in minutes for commercial standard and FAST lanes. Close and reopen the drawer to refresh.' };
+    } catch (e) { return null; }
+  }
+
   async function open(i) {
     cur = i; sortI = -1; model = null;
     $('nav').innerHTML = views.map((v, j) => `<button type="button" role="tab" aria-selected="${j === i}" data-j="${j}">${esc(v.label)}</button>`).join('');
     $('tbody').innerHTML = '<tr><td>Loading…</td></tr>';
-    model = shape(views[i], await load(views[i].file));
+    let d = views[i].live === 'cbp' ? await liveCBP() : null;
+    if (!d) { d = await load(views[i].file); if (d && views[i].live) d = { ...d, note: `The live feed did not answer, so this is the dated snapshot. ${d.note || ''}` }; }
+    if (cur !== i) return;
+    model = shape(views[i], d);
     if (model && views[i].seg) sortI = model.cols.findIndex(c => c[0] === 'score');
     draw();
   }

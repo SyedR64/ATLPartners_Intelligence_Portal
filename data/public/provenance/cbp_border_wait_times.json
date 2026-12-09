@@ -1,0 +1,100 @@
+{
+ "dataset": "cbp_border_wait_times",
+ "title": "CBP border wait times: commercial and passenger lanes at U.S. land ports on the Canada and Mexico borders",
+ "publisher": "U.S. Customs and Border Protection (CBP)",
+ "source_url": "https://bwt.cbp.gov/",
+ "sources": [
+  {
+   "url": "https://bwt.cbp.gov/api/bwtnew",
+   "file": "bwtnew.json",
+   "retrieved": "2026-12-09",
+   "retrieved_utc": "2026-12-09T18:24:57Z",
+   "bytes": 134095,
+   "sha256": "9230d1b57d479a0b95488778ee99cfad85dbec40c75f8b7cf099f0301a2998e1",
+   "source_as_of": "2026-12-09",
+   "source_as_of_utc": "2026-12-09T18:07:00Z",
+   "source_as_of_note": "Latest commercial lane update_time in the snapshot, converted to UTC with the zone CBP prints (feed generated 2026-12-09T18:15:19Z UTC). Contract dates are ISO dates; the UTC instant is kept in source_as_of_utc.",
+   "note": "One GET, 0.20 s, 134095 bytes uncompressed (about 11 KB with gzip). CORS: the server answers Access-Control-Allow-Origin: * when the request carries an Origin header (checked 2026-12-09 with a browser-style Origin); this script sends none, and the header was absent in this run. The feed is the JSON behind https://bwt.cbp.gov/ (no published API contract); HEAD on the same URL answers text/html, so only GET is used."
+  }
+ ],
+ "licence": "U.S. Government work (CBP); no licence or terms statement is shown on https://bwt.cbp.gov/ or in the feed. Treated as public domain U.S. government information; attribute U.S. Customs and Border Protection.",
+ "refresh": "Publisher: about hourly (lane stamps on the hour or half hour, feed regenerated each hour). The feed keeps no history; this dataset is one snapshot per run.",
+ "filters": "Every crossing whose border is 'Canadian Border' or 'Mexican Border' is kept (85 of 85 in this snapshot: {'canada': 30, 'mexico': 55}). Pedestrian lanes, construction notices and automation flags are not kept. The web file keeps the crossings with commercial vehicle lanes (maximum_lanes is a number).",
+ "tables": {
+  "snapshot": {
+   "rows_source": 85,
+   "rows_kept": 85,
+   "rows_source_note": "objects in the feed; commercial lanes present at 53 crossings; commercial standard lane status counts: {\"no delay\": 30, \"Update Pending\": 6, \"delay\": 11, \"Lanes Closed\": 6}",
+   "fields": {
+    "snapshot_date": "ISO date of source_as_of (UTC date of the latest commercial lane update in this snapshot)",
+    "snapshot_utc": "UTC instant the feed was generated (feed date/time minus the port's zone offset; most common value across rows)",
+    "port_code": "CBP port number as published (port_number), e.g. 070801; several crossings can share a port",
+    "port_name": "port_name as published",
+    "crossing_name": "crossing_name as published (bridge, facility); null when blank",
+    "border": "'canada' or 'mexico' (source border 'Canadian Border' / 'Mexican Border')",
+    "hours": "hours of operation as published, e.g. '24 hrs/day', '6 am-10 pm'",
+    "port_status": "port_status as published (e.g. Open)",
+    "feed_time_local": "feed date and time as published (port local time, no zone in the source)",
+    "feed_zone": "zone abbreviation taken from the row's lane update stamps; null when no lane has one",
+    "cv_max_lanes": "commercial_vehicle_lanes.maximum_lanes, integer; null when 'N/A' (no commercial lanes)",
+    "pv_max_lanes": "passenger_vehicle_lanes.maximum_lanes, integer; null when 'N/A'",
+    "has_commercial_lanes": "true when cv_max_lanes is a number",
+    "cv_std_status": "commercial standard lanes: operational_status as published: 'no delay', 'delay', 'Update Pending', 'Lanes Closed', 'N/A'",
+    "cv_std_delay_min": "commercial standard lanes: delay_minutes as published, integer minutes; null when blank",
+    "cv_std_lanes_open": "commercial standard lanes: lanes_open as published, integer; null when blank",
+    "cv_std_update_text": "commercial standard lanes: update_time as published, e.g. 'At 1:00 pm EST' (port local time with zone)",
+    "cv_std_update_local": "commercial standard lanes: update_time as a local ISO datetime (YYYY-MM-DDTHH:MM) on the feed date; a clock time later than the feed time is taken as the day before",
+    "cv_std_update_zone": "commercial standard lanes: time-zone abbreviation from update_time",
+    "cv_std_update_utc": "commercial standard lanes: update_local converted to UTC with the published zone (EST -5, CST -6, MST -7, PST -8 ...)",
+    "cv_fast_status": "commercial FAST lanes: operational_status as published: 'no delay', 'delay', 'Update Pending', 'Lanes Closed', 'N/A'",
+    "cv_fast_delay_min": "commercial FAST lanes: delay_minutes as published, integer minutes; null when blank",
+    "cv_fast_lanes_open": "commercial FAST lanes: lanes_open as published, integer; null when blank",
+    "cv_fast_update_text": "commercial FAST lanes: update_time as published, e.g. 'At 1:00 pm EST' (port local time with zone)",
+    "cv_fast_update_local": "commercial FAST lanes: update_time as a local ISO datetime (YYYY-MM-DDTHH:MM) on the feed date; a clock time later than the feed time is taken as the day before",
+    "cv_fast_update_zone": "commercial FAST lanes: time-zone abbreviation from update_time",
+    "cv_fast_update_utc": "commercial FAST lanes: update_local converted to UTC with the published zone (EST -5, CST -6, MST -7, PST -8 ...)",
+    "pv_std_status": "passenger standard lanes: operational_status as published: 'no delay', 'delay', 'Update Pending', 'Lanes Closed', 'N/A'",
+    "pv_std_delay_min": "passenger standard lanes: delay_minutes as published, integer minutes; null when blank",
+    "pv_std_lanes_open": "passenger standard lanes: lanes_open as published, integer; null when blank",
+    "pv_std_update_text": "passenger standard lanes: update_time as published, e.g. 'At 1:00 pm EST' (port local time with zone)",
+    "pv_std_update_local": "passenger standard lanes: update_time as a local ISO datetime (YYYY-MM-DDTHH:MM) on the feed date; a clock time later than the feed time is taken as the day before",
+    "pv_std_update_zone": "passenger standard lanes: time-zone abbreviation from update_time",
+    "pv_std_update_utc": "passenger standard lanes: update_local converted to UTC with the published zone (EST -5, CST -6, MST -7, PST -8 ...)",
+    "pv_nexus_sentri_status": "passenger NEXUS/SENTRI lanes: operational_status as published: 'no delay', 'delay', 'Update Pending', 'Lanes Closed', 'N/A'",
+    "pv_nexus_sentri_delay_min": "passenger NEXUS/SENTRI lanes: delay_minutes as published, integer minutes; null when blank",
+    "pv_nexus_sentri_lanes_open": "passenger NEXUS/SENTRI lanes: lanes_open as published, integer; null when blank",
+    "pv_nexus_sentri_update_text": "passenger NEXUS/SENTRI lanes: update_time as published, e.g. 'At 1:00 pm EST' (port local time with zone)",
+    "pv_nexus_sentri_update_local": "passenger NEXUS/SENTRI lanes: update_time as a local ISO datetime (YYYY-MM-DDTHH:MM) on the feed date; a clock time later than the feed time is taken as the day before",
+    "pv_nexus_sentri_update_zone": "passenger NEXUS/SENTRI lanes: time-zone abbreviation from update_time",
+    "pv_nexus_sentri_update_utc": "passenger NEXUS/SENTRI lanes: update_local converted to UTC with the published zone (EST -5, CST -6, MST -7, PST -8 ...)",
+    "pv_ready_status": "passenger Ready lanes: operational_status as published: 'no delay', 'delay', 'Update Pending', 'Lanes Closed', 'N/A'",
+    "pv_ready_delay_min": "passenger Ready lanes: delay_minutes as published, integer minutes; null when blank",
+    "pv_ready_lanes_open": "passenger Ready lanes: lanes_open as published, integer; null when blank",
+    "pv_ready_update_text": "passenger Ready lanes: update_time as published, e.g. 'At 1:00 pm EST' (port local time with zone)",
+    "pv_ready_update_local": "passenger Ready lanes: update_time as a local ISO datetime (YYYY-MM-DDTHH:MM) on the feed date; a clock time later than the feed time is taken as the day before",
+    "pv_ready_update_zone": "passenger Ready lanes: time-zone abbreviation from update_time",
+    "pv_ready_update_utc": "passenger Ready lanes: update_local converted to UTC with the published zone (EST -5, CST -6, MST -7, PST -8 ...)"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/cbp_border_wait_times.json",
+  "rule": "crossings with commercial lanes, ranked by the larger of the commercial standard and FAST delay (minutes), longest first; crossings with no delay value follow, by border and name."
+ },
+ "keys": [
+  "port_code (CBP port number) and port_name; crossing_name distinguishes bridges at one port",
+  "border ('canada', 'mexico')"
+ ],
+ "gaps": [
+  "Snapshot only: CBP publishes the current state, not history. A series needs this script run on a schedule (hourly), with each run's snapshot kept.",
+  "Undocumented feed: field names and paths come from the public site's own requests and may change without notice.",
+  "Many lane values are blank at any moment (crossing closed for the night, 'Update Pending', lane type not present); delay_min is null then, not 0.",
+  "Delays are for traffic entering the U.S.; the Canada-bound direction is in ca_cbsa_border_wait_times (CBSA), and Mexico-bound waits are not published by CBP.",
+  "Time zones: CBP prints standard-time abbreviations (EST, CST, MST, PST); they are applied as printed."
+ ],
+ "person_rule": "Not applicable: the feed has crossings and lane counts only, no company or person data.",
+ "person_rows_dropped": 0,
+ "entity_match": "Not applicable: no company rows; joins on port_code / port_name and border.",
+ "runtime_s": 0.2,
+ "script": "data/public/fetch/cbp_border_wait_times.py"
+}

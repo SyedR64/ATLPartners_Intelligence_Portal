@@ -20,6 +20,25 @@
   ]
  },
  {
+  "dataset": "bts_supply_chain_freight_indicators",
+  "title": "BTS Supply Chain and Freight Indicators: port queues, rail service, trucking rates, ocean and barge rates",
+  "publisher": "U.S. Bureau of Transportation Statistics (compiled from MARAD, STB, FHWA, BLS, USDA, Census, EIA, FMCSA and private rate sources named in each row's source field)",
+  "source_url": "https://data.bts.gov/d/y5ut-ibwt",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-08",
+  "refresh": "Publisher: rows updated weekly (last 2026-12-08T20:38:39Z); weekly series (containership counts, diesel, rail service, spot rates) lag days to a week, monthly series (port TEUs, imports, employment, TSI) one to three months.",
+  "licence_short": "Socrata licence field 'Public Domain U.S. Government' (https://data.bts.gov/d/y5ut-ibwt); U.S. government work. Some rows carry figures BTS cites from private sources (e.g. truck spot rates, container rates; see each row's source field).",
+  "rows_kept": 11263,
+  "provenance": "data/public/provenance/bts_supply_chain_freight_indicators.json",
+  "gaps": [
+   "'Average Dwell Time at Major Terminals by Railroad' is published without dates and is not kept.",
+   "Railroad series switch from CP and KCS to CPKC; CP and KCS rows stop in the window (stage only; left out of the web file: rail_cars_online:cp (last 2025-05-03); rail_cars_online:kcs (last 2025-05-03); rail_terminal_dwell_by_yard_h:albany_ny:cp (last 2025-05-03); rail_terminal_dwell_by_yard_h:baton_rouge_la:kcs (last 2025-05-03); rail_terminal_dwell_by_yard_h:kansas_city_mo:kcs (last 2025-05-03); rail_terminal_dwell_by_yard_h:laredo_yard_tx:kcs (last 2025-05-03); rail_terminal_dwell_by_yard_h:milwaukee_wi:cp (last 2025-05-03); rail_terminal_dwell_by_yard_h:st_paul_mn:cp (last 2025-05-03); rail_terminal_dwell_h:cp (last 2025-05-03); rail_terminal_dwell_h:kcs (last 2025-05-03); rail_train_speed_mph:cp (last 2025-05-03); rail_train_speed_mph:kcs (last 2025-05-03)).",
+   "Port TEU series cover nine named ports only (Charleston, Houston, Long Beach, Los Angeles, NY-NJ, Oakland, Port of VA, Savannah, Sea-Tac).",
+   "Containership counts come from CBP vessel data analysed by MARAD (per the row notes); the current week is an estimate and is revised.",
+   "The BTS row notes are not copied; read them on https://data.bts.gov/d/y5ut-ibwt."
+  ]
+ },
+ {
   "dataset": "bts_t100",
   "title": "BTS T-100 Segment (All Carriers)",
   "publisher": "Bureau of Transportation Statistics, US Department of Transportation",
@@ -38,6 +57,85 @@
    "Foreign carriers report only US-touching segments; BTS does not publish foreign-to-foreign segments.",
    "Departures are counted at the origin; arrivals at an airport are not in the airport tables.",
    "No prezip/bulk file exists for this table; data comes from the TranStats download form, one month per request."
+  ]
+ },
+ {
+  "dataset": "bts_tsi_freight",
+  "title": "BTS Transportation Services Index: freight index and freight components, monthly",
+  "publisher": "U.S. Bureau of Transportation Statistics",
+  "source_url": "https://data.bts.gov/d/bw6n-ddqk",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-10-31",
+  "refresh": "Publisher: monthly, about two months after the data month (release schedule https://www.bts.gov/newsroom/transportation-services-index-release-schedule).",
+  "licence_short": "Socrata licence field 'Public Domain U.S. Government' (https://data.bts.gov/d/bw6n-ddqk); U.S. government work.",
+  "rows_kept": 5469,
+  "provenance": "data/public/provenance/bts_tsi_freight.json",
+  "gaps": [
+   "National series only; no state, port or company split.",
+   "Components arrive at different times: the latest months are partly blank until BTS fills them (e.g. air and pipeline lag rail).",
+   "BTS revises recent months; re-run after each monthly release."
+  ]
+ },
+ {
+  "dataset": "ca_cbsa_border_wait_times",
+  "title": "CBSA border wait times: Canada-bound commercial and traveller delays at Canada-U.S. land crossings",
+  "publisher": "Canada Border Services Agency (CBSA)",
+  "source_url": "https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-09",
+  "refresh": "Publisher: within the hour (each crossing is restamped at its own time, mostly hourly; the file's Last-Modified changes several times an hour). No history is kept by CBSA; one snapshot per run here.",
+  "licence_short": "CBSA website terms (https://www.cbsa-asfc.gc.ca/help-aide/in-ai-eng.html): material may be reproduced for personal or public non-commercial purposes with attribution and a link to the CBSA original; reproduction for commercial redistribution needs prior written permission.",
+  "rows_kept": 30,
+  "provenance": "data/public/provenance/ca_cbsa_border_wait_times.json",
+  "gaps": [
+   "Not published in the portal: CBSA's site terms ask for prior written permission before commercial redistribution, so these rows are staged locally only.",
+   "Snapshot only: no history from CBSA. Run on a schedule and keep each snapshot to build a series.",
+   "Canada-bound only: the U.S.-bound columns were '--' on every row; U.S.-bound waits come from CBP (cbp_border_wait_times).",
+   "No crossing code: crossings are named, not coded, so matching to CBP ports is by place name.",
+   "Commercial reuse terms: CBSA site terms ask for prior written permission for commercial redistribution; check before showing this outside internal tools."
+  ]
+ },
+ {
+  "dataset": "ca_importers_database",
+  "title": "Canadian importers of aircraft, aircraft parts and gas turbines (Canadian Importers Database, HS chapter 88 and heading 8411)",
+  "publisher": "Innovation, Science and Economic Development Canada (ISED), from Canada Border Services Agency data; catalogued on open.canada.ca",
+  "source_url": "https://ised-isde.canada.ca/site/ised/en/research-and-business-intelligence/canadian-importers-database",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2024",
+  "refresh": "Annual: ISED publishes each data year about 21 months after it ends (data year 2024 was catalogued 2026-09-24). The script asks the catalogue for the newest 'Canadian Importers Database (YYYY)' package on every run.",
+  "licence_short": "Open Government Licence - Canada (https://open.canada.ca/en/open-government-licence-canada; catalogue licence id 'ca-ogl-lgo').",
+  "rows_kept": 791,
+  "provenance": "data/public/provenance/ca_importers_database.json",
+  "gaps": [
+   "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
+   "Only major importers are listed (firms that together make up to 80% of each product's imports): small importers of aircraft parts are absent. No values, quantities or supplier names.",
+   "Importers of record include customs brokers and carriers importing on others' behalf, so a listed firm is not always the buyer of the goods.",
+   "One data year (2024), published about 21 months after it ended.",
+   "The source cuts names at 60 characters and cities at 22; some names run words together ('TRAININGINC.').",
+   "Heading 8411 includes industrial gas turbines (841181/841182): pipeline, power and oil firms appear beside aerospace firms; products shows which.",
+   "64 importers are located outside Canada (non-resident importers; US state in the province column); they stay in the stage table with country set and no postal FSA, and are left out of the web file.",
+   "The 'Major Importers by HS6, country' and 'by city' files were not used (the HS6 and HS10 files hold every importer of an aero code).",
+   "No business number is published, so rows can be tied to Canadian registers only by name + city.",
+   "The 2024 files carry no value range or size column per importer: a listed firm is a major importer of the code, nothing more."
+  ]
+ },
+ {
+  "dataset": "cbp_border_wait_times",
+  "title": "CBP border wait times: commercial and passenger lanes at U.S. land ports on the Canada and Mexico borders",
+  "publisher": "U.S. Customs and Border Protection (CBP)",
+  "source_url": "https://bwt.cbp.gov/",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-09",
+  "refresh": "Publisher: about hourly (lane stamps on the hour or half hour, feed regenerated each hour). The feed keeps no history; this dataset is one snapshot per run.",
+  "licence_short": "U.S. Government work (CBP); no licence or terms statement is shown on https://bwt.cbp.gov/ or in the feed. Treated as public domain U.S. government information; attribute U.S. Customs and Border Protection.",
+  "rows_kept": 85,
+  "provenance": "data/public/provenance/cbp_border_wait_times.json",
+  "gaps": [
+   "Snapshot only: CBP publishes the current state, not history. A series needs this script run on a schedule (hourly), with each run's snapshot kept.",
+   "Undocumented feed: field names and paths come from the public site's own requests and may change without notice.",
+   "Many lane values are blank at any moment (crossing closed for the night, 'Update Pending', lane type not present); delay_min is null then, not 0.",
+   "Delays are for traffic entering the U.S.; the Canada-bound direction is in ca_cbsa_border_wait_times (CBSA), and Mexico-bound waits are not published by CBP.",
+   "Time zones: CBP prints standard-time abbreviations (EST, CST, MST, PST); they are applied as printed."
   ]
  },
  {
@@ -62,6 +160,57 @@
   ]
  },
  {
+  "dataset": "census_port_hs6_exports_monthly",
+  "title": "Census Port HS6 exports, monthly: aerospace (HS 88, 8411) by port and country, and all goods by port",
+  "publisher": "U.S. Census Bureau (Foreign Trade Division, as the Schedule C and D lists sign it)",
+  "source_url": "https://www.census.gov/trade/downloads/2026/Port/ex_hs6_m/PORTHS6XM2610.ZIP",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-10-31",
+  "refresh": "Monthly. Census posts each month's Port HS6 file after the monthly trade release (October 2026 data: file Last-Modified 2026-12-08; later months are listed but not yet linked on the data products page). Re-run monthly; the script tries YYMM from the current month downward and takes the first file that exists (this run tried 2026-12, 2026-11 first).",
+  "licence_short": "U.S. Census Bureau data products are U.S. government works in the public domain; Census asks users to cite the source, e.g. 'Source: U.S. Census Bureau' (https://www.census.gov/about/policies/citation.html).",
+  "rows_kept": 13434,
+  "provenance": "data/public/provenance/census_port_hs6_exports_monthly.json",
+  "gaps": [
+   "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
+   "Statistics only: Census trade files carry no company, shipper or consignee names (Census confidentiality rules), so no row names a business; the finest unit is HS6 x country x port x month.",
+   "Census does not flag withheld or combined cells in this file; any detail Census held back to avoid disclosing a single trader is not visible here. Census estimates for low-valued shipments and for late Canadian receipts are reported under district 70 (for example LOW VALUE, CANADIAN LATE RECEIPTS ESTIMATE), vessels moving under their own power under district 60 and export mail under district 80; these rows are kept but carry no state and are not real ports.",
+   "Values are in US dollars (exports (domestic and foreign), f.a.s. value in US dollars); weights are shipping weights in kilograms and are given only for air and vessel shipments. Methods other than air and vessel (truck, rail, pipeline, mail, other) have no separate value in the file; other_value_*_calc is total minus air minus vessel.",
+   "Air vs vessel follows the Census method of transport at the port of export; goods that move by truck to an airport or seaport in another district count at that port, not at the shipper's location.",
+   "Heading 8411 at HS6 mixes aircraft engines with industrial and marine gas turbines (841181, 841182, 841199 are mostly non-aircraft); the civil/non-civil and aircraft/non-aircraft split exists only at 10 digits, which this file does not have.",
+   "Exports of civil aircraft, engines, equipment and parts are reported mostly under Census code 8800.00.0000 (HS6 880000), which hides the aircraft / engine / parts split for civil exports; export heading 8411 and the other 88 headings are mainly non-civil items.",
+   "Aggregated away: all commodities other than HS chapter 88 and heading 8411 are kept only as port totals (port_mode); partner country is dropped for those, and for aerospace in aero_port.",
+   "Schedule D (produced APRIL25) lacks 2 port code(s) seen in this month: 6000 (0 US dollars in the month), 8000 (23962396 US dollars in the month); they are labelled by their district. Schedule C (country list, produced 31JAN14): every country code in the file is listed.",
+   "HS6 descriptions are not included: Census publishes them only as 10-digit Schedule B / HTS lists; hs4_label is a short heading label written here.",
+   "The Census international trade API (api.census.gov timeseries/intltrade) now redirects keyless requests to a missing-key page, so totals were checked inside the file (see checks), not against the API.",
+   "One month per run; the year-to-date fields give January-to-month totals. Earlier months need a run with --month."
+  ]
+ },
+ {
+  "dataset": "census_port_hs6_imports_monthly",
+  "title": "Census Port HS6 imports, monthly: aerospace (HS 88, 8411) by port and country, and all goods by port",
+  "publisher": "U.S. Census Bureau (Foreign Trade Division, as the Schedule C and D lists sign it)",
+  "source_url": "https://www.census.gov/trade/downloads/2026/Port/im_hs6_m/PORTHS6MM2610.ZIP",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-10-31",
+  "refresh": "Monthly. Census posts each month's Port HS6 file after the monthly trade release (October 2026 data: file Last-Modified 2026-12-08; later months are listed but not yet linked on the data products page). Re-run monthly; the script tries YYMM from the current month downward and takes the first file that exists (this run tried 2026-12, 2026-11 first).",
+  "licence_short": "U.S. Census Bureau data products are U.S. government works in the public domain; Census asks users to cite the source, e.g. 'Source: U.S. Census Bureau' (https://www.census.gov/about/policies/citation.html).",
+  "rows_kept": 9079,
+  "provenance": "data/public/provenance/census_port_hs6_imports_monthly.json",
+  "gaps": [
+   "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
+   "Statistics only: Census trade files carry no company, shipper or consignee names (Census confidentiality rules), so no row names a business; the finest unit is HS6 x country x port x month.",
+   "Census does not flag withheld or combined cells in this file; any detail Census held back to avoid disclosing a single trader is not visible here. Census estimates for low-valued shipments and for late Canadian receipts are reported under district 70 (for example LOW VALUE, CANADIAN LATE RECEIPTS ESTIMATE), vessels moving under their own power under district 60 and export mail under district 80; these rows are kept but carry no state and are not real ports.",
+   "Values are in US dollars (general imports, customs value in US dollars); weights are shipping weights in kilograms and are given only for air and vessel shipments. Methods other than air and vessel (truck, rail, pipeline, mail, other) have no separate value in the file; other_value_*_calc is total minus air minus vessel.",
+   "Air vs vessel follows the Census method of transport at the port of unlading; goods that move by truck to an airport or seaport in another district count at that port, not at the shipper's location.",
+   "Heading 8411 at HS6 mixes aircraft engines with industrial and marine gas turbines (841181, 841182, 841199 are mostly non-aircraft); the civil/non-civil and aircraft/non-aircraft split exists only at 10 digits, which this file does not have.",
+   "Aggregated away: all commodities other than HS chapter 88 and heading 8411 are kept only as port totals (port_mode); partner country is dropped for those, and for aerospace in aero_port.",
+   "Schedule D (produced APRIL25) lacks 7 port code(s) seen in this month: 1105 (4128 US dollars in the month), 1107 (946000 US dollars in the month), 1791 (110385461 US dollars in the month), 2707 (562070 US dollars in the month), 3279 (88239961 US dollars in the month), 6000 (273637 US dollars in the month), 7070 (3840890293 US dollars in the month); they are labelled by their district. Schedule C (country list, produced 31JAN14): every country code in the file is listed.",
+   "HS6 descriptions are not included: Census publishes them only as 10-digit Schedule B / HTS lists; hs4_label is a short heading label written here.",
+   "The Census international trade API (api.census.gov timeseries/intltrade) now redirects keyless requests to a missing-key page, so totals were checked inside the file (see checks), not against the API.",
+   "One month per run; the year-to-date fields give January-to-month totals. Earlier months need a run with --month."
+  ]
+ },
+ {
   "dataset": "dol_form_5500",
   "title": "DOL EBSA Form 5500 and Form 5500-SF filings: plan sponsors and participant counts",
   "publisher": "U.S. Department of Labor, Employee Benefits Security Administration (EBSA)",
@@ -83,6 +232,27 @@
   ]
  },
  {
+  "dataset": "eia_company_level_imports",
+  "title": "EIA company-level imports (Form EIA-814): petroleum imports by importer, product, port, origin country and receiving site, last 12 published months",
+  "publisher": "U.S. Energy Information Administration",
+  "source_url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2025/2025_10/data/import.xlsx",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-09",
+  "refresh": "Monthly: EIA posts each month's file about two months after the data month (September 2026 data was released 30 November 2026). Re-running the script finds the newest month and refetches the 12-month window (13 to 20 requests, under a minute).",
+  "licence_short": "EIA content is in the public domain and may be reused freely (https://www.eia.gov/about/copyrights_reuse.php). No key, login or registration was used.",
+  "rows_kept": 18509,
+  "provenance": "data/public/provenance/eia_company_level_imports.json",
+  "gaps": [
+   "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
+   "EIA publishes company-level imports without estimated volumes and with some data withheld, so the totals here do not add to EIA's national petroleum import aggregates.",
+   "Petroleum only (crude oil and petroleum products, including jet fuel). Sustainable aviation fuel and other renewable fuels are not shown separately.",
+   "Imports only: domestic refinery output, pipeline movements and exports are not in this source.",
+   "The receiving company and site are published mainly for crude oil; 7685 of 18252 rows have no receiver, including 231 of the 231 jet-fuel rows, so for jet fuel the importer of record is in practice the only company named.",
+   "Importer rows give no address: importers match the company table only when their normalised name maps to exactly one entity key ('name_unique'), which can pick the wrong company when a different firm with the same name is the only one in the table.",
+   "A 12-month window only (2025-10 to 2026-09); earlier years are in the EIA archive but were not fetched."
+  ]
+ },
+ {
   "dataset": "eia_jet_fuel",
   "title": "EIA jet fuel by state: prime supplier sales (EIA-782C) and SEDS consumption",
   "publisher": "U.S. Energy Information Administration",
@@ -100,6 +270,27 @@
    "Neither source is airport-level or company-level; both are state aggregates. SEDS lags about two years (latest year 2024).",
    "SEDS gives jet fuel consumption only for the 50 states, DC and the U.S.; no territories.",
    "The EIA API v2 (api.eia.gov) needs a registered key and was not used."
+  ]
+ },
+ {
+  "dataset": "exim_authorizations",
+  "title": "Export-Import Bank of the United States authorizations (FY2007 to date): US primary exporters",
+  "publisher": "Export-Import Bank of the United States",
+  "source_url": "https://img.exim.gov/s3fs-public/dataset/vbhv-d8am/data-gov_fy26-q3.csv",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-06-30",
+  "refresh": "Quarterly: the bank replaces the CSV each quarter under a new name (data-gov_fyYY-qN.csv). Re-running the script finds the newest name from the data.gov catalog page and by probing the next quarter names (4 to 5 requests, about 20 MB).",
+  "licence_short": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). Published on data.gov by the bank as open data; no key, login or registration was used.",
+  "rows_kept": 61370,
+  "provenance": "data/public/provenance/exim_authorizations.json",
+  "gaps": [
+   "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
+   "Covers only exports the bank financed, insured or guaranteed, not all US exports; most US aerospace exports never pass through the bank.",
+   "The file name changes every quarter (data-gov_fyYY-qN.csv); the script finds it from the data.gov catalog page and by probing, and falls back to the FY2026 Q3 file.",
+   "1719 authorizations name no single exporter ('Multiple - Exporters' on multi-buyer insurance policies, or 'N/A' on bank-to-bank and some guarantee lines), so those volumes are not attributed to any company.",
+   "Amounts are authorization amounts at decision, not shipments: approved_usd for multi-buyer insurance is a policy limit, and disbursed/shipped amounts are as of the file date.",
+   "No exporter identifier (UEI, EIN) is published, so exporters join the company table only by name + state. Case, punctuation, legal forms and a trailing ', The' are normalised, but other spelling variants (e.g. 'GE' and 'General Electric') stay separate, and a company published with several states (The Boeing Company: WA, IL, SC) has one row per state.",
+   "The product code is NAICS for most rows and SIC for older ones; the aircraft flag uses NAICS 3364 plus description words, so an aircraft product filed under a broad wholesale code and a vague description is missed, and non-aircraft engines are included (see aircraft_rule)."
   ]
  },
  {
@@ -142,6 +333,24 @@
    "ADIP (adip.faa.gov, 5010 forms with ops and based aircraft per airport) needs a login and has no bulk download, so it is not used.",
    "Hub class is null for airports not in the CY2025 enplanement file (not a primary airport there); it is not the NPIAS hub designation used by the model page's classifyHub.",
    "No UEI, CAGE, DOT number or repair-station certificate in these files: entity matching to fuelers/FBOs must use name or location."
+  ]
+ },
+ {
+  "dataset": "faa_cy_all_cargo_airports",
+  "title": "FAA all-cargo landed weight by U.S. airport, calendar year",
+  "publisher": "U.S. Federal Aviation Administration, Office of Airports (Air Carrier Activity Information System)",
+  "source_url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2025-12-31",
+  "refresh": "Publisher: yearly (calendar-year data, posted about nine months after the year ends).",
+  "licence_short": "U.S. government work (FAA); no licence statement on the page.",
+  "rows_kept": 155,
+  "provenance": "data/public/provenance/faa_cy_all_cargo_airports.json",
+  "gaps": [
+   "Landed weight counts all-cargo aircraft only; belly cargo on passenger flights is not included, so passenger hubs are understated.",
+   "Landed weight measures aircraft weight, not the weight of cargo carried.",
+   "Yearly only; the newest year is posted about nine months after it ends.",
+   "The file lists airports above FAA's cargo-entitlement threshold in either year, not every airport with freighter traffic."
   ]
  },
  {
@@ -357,6 +566,25 @@
   ]
  },
  {
+  "dataset": "imf_portwatch_daily_ports",
+  "title": "IMF PortWatch daily port calls and estimated trade volumes, U.S. ports",
+  "publisher": "International Monetary Fund, PortWatch (with the University of Oxford; AIS data from UN Global Platform)",
+  "source_url": "https://portwatch.imf.org/",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-04",
+  "refresh": "Publisher: weekly batch of new days (newest day lags a few days to a week); history is also revised.",
+  "licence_short": "IMF terms of use (https://www.imf.org/external/terms.htm), as named on the ArcGIS item; PortWatch asks for attribution to IMF PortWatch.",
+  "rows_kept": 10620,
+  "provenance": "data/public/provenance/imf_portwatch_daily_ports.json",
+  "gaps": [
+   "Trade volumes are PortWatch model estimates from AIS draught, not customs or port-authority statistics.",
+   "Coverage follows AIS reception; small ports and inland river terminals are thin or missing.",
+   "Rows exist for every port and day, so a zero can mean no call seen rather than a confirmed closure.",
+   "PortWatch revises recent days; re-run weekly.",
+   "15 of the 114 web rows have no LOCODE in the PortWatch ports database (e.g. combined harbours such as New York-New Jersey); match those by port name."
+  ]
+ },
+ {
   "dataset": "sam_fpds_entities",
   "title": "Federal contractor entity identifiers: SAM.gov public entity registrations, FPDS cross-check, USAspending recipients",
   "publisher": "General Services Administration (SAM.gov Entity Registration; FPDS-NG); U.S. Treasury (USAspending.gov)",
@@ -551,6 +779,24 @@
   ]
  },
  {
+  "dataset": "stb_ep724_rail_service",
+  "title": "STB EP 724 rail service data: Class I train speed, terminal dwell and cars online, weekly",
+  "publisher": "U.S. Surface Transportation Board (data filed by the Class I railroads under docket EP 724)",
+  "source_url": "https://www.stb.gov/reports-data/rail-service-data/",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-02",
+  "refresh": "Publisher: weekly (railroads file each Wednesday for the prior week; consolidated file posted after).",
+  "licence_short": "U.S. government publication (STB); public data filed in a public docket. No licence statement on the page.",
+  "rows_kept": 8849,
+  "provenance": "data/public/provenance/stb_ep724_rail_service.json",
+  "gaps": [
+   "Railroads measure speed and dwell with their own methods (methodology PDFs on the STB page); compare within a railroad.",
+   "CPKC rows start in 2025; earlier weeks are filed as CP and KCS, so a year-earlier CPKC value may be missing until the merged series is a year old.",
+   "Train types, yards and car types differ by railroad; some cells are blank in some weeks.",
+   "Only three of the EP 724 measures are kept; trains held, cars not moved, grain car orders and others are left out."
+  ]
+ },
+ {
   "dataset": "treasury_psp",
   "title": "U.S. Treasury Payroll Support Program (PSP1, PSP2, PSP3) recipients",
   "publisher": "U.S. Department of the Treasury",
@@ -567,6 +813,29 @@
    "City/state is the address the participant gave in its application, not every operating location.",
    "No per-recipient breakdown of how an award was computed (part 241 report vs certified payroll, pro rata cuts, the 2021 PSP1 contractor top-ups), so award_usd is a payroll-scale signal, not a payroll figure.",
    "No employee counts are published in these files; USAspending (CFDA 21.018) carries the same awards as assistance records."
+  ]
+ },
+ {
+  "dataset": "uk_hmrc_traders",
+  "title": "UK importers and exporters of aircraft, aircraft parts and gas turbines (HMRC monthly trader lists, HS chapter 88 and heading 8411)",
+  "publisher": "HM Revenue & Customs (HMRC), published on www.uktradeinfo.com",
+  "source_url": "https://www.uktradeinfo.com/trade-data/latest-bulk-data-sets/",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-09",
+  "refresh": "Monthly: HMRC publishes each month's trader lists about six weeks after the trade month. The zip folder names change every month, so the script reads the links from https://www.uktradeinfo.com/trade-data/latest-bulk-data-sets/ on every run.",
+  "licence_short": "Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), stated in the uktradeinfo.com footer ('All content is available under the Open Government Licence v3.0, except where otherwise stated').",
+  "rows_kept": 1809,
+  "provenance": "data/public/provenance/uk_hmrc_traders.json",
+  "gaps": [
+   "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
+   "No values, quantities, counterparties or partner countries per trader: the lists say only that a trader traded a code in the month. Breadth of codes is not size.",
+   "One month only (2026-09). A trader that imports or exports aerospace goods in other months but not this one is absent; run monthly (or add past months from the uktradeinfo archive) for a fuller population.",
+   "No Companies House number or VAT/EORI number is published, so rows can be tied to UK registers only by name + postcode district.",
+   "Town is chosen by rule from free-text address lines: 14 of 1809 rows have no town (no part above the street lines reads as a town); a few towns are a locality or estate name rather than the post town; 0 rows have no readable postcode district.",
+   "Heading 8411 includes industrial gas turbines (841181/841182) and their parts, so power, oil and gas firms appear beside aerospace firms; products shows which.",
+   "Chapter 88 includes consumer drones (8806) and parachutes (8804): retailers and sports clubs appear in the stage table; the web file lists only traders with an 8802, 8807 or 8411 code.",
+   "Some names are foreign companies with a UK address (e.g. EU airlines, overseas sellers); they are kept as published.",
+   "The 2-digit entries in the files (e.g. '88', '84') carry no 8-digit code; a bare '84' cannot be read as heading 8411 and is ignored."
   ]
  },
  {

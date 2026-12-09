@@ -85,6 +85,9 @@ SIGNALS = [
     {"key": "airport", "label": "Nearest jet-fuel airport (distance calculated; traffic)",
      "source": "faa_airports_fuel, bts_t100", "est": True},
     {"key": "corroboration", "label": "Public sources that agree", "source": ", ".join(LINK_DATASETS), "est": False},
+    {"key": "eia_imports", "label": "Fuel imports on file, last 12 months (not scored)", "source": "eia_company_level_imports",
+     "est": False},
+    {"key": "exim", "label": "EXIM-financed exports (not scored)", "source": "exim_authorizations", "est": False},
     {"key": "fmcsa_activity", "label": "Carrier miles, liability cover, broker bond and authority (not scored)",
      "source": "fmcsa_safety_activity, fmcsa_all_carriers", "est": False},
     {"key": "employees_est", "label": "Employees (est.; not scored, used for size)",
@@ -1850,6 +1853,61 @@ def fmcsa_signals(conn, ents):
     return {e: d for e, d in out.items() if d}
 
 
+def trade_facts(conn, ents):
+    """{entity_id: {key: fact}} from the trade datasets whose rows name companies: EIA company-level imports
+    (eia_imports: jet fuel and all-product barrels imported or received over the last 12 months) and EXIM-financed
+    exports (exim: deals, approved USD, aircraft-related deals). Joined by the fetcher's match_key (normalised name
+    and state) to a unique entity. Shown, not scored. Also returns match counts for the report."""
+    ns = collections.defaultdict(set)
+    for eid, e in ents.items():
+        for n_ in (e["name"], e["dba"]):
+            k = resolve.nm(n_)
+            if k and e["state"]:
+                ns["%s|%s" % (k, e["state"])].add(eid)
+
+    def one(key):
+        s_ = ns.get(key) if key else None
+        return next(iter(s_)) if s_ and len(s_) == 1 else None
+    out, counts = collections.defaultdict(dict), collections.Counter()
+    if has_table(conn, "eia_company_level_imports__companies"):
+        for r in conn.execute("SELECT match_key, role, jet_fuel_kbbl_12m, all_products_kbbl_12m, ports, last_period "
+                              "FROM eia_company_level_imports__companies"):
+            counts["eia_companies"] += 1
+            if r[0]:
+                counts["eia_key_matched"] += 1
+            e = one(r[0])
+            if not e:
+                continue
+            counts["eia_entity_matched"] += 1
+            f = out[e].setdefault("eia_imports", {"jet_fuel_kbbl_12m": 0, "all_products_kbbl_12m": 0, "roles": [],
+                                                  "ports": []})
+            f["jet_fuel_kbbl_12m"] += int(num(r[2]) or 0)
+            f["all_products_kbbl_12m"] += int(num(r[3]) or 0)
+            if r[1] and r[1] not in f["roles"]:
+                f["roles"].append(r[1])
+            f["ports"] = sorted(set(f["ports"]) | set((jl(r[4]) or [])[:3]))[:5]
+            f["latest"] = max(f.get("latest") or "", r[5] or "")
+    if has_table(conn, "exim_authorizations__exporters"):
+        have = set(table_cols(conn, "exim_authorizations__exporters"))
+        want = [c for c in ("match_key", "deals", "approved_usd", "aircraft_deals", "aircraft_approved_usd",
+                            "latest_decision") if c in have]
+        for row in conn.execute("SELECT %s FROM exim_authorizations__exporters" % ", ".join(want)):
+            d = dict(zip(want, row))
+            counts["exim_exporters"] += 1
+            if d.get("match_key"):
+                counts["exim_key_matched"] += 1
+            e = one(d.get("match_key"))
+            if not e:
+                continue
+            counts["exim_entity_matched"] += 1
+            f = out[e].setdefault("exim", {"deals": 0, "approved_usd": 0, "aircraft_deals": 0, "aircraft_approved_usd": 0})
+            for k in ("deals", "approved_usd", "aircraft_deals", "aircraft_approved_usd"):
+                f[k] += int(num(d.get(k)) or 0)
+            f["latest"] = max(f.get("latest") or "", str(d.get("latest_decision") or ""))
+    log("trade facts:", dict(counts))
+    return dict(out), counts
+
+
 class Sizer:
     """Size band per entity. Base: own size (P1-P3), group parent (P4g), other-than-small manufacturer (P6). Then
     large parents (P4). Then name families (P5) of every base or P4 platform entity."""
@@ -2124,6 +2182,11 @@ WHO_DOES = re.compile(r"(^|[.;:] )[A-Z][a-z]+ (gets|would need|needs|has to|must
 ASK_WHO = re.compile(r"\bask [A-Z][a-z]+\b")
 
 
+TRADE_FRAME = ("US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold "
+               "(by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US "
+               "importer per shipment.")
+
+
 def clean_gaps(gaps):
     """Gap text as the provenance file gives it, minus any sentence about a named person's own account or a local
     path; identical gaps are listed once. No gap text is written here."""
@@ -2155,6 +2218,11 @@ def dataset_meta():
         e["provenance"] = "data/public/provenance/%s.json" % key
         e["rows_kept"] = rows_kept or None
         e["gaps"] = clean_gaps(p.get("gaps"))
+        if key == "ca_cbsa_border_wait_times":
+            e["gaps"] = ["Not published in the portal: CBSA's site terms ask for prior written permission before commercial "
+                         "redistribution, so these rows are staged locally only."] + e["gaps"]
+        if key.startswith(("census_port_hs6", "eia_company_level", "exim_authorizations", "uk_hmrc", "ca_importers")):
+            e["gaps"] = [TRADE_FRAME] + [g for g in e["gaps"] if g != TRADE_FRAME]
         out[key] = e
     return out
 
@@ -2508,6 +2576,7 @@ def main():
     ents, lk, data = gather(conn)
     scr_keys = screening_keys(conn)
     fm_sig = fmcsa_signals(conn, ents)
+    tr_facts, tr_counts = trade_facts(conn, ents)
     cent, zmeta = zcta_centroids()
     grid = AirportGrid(load_airports(conn))
     near = {}
@@ -2536,6 +2605,8 @@ def main():
         facts, frac, src = facts_for(v, today, airport)
         if eid in fm_sig:
             facts["fmcsa_activity"] = fm_sig[eid]
+        for k_, v_ in (tr_facts.get(eid) or {}).items():
+            facts[k_] = v_
         v["_facts"] = facts
         views_all[eid] = v
         pb = source_person_flag(v)

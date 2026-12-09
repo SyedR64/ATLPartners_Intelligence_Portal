@@ -1,0 +1,54 @@
+{
+ "dataset": "bts_tsi_freight",
+ "title": "BTS Transportation Services Index: freight index and freight components, monthly",
+ "publisher": "U.S. Bureau of Transportation Statistics",
+ "source_url": "https://data.bts.gov/d/bw6n-ddqk",
+ "sources": [
+  {
+   "url": "https://data.bts.gov/resource/bw6n-ddqk.csv?%24limit=1000&%24order=obs_date",
+   "file": "bw6n-ddqk.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 203912,
+   "sha256": "4d6dc84892e8339bab86da7c4c7b452e87a30178a651f63899a3196af9d1770c",
+   "source_as_of": "2026-10-31",
+   "source_as_of_note": "Freight TSI latest month 2026-10; the source gives months only, so the last day of the month is used. Newest month with any kept component: 2026-10. Socrata rowsUpdatedAt 2026-12-09T14:00:13Z; HTTP Last-Modified Wed, 09 Dec 2026 14:00:12 GMT.",
+   "note": "Server count(*) 322 matches rows fetched."
+  }
+ ],
+ "licence": "Socrata licence field 'Public Domain U.S. Government' (https://data.bts.gov/d/bw6n-ddqk); U.S. government work.",
+ "refresh": "Publisher: monthly, about two months after the data month (release schedule https://www.bts.gov/newsroom/transportation-services-index-release-schedule).",
+ "filters": "All 322 months are read; the 17 columns in KEEP (freight TSI, its change, total TSI and its change, and the freight components raw and seasonally adjusted) are kept as one row per series x month; blank cells are skipped. Passenger columns (air seat and passenger miles, enplanements, transit, rail passenger miles, VMT), the passenger TSI and the undocumented ind_pro, manuf, inv_to_sales and idx_* columns are left out.",
+ "tables": {
+  "tsi": {
+   "rows_source": 322,
+   "rows_kept": 5469,
+   "rows_source_note": "source rows are months (wide table); the stage table is long (series x month)",
+   "fields": {
+    "series": "source column name (e.g. tsi_freight, rail_frt_carloads_d11; _d11 = seasonally adjusted)",
+    "date": "obs_date, first day of the month (ISO)",
+    "value": "value as published",
+    "unit": "unit, from the column description",
+    "seasonally_adjusted": "true for the TSI and _d11 columns",
+    "label": "the dataset's column description",
+    "row_id": "source id (e.g. SATD202610)"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/bts_tsi_freight.json",
+  "rule": "one row per kept series: latest month, its value, the same month a year earlier, change and percent change (computed here)."
+ },
+ "keys": [
+  "series, date (month)"
+ ],
+ "gaps": [
+  "National series only; no state, port or company split.",
+  "Components arrive at different times: the latest months are partly blank until BTS fills them (e.g. air and pipeline lag rail).",
+  "BTS revises recent months; re-run after each monthly release."
+ ],
+ "person_rule": "Not applicable: national aggregates.",
+ "person_rows_dropped": 0,
+ "entity_match": "Not applicable: no company rows.",
+ "runtime_s": 13.9,
+ "script": "data/public/fetch/bts_tsi_freight.py"
+}

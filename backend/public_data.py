@@ -8,6 +8,11 @@ data/public/fetch/finalize.py), unzips it into the temp folder and opens it read
 Every step runs against one deadline; on failure the tool says the data is unavailable and the next try waits
 RETRY_AFTER seconds. /health never downloads.
 
+Trade data (Census port statistics, freight indicators, the EIA and EXIM row files, UK and Canadian trader lists) is a
+second, smaller file, data/public/atl_trade.sqlite.gz, kept out of the main database so the first load stays small. It
+is downloaded and checked the same way, then ATTACHed read-only as schema "trade", only when a query names one of its
+tables (public_index.json lists them with "db": "trade"); unqualified table names resolve across both files.
+
 Safety: the database is opened read-only (mode=ro, query_only), an authorizer allows only reads, a progress handler
 stops any statement that runs past QUERY_SECONDS, and results are capped at MAX_ROWS rows and MAX_CHARS characters.
 
@@ -15,6 +20,8 @@ Environment:
   PUBLIC_DATA_URL      the gz URL (default the site's copy); "off" switches the tool off.
   PUBLIC_DATA_PATH     a local .sqlite or .sqlite.gz to use instead of downloading (tests and local runs).
   PUBLIC_DATA_TIMEOUT  seconds for the whole first load (default 45).
+  PUBLIC_TRADE_URL     the trade gz URL (default the site's copy).
+  PUBLIC_TRADE_PATH    a local trade .sqlite or .sqlite.gz to use instead of downloading.
 
 Standard library only. Author: Syed Rahman.
 """
@@ -34,6 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 INDEX_PATH = os.path.join(HERE, 'public_index.json')
 SITE = 'https://atlpartners-agent.vercel.app/'
 DEFAULT_URL = SITE + 'data/public/atl_public.sqlite.gz'
+TRADE_URL = SITE + 'data/public/atl_trade.sqlite.gz'
 MAX_GZ_BYTES = 150_000_000
 RETRY_AFTER = 60.0
 QUERY_SECONDS = 8.0
@@ -41,7 +49,8 @@ MAX_ROWS = 50
 MAX_CHARS = 11000
 
 _lock = threading.Lock()
-_state = {'conn': None, 'error': None, 'failed_at': 0.0, 'index': None}
+_state = {'conn': None, 'error': None, 'failed_at': 0.0, 'index': None, 'trade': False, 'trade_error': None,
+          'trade_failed_at': 0.0}
 
 
 def index():
@@ -66,14 +75,14 @@ def enabled():
 
 def status():
     return {'enabled': enabled(), 'loaded': _state['conn'] is not None, 'error': _state['error'],
-            'built': index().get('built')}
+            'built': index().get('built'), 'trade_loaded': _state['trade'], 'trade_error': _state['trade_error']}
 
 
 def reset():
     with _lock:
         if _state['conn'] is not None:
             _state['conn'].close()
-        _state.update(conn=None, error=None, failed_at=0.0, index=None)
+        _state.update(conn=None, error=None, failed_at=0.0, index=None, trade=False, trade_error=None, trade_failed_at=0.0)
 
 
 def _authorizer(action, a1, a2, db, src):
@@ -89,15 +98,15 @@ def _open(path):
     return conn
 
 
-def _download(deadline):
-    meta = index().get('db') or {}
+def _download(deadline, meta=None, url=None, stem='atl_public'):
+    meta = (index().get('db') or {}) if meta is None else meta
     tmp = os.path.join(tempfile.gettempdir(), 'atl_public')
     os.makedirs(tmp, exist_ok=True)
-    gz_path = os.path.join(tmp, 'atl_public.sqlite.gz')
-    db_path = os.path.join(tmp, f"atl_public-{(meta.get('sha256') or 'x')[:12]}.sqlite")
+    gz_path = os.path.join(tmp, f'{stem}.sqlite.gz')
+    db_path = os.path.join(tmp, f"{stem}-{(meta.get('sha256') or 'x')[:12]}.sqlite")
     if os.path.exists(db_path):
         return db_path
-    req = urllib.request.Request(_url(), headers={'User-Agent': 'atl-ask/1.0'})
+    req = urllib.request.Request(url or _url(), headers={'User-Agent': 'atl-ask/1.0'})
     h = hashlib.sha256()
     n = 0
     with urllib.request.urlopen(req, timeout=max(1.0, deadline - time.time())) as r, open(gz_path, 'wb') as out:
@@ -138,16 +147,59 @@ def ready():
         try:
             deadline = time.time() + float(os.environ.get('PUBLIC_DATA_TIMEOUT') or 45)
             local = (os.environ.get('PUBLIC_DATA_PATH') or '').strip()
-            if local.endswith('.gz'):
-                path = os.path.join(tempfile.gettempdir(), 'atl_public_local.sqlite')
-                with gzip.open(local, 'rb') as src, open(path, 'wb') as dst:
-                    shutil.copyfileobj(src, dst, 1 << 20)
-            else:
-                path = local or _download(deadline)
+            path = _local(local, 'atl_public_local') if local else _download(deadline)
             _state.update(conn=_open(path), error=None)
             return True
         except Exception as e:   # noqa: BLE001  (any failure: say unavailable, retry later)
             _state.update(error=f'{type(e).__name__}: {e}'[:200], failed_at=time.time())
+            return False
+
+
+def _local(local, stem):
+    if not local.endswith('.gz'):
+        return local
+    path = os.path.join(tempfile.gettempdir(), f'{stem}.sqlite')
+    with gzip.open(local, 'rb') as src, open(path, 'wb') as dst:
+        shutil.copyfileobj(src, dst, 1 << 20)
+    return path
+
+
+def trade_tables():
+    return [t['name'] for t in index().get('tables', []) if t.get('db') == 'trade']
+
+
+def needs_trade(sql):
+    sql = (sql or '').lower() if isinstance(sql, str) else ''
+    return any(re.search(r'\b' + re.escape(t.lower()) + r'\b', sql) for t in trade_tables())
+
+
+def trade_ready():
+    """Download and ATTACH the trade file on first use. True when it is attached."""
+    if _state['trade']:
+        return True
+    meta = index().get('trade_db') or {}
+    local = (os.environ.get('PUBLIC_TRADE_PATH') or '').strip()
+    if not (meta or local) or not ready():
+        return False
+    with _lock:
+        if _state['trade']:
+            return True
+        if _state['trade_error'] and time.time() - _state['trade_failed_at'] < RETRY_AFTER:
+            return False
+        try:
+            deadline = time.time() + float(os.environ.get('PUBLIC_DATA_TIMEOUT') or 45)
+            url = (os.environ.get('PUBLIC_TRADE_URL') or '').strip() or TRADE_URL
+            path = _local(local, 'atl_trade_local') if local else _download(deadline, meta, url, 'atl_trade')
+            conn = _state['conn']
+            conn.set_authorizer(None)
+            try:
+                conn.execute('ATTACH DATABASE ? AS trade', (f'file:{path}?mode=ro',))
+            finally:
+                conn.set_authorizer(_authorizer)
+            _state.update(trade=True, trade_error=None)
+            return True
+        except Exception as e:   # noqa: BLE001
+            _state.update(trade_error=f'{type(e).__name__}: {e}'[:200], trade_failed_at=time.time())
             return False
 
 
@@ -184,6 +236,8 @@ def run_tool(args):
     """(text, is_error) for one query_public_data call."""
     if not ready():
         return 'The public-data records are unavailable right now; answer from the portfolio data and say so.', True
+    if needs_trade((args or {}).get('sql')) and not trade_ready():
+        return 'The trade records are unavailable right now; say so and answer from the other public records.', True
     try:
         out = run_sql((args or {}).get('sql'))
     except ValueError as e:
@@ -200,16 +254,17 @@ def schema_text():
     lines = []
     for t in ix.get('tables', []):
         cols = ', '.join(t.get('columns', []))
-        lines.append(f"- {t['name']} ({t.get('rows', '?')} rows; {t.get('about', '')}): {cols}")
+        where = '; trade file, loaded on first use' if t.get('db') == 'trade' else ''
+        lines.append(f"- {t['name']} ({t.get('rows', '?')} rows{where}; {t.get('about', '')}): {cols}")
     return '\n'.join(lines)
 
 
 def sources_text():
+    """One short line per dataset (title and as-of date); query results carry each source's publisher and URL."""
     ix = index()
     out = []
     for d in ix.get('datasets', []):
-        out.append(f"- {d.get('title')}: {d.get('publisher', '')}, retrieved {d.get('retrieved')}, "
-                   f"source as of {d.get('source_as_of') or 'not stated'} ({d.get('url')})")
+        out.append(f"- {d.get('title')} (as of {d.get('source_as_of') or 'not stated'})")
     return '\n'.join(out)
 
 
@@ -238,7 +293,9 @@ def tool_definition():
             'stations, FAA airports and fuel, BTS T-100 traffic, FMCSA carriers and brokers, USAspending contract awards, SBA '
             '7(a)/504 loans, state business registries, FAA Part 121/135 operators, FAA 5010 airport data, BTS carrier '
             'employees and revenue, open SAM.gov bid notices, state fuel licence holders, FMC freight forwarders, Treasury '
-            'payroll support recipients, GLEIF parent groups, EIA jet fuel and Census/BLS/FAF market context) and the entity '
+            'payroll support recipients, GLEIF parent groups, EIA jet fuel and Census/BLS/FAF market context; in the trade file: '
+            'Census port trade for aerospace, freight indicators and border wait snapshots, EIA fuel importers, EXIM-financed '
+            'exporters, UK and Canadian aerospace trader lists) and the entity '
             'links between them. Use it for any question about real companies, airports, aircraft, carriers, awards or loans. '
             'size_estimates gives one employee estimate per company with its source and year; it is an estimate, so say '
             '"about N employees (est.)" and name the source. Each link has a confidence (0-1) and a method; say the '

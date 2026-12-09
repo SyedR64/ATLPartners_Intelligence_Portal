@@ -125,3 +125,46 @@ def test_tool_definition_lists_tables(db):
     d = public_data.tool_definition()
     assert d['input_schema']['required'] == ['sql']
     assert 'faa_repair_stations__stations' in d['description']
+
+
+def _trade_db(tmp_path):
+    path = tmp_path / 't.sqlite'
+    c = sqlite3.connect(path)
+    c.execute('CREATE TABLE census_port_hs6_exports_monthly__port_mode (port TEXT, air_value_usd REAL)')
+    c.executemany('INSERT INTO census_port_hs6_exports_monthly__port_mode VALUES (?,?)', [('Miami', 5.0), ('Anchorage', 7.0)])
+    c.commit()
+    c.close()
+    return path
+
+
+def test_trade_file_attaches_only_when_a_trade_table_is_named(db, tmp_path, monkeypatch):
+    ix = dict(INDEX)
+    ix['trade_db'] = {'bytes': 1, 'sha256': 'y'}
+    ix['tables'] = INDEX['tables'] + [{'name': 'census_port_hs6_exports_monthly__port_mode', 'rows': 2, 'db': 'trade',
+                                       'columns': ['port', 'air_value_usd'], 'about': 'ports'}]
+    public_data._state['index'] = ix
+    monkeypatch.setenv('PUBLIC_TRADE_PATH', str(_trade_db(tmp_path)))
+    text, err = public_data.run_tool({'sql': 'SELECT COUNT(*) FROM entities'})
+    assert not err and not public_data.status()['trade_loaded']          # main-only query: no trade load
+    text, err = public_data.run_tool({'sql': 'SELECT port FROM census_port_hs6_exports_monthly__port_mode '
+                                             'ORDER BY air_value_usd DESC LIMIT 1'})
+    assert not err and 'Anchorage' in text and public_data.status()['trade_loaded']
+    text, err = public_data.run_tool({'sql': 'SELECT COUNT(*) FROM faa_repair_stations__stations'})   # main still answers
+    assert not err and '[[3]]' in text
+    text, err = public_data.run_tool({'sql': "ATTACH DATABASE 'x.sqlite' AS y"})
+    assert err                                                              # still read-only after the attach
+    assert 'trade file, loaded on first use' in public_data.schema_text()
+
+
+def test_trade_file_unavailable_says_so(db, monkeypatch):
+    ix = dict(INDEX)
+    ix['trade_db'] = {'bytes': 1, 'sha256': 'y'}
+    ix['tables'] = INDEX['tables'] + [{'name': 'census_port_hs6_exports_monthly__port_mode', 'rows': 2, 'db': 'trade', 'columns': []}]
+    public_data._state['index'] = ix
+    monkeypatch.delenv('PUBLIC_TRADE_PATH', raising=False)
+    monkeypatch.setenv('PUBLIC_TRADE_URL', 'http://127.0.0.1:9/none.gz')
+    monkeypatch.setenv('PUBLIC_DATA_TIMEOUT', '2')
+    text, err = public_data.run_tool({'sql': 'SELECT * FROM census_port_hs6_exports_monthly__port_mode'})
+    assert err and 'trade records are unavailable' in text
+    text, err = public_data.run_tool({'sql': 'SELECT COUNT(*) FROM entities'})
+    assert not err

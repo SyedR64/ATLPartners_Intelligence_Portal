@@ -1,0 +1,75 @@
+{
+ "dataset": "ca_cbsa_border_wait_times",
+ "title": "CBSA border wait times: Canada-bound commercial and traveller delays at Canada-U.S. land crossings",
+ "publisher": "Canada Border Services Agency (CBSA)",
+ "source_url": "https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html",
+ "sources": [
+  {
+   "url": "https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv",
+   "file": "bwt-eng.csv",
+   "retrieved": "2026-12-09",
+   "retrieved_utc": "2026-12-09T18:24:57Z",
+   "bytes": 3395,
+   "sha256": "f4d752e06aee8f277ba307fe45d12aeba9277654d1a091856e9b7fba6a171c96",
+   "source_as_of": "2026-12-09",
+   "source_as_of_utc": "2026-12-09T18:14:00Z",
+   "file_last_modified_utc": "2026-12-09T18:20:01Z",
+   "source_as_of_note": "Latest 'Last updated' stamp across rows, converted to UTC with the zone CBSA prints. CBSA prints daylight-time abbreviations (CDT, MDT, PDT) for western crossings in December; they are applied as printed, which puts those stamps in line with the eastern ones.",
+   "note": "One GET, 0.16 s, 3395 bytes. CORS: no Access-Control-Allow-Origin header, with or without an Origin header on the request (checked 2026-12-09); this run: absent. A browser page on another origin cannot read the file directly; a backend fetch can."
+  }
+ ],
+ "licence": "CBSA website terms (https://www.cbsa-asfc.gc.ca/help-aide/in-ai-eng.html): material may be reproduced for personal or public non-commercial purposes with attribution and a link to the CBSA original; reproduction for commercial redistribution needs prior written permission. Staged here for internal reference with attribution to the Canada Border Services Agency.",
+ "refresh": "Publisher: within the hour (each crossing is restamped at its own time, mostly hourly; the file's Last-Modified changes several times an hour). No history is kept by CBSA; one snapshot per run here.",
+ "filters": "Every row of the file is kept (30 crossings).",
+ "tables": {
+  "snapshot": {
+   "rows_source": 30,
+   "rows_kept": 30,
+   "rows_source_note": "data rows in the CSV; U.S.-bound commercial values seen: {\"--\": 30}",
+   "fields": {
+    "snapshot_date": "ISO date of source_as_of (UTC date of the latest 'Last updated' stamp in the file)",
+    "snapshot_utc": "latest 'Last updated' stamp in the file, UTC",
+    "customs_office": "Customs Office as published (CBSA office or crossing name)",
+    "location": "Location as published: '<Canadian place>, <province>/<U.S. place>, <state>'",
+    "canada_place": "Canadian side of Location, with province",
+    "canada_province": "province code from Location",
+    "us_place": "U.S. side of Location, with state",
+    "us_state": "2-letter U.S. state code from Location",
+    "updated_text": "Last updated as published, e.g. '2026-12-09 12:58 AST'",
+    "updated_local": "Last updated as an ISO local datetime",
+    "updated_zone": "zone abbreviation as printed",
+    "updated_utc": "Last updated converted to UTC with the printed zone (applied as printed)",
+    "commercial_canada_bound_text": "Commercial Flow - Canada bound as published",
+    "commercial_canada_bound_status": "Commercial Flow - Canada bound status: 'no delay', 'delay', or the published text when it is neither (e.g. 'Not Applicable'); null when the source shows '--' or nothing",
+    "commercial_canada_bound_delay_min": "Commercial Flow - Canada bound in minutes: 'No Delay' = 0, '<n> minute(s)' = n; null otherwise",
+    "commercial_us_bound_text": "Commercial Flow - U.S. bound as published",
+    "commercial_us_bound_status": "Commercial Flow - U.S. bound status: 'no delay', 'delay', or the published text when it is neither (e.g. 'Not Applicable'); null when the source shows '--' or nothing",
+    "commercial_us_bound_delay_min": "Commercial Flow - U.S. bound in minutes: 'No Delay' = 0, '<n> minute(s)' = n; null otherwise",
+    "travellers_canada_bound_text": "Travellers Flow - Canada bound as published",
+    "travellers_canada_bound_status": "Travellers Flow - Canada bound status: 'no delay', 'delay', or the published text when it is neither (e.g. 'Not Applicable'); null when the source shows '--' or nothing",
+    "travellers_canada_bound_delay_min": "Travellers Flow - Canada bound in minutes: 'No Delay' = 0, '<n> minute(s)' = n; null otherwise",
+    "travellers_us_bound_text": "Travellers Flow - U.S. bound as published",
+    "travellers_us_bound_status": "Travellers Flow - U.S. bound status: 'no delay', 'delay', or the published text when it is neither (e.g. 'Not Applicable'); null when the source shows '--' or nothing",
+    "travellers_us_bound_delay_min": "Travellers Flow - U.S. bound in minutes: 'No Delay' = 0, '<n> minute(s)' = n; null otherwise"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/ca_cbsa_border_wait_times.json",
+  "rule": "every crossing, ranked by Canada-bound commercial delay (minutes), longest first; crossings without a minute value follow by name."
+ },
+ "keys": [
+  "customs_office (CBSA name), us_place / us_state to line up with CBP port names in cbp_border_wait_times"
+ ],
+ "gaps": [
+  "Snapshot only: no history from CBSA. Run on a schedule and keep each snapshot to build a series.",
+  "Canada-bound only: the U.S.-bound columns were '--' on every row; U.S.-bound waits come from CBP (cbp_border_wait_times).",
+  "No crossing code: crossings are named, not coded, so matching to CBP ports is by place name.",
+  "Commercial reuse terms: CBSA site terms ask for prior written permission for commercial redistribution; check before showing this outside internal tools."
+ ],
+ "person_rule": "Not applicable: crossings and delay values only.",
+ "person_rows_dropped": 0,
+ "entity_match": "Not applicable: no company rows.",
+ "runtime_s": 0.2,
+ "script": "data/public/fetch/ca_cbsa_border_wait_times.py"
+}

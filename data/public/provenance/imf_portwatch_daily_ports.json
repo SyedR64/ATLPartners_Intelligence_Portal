@@ -1,0 +1,82 @@
+{
+ "dataset": "imf_portwatch_daily_ports",
+ "title": "IMF PortWatch daily port calls and estimated trade volumes, U.S. ports",
+ "publisher": "International Monetary Fund, PortWatch (with the University of Oxford; AIS data from UN Global Platform)",
+ "source_url": "https://portwatch.imf.org/",
+ "sources": [
+  {
+   "url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0",
+   "file": "daily_usa.jsonl",
+   "retrieved": "2026-12-09",
+   "bytes": 5288883,
+   "sha256": "44421ed7a85df2aa5a0efa09ad68473288076165a78f469e8bef259eab136a84",
+   "source_as_of": "2026-12-04",
+   "source_as_of_note": "Newest date in the layer for U.S. ports (max of date). Layer last edit 2026-12-08T12:52:57Z.",
+   "note": "ArcGIS REST query, where=ISO3='USA' AND date >= DATE '2026-09-06', paged 1000 rows, orderByFields=ObjectId; bytes and sha256 are of the JSON pages. Server count 10620 matches rows fetched. Item page https://www.arcgis.com/home/item.html?id=83b1bbc7b3354c5fb1f40673bb8f852e."
+  },
+  {
+   "url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/PortWatch_ports_database/FeatureServer/0",
+   "file": null,
+   "retrieved": "2026-12-09",
+   "source_as_of": null,
+   "note": "Port reference (LOCODE, lat, lon) for 118 U.S. ports, joined on portid."
+  }
+ ],
+ "licence": "IMF terms of use (https://www.imf.org/external/terms.htm), as named on the ArcGIS item; PortWatch asks for attribution to IMF PortWatch. Staged here for internal reference with attribution.",
+ "refresh": "Publisher: weekly batch of new days (newest day lags a few days to a week); history is also revised.",
+ "filters": "ISO3 = 'USA' and the last 90 days ending at the newest date (2026-09-06 to 2026-12-04); all fields kept.",
+ "tables": {
+  "daily": {
+   "rows_source": 10620,
+   "rows_kept": 10620,
+   "rows_source_note": "U.S. rows in the window (118 ports x 90 days)",
+   "fields": {
+    "date": "day (UTC), ISO",
+    "portid": "PortWatch port id (stage only)",
+    "port_name": "portname as published",
+    "locode": "UN/LOCODE from the PortWatch ports database (joined on portid)",
+    "portcalls_container": "vessel calls, container",
+    "import_container": "estimated import (unloaded) volume, metric tons, container",
+    "export_container": "estimated export (loaded) volume, metric tons, container",
+    "portcalls_dry_bulk": "vessel calls, dry bulk",
+    "import_dry_bulk": "estimated import (unloaded) volume, metric tons, dry bulk",
+    "export_dry_bulk": "estimated export (loaded) volume, metric tons, dry bulk",
+    "portcalls_general_cargo": "vessel calls, general cargo",
+    "import_general_cargo": "estimated import (unloaded) volume, metric tons, general cargo",
+    "export_general_cargo": "estimated export (loaded) volume, metric tons, general cargo",
+    "portcalls_roro": "vessel calls, roro",
+    "import_roro": "estimated import (unloaded) volume, metric tons, roro",
+    "export_roro": "estimated export (loaded) volume, metric tons, roro",
+    "portcalls_tanker": "vessel calls, tanker",
+    "import_tanker": "estimated import (unloaded) volume, metric tons, tanker",
+    "export_tanker": "estimated export (loaded) volume, metric tons, tanker",
+    "portcalls_cargo": "vessel calls, all five cargo types",
+    "import_cargo": "estimated import (unloaded) volume, metric tons, all five cargo types",
+    "export_cargo": "estimated export (loaded) volume, metric tons, all five cargo types",
+    "portcalls": "vessel calls, total as published",
+    "import": "estimated import volume, metric tons, total",
+    "export": "estimated export volume, metric tons, total"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/imf_portwatch_daily_ports.json",
+  "rule": "per U.S. port with any calls in the last 60 days: sums over the last 30 and prior 30 days, changes computed here; ranked by last-30-day calls."
+ },
+ "keys": [
+  "portid, date",
+  "locode (UN/LOCODE) to join with other port tables"
+ ],
+ "gaps": [
+  "Trade volumes are PortWatch model estimates from AIS draught, not customs or port-authority statistics.",
+  "Coverage follows AIS reception; small ports and inland river terminals are thin or missing.",
+  "Rows exist for every port and day, so a zero can mean no call seen rather than a confirmed closure.",
+  "PortWatch revises recent days; re-run weekly.",
+  "15 of the 114 web rows have no LOCODE in the PortWatch ports database (e.g. combined harbours such as New York-New Jersey); match those by port name."
+ ],
+ "person_rule": "Not applicable: port aggregates only.",
+ "person_rows_dropped": 0,
+ "entity_match": "Not applicable: no company rows.",
+ "runtime_s": 6.8,
+ "script": "data/public/fetch/imf_portwatch_daily_ports.py"
+}
