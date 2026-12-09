@@ -7,9 +7,9 @@
    The page computes nothing: it sorts, filters and picks a segment.
    Test hook (local only): #/ma/overview?acq=<url of a contract-shaped file>, honoured only when this page and that URL are
    both on a local development host; sources.json is read from the same folder. */
-import { EST, SAMPLE, field } from './copy.js?v=20261209h';
+import { EST, SAMPLE, field } from './copy.js?v=20261209i';
 
-const injectCss = () => { if (!document.getElementById('css-ma')) { const l = document.createElement('link'); l.id = 'css-ma'; l.rel = 'stylesheet'; l.href = 'modules/ma.css?v=20261209h'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-ma')) { const l = document.createElement('link'); l.id = 'css-ma'; l.rel = 'stylesheet'; l.href = 'modules/ma.css?v=20261209i'; document.head.appendChild(l); } };
 
 const REAL = 'data/public/web/acquisition_targets.json';
 const REAL_SOURCES = 'data/public/web/sources.json';
@@ -57,6 +57,8 @@ function realBundle(j, srcFile, fmt) {
       case 'entity_age': return [v.formed && `Formed ${day(v.formed)}`, v.state && `in ${v.state}`, v.status && `· ${v.status}`].filter(Boolean).join(' ');
       case 'airport': return [v.code, v.miles != null && `${v.miles} miles away`, v.ops != null && `${fmt.num(v.ops)} operations`].filter(Boolean).join(', ');
       case 'employees_est': return v.n != null ? `About ${fmt.num(v.n)} employees (${srcName(v.source)}${v.year ? `, ${v.year}` : ''})` : null;
+      case 'eia_imports': return [v.jet_fuel_kbbl_12m ? `${fmt.num(v.jet_fuel_kbbl_12m)} thousand barrels of jet fuel` : null, v.all_products_kbbl_12m ? `${fmt.num(v.all_products_kbbl_12m)} thousand barrels of all products` : null, Array.isArray(v.ports) && v.ports.length ? `via ${v.ports.slice(0, 3).join('; ')}` : null, v.latest && `latest ${v.latest}`].filter(Boolean).join(', ') || null;
+      case 'exim': return [v.deals != null && `${fmt.num(v.deals)} EXIM-financed deal${v.deals === 1 ? '' : 's'}`, v.approved_usd ? `${fmt.moneyFull(v.approved_usd)} approved` : null, v.aircraft_deals ? `${fmt.num(v.aircraft_deals)} aircraft-related` : null, v.latest && `latest ${day(v.latest)}`].filter(Boolean).join(', ') || null;
       case 'fmcsa_activity': return [v.recent_vmt != null && `${fmt.num(v.recent_vmt)} miles${v.recent_vmt_year ? ` in ${v.recent_vmt_year}` : ''}`, v.liability_cover_usd != null && `${fmt.moneyFull(v.liability_cover_usd)} liability cover on file`, v.broker_bond && 'broker bond on file', v.authority_since && `operating authority since ${day(v.authority_since)}`].filter(Boolean).join(', ') || null;
       default: return typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${field(k)} ${typeof x === 'object' ? JSON.stringify(x) : x}`).join(', ') : String(v);
     }

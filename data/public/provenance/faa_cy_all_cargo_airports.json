@@ -1,0 +1,63 @@
+{
+ "dataset": "faa_cy_all_cargo_airports",
+ "title": "FAA all-cargo landed weight by U.S. airport, calendar year",
+ "publisher": "U.S. Federal Aviation Administration, Office of Airports (Air Carrier Activity Information System)",
+ "source_url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger",
+ "sources": [
+  {
+   "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/ARP-CY2025-all-cargo-airports.xlsx",
+   "file": "ARP-CY2025-all-cargo-airports.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 28698,
+   "sha256": "61b3ade9f8d823fe334d1137463f076014a03bb9d60facc06d8c6f151e76e265",
+   "source_as_of": "2025-12-31",
+   "source_as_of_note": "Calendar-year figures for 2025; the file gives the year only, so its last day is used. Landing page 'updated' 2026-10-06; HTTP Last-Modified Thu, 24 Sep 2026 13:33:01 GMT.",
+   "note": "Newest ARP-CY<year>-all-cargo-airports.xlsx link on the landing page (CY2025); the server redirects to https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-CY2025-all-cargo-airports.xlsx."
+  }
+ ],
+ "licence": "U.S. government work (FAA); no licence statement on the page.",
+ "refresh": "Publisher: yearly (calendar-year data, posted about nine months after the year ends).",
+ "filters": "All airport rows in the file are staged (155); rows without a Locid skipped (0). Web: top 100 by landed weight.",
+ "tables": {
+  "airports": {
+   "rows_source": 155,
+   "rows_kept": 155,
+   "rows_source_note": "data rows under the header",
+   "fields": {
+    "year": "calendar year of landed_weight_lbs",
+    "rank": "Rank as published; null where FAA prints 9999 (no landed weight in the year)",
+    "rank_as_published": "Rank as published",
+    "locid": "Locid (FAA location ID)",
+    "airport_name": "Airport Name",
+    "city": "City",
+    "state": "ST",
+    "faa_region": "RO (FAA region code)",
+    "faa_ado": "ADO (Airports District Office code)",
+    "service_level": "Svc Lvl: P, CS, R, GA (P primary, CS non-primary commercial service, R reliever, GA general aviation)",
+    "hub": "Hub: L, M, S, N; null where '-'",
+    "landed_weight_lbs": "2025 Landed Weight (lbs.)",
+    "landed_weight_lbs_prior_year": "2024 Landed Weight (lbs.)",
+    "change_pct_published": "% Change as published (a fraction in the file) times 100",
+    "change_lbs_calc": "landed_weight_lbs - landed_weight_lbs_prior_year (computed here)"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/faa_cy_all_cargo_airports.json",
+  "rule": "top 100 airports by landed weight in CY2025, with prior year, change and share of all listed airports."
+ },
+ "keys": [
+  "locid (FAA location ID; joins to other airport tables)"
+ ],
+ "gaps": [
+  "Landed weight counts all-cargo aircraft only; belly cargo on passenger flights is not included, so passenger hubs are understated.",
+  "Landed weight measures aircraft weight, not the weight of cargo carried.",
+  "Yearly only; the newest year is posted about nine months after it ends.",
+  "The file lists airports above FAA's cargo-entitlement threshold in either year, not every airport with freighter traffic."
+ ],
+ "person_rule": "Not applicable: airports only.",
+ "person_rows_dropped": 0,
+ "entity_match": "Not applicable: no company rows.",
+ "runtime_s": 1.4,
+ "script": "data/public/fetch/faa_cy_all_cargo_airports.py"
+}

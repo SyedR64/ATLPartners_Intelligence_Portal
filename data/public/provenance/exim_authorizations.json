@@ -1,0 +1,159 @@
+{
+ "dataset": "exim_authorizations",
+ "title": "Export-Import Bank of the United States authorizations (FY2007 to date): US primary exporters",
+ "publisher": "Export-Import Bank of the United States",
+ "sources": [
+  {
+   "url": "https://img.exim.gov/s3fs-public/dataset/vbhv-d8am/data-gov_fy26-q3.csv",
+   "file": "data-gov_fy26-q3.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 19406477,
+   "sha256": "27941e3a60181f973cea53c1c371073376405ff35cb650fd32d807349f30e20a",
+   "encoding": "utf-8",
+   "rows": 53068,
+   "source_as_of": "2026-06-30"
+  }
+ ],
+ "file_discovery": {
+  "catalog_url": "https://catalog.data.gov/dataset/authorizations-from-10-01-2006-thru-06-30-2025",
+  "catalog_http_status": 200,
+  "catalog_title": "Export-Import Bank of the US - Authorizations From 10/01/2006 Thru 06/30/2026",
+  "catalog_file": "https://img.exim.gov/s3fs-public/dataset/vbhv-d8am/data-gov_fy26-q3.csv",
+  "probes": [
+   {
+    "url": "https://img.exim.gov/s3fs-public/dataset/vbhv-d8am/data-gov_fy26-q4.csv",
+    "http_status": 403
+   },
+   {
+    "url": "https://img.exim.gov/s3fs-public/dataset/vbhv-d8am/data-gov_fy27-q1.csv",
+    "http_status": 403
+   }
+  ]
+ },
+ "data_dictionary": "https://img.exim.gov/s3fs-public/dataset/vbhv-d8am/EXIM_Data.gov_Report_Data_Dictionary.pdf",
+ "source_as_of": "2026-06-30",
+ "source_as_of_note": "Latest decision date in the file (2026-06-30); the file covers fiscal 2007 (from 1 October 2006) to that date.",
+ "licence": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). Published on data.gov by the bank as open data; no key, login or registration was used.",
+ "refresh": "Quarterly: the bank replaces the CSV each quarter under a new name (data-gov_fyYY-qN.csv). Re-running the script finds the newest name from the data.gov catalog page and by probing the next quarter names (4 to 5 requests, about 20 MB).",
+ "filters": "Kept: rows with a named US primary exporter. Not staged: 1719 rows with no named exporter ('N/A' or 'Multiple - Exporters'), 4 rows whose exporter is outside the US, 96 rows whose exporter name reads as a person's name. Lender, applicant, borrower (foreign buyer), source of repayment, deal number and unique identifier columns are never staged.",
+ "tables": {
+  "authorizations": {
+   "rows_source": 53068,
+   "rows_kept": 51249,
+   "level": "one row per authorization with a named US primary exporter",
+   "fields": {
+    "fiscal_year": "US federal fiscal year of the authorization (Fiscal Year)",
+    "decision_date": "ISO date of the bank's decision",
+    "decision": "'approved' or 'declined' (Decision)",
+    "deal_cancelled": "true when the bank marks the deal cancelled",
+    "buyer_country": "country of the foreign buyer as published (Country); 'Multiple - Countries' for multi-buyer insurance policies",
+    "program": "Insurance, Working Capital, Guarantee or Loan",
+    "policy_type": "insurance policy type code as published (e.g. ENB, ESC), else null",
+    "term": "Short Term, Medium Term or Long Term",
+    "naics_sic": "primary export product code as published: NAICS (5-6 digits) or SIC (4 digits)",
+    "code_system": "'NAICS' or 'SIC' by code length",
+    "product_description": "product description as published",
+    "exporter": "primary exporter name as published",
+    "exporter_city": "primary exporter city",
+    "exporter_state": "primary exporter 2-letter state",
+    "approved_usd": "approved (or declined) amount, US dollars",
+    "disbursed_shipped_usd": "disbursed or shipped amount, US dollars",
+    "small_business_usd": "amount the bank counts as small-business authorized, US dollars",
+    "aircraft_related": "true when naics_sic starts with 3364 or the description mentions aircraft, aviation, helicopter(s), engine(s), airframe(s) or avionics",
+    "aircraft_basis": "'naics_3364' or 'description' (null when not aircraft-related)",
+    "exporter_name_key": "resolve.nm(exporter) after moving a trailing ', The'"
+   }
+  },
+  "exporters": {
+   "rows_source": 10121,
+   "rows_kept": 10121,
+   "level": "one row per exporter name_key + state",
+   "fields": {
+    "name": "exporter name as published on its latest decision",
+    "name_key": "resolve.nm(name) after moving a trailing ', The'",
+    "city": "city on the latest decision that gives one",
+    "state": "2-letter state",
+    "deals": "distinct deals (deal numbers counted in memory, never stored)",
+    "authorizations": "authorization rows",
+    "approved_usd": "sum of approved amounts, approved and not cancelled, whole dollars",
+    "disbursed_shipped_usd": "sum of disbursed/shipped amounts, same rule",
+    "small_business_usd": "sum of small-business authorized amounts, same rule",
+    "aircraft_deals": "distinct deals with an aircraft-related authorization",
+    "aircraft_authorizations": "aircraft-related authorization rows",
+    "aircraft_approved_usd": "approved amount on aircraft-related authorizations, approved and not cancelled",
+    "cancelled_authorizations": "rows marked cancelled",
+    "declined_authorizations": "rows with decision 'declined'",
+    "first_decision": "earliest decision date",
+    "latest_decision": "latest decision date",
+    "latest_aircraft_decision": "latest decision date of an aircraft-related authorization",
+    "first_fiscal_year": "earliest fiscal year",
+    "last_fiscal_year": "latest fiscal year",
+    "programs": "programs used, most frequent first",
+    "buyer_countries": "number of distinct buyer-country values",
+    "top_buyer_countries": "up to 5 most frequent buyer-country values",
+    "products": "up to 3 most frequent product descriptions",
+    "aircraft_products": "up to 3 most frequent aircraft-related product descriptions",
+    "naics_sic": "up to 3 most frequent product codes",
+    "source_as_of": "latest decision date in the file",
+    "match": "'name_state' when name_key|state is an entity key in entity_keys.json.gz, else null",
+    "match_key": "the matched entity key (name_key|state), else null"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "name_key",
+  "city",
+  "state"
+ ],
+ "match_counts": {
+  "exporters": {
+   "name_state": 713,
+   "none": 9408
+  },
+  "aircraft_exporters": {
+   "name_state": 91,
+   "none": 106
+  },
+  "entity_keys_built": "2026-12-09"
+ },
+ "aircraft_rule": {
+  "rows": 2112,
+  "by_basis": {
+   "description": 473,
+   "naics_3364": 1639
+  },
+  "description_engine_only": 89,
+  "note": "rows flagged only because the description mentions an engine include non-aircraft engines (e.g. 'Other Engine Equipment Manufacturing'); aircraft_basis tells them apart from NAICS 3364 rows"
+ },
+ "person_rule": "An exporter name is treated as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or a common given name/surname counted from the FAA registry's individual registrants), applied as in fmc_oti, plus this layer's narrow supplement for two-word names with no business word ('surname_comma_given', 'two_name_words'). Such rows are not staged. The shared screen also drops a few businesses named after their founder.",
+ "person_rows_dropped": 96,
+ "person_reasons": {
+  "initial": 35,
+  "given_first": 34,
+  "given_name": 16,
+  "surname_comma_given": 5,
+  "two_name_words": 6
+ },
+ "rows_dropped": {
+  "no_named_exporter": 1719,
+  "exporter_not_us": 4,
+  "person_name": 96
+ },
+ "summary": {
+  "authorizations_kept": 51249,
+  "aircraft_related_rows": 2112,
+  "exporters": 10121,
+  "aircraft_exporters": 197,
+  "web_rows": 197
+ },
+ "gaps": [
+  "Covers only exports the bank financed, insured or guaranteed, not all US exports; most US aerospace exports never pass through the bank.",
+  "The file name changes every quarter (data-gov_fyYY-qN.csv); the script finds it from the data.gov catalog page and by probing, and falls back to the FY2026 Q3 file.",
+  "1719 authorizations name no single exporter ('Multiple - Exporters' on multi-buyer insurance policies, or 'N/A' on bank-to-bank and some guarantee lines), so those volumes are not attributed to any company.",
+  "Amounts are authorization amounts at decision, not shipments: approved_usd for multi-buyer insurance is a policy limit, and disbursed/shipped amounts are as of the file date.",
+  "No exporter identifier (UEI, EIN) is published, so exporters join the company table only by name + state. Case, punctuation, legal forms and a trailing ', The' are normalised, but other spelling variants (e.g. 'GE' and 'General Electric') stay separate, and a company published with several states (The Boeing Company: WA, IL, SC) has one row per state.",
+  "The product code is NAICS for most rows and SIC for older ones; the aircraft flag uses NAICS 3364 plus description words, so an aircraft product filed under a broad wholesale code and a vague description is missed, and non-aircraft engines are included (see aircraft_rule)."
+ ],
+ "script": "data/public/fetch/exim_authorizations.py"
+}

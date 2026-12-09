@@ -1047,6 +1047,10 @@ def selftest():
     for n, want in gov:
         assert sc.is_business_name(n, gov=True) == want, "government body %r -> %s" % (n, sc.judge(n, True))
     assert not sc.is_business_name("DOUGLAS COUNTY"), "a government word counts only for source-coded bodies"
+    for n, want in (("Sikorsky Aircraft", True), ("AIRBUS HELICOPTERS", True), ("EXXONMOBIL REFINING & SUPPLY", True),
+                    ("JOHN GARCIA", False), ("GARCIA J", False), ("MARIA GARCIA", False), ("FIRSTNAME SURNAME", False),
+                    ("JOHN GARCIA & CO", False)):
+        assert trade_name_ok(n, sc) == want, "trade name %r -> %s" % (n, sc.judge(n))
     streets = [("LAST, FIRST, 1810 AVENUE C", "1810 AVENUE C"), ("FIRST X., 1820 E. Big Beaver Rd.", "1820 E. Big Beaver Rd."),
                ("FIRST LAST 12A MAIN ST", "12A MAIN ST"), ("C/O FIRST LAST, 10 MAIN ST", "10 MAIN ST"),
                ("ATTN: FIRST LAST PO BOX 5", "PO BOX 5"), ("ATTN FIRST LAST P.O. BOX 55", "P.O. BOX 55"),
@@ -1268,6 +1272,7 @@ LOAN_MIN_FY = 2010
 # table -> rule. where: SQL on the local table (alias s); drop: columns left out; expr: column -> SQL expression;
 # omit: the table is not published at all. Every rule's text goes into index.json published_db_omits.
 PUBLISH_RULES = {
+    "ca_cbsa_border_wait_times__snapshot": {"omit": True, "text": "ca_cbsa_border_wait_times__snapshot: left out. CBSA site terms ask for prior written permission before commercial redistribution; staged locally only, not published until that permission is on file."},
     "faa_registry__aircraft": dict(
         where="s.status_code='V' AND coalesce(s.registrant_type,'') <> '5' AND s.rowid NOT IN (SELECT rid FROM "
               "src.links WHERE tbl='aircraft' AND entity_id IN (SELECT entity_id FROM pub_drop_entity))",
@@ -1430,14 +1435,14 @@ SIZE_DROPS = collections.OrderedDict([
     ("usaspending_awards__awards", ["pop_start"]),
     ("usaspending_awards__expiring_awards", ["rank_by_obligated"]),
     ("faa_registry__aircraft", ["cert_issue_date", "expiration_date"]),
-    ("sam_fpds_entities__entities", ["registered_updated"]),
+    ("sam_fpds_entities__entities", ["registered_updated", "street"]),
     ("sba_loans__loans", ["sba_district_office", "congressional_district", "lender_city"]),
 ])
 SIZE_DROPS_TEXT = ("Size: to keep the file at or under 44 MB, these lower-value columns are left out (the local database "
                    "keeps them): usaspending_awards__awards.pop_start (the period-of-performance start; "
                    "base_obligation_date and start_fy stay), usaspending_awards__expiring_awards.rank_by_obligated "
                    "(re-rank on obligated if needed), faa_registry__aircraft.cert_issue_date and expiration_date, "
-                   "sam_fpds_entities__entities.registered_updated, and sba_loans__loans.sba_district_office, "
+                   "sam_fpds_entities__entities.registered_updated and street (city, state and ZIP stay), and sba_loans__loans.sba_district_office, "
                    "congressional_district and lender_city. entities rows are stored ordered by anchor source, state, "
                    "city and name (this packs better); entity_id is the key, the rowid has no meaning.")
 # Tables and columns the name allow-list reads (see NameScreen). A row whose 'name' does not read as a business is
@@ -1881,7 +1886,10 @@ def write_gz(src_path, gz_path):
 # as the database. Airline names (bts_t100), airport names (faa_airports_fuel), the per-state counts (state_registries)
 # and the Sources drawer list (sources.json) hold no business or person names and are not screened.
 WEB_SKIP_FILES = ("bts_t100.json", "faa_airports_fuel.json", "faa_airport_5010.json", "bts_carrier_stats.json",
-                  "eia_jet_fuel.json", "freight_flows.json", "census_business_patterns.json", "sources.json", "state_registries.json")
+                  "eia_jet_fuel.json", "freight_flows.json", "census_business_patterns.json", "sources.json", "state_registries.json",
+                  "census_port_hs6_imports_monthly.json", "census_port_hs6_exports_monthly.json", "cbp_border_wait_times.json",
+                  "bts_supply_chain_freight_indicators.json", "imf_portwatch_daily_ports.json",
+                  "stb_ep724_rail_service.json", "bts_tsi_freight.json", "faa_cy_all_cargo_airports.json")
 WEB_PARENT_PLACEHOLDER = "a parent not named here"
 WEB_NOTE_RE = re.compile(r"\s*At publish, the name screen.*?see privacy_screen\)\.", re.S)
 WEB_RULE_TEXT = ("build_db.py publish screens this file like the database: a row is dropped when its name does not read "
@@ -2010,8 +2018,8 @@ def screen_web_file(d, fname, sc, left_keys, gov_keys, dropped_entities):
             if any(v in left_keys.get(c, ()) for c, v in kv):
                 st["rows_dropped_record_left_out_of_the_database"] += 1
                 continue
-            if namei is not None and not sc.is_business_name(row[namei], gov=any(v in gov_keys.get(c, ())
-                                                                                   for c, v in kv)):
+            if namei is not None and not (trade_name_ok(row[namei], sc) if fname[:-5] in TRADE_NAMED else
+                                          sc.is_business_name(row[namei], gov=any(v in gov_keys.get(c, ()) for c, v in kv))):
                 st["rows_dropped_name_not_a_business"] += 1
                 continue
             _web_fix_cols(row, roles, sc, st)
@@ -2061,7 +2069,8 @@ def web_residual(d, fname, sc, gov_keys):
                 if role == "name":
                     bad[col] += 1
                 continue
-            if role == "name" and not sc.is_business_name(v, gov=v in gov_names):
+            if role == "name" and not (trade_name_ok(v, sc) if fname[:-5] in TRADE_NAMED else
+                                       sc.is_business_name(v, gov=v in gov_names)):
                 bad[col] += 1
             elif role == "dba" and not sc.is_trade_name(v):
                 bad[col] += 1
@@ -2134,6 +2143,116 @@ def screen_web_files(sc, left_keys, gov_keys, dropped_entities, built, web_dir=W
     return out
 
 
+# ------------------------------------------------------------------------------------------------ trade file
+# Trade, port and freight-context datasets go in a second, smaller file (atl_trade.sqlite.gz) so the main file stays
+# under its limit and the backend's first load stays fast. The backend downloads and ATTACHes it only when a query
+# names one of its tables. Company-level facts from EIA and EXIM that resolve to companies are in acq_targets facts.
+TRADE_DATASETS = ("census_port_hs6_imports_monthly", "census_port_hs6_exports_monthly", "eia_company_level_imports",
+                  "exim_authorizations", "cbp_border_wait_times", "ca_cbsa_border_wait_times",
+                  "bts_supply_chain_freight_indicators", "imf_portwatch_daily_ports", "stb_ep724_rail_service",
+                  "bts_tsi_freight", "faa_cy_all_cargo_airports", "uk_hmrc_traders", "ca_importers_database")
+TRADE_GZ_PATH = os.path.join(PUBLIC, "atl_trade.sqlite.gz")
+TRADE_GZ_MAX_BYTES = 15_000_000
+TRADE_NAME_COLS = ("name", "importer", "receiver", "exporter", "company", "trader")
+TRADE_NAMED = ("eia_company_level_imports", "exim_authorizations", "uk_hmrc_traders", "ca_importers_database")
+
+
+def is_trade_table(t):
+    return t.partition("__")[0] in TRADE_DATASETS
+
+
+TRADE_PERSON_REASONS = ("empty", "given_name", "personal_suffix", "person_shape", "initials_and_name", "person_and_co",
+                        "initials", "kin_word_after_a_name", "multi_party_person", "person_partnership")
+
+
+def trade_name_ok(name, sc=None):
+    """The screen for company names in the trade datasets (EIA importers, EXIM exporters, HMRC and Canadian trader
+    lists), whose fetchers already drop names that read as a person. A name passes the allow-list, or fails it only
+    for having no business word or a word not in the dictionary (Sikorsky Aircraft, ExxonMobil, Airbus Helicopters)
+    and is not made only of given names and surnames. Every person-shaped reason still drops the row."""
+    sc = sc or name_screen()
+    ok, why = sc.judge(name)
+    if ok:
+        return True
+    if why in TRADE_PERSON_REASONS:
+        return False
+    words = [w for w in re.findall(r"[A-Z]+", str(name).upper()) if len(w) > 1]
+    return bool(words) and not all(sc._name_word(w) for w in words)
+
+
+def publish_trade(index_path=INDEX_PATH, gz_path=TRADE_GZ_PATH):
+    """Writes atl_trade.sqlite.gz from the trade tables in the local database (PUBLISH_RULES apply), drops rows whose
+    company name does not read as a business (the same allow-list as the main file), and adds trade_db and the trade
+    tables (marked "db": "trade") to index.json. Returns the index entry, or None when there are no trade tables."""
+    src = sqlite3.connect(DB_PATH)
+    tabs = [t for (t,) in src.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name") if is_trade_table(t)]
+    src.close()
+    if not tabs:
+        log("trade file: no trade tables in the local database; skipped")
+        return None
+    path = os.path.join(STAGE, "atl_trade_publish.sqlite")
+    if os.path.exists(path):
+        os.remove(path)
+    pub = sqlite3.connect(path)
+    pub.execute("ATTACH DATABASE ? AS src", (DB_PATH,))
+    tables, dropped, blanked = [], collections.Counter(), collections.Counter()
+    for t in tabs:
+        rule = PUBLISH_RULES.get(t, {})
+        if rule.get("omit"):
+            continue
+        cols = [r[1] for r in pub.execute('PRAGMA src.table_info("%s")' % t)]
+        keep = [c for c in (rule.get("keep") or cols) if c in cols and c not in rule.get("drop", [])]
+        where = ("WHERE " + rule["where"]) if rule.get("where") else ""
+        pub.execute('CREATE TABLE "%s" (%s)' % (t, ", ".join('"%s"' % c for c in keep)))
+        pub.execute('INSERT INTO "%s" SELECT %s FROM src."%s" s %s' % (t, ", ".join('s."%s"' % c for c in keep), t, where))
+        ncols = [] if t.partition("__")[0] not in TRADE_NAMED else [
+            c for c in keep if c in TRADE_NAME_COLS or (c.endswith("_name") and c.startswith(("importer", "receiver", "exporter", "company", "trader")))]
+        primary = next((c for c in ("name", "exporter", "importer", "trader", "company") if c in ncols), None)
+        for c in ncols:     # the row's own company name decides the row; any other name column is blanked
+            bad = [rid for (rid, v) in pub.execute('SELECT rowid, "%s" FROM "%s"' % (c, t))
+                   if v and not str(v).upper().startswith("UNKNOWN PROCESSOR") and not trade_name_ok(v)]
+            for i in range(0, len(bad), 500):
+                ids = ",".join(map(str, bad[i:i + 500]))
+                if c == primary:
+                    pub.execute('DELETE FROM "%s" WHERE rowid IN (%s)' % (t, ids))
+                else:
+                    pub.execute('UPDATE "%s" SET "%s" = NULL WHERE rowid IN (%s)' % (t, c, ids))
+            dropped[t] += len(bad) if c == primary else 0
+            blanked[t] += 0 if c == primary else len(bad)
+        tables.append(t)
+    pub.commit()
+    pub.execute("DETACH DATABASE src")
+    pub.execute("VACUUM")
+    old = json.load(open(index_path)) if os.path.exists(index_path) else {}
+    old_about = {x.get("name"): x.get("about") for x in old.get("tables") or []}
+    entries = []
+    for t in tables:
+        n = pub.execute('SELECT count(*) FROM "%s"' % t).fetchone()[0]
+        entries.append({"name": t, "rows": n, "db": "trade", "about": TABLE_ABOUT.get(t) or old_about.get(t),
+                        "columns": table_cols(pub, t), "rows_dropped_name_not_a_business": dropped[t],
+                        "names_blanked_not_a_business": blanked[t]})
+    pub.close()
+    tmp, gzb, sha = write_gz(path, gz_path)
+    if gzb > TRADE_GZ_MAX_BYTES:
+        os.remove(tmp)
+        sys.exit("trade gz is %.2f MB, over the %.0f MB limit" % (gzb / 1e6, TRADE_GZ_MAX_BYTES / 1e6))
+    if file_has(path, [b"/Users/", HOME.encode(), b"public-data-cache/"]):
+        os.remove(tmp)
+        sys.exit("the trade file contains a local path; nothing was written")
+    os.replace(tmp, gz_path)
+    ix = old
+    ix["trade_db"] = {"file": "data/public/atl_trade.sqlite.gz", "bytes": gzb, "sha256": sha,
+                      "sqlite_bytes": os.path.getsize(path), "limit_bytes": TRADE_GZ_MAX_BYTES,
+                      "note": "Second file, loaded by the backend only when a query names one of its tables."}
+    ix["tables"] = [x for x in ix.get("tables") or [] if x.get("db") != "trade"] + entries
+    with open(index_path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(ix, f, ensure_ascii=False, indent=1)
+    os.replace(index_path + ".tmp", index_path)
+    log("trade file: %d tables, %d rows dropped by the name screen, gz %.2f MB" % (
+        len(entries), sum(dropped.values()), gzb / 1e6))
+    return ix["trade_db"]
+
+
 def publish(built, out_dir=None, without_acq=False):
     n_tests = selftest()
     log("name allow-list self-test: %d cases pass" % n_tests)
@@ -2187,7 +2306,9 @@ def publish(built, out_dir=None, without_acq=False):
     person_keys = collections.defaultdict(set)   # web key column -> values of rows left out as source-flagged persons
     for t in tables:
         rule = PUBLISH_RULES.get(t, {})
-        if rule.get("omit") or t == "acq_targets":
+        if rule.get("omit") or t == "acq_targets" or is_trade_table(t):
+            if rule.get("omit") and rule.get("text"):
+                omit_texts.append(rule["text"])
             continue
         cols = [r[1] for r in pub.execute('PRAGMA src.table_info("%s")' % t)]
         drop = list(rule.get("drop", [])) + SIZE_DROPS.get(t, [])
@@ -2387,6 +2508,8 @@ def publish(built, out_dir=None, without_acq=False):
             fh.write(w["text"])
         os.replace(dest + ".tmp", dest)
     log("wrote %d screened web files to %s" % (len(scr["web"]), "data/public/web" if not out_dir else web_out))
+    if not out_dir:
+        publish_trade(index_path)
 
 
 def person_sql_pub(pub, t):
@@ -2429,6 +2552,25 @@ LICENCE_SHORT = {
 }
 ABBREV = re.compile(r"(?:\b(?:U\.S|e\.g|i\.e|No|Inc|Co|Corp|Ltd|St|vs|etc|approx)|\b[A-Z])\.$")
 TABLE_ABOUT = {
+    'imf_portwatch_daily_ports__daily': 'IMF PortWatch, US ports, daily for 90 days (satellite AIS estimates): port calls by vessel type and import/export tonnes by cargo type; port_name, locode',
+    'stb_ep724_rail_service__weekly': 'STB EP 724 Class I railroad service data, weekly: railroad, metric (train speed, terminal dwell, cars online), variable, system_level, week, value, unit',
+    'faa_cy_all_cargo_airports__airports': 'FAA all-cargo airports, calendar year 2025: rank, airport (locid, name, city, state), service level, hub, landed weight in pounds this year and prior year',
+    'cbp_border_wait_times__snapshot': 'CBP land border wait times, dated snapshot (not live): per port and crossing, commercial (cv_) and passenger (pv_) lanes open, delay minutes and status, feed time',
+    'ca_cbsa_border_wait_times__snapshot': 'CBSA Canada-U.S. crossing wait times, dated snapshot (not live): commercial and traveller delay minutes, Canada-bound and US-bound, update time',
+    'bts_supply_chain_freight_indicators__indicators': 'BTS supply chain and freight indicators, long form: series, group, indicator, date, value, unit, frequency (ports, trucking, rail, air cargo, prices)',
+    'bts_tsi_freight__tsi': 'BTS Transportation Services Index, freight and components, monthly: series, date, value, unit, seasonally_adjusted (index, 2000 = 100)',
+    'uk_hmrc_traders__traders': 'HMRC UK trader lists, aerospace codes (HS 88, 8411) only; reference, not US companies: company, town, postcode district, region, import or export, codes, month',
+    'ca_importers_database__importers': 'Canadian Importers Database (2024), aerospace codes (HS 88, 8411) only; reference, not US companies: company, city, province, FSA, HS codes, products',
+    'exim_authorizations__authorizations': 'EXIM Bank authorizations to 2026-06-30: US exporter, city, state, buyer country, program, product, decision, approved and shipped USD, aircraft_related flag',
+    'exim_authorizations__exporters': 'EXIM-financed US exporters, one row per name and state: deals, approved USD, aircraft-related deals and USD, latest decision, match_key',
+    'census_port_hs6_imports_monthly__aero_hs6': 'Census imports by port of unlading and origin country, HS chapter 88 and heading 8411 at HS6: month and year-to-date value (USD) and weight (kg) by air, vessel and container',
+    'census_port_hs6_imports_monthly__aero_port': 'Census aerospace (HS 88, 8411) imports per port and HS6, countries summed; month and year-to-date value and weight by mode',
+    'census_port_hs6_imports_monthly__port_mode': 'Census all-goods imports per port: value and weight by air, vessel and container (month and YTD) with HS 88 and 8411 subtotals',
+    'census_port_hs6_exports_monthly__aero_hs6': 'Census exports by port and destination country, HS chapter 88 and heading 8411 at HS6: month and year-to-date value (USD) and weight (kg) by air, vessel and container',
+    'census_port_hs6_exports_monthly__aero_port': 'Census aerospace (HS 88, 8411) exports per port and HS6, countries summed; month and year-to-date value and weight by mode',
+    'census_port_hs6_exports_monthly__port_mode': 'Census all-goods exports per port: value and weight by air, vessel and container (month and YTD) with HS 88 and 8411 subtotals',
+    'eia_company_level_imports__imports': 'EIA-814 company-level petroleum imports, monthly rows: importer, receiver and state, product (jet_fuel flag), port, origin country, thousand barrels',
+    'eia_company_level_imports__companies': 'EIA-814 importers and receivers, one row per company: jet fuel and all-product thousand barrels over 12 months, ports, products, match_key',
     "acq_targets": "scored targets, one row per company per segment: score (est.), size_band, size_basis, facts JSON "
                    "(fleet, awards, employees_est; fmcsa_activity: recent_vmt, liability_cover_usd, broker_bond, "
                    "authority_since, authority_active)",
@@ -2483,6 +2625,8 @@ def iso_as_of(v):
     m = re.match(r"^(\d{4})-(\d{2})$", s)
     if m:
         return s, None
+    if re.match(r"^\d{4}$", s):      # a data year (reduced-precision ISO 8601)
+        return s, None
     return None, s
 
 
@@ -2531,6 +2675,11 @@ def dataset_entries():
         primary_url = prov.get("source_url") or (srcs[0].get("url") if srcs else None)
         prim = next((s for s in srcs if s.get("url") == primary_url), srcs[0] if srcs else {})
         as_of, label = iso_as_of(prim.get("source_as_of"))
+        if as_of is None:     # the dataset's own as-of, else the newest dated source
+            as_of, label = iso_as_of(prov.get("source_as_of"))
+        if as_of is None:
+            dated = sorted(a_ for a_ in (iso_as_of(s.get("source_as_of"))[0] for s in srcs) if a_)
+            as_of, label = (dated[-1], None) if dated else (None, None)
         seen, slist = set(), []
         for s in srcs:
             a, lb = iso_as_of(s.get("source_as_of"))

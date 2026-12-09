@@ -1,8 +1,8 @@
 /* The five company modules share one shape: an Overview (reported facts from data/firm.json, the tool's own figures from
    data/atl.json marked "sample") and the company's tool shown full-bleed. Each modules/<co>.js passes its config to
    companyModule(); companyLinks() is the row of links on each Overview. */
-import { embedView } from './embed.js?v=20261209h';
-import { SAMPLE } from './copy.js?v=20261209h';
+import { embedView } from './embed.js?v=20261209i';
+import { SAMPLE } from './copy.js?v=20261209i';
 
 const TOOLS_AS_OF = 'Apr 2026';   // the five tools' data build (scripts/build_data.py TOOLS_AS_OF)
 const STATUS = { current: ['Current', 'good'], 'partially exited': ['Partially exited', 'info'], exited: ['Realized', 'warn'] };

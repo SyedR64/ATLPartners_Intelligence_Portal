@@ -4,11 +4,11 @@
    date and a source) or the role catalogue (data/agent/catalog.json, built from the same file and the tools); tool figures
    carry the sample chip. Where Broad Sky shows fund marks, revenue or EBITDA, ATL has none on file, so the home shows what
    ATL has (regulatory AUM, companies, deals). The 'agent' view is the shell worker's, unchanged. */
-import { embedView } from './embed.js?v=20261209h';
-import { Session } from '../assets/session.js?v=20261209h';
-import { SAMPLE, EST } from './copy.js?v=20261209h';
+import { embedView } from './embed.js?v=20261209i';
+import { Session } from '../assets/session.js?v=20261209i';
+import { SAMPLE, EST } from './copy.js?v=20261209i';
 
-const injectCss = () => { if (!document.getElementById('css-home')) { const l = document.createElement('link'); l.id = 'css-home'; l.rel = 'stylesheet'; l.href = 'modules/home.css?v=20261209h'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-home')) { const l = document.createElement('link'); l.id = 'css-home'; l.rel = 'stylesheet'; l.href = 'modules/home.css?v=20261209i'; document.head.appendChild(l); } };
 
 const APPROVALS_KEY = 'atl-os-approvals';   // drafts the agent made that wait for the person's OK (assets/agent.js writes it)
 const AGENT = '#/home/agent';

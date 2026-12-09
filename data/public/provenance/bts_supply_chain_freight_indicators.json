@@ -1,0 +1,505 @@
+{
+ "dataset": "bts_supply_chain_freight_indicators",
+ "title": "BTS Supply Chain and Freight Indicators: port queues, rail service, trucking rates, ocean and barge rates",
+ "publisher": "U.S. Bureau of Transportation Statistics (compiled from MARAD, STB, FHWA, BLS, USDA, Census, EIA, FMCSA and private rate sources named in each row's source field)",
+ "source_url": "https://data.bts.gov/d/y5ut-ibwt",
+ "sources": [
+  {
+   "url": "https://data.bts.gov/resource/y5ut-ibwt.csv",
+   "file": "y5ut-ibwt.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 4913246,
+   "sha256": "1da420a55f45d5db0f6049c203666fe3e19a0231dd9e37e62cec877f6e2cd722",
+   "source_as_of": "2026-12-08",
+   "source_as_of_note": "Newest observation date among the kept series (series end on different dates, oldest latest date 2026-09-01). Socrata rowsUpdatedAt 2026-12-08T20:38:39Z; HTTP Last-Modified Tue, 08 Dec 2026 20:38:20 GMT. Bytes and sha256 are of the CSV pages fetched with $where=date >= '2023-12-01T00:00:00', $order=:id, $limit=50000.",
+   "note": "Server row count for the window checked against rows fetched (11578)."
+  }
+ ],
+ "licence": "Socrata licence field 'Public Domain U.S. Government' (https://data.bts.gov/d/y5ut-ibwt); U.S. government work. Some rows carry figures BTS cites from private sources (e.g. truck spot rates, container rates; see each row's source field).",
+ "refresh": "Publisher: rows updated weekly (last 2026-12-08T20:38:39Z); weekly series (containership counts, diesel, rail service, spot rates) lag days to a week, monthly series (port TEUs, imports, employment, TSI) one to three months.",
+ "filters": "Server-side: date on or after 2023-12-01 (the last 3 years). Client-side: the 40 indicators in KEEP (ports, port-area trucking, trucking rates and capacity, fuel, Class I rail, ocean and barge rates, warehousing, demand). Left out: {\"Personal Consumption Expenditures in Billions of $: Durable Goods\": 35, \"Vehicle Miles Traveled VMT, VMT seasonally adjusted\": 68, \"Job Openings and Labor Turnover: Transportation, Warehousing, and Utilities Sector (Seasonally Adjusted)\": 140}. Rows without a numeric value are skipped (72).",
+ "tables": {
+  "indicators": {
+   "rows_source": 27521,
+   "rows_kept": 11263,
+   "rows_source_note": "all rows in y5ut-ibwt; 11578 fall in the date window and were fetched",
+   "fields": {
+    "series": "series key built here: indicator slug, then ':'-joined slugs of measure1 and measure2",
+    "group": "grouping set here: ports, port_trucking, trucking, fuel, rail, ocean_rates, barge, warehousing, demand",
+    "indicator": "indicator as published (whitespace normalised)",
+    "measure1": "measure1 as published (port, railroad, terminal, truck type, waterway location ...); null when blank",
+    "measure2": "measure2 as published (railroad name for terminal dwell); null when blank",
+    "measure1_description": "measure1_description as published",
+    "measure2_description": "measure2_description as published",
+    "date": "observation date, ISO (source date; week-ending or month-start as BTS publishes it)",
+    "value": "value1 as published (number)",
+    "unit": "units as published",
+    "source": "source as published (agency or data provider)",
+    "row_id": "source id field",
+    "frequency": "daily, weekly, monthly or irregular, from the median gap between dates of the series (computed here)"
+   },
+   "indicators": {
+    "ships_awaiting_berth": {
+     "indicator": "Number of Containerships Awaiting Berths at all U.S. Ports",
+     "group": "ports",
+     "rows": 572,
+     "series": 4,
+     "first_date": "2023-12-05",
+     "latest_date": "2026-12-08",
+     "unit": "Number of vessels",
+     "frequency": "weekly",
+     "source": "MARAD Office of Policy and Plans/Marine Exchange of SoCal"
+    },
+    "ships_anchored": {
+     "indicator": "Number of Containerships Anchored off U.S. Ports",
+     "group": "ports",
+     "rows": 429,
+     "series": 3,
+     "first_date": "2023-12-05",
+     "latest_date": "2026-12-08",
+     "unit": "Number of vessels",
+     "frequency": "weekly",
+     "source": "MARAD Office of Policy and Plans analysis of IHS AIS live data"
+    },
+    "ship_capacity_calling_teu": {
+     "indicator": "Capacity of Containerships Calling at U.S. Ports (in TEUs)",
+     "group": "ports",
+     "rows": 156,
+     "series": 1,
+     "first_date": "2023-12-03",
+     "latest_date": "2026-11-22",
+     "unit": "TEUs",
+     "frequency": "weekly",
+     "source": "MARAD Office of Policy and Plans analysis of CBP VMS data"
+    },
+    "loaded_import_teu": {
+     "indicator": "Loaded Import Containers at Select U.S. Ports in TEUs",
+     "group": "ports",
+     "rows": 314,
+     "series": 9,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "TEUs",
+     "frequency": "monthly",
+     "source": "Bureau of Transportation Statistics analysis of TEU data published by U.S. Ports"
+    },
+    "loaded_export_teu": {
+     "indicator": "Loaded Export Containers at Select U.S. Ports in TEUs",
+     "group": "ports",
+     "rows": 314,
+     "series": 9,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "TEUs",
+     "frequency": "monthly",
+     "source": "Bureau of Transportation Statistics analysis of TEU data published by U.S. Ports"
+    },
+    "empty_export_teu": {
+     "indicator": "Empty Export Containers at Select U.S. Ports in TEUs",
+     "group": "ports",
+     "rows": 314,
+     "series": 9,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "TEUs",
+     "frequency": "monthly",
+     "source": "Bureau of Transportation Statistics analysis of TEU data published by U.S. Ports"
+    },
+    "empty_export_teu_total": {
+     "indicator": "Empty Export Containers (in TEUs), Aggregated Select U.S. Ports",
+     "group": "ports",
+     "rows": 34,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-09-01",
+     "unit": "TEUs",
+     "frequency": "monthly",
+     "source": "Bureau of Transportation Statistics analysis of TEU data published by U.S. Ports"
+    },
+    "containerized_imports_teu": {
+     "indicator": "Containerized Imports at U.S. Ports in TEUs",
+     "group": "ports",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "TEUs",
+     "frequency": "monthly",
+     "source": "MARAD Office of Policy and Plans analysis of IHS Markit PIERS data"
+    },
+    "containerized_exports_teu": {
+     "indicator": "Containerized Exports at U.S. Ports in TEUs",
+     "group": "ports",
+     "rows": 34,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-09-01",
+     "unit": "TEUs",
+     "frequency": "monthly",
+     "source": "MARAD Office of Policy and Plans analysis of IHS Markit PIERS data"
+    },
+    "truck_speed_lalb_mph": {
+     "indicator": "Average Truck Speed in MPH Around Port of Los Angeles-Long Beach",
+     "group": "port_trucking",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "MPH",
+     "frequency": "monthly",
+     "source": "FHWA National Performance Management Research Data Set (NPMRDS)"
+    },
+    "truck_speed_lalb_tod_mph": {
+     "indicator": "Average Truck Speed in MPH Around Port of Los Angeles-Long Beach by Time of Day",
+     "group": "port_trucking",
+     "rows": 105,
+     "series": 3,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "MPH",
+     "frequency": "monthly",
+     "source": "FHWA National Performance Management Research Data Set (NPMRDS)"
+    },
+    "truck_speed_nynj_mph": {
+     "indicator": "Average Truck Speed in MPH Around Port of New York-New Jersey",
+     "group": "port_trucking",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "MPH",
+     "frequency": "monthly",
+     "source": "FHWA National Performance Management Research Data Set (NPMRDS)"
+    },
+    "pti_lalb": {
+     "indicator": "PTI Around Port of Los Angeles-Long Beach",
+     "group": "port_trucking",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "PTI",
+     "frequency": "monthly",
+     "source": "FHWA National Performance Management Research Data Set (NPMRDS)"
+    },
+    "pti_nynj": {
+     "indicator": "PTI Around Port of New York-New Jersey",
+     "group": "port_trucking",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "PTI",
+     "frequency": "monthly",
+     "source": "FHWA National Performance Management Research Data Set (NPMRDS)"
+    },
+    "pti_lalb_tod": {
+     "indicator": "Planning Time Index at Port of Los Angeles-Long Beach by Time of Day",
+     "group": "port_trucking",
+     "rows": 105,
+     "series": 3,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "PTI",
+     "frequency": "monthly",
+     "source": "FHWA National Performance Management Research Data Set (NPMRDS)"
+    },
+    "truck_speed_bottlenecks_mph": {
+     "indicator": "Average Truck Speed in MPH at 10 Bottleneck Locations",
+     "group": "trucking",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "MPH",
+     "frequency": "monthly",
+     "source": "FHWA National Performance Management Research Data Set (NPMRDS)"
+    },
+    "pti_bottlenecks": {
+     "indicator": "Average Planning Time Index at 10 Bottleneck Locations",
+     "group": "trucking",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "PTI",
+     "frequency": "monthly",
+     "source": "FHWA National Performance Management Research Data Set (NPMRDS)"
+    },
+    "truck_spot_rate_usd_mile": {
+     "indicator": "Truck Spot Rates in $ per Mile by Truck Type",
+     "group": "trucking",
+     "rows": 165,
+     "series": 3,
+     "first_date": "2023-12-03",
+     "latest_date": "2026-12-01",
+     "unit": "Dollars per mile",
+     "frequency": "monthly",
+     "source": "DAT Freight and Analytics"
+    },
+    "ppi_trucking": {
+     "indicator": "Producer Price Index for Trucking (Dec. 2003=100): General Freight, Specialized Freight",
+     "group": "trucking",
+     "rows": 70,
+     "series": 2,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "Index (Dec. 2003=100)",
+     "frequency": "monthly",
+     "source": "U.S. Bureau of Labor Statistics, Producer Price Index by Industry"
+    },
+    "ppi_diesel": {
+     "indicator": "Producer Price Index: Diesel Fuel, Seasonally Adjusted",
+     "group": "fuel",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "Index (1982=100)",
+     "frequency": "monthly",
+     "source": "U.S. Bureau of Labor Statistics, Producer Price Index by Commodity: Fuels and Related Products and Power: No. 2 Diesel Fuel"
+    },
+    "diesel_retail_usd_gal": {
+     "indicator": "U.S. Diesel Sales Prices (in Dollars per Gallon)",
+     "group": "fuel",
+     "rows": 158,
+     "series": 1,
+     "first_date": "2023-12-04",
+     "latest_date": "2026-12-07",
+     "unit": "Weighted average based on sampling of approximately 350 retail outlets, as reported for the week ending Monday.",
+     "frequency": "weekly",
+     "source": "U.S. Energy Information Administration, US Diesel Sales Price Not Seasonally Adjusted"
+    },
+    "truck_transport_employees_k": {
+     "indicator": "Number of Non-Farm Truck Transportation Employees in Thousands (Seasonally Adjusted)",
+     "group": "trucking",
+     "rows": 36,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-11-01",
+     "unit": "Number of employees (thousands)",
+     "frequency": "monthly",
+     "source": "U.S. Bureau of Labor Statistics - Current Employment Statistics (CES)"
+    },
+    "new_motor_carriers": {
+     "indicator": "New Active Carriers Added to MCMIS: Total New Active Carriers Added, New For-hire Carriers Added, New Private Carriers Added",
+     "group": "trucking",
+     "rows": 102,
+     "series": 3,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-09-01",
+     "unit": "Number of new active carriers",
+     "frequency": "monthly",
+     "source": "Federal Motor Carrier Safety Administration's Motor Carrier Management Information System (MCMIS)"
+    },
+    "rail_intermodal_units": {
+     "indicator": "U.S. Class I Rail Intermodal Units",
+     "group": "rail",
+     "rows": 157,
+     "series": 1,
+     "first_date": "2023-12-02",
+     "latest_date": "2026-11-28",
+     "unit": "Intermodals",
+     "frequency": "weekly",
+     "source": "Surface Transportation Board (STB)"
+    },
+    "rail_carloads": {
+     "indicator": "U.S. Class I Total Rail Non-Intermodal Carloads",
+     "group": "rail",
+     "rows": 157,
+     "series": 1,
+     "first_date": "2023-12-02",
+     "latest_date": "2026-11-28",
+     "unit": "Carloads",
+     "frequency": "weekly",
+     "source": "Surface Transportation Board (STB)"
+    },
+    "rail_containers_on_flatcars": {
+     "indicator": "U.S. Class I Containers on Rail Flat Cars",
+     "group": "rail",
+     "rows": 157,
+     "series": 1,
+     "first_date": "2023-12-02",
+     "latest_date": "2026-11-28",
+     "unit": "Containers on rail flat cars",
+     "frequency": "weekly",
+     "source": "Surface Transportation Board (STB)"
+    },
+    "rail_trailers_on_flatcars": {
+     "indicator": "U.S. Class I Trailers on a Rail Flat Car",
+     "group": "rail",
+     "rows": 157,
+     "series": 1,
+     "first_date": "2023-12-02",
+     "latest_date": "2026-11-28",
+     "unit": "Trailers on rail flat car",
+     "frequency": "weekly",
+     "source": "Surface Transportation Board (STB)"
+    },
+    "rail_train_speed_mph": {
+     "indicator": "Average Train Speed in MPH by Railroad",
+     "group": "rail",
+     "rows": 1017,
+     "series": 8,
+     "first_date": "2023-12-02",
+     "latest_date": "2026-11-28",
+     "unit": "MPH",
+     "frequency": "weekly",
+     "source": "Surface Transportation Board (STB)"
+    },
+    "rail_terminal_dwell_h": {
+     "indicator": "Average Terminal Dwell Time in Hours by Railroad",
+     "group": "rail",
+     "rows": 1017,
+     "series": 8,
+     "first_date": "2023-12-02",
+     "latest_date": "2026-11-28",
+     "unit": "Hours",
+     "frequency": "weekly",
+     "source": "Surface Transportation Board (STB)"
+    },
+    "rail_terminal_dwell_by_yard_h": {
+     "indicator": "Average Dwell Time at Class I Railroad Terminals",
+     "group": "rail",
+     "rows": 3051,
+     "series": 24,
+     "first_date": "2023-12-02",
+     "latest_date": "2026-11-28",
+     "unit": "Hours",
+     "frequency": "weekly",
+     "source": "Surface Transportation Board (STB)"
+    },
+    "rail_cars_online": {
+     "indicator": "Rail Cars Online",
+     "group": "rail",
+     "rows": 1017,
+     "series": 8,
+     "first_date": "2023-12-02",
+     "latest_date": "2026-11-28",
+     "unit": "Count",
+     "frequency": "weekly",
+     "source": "Surface Transportation Board (STB)"
+    },
+    "rail_employees_k": {
+     "indicator": "Number of Rail Transportation Employees in Thousands (Seasonally Adjusted)",
+     "group": "rail",
+     "rows": 36,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-11-01",
+     "unit": "Number of employees (thousands)",
+     "frequency": "monthly",
+     "source": "U.S. Bureau of Labor Statistics - Current Employment Statistics (CES)"
+    },
+    "ocean_rate_shanghai_la_usd_feu": {
+     "indicator": "Freight Rates in $ per 40ft Container from Shanghai to LA",
+     "group": "ocean_rates",
+     "rows": 36,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-11-01",
+     "unit": "Dollars per 40ft box",
+     "frequency": "monthly",
+     "source": "U.S. Department of Agriculture, Agricultural Market Service, Container Ocean Freight Rates from Drewry Supply Chain Advisors' Container Freight Rate Insight"
+    },
+    "ocean_rate_us_to_shanghai_usd_feu": {
+     "indicator": "Freight Rates in $ per 40ft Container To Central China (Shanghai) from U.S. Midwest, U.S. West Coast",
+     "group": "ocean_rates",
+     "rows": 72,
+     "series": 2,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-11-01",
+     "unit": "Dollars per 40ft box",
+     "frequency": "monthly",
+     "source": "U.S. Department of Agriculture, Agricultural Market Service, Container Ocean Freight Rates from Drewry Supply Chain Advisors' Container Freight Rate Insight"
+    },
+    "grain_barge_rate_usd_ton": {
+     "indicator": "Downbound Grain Barge Rates",
+     "group": "barge",
+     "rows": 1027,
+     "series": 7,
+     "first_date": "2023-12-05",
+     "latest_date": "2026-12-01",
+     "unit": "Dollars per ton",
+     "frequency": "weekly",
+     "source": "U.S. Department of Agriculture, Agricultural Market Service, Downbound Grain Barge Rates."
+    },
+    "warehouse_employees_k": {
+     "indicator": "Number of Warehousing and Storage Employees in Thousands (Seasonally Adjusted)",
+     "group": "warehousing",
+     "rows": 36,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-11-01",
+     "unit": "Number of employees (thousands)",
+     "frequency": "monthly",
+     "source": "U.S. Bureau of Labor Statistics - Current Employment Statistics (CES)"
+    },
+    "inventory_to_sales": {
+     "indicator": "Total Business: Inventory to Sales Ratio",
+     "group": "demand",
+     "rows": 34,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-09-01",
+     "unit": "Inventories to sales ratio",
+     "frequency": "monthly",
+     "source": "U.S. Census Bureau, Total Business: Inventories to Sales Ratio"
+    },
+    "goods_imports_musd": {
+     "indicator": "U.S. Goods Imports in Millions of $ (Nominal)",
+     "group": "demand",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "Millions of dollars (nominal)",
+     "frequency": "monthly",
+     "source": "U.S. Census Bureau and U.S. Bureau of Economic Analysis, U.S. Imports of Goods by Customs Basis from World"
+    },
+    "goods_imports_index": {
+     "indicator": "U.S. Goods Imports Indexed (Feb. 2020 = 100)",
+     "group": "demand",
+     "rows": 35,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-10-01",
+     "unit": "Index (Feb 2020=100)",
+     "frequency": "monthly",
+     "source": "U.S. Census Bureau, Seasonally Adjusted Real Imports by Principal End-use Category"
+    },
+    "freight_tsi": {
+     "indicator": "Freight Transportation Services Index",
+     "group": "demand",
+     "rows": 34,
+     "series": 1,
+     "first_date": "2023-12-01",
+     "latest_date": "2026-09-01",
+     "unit": "Index (average 2000=100)",
+     "frequency": "monthly",
+     "source": "Bureau of Transportation Statistics"
+    }
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/bts_supply_chain_freight_indicators.json",
+  "rule": "one row per series: latest observation, observation about a year earlier, change and percent change (computed here)."
+ },
+ "keys": [
+  "series, date",
+  "measure1 holds port names (BTS spelling: LA-LB, NY-NJ, Sea-Tac, Port of VA ...) and railroad codes"
+ ],
+ "gaps": [
+  "'Average Dwell Time at Major Terminals by Railroad' is published without dates and is not kept.",
+  "Railroad series switch from CP and KCS to CPKC; CP and KCS rows stop in the window (stage only; left out of the web file: rail_cars_online:cp (last 2025-05-03); rail_cars_online:kcs (last 2025-05-03); rail_terminal_dwell_by_yard_h:albany_ny:cp (last 2025-05-03); rail_terminal_dwell_by_yard_h:baton_rouge_la:kcs (last 2025-05-03); rail_terminal_dwell_by_yard_h:kansas_city_mo:kcs (last 2025-05-03); rail_terminal_dwell_by_yard_h:laredo_yard_tx:kcs (last 2025-05-03); rail_terminal_dwell_by_yard_h:milwaukee_wi:cp (last 2025-05-03); rail_terminal_dwell_by_yard_h:st_paul_mn:cp (last 2025-05-03); rail_terminal_dwell_h:cp (last 2025-05-03); rail_terminal_dwell_h:kcs (last 2025-05-03); rail_train_speed_mph:cp (last 2025-05-03); rail_train_speed_mph:kcs (last 2025-05-03)).",
+  "Port TEU series cover nine named ports only (Charleston, Houston, Long Beach, Los Angeles, NY-NJ, Oakland, Port of VA, Savannah, Sea-Tac).",
+  "Containership counts come from CBP vessel data analysed by MARAD (per the row notes); the current week is an estimate and is revised.",
+  "The BTS row notes are not copied; read them on https://data.bts.gov/d/y5ut-ibwt."
+ ],
+ "person_rule": "Not applicable: aggregates only (ports, railroads, national series).",
+ "person_rows_dropped": 0,
+ "entity_match": "Not applicable: no company rows. Railroad codes can join to stb_ep724_rail_service.",
+ "runtime_s": 22.1,
+ "script": "data/public/fetch/bts_supply_chain_freight_indicators.py"
+}

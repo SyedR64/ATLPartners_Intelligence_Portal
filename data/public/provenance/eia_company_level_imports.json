@@ -1,0 +1,241 @@
+{
+ "dataset": "eia_company_level_imports",
+ "title": "EIA company-level imports (Form EIA-814): petroleum imports by importer, product, port, origin country and receiving site, last 12 published months",
+ "publisher": "U.S. Energy Information Administration",
+ "landing": "https://www.eia.gov/petroleum/imports/companylevel/",
+ "sources": [
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2025/2025_10/data/import.xlsx",
+   "file": "import_2025_10.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 167771,
+   "sha256": "2218b1291aeb7e715df90eb1d4b599e1699dab183d86fbe7500c2a1d4994db7d",
+   "period": "2025-10",
+   "rows": 1571
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2025/2025_11/data/import.xlsx",
+   "file": "import_2025_11.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 159619,
+   "sha256": "263e57fb42419a9e21319c8f6e34cb2d16ecbdcd37353428f6ee0f0e5a3d7d9a",
+   "period": "2025-11",
+   "rows": 1485
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2025/2025_12/data/import.xlsx",
+   "file": "import_2025_12.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 163889,
+   "sha256": "8a0b2561d38984edacd7cc5a6efa1f0f836a33ece9b3f1cfeb4ab9dfaa980f5e",
+   "period": "2025-12",
+   "rows": 1516
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_01/data/import.xlsx",
+   "file": "import_2026_01.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 154723,
+   "sha256": "a1d4b35b349c402dc22c559a97142b77859f468b496ec75c22cd57e03d279ba7",
+   "period": "2026-01",
+   "rows": 1419
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_02/data/import.xlsx",
+   "file": "import_2026_02.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 169260,
+   "sha256": "231a36001fec2c06ddacc66ccee7c402c216fc7e1cceb6ce282fcc896f110bd7",
+   "period": "2026-02",
+   "rows": 1583
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_03/data/import.xlsx",
+   "file": "import_2026_03.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 180730,
+   "sha256": "af6c3616fd5ce586f3402f2c7f31e5326b0b0a12eaec7d144421ab14a40f312b",
+   "period": "2026-03",
+   "rows": 1710
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_04/data/import.xlsx",
+   "file": "import_2026_04.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 169239,
+   "sha256": "020058adb625ffc825c6ab623ae0a5e118050317df0d26e6b95934ab3f2c5d1a",
+   "period": "2026-04",
+   "rows": 1581
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_05/data/import.xlsx",
+   "file": "import_2026_05.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 153635,
+   "sha256": "bb7a72b48905ad2f3b8005a58a4b6448d22d823bf0a9c78ce39bf95979f4cbac",
+   "period": "2026-05",
+   "rows": 1412
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_06/data/import.xlsx",
+   "file": "import_2026_06.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 167887,
+   "sha256": "24d85c5426789b38e396852e1e9332c3c73c9308d455c0dcc9f549a2b535118b",
+   "period": "2026-06",
+   "rows": 1559
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_07/data/import.xlsx",
+   "file": "import_2026_07.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 164078,
+   "sha256": "ef6da3746fbd5d90e55266a1d30c2a353ba6e1775fc29fe92ae86ebd2e8d1dea",
+   "period": "2026-07",
+   "rows": 1515
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_08/data/import.xlsx",
+   "file": "import_2026_08.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 159917,
+   "sha256": "ce9f4e6f6d4bac657029c7b4c68986afe276b124fe5f498dd5ba7a04a3264a23",
+   "period": "2026-08",
+   "rows": 1471
+  },
+  {
+   "url": "https://www.eia.gov/petroleum/imports/companylevel/archive/2026/2026_09/data/import.xlsx",
+   "file": "import_2026_09.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 155531,
+   "sha256": "c612571e2af958bf9aebf1ad1a43e3f2fdfab4a7b6ddc5dd6d2a9d0111f8605f",
+   "period": "2026-09",
+   "rows": 1430
+  }
+ ],
+ "source_as_of": "2026-09",
+ "source_as_of_note": "Data month of the newest file (2026-09, September 2026); the files cover 2025-10 to 2026-09. The newest month was found by probing the archive path downward from the current month: 2026-12 HTTP 404, 2026-11 HTTP 404, 2026-10 HTTP 404, 2026-09 HTTP 200.",
+ "licence": "EIA content is in the public domain and may be reused freely (https://www.eia.gov/about/copyrights_reuse.php). No key, login or registration was used.",
+ "refresh": "Monthly: EIA posts each month's file about two months after the data month (September 2026 data was released 30 November 2026). Re-running the script finds the newest month and refetches the 12-month window (13 to 20 requests, under a minute).",
+ "filters": "Every published row of the 12 monthly files is staged (all products), except 0 rows whose importer name reads as a person's name. 0 receiving-company names that read as a person's name were blanked on their rows. LINE_NUM, PCOMP_SITEID and GCTRY_CODE are not staged. jet_fuel = PROD_NAME contains 'Jet Fuel'. 2342 rows name EIA's placeholder receiver 'UNKNOWN PROCESSOR-<state>': kept as published, but they get no name key and no company row.",
+ "tables": {
+  "imports": {
+   "rows_source": 18252,
+   "rows_kept": 18252,
+   "level": "one row per published row: importer x product x port of entry x origin country x receiving site, per month",
+   "fields": {
+    "period": "data month, 'YYYY-MM' (from RPT_PERIOD, an Excel month-end date)",
+    "importer": "importer of record as published (R_S_NAME)",
+    "importer_name_key": "resolve.nm(importer)",
+    "product_code": "EIA product code (PROD_CODE)",
+    "product": "EIA product name (PROD_NAME)",
+    "jet_fuel": "true when product contains 'Jet Fuel' (kerosene-type, including bonded)",
+    "port_code": "port of entry code as published by EIA (PORT_CODE)",
+    "port": "port of entry as published, 'CITY, ST' (PORT_CITY)",
+    "port_state": "2-letter state of the port of entry",
+    "port_padd": "PADD (Petroleum Administration for Defense District) of the port",
+    "origin_country": "country of origin as published (CNTRY_NAME)",
+    "quantity_kbbl": "quantity imported, thousand barrels (QUANTITY)",
+    "sulfur_pct": "sulfur content, percent (SULFUR; 0 when not reported)",
+    "api_gravity": "API gravity (APIGRAVITY; 0 when not reported)",
+    "receiver": "receiving company (PCOMP_RNAM), mostly published for crude oil; null when blank or when it reads as a person's name",
+    "receiver_name_key": "resolve.nm(receiver); null for EIA's placeholder receivers 'UNKNOWN PROCESSOR-<state>' (kept as published in receiver, no company row)",
+    "receiver_site": "receiving site name (PCOMP_SNAM), e.g. a refinery",
+    "receiver_state": "2-letter state of the receiving site (PCOMP_STAT)",
+    "receiver_padd": "PADD of the receiving site (PCOMP_PADD)"
+   }
+  },
+  "companies": {
+   "rows_source": 257,
+   "rows_kept": 257,
+   "level": "one row per distinct normalised company name (resolve.nm) appearing as importer of record and/or receiving company in the 12 months",
+   "fields": {
+    "name": "most frequent published spelling",
+    "name_key": "resolve.nm(name)",
+    "role": "'importer', 'receiver' or 'importer and receiver'",
+    "jet_fuel_kbbl_12m": "jet fuel, thousand barrels, over the rows where the company is importer or receiver (a row counts once even when it is both)",
+    "all_products_kbbl_12m": "all products, thousand barrels, same rule",
+    "importer_jet_fuel_kbbl_12m": "jet fuel as importer of record",
+    "importer_all_products_kbbl_12m": "all products as importer of record",
+    "receiver_jet_fuel_kbbl_12m": "jet fuel as receiving company",
+    "receiver_all_products_kbbl_12m": "all products as receiving company",
+    "rows": "published rows naming the company",
+    "months_active": "months (of 12) with any row",
+    "jet_fuel_months": "months with jet fuel",
+    "ports": "ports of entry, largest volume first",
+    "jet_fuel_ports": "ports of the jet-fuel rows",
+    "products": "products, largest volume first",
+    "origin_countries": "origin countries, largest first",
+    "jet_fuel_origin_countries": "origin countries of the jet-fuel rows",
+    "receiving_sites": "receiving site names (receivers only)",
+    "receiving_states": "receiving site states, largest first (receivers only)",
+    "first_period": "first month with a row",
+    "last_period": "last month with a row",
+    "latest_jet_fuel_period": "last month with jet fuel, else null",
+    "source_as_of": "data month of the newest file",
+    "match": "basis of the first entity key matched in entity_keys.json.gz: 'name_state' (name_key|state for each receiving-site state) or, for importers only (the file gives no importer address), 'name_unique' (the name_key appears in exactly one name_state key); null if none",
+    "match_key": "the matched entity key (name_key|state), null if none"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "name_key",
+  "receiving_states"
+ ],
+ "match_counts": {
+  "companies": {
+   "none": 238,
+   "name_unique": 16,
+   "name_state": 3
+  },
+  "jet_fuel_companies": {
+   "none": 18,
+   "name_unique": 1,
+   "name_state": 3
+  },
+  "entity_keys_built": "2026-12-09"
+ },
+ "person_rule": "An importer or receiving-company name is treated as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or a common given name/surname counted from the FAA registry's individual registrants), applied as in fmc_oti, plus this layer's narrow supplement for two-word names with no business word ('surname_comma_given', 'two_name_words'). A flagged name is kept when it is the leading words of another name in the files that carries a business word (the short form of a business, e.g. 'KINDER MORGAN' beside 'KINDER MORGAN ENERGY PRTNR LP'; 1 names). Rows whose importer reads as a person's name are not staged; receiver names that do are blanked. Receiving-site names (PCOMP_SNAM) are plant locations such as 'PORT ARTHUR' or 'LAKE CHARLES' and are not screened (the shared screen reads several place names as a person's name).",
+ "person_rows_dropped": 0,
+ "person_reasons": {},
+ "rows_dropped": {
+  "importer_person_name": 0
+ },
+ "values_screened_out": {
+  "receiver": 0
+ },
+ "names_kept_as_business_short_form": 1,
+ "summary": {
+  "months": [
+   "2025-10",
+   "2025-11",
+   "2025-12",
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09"
+  ],
+  "jet_fuel_rows": 231,
+  "jet_fuel_kbbl_12m": 39228,
+  "all_products_kbbl_12m": 2899723,
+  "rows_without_receiver": 7685,
+  "companies": 257,
+  "jet_fuel_companies": 22,
+  "web_rows": 22
+ },
+ "gaps": [
+  "EIA publishes company-level imports without estimated volumes and with some data withheld, so the totals here do not add to EIA's national petroleum import aggregates.",
+  "Petroleum only (crude oil and petroleum products, including jet fuel). Sustainable aviation fuel and other renewable fuels are not shown separately.",
+  "Imports only: domestic refinery output, pipeline movements and exports are not in this source.",
+  "The receiving company and site are published mainly for crude oil; 7685 of 18252 rows have no receiver, including 231 of the 231 jet-fuel rows, so for jet fuel the importer of record is in practice the only company named.",
+  "Importer rows give no address: importers match the company table only when their normalised name maps to exactly one entity key ('name_unique'), which can pick the wrong company when a different firm with the same name is the only one in the table.",
+  "A 12-month window only (2025-10 to 2026-09); earlier years are in the EIA archive but were not fetched."
+ ],
+ "script": "data/public/fetch/eia_company_level_imports.py"
+}
