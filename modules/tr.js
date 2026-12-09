@@ -1,5 +1,5 @@
 /* Trident Solutions: Overview (reported facts and the tool's sample figures) and the company's tool. Shape: modules/company-links.js. */
-import { companyModule, day } from './company-links.js?v=20261208p';
+import { companyModule, day } from './company-links.js?v=20261209f';
 
 export default companyModule({
   id: 'tr', name: 'Trident Solutions', tag: 'Defense', tagline: 'Engineering and technology for national security',

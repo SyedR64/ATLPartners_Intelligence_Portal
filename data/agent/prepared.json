@@ -1,19 +1,19 @@
 {
  "version": 1,
- "base_date": "2026-12-08",
+ "base_date": "2026-12-09",
  "note": "Built by scripts/build_data.py from data/firm.json and the tool records.",
  "roles": {
   "atl-managing-partner": {
    "question": "What did ATL do most recently?",
    "text": "The three latest deals on file: Arrive Logistics: partial exit, Nov 23, 2026; Precise Aerospace & Defense: platform, Oct 13, 2026; Valence Surface Technologies acquires Cametoid Technologies: add-on, Sep 1, 2026. Sources: ATL news releases.",
    "cards": [],
-   "as_of": "2026-12-08"
+   "as_of": "2026-12-09"
   },
   "atl-partner": {
    "question": "What did ATL do most recently?",
    "text": "The three latest deals on file: Arrive Logistics: partial exit, Nov 23, 2026; Precise Aerospace & Defense: platform, Oct 13, 2026; Valence Surface Technologies acquires Cametoid Technologies: add-on, Sep 1, 2026. Sources: ATL news releases.",
    "cards": [],
-   "as_of": "2026-12-08"
+   "as_of": "2026-12-09"
   },
   "atl-operating-partner": {
    "question": "Which records score highest across the tools?",
@@ -25,13 +25,13 @@
    "question": "Which records score highest across the tools?",
    "text": "The three latest deals on file: Arrive Logistics: partial exit, Nov 23, 2026; Precise Aerospace & Defense: platform, Oct 13, 2026; Valence Surface Technologies acquires Cametoid Technologies: add-on, Sep 1, 2026. Sources: ATL news releases.",
    "cards": [],
-   "as_of": "2026-12-08"
+   "as_of": "2026-12-09"
   },
   "atl-investor-relations": {
    "question": "What did ATL do most recently?",
    "text": "The three latest deals on file: Arrive Logistics: partial exit, Nov 23, 2026; Precise Aerospace & Defense: platform, Oct 13, 2026; Valence Surface Technologies acquires Cametoid Technologies: add-on, Sep 1, 2026. Sources: ATL news releases.",
    "cards": [],
-   "as_of": "2026-12-08"
+   "as_of": "2026-12-09"
   },
   "aa-ceo": {
    "question": "Which repair stations score highest?",

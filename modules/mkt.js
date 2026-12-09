@@ -2,7 +2,7 @@
    splits, and the ad platforms that would carry campaigns. No campaign, spend or result is on file and no ad platform
    is linked, so those show as "Not on file" and "Not linked". Aero's tool lists acquisition targets, not customers,
    so Aero has no audience on file. */
-import { SAMPLE } from './copy.js?v=20261208p';
+import { SAMPLE } from './copy.js?v=20261209f';
 
 const TOOLS_AS_OF = 'Apr 2026';
 const title = s => String(s || '').split('.')[0].toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Of|And|The|For)\b/g, w => w.toLowerCase());

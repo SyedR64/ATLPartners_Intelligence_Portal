@@ -230,7 +230,12 @@ ISO_DAY = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 def usd(v):
     if not isinstance(v, (int, float)) or isinstance(v, bool):
         return 'not disclosed'
-    return f'${v / 1e9:,.2f}B' if v >= 1e9 else f'${v / 1e6:,.0f}M'
+    return f'${v / 1e9:,.2f}B' if v >= 1e9 else f"${f'{v / 1e6:,.1f}'.removesuffix('.0')}M"   # $516.8M, $575M
+
+
+def deal_value(d):
+    v = usd(d.get('value_usd'))
+    return f"{v} {d['value_note']}" if d.get('value_note') and v != 'not disclosed' else v
 
 
 def _day(v):
@@ -279,7 +284,12 @@ def firm_facts(args):
     def company_fact(c):
         adds = '; '.join(f"{a.get('name')} ({a.get('date', '?')})" for a in c.get('add_ons') or [])
         fund = f" from {c['fund']}" if c.get('fund') else ''
-        fact(f"{c.get('name')} ({c.get('status', '?')}): {c.get('what', '')}. HQ {c.get('hq') or 'not on file'}. ATL invested {c.get('invested', '?')}{fund}."
+        status = 'realized' if c.get('status') == 'exited' else c.get('status', '?')
+        fact(f"{c.get('name')} ({status}): {c.get('what', '')}. HQ {c.get('hq') or 'not on file'}. ATL invested {c.get('invested', '?')}{fund}"
+             + (f" (announced {c['announced']})" if c.get('announced') else '') + '.'
+             + (f" Realized {c['exited']}." if c.get('exited') else '')
+             + (f" Co-investors: {', '.join(c['co_investors'])}." if c.get('co_investors') else '')
+             + (f" {c['note']}" if c.get('note') else '')
              + (f" Add-ons: {adds}." if adds else ''),
              c.get('invested'), c.get('source'), f"ATL Partners: {c.get('name')} announcement", 'ATL Partners', c.get('invested'), 'press-release')
 
@@ -292,7 +302,7 @@ def firm_facts(args):
         for d in f.get('deals') or []:
             if str(d.get('company', '')).lower() == str(company.get('name', '')).lower():
                 fact(f"Deal {d.get('date', '?')}: {d.get('type', '')} of {d.get('company', '')}"
-                     + (f" with {d['counterparty']}" if d.get('counterparty') else '') + f", value {usd(d.get('value_usd'))}.",
+                     + (f" with {d['counterparty']}" if d.get('counterparty') else '') + f", value {deal_value(d)}." + (f" {d['note']}" if d.get('note') else ''),
                      d.get('date'), d.get('source'), f"ATL Partners: {d.get('company')} {d.get('type', 'deal')}", 'ATL Partners', d.get('date'), 'press-release')
         return {'topic': 'company', 'as_of': f.get('as_of'), 'facts': out}
 
@@ -302,6 +312,10 @@ def firm_facts(args):
              f"Focus: {info.get('focus', 'not on file')}.", f.get('as_of'), srcs[0] if srcs else info.get('website'),
              'ATL Partners: portfolio page', 'ATL Partners', '', 'firm')
         aum_fact()
+        tr = info.get('track_record') or {}
+        if tr.get('items'):
+            fact('Track record as ATL reports it (' + tr.get('as_of', '?') + '): ' + '; '.join(f"{x['label']} {x['value']}" for x in tr['items']) + '.',
+                 f.get('as_of'), tr.get('source'), 'ATL Partners: home page', 'ATL Partners', '', 'firm')
         cur = [c.get('name') for c in f.get('portcos') or [] if c.get('status') == 'current']
         if cur:
             fact(f"Current portfolio companies: {', '.join(cur)}.", f.get('as_of'), srcs[0] if srcs else '',
@@ -310,7 +324,10 @@ def firm_facts(args):
         aum_fact()
     elif topic == 'funds':
         for x in f.get('funds') or []:
-            fact(f"{x.get('name')} (vintage {x.get('vintage', '?')}): size {usd(x.get('size_usd'))}; {x.get('status', '')}.",
+            kind = {'sold to date': ' sold to date per SEC Form D (still raising, not a final size)', 'sold': ' sold per SEC Form D',
+                    'final close': ' at final close'}.get(x.get('size_kind'), '')
+            fact(f"{x.get('name')} (vintage {x.get('vintage', '?')}): size {usd(x.get('size_usd'))}{kind}; {x.get('status', '')}."
+                 + (f" {x['note']}" if x.get('note') else ''),
                  x.get('as_of'), x.get('source'), f"ATL Partners: {x.get('name')}", 'ATL Partners', x.get('as_of'), 'press-release')
     elif topic == 'portfolio':
         for c in f.get('portcos') or []:
@@ -318,7 +335,7 @@ def firm_facts(args):
     elif topic == 'deals':
         for d in f.get('deals') or []:
             fact(f"Deal {d.get('date', '?')}: {d.get('type', '')} of {d.get('company', '')}"
-                 + (f" with {d['counterparty']}" if d.get('counterparty') else '') + f", value {usd(d.get('value_usd'))}.",
+                 + (f" with {d['counterparty']}" if d.get('counterparty') else '') + f", value {deal_value(d)}." + (f" {d['note']}" if d.get('note') else ''),
                  d.get('date'), d.get('source'), f"ATL Partners: {d.get('company')} {d.get('type', 'deal')}", 'ATL Partners', d.get('date'), 'press-release')
     return {'topic': topic, 'as_of': f.get('as_of'), 'facts': out, 'notes': f.get('notes') or []}
 

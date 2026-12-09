@@ -310,7 +310,7 @@ def build_catalog(out, firm):
         lead_deal = deals[0] if deals else None
         if rid in ('atl-managing-partner', 'atl-partner', 'atl-investor-relations'):
             kpis = [{'label': 'Regulatory AUM', 'value': money(aum.get('value_usd')), 'sub': f"Form ADV · {day(aum.get('as_of'))}", 'modeled': False},
-                    {'label': 'Portfolio companies', 'value': str(len(f.get('portcos', []))), 'sub': 'On file, current and exited', 'modeled': False},
+                    {'label': 'Portfolio companies', 'value': str(len(f.get('portcos', []))), 'sub': 'On file, current and realized', 'modeled': False},
                     {'label': 'Deals on file', 'value': str(len(deals)), 'sub': f"Latest {day(lead_deal['date'])}" if lead_deal else '', 'modeled': False}]
             lead = (f"ATL reports {money(aum.get('value_usd'))} in regulatory assets (Form ADV, {day(aum.get('as_of'))}). "
                     + (f"Latest deal: {lead_deal['company']}, {lead_deal['type']}, {day(lead_deal['date'])}." if lead_deal else ''))
