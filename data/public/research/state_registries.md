@@ -1,6 +1,6 @@
 # state_registries: state business-entity registries (entity enrichment, all tools)
 
-Researched 2026-12-08. Sample pulls are in `~/ATL/public-data-cache/raw/state_registries/sample/` (ny/co/or/ct/tx `_sample.json`, `counts.txt`).
+Researched 2026-12-08. Sample pulls are in `<cache>/raw/state_registries/sample/` (ny/co/or/ct/tx `_sample.json`, `counts.txt`).
 
 ## Verdict
 Five registries are open through Socrata SODA endpoints with no key needed: NY, CO, OR, CT and TX (Texas Comptroller active franchise taxpayers, which carries the Secretary of State file number). Iowa, Washington and Florida are not usable by the stdlib fetcher (details below). OpenCorporates needs a token, so it is a gap.
@@ -64,7 +64,7 @@ aviation 1,747/1,309; aerospace 216/167; aero 1,064/327; aircraft 326/287; avion
 Each count query takes 10-20 s on NY's 4.3M rows; the full fetch should push the filter server-side with `$where` (OR of `upper(col) like '%KW%'` clauses, one request per keyword per state to stay under URL limits) and re-test whole-word client side.
 
 ## Build plan for the builder (`data/public/fetch/state_registries.py`)
-1. Per state, per keyword: `GET https://<domain>/resource/<id>.json?$select=<only needed cols>&$where=upper(<namecol>) like '%KW%' [and status/type clause]&$order=:id&$limit=50000&$offset=N`, URL-encoded via urllib, sleep >= 1 s between calls, retry 3x on 5xx/429. Stream to `~/ATL/public-data-cache/raw/state_registries/<st>_<kw>.jsonl`.
+1. Per state, per keyword: `GET https://<domain>/resource/<id>.json?$select=<only needed cols>&$where=upper(<namecol>) like '%KW%' [and status/type clause]&$order=:id&$limit=50000&$offset=N`, URL-encoded via urllib, sleep >= 1 s between calls, retry 3x on 5xx/429. Stream to `<cache>/raw/state_registries/<st>_<kw>.jsonl`.
    - OR: add `and associated_name_type='PRINCIPAL PLACE OF BUSINESS'`; a second pass pulls MAILING ADDRESS rows for registry numbers that lack a principal row.
    - TX: `$where` also `taxpayer_state` unrestricted (foreign entities appear); do not filter on status, keep the raw codes.
 2. Normalise to table `entities` with columns `state` (registry that issued the record, 2-letter), `entity_id`, `name`, `type`, `status`, `formed` (ISO date), `street`, `city`, `state_addr` (address state; the contract's field name `state` would clash with registry state, so write registry state as `registry_state` and address state as `state`), `zip5` (first 5 digits), plus `kw` (list of matched keywords), and `jurisdiction` where given.
@@ -74,7 +74,7 @@ Each count query takes 10-20 s on NY's 4.3M rows; the full fetch should push the
    - CT: accountnumber, name, business_type, status, date_registration, billing* ; drop "No information provided"; naics_code kept raw as `naics_label` only if wanted.
    - TX: taxpayer_number as entity_id, plus `sos_file_number`; type=taxpayer_organizational_type (raw code), status=sos_status_code (raw, trimmed), formed=sos_charter_date, address=taxpayer_address (a mailing address, `addr_kind=mailing`).
 3. Never keep: agent/registered-agent names, chairman names, OR first/last names, CT emails and ownership-survey flags, FEI/EIN. Sole-proprietor style names are not in these feeds.
-4. De-duplicate within a state on entity_id. Write `~/ATL/public-data-cache/stage/state_registries/entities.jsonl.gz`.
+4. De-duplicate within a state on entity_id. Write `<cache>/stage/state_registries/entities.jsonl.gz`.
 5. Web file `data/public/web/state_registries.json`: counts by state x keyword (whole-word, entity matched on each keyword it contains, plus an `any` row), also split `status_known_active` vs `unknown` so the NY/OR "active-only" lists are not compared unfairly with CO/CT/TX. Cols `["state","keyword","entities","active_or_good_standing"]`. Counts only; no entity rows needed (stays far below 2 MB).
 6. Provenance: one `sources` entry per state with the resource URL, `retrieved`, bytes pulled and sha256 of the raw jsonl, `source_as_of` from the portal rows-updated stamp (`/api/views/<id>.json` `rowsUpdatedAt`, epoch seconds). `gaps`: OpenCorporates (token required), Florida (credentialed SFTP and FEI), Iowa, Washington, plus the "NY and OR terms not read in full" caveat and Texas code tables not public.
 7. Keys for entity matching: name, street/city/state/zip5, state entity id, TX `sos_file_number`.

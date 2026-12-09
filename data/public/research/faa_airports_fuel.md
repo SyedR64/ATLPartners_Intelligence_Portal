@@ -1,6 +1,6 @@
 # faa_airports_fuel: FAA airports, fuel and operations (feeds SkyMark + Rampmaster)
 
-Researched 2026-12-08. Sample pulls in `~/ATL/public-data-cache/raw/faa_airports_fuel/` (about 322 MB incl. extracted files; builder deletes after staging).
+Researched 2026-12-08. Sample pulls in `<cache>/raw/faa_airports_fuel/` (about 322 MB incl. extracted files; builder deletes after staging).
 
 ## Headline finding (changes the plan)
 The 28-day NASR subscription does NOT carry based-aircraft counts or annual operations any more. In both the CSV
@@ -76,7 +76,7 @@ handles `t="inlineStr"` is required (AirportsOperations sheet XML is 98 MB unzip
 Columns: `Rank, RO (FAA region), ST, Locid, City, Airport Name, S/L (service level: P primary, CS commercial service non-primary, GA/other), Hub (L large, M medium, S small, N nonhub; blank for non-primary), CY 25 Enplanements, CY 24 Enplanements, % Change`. 1,676 airport rows + 6 footer rows (footer rows have a non-airport value in Locid, e.g. "30","35","79","258","114","1160"; drop rows whose Rank/Locid are not an airport id). Hub counts in file: L 30, M 35, S 79, N 258. Cargo file: `Rank, RO, ADO, ST, Locid, Airport Name, City, Svc Lvl, Hub, 2025 Landed Weight (lbs.), 2024 Landed Weight (lbs.), % Change` (155 airports).
 
 ## Sample (business records, no individuals)
-Sample files: `~/ATL/public-data-cache/raw/faa_airports_fuel/sample/{APT_BASE_head.csv, TAF_AirportsOperations_head.csv, CY2025_all_enplanements_head.csv}`.
+Sample files: `<cache>/raw/faa_airports_fuel/sample/{APT_BASE_head.csv, TAF_AirportsOperations_head.csv, CY2025_all_enplanements_head.csv}`.
 Joined rows from the real files (FY2024 TAF actuals, ops = sum of six categories; hub from CY2025 file):
 | ident | airport | city, st | use/own | fuel types | ops FY24 | based FY24 (single/jet/multi/helo/other) | hub | last 5010 insp. | services |
 |---|---|---|---|---|---|---|---|---|---|

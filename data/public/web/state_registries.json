@@ -3,8 +3,8 @@
  "title": "State business registries: aerospace, transport and logistics entity counts",
  "source_url": "https://data.ny.gov/resource/n9v6-gdp6.json; https://data.colorado.gov/resource/4ykn-tg5h.json; https://data.oregon.gov/resource/tckn-sxa6.json; https://data.ct.gov/resource/n7gp-d28j.json; https://data.texas.gov/resource/9cir-efmm.json",
  "retrieved": "2026-12-08",
- "source_as_of": "NY 2026-12-08, CO 2026-12-08, OR 2026-12-08, CT 2026-12-08, TX 2026-12-05",
- "note": "Counts of registry entities whose name contains the keyword as a whole word (variants listed in the provenance file). 'any' = entities matching at least one keyword; an entity matching several keywords is counted under each. NY, OR and TX publish active-only lists; CO and CT include all statuses, and 'active' uses the stated basis per state. Counts are per registry, so a company registered in two states is counted in both. 'air' also matches HVAC names (AIR CONDITIONING) and 'defense' matches legal/self-defense names; no further exclusion is applied. TX is the Comptroller's franchise-tax file, not a Secretary of State registry. No entity rows are published here; the full table is in the stage file.",
+ "source_as_of": "2026-12-05",
+ "note": "Counts of registry entities whose name contains the keyword as a whole word (variants listed in the provenance file). 'any' = entities matching at least one keyword; an entity matching several keywords is counted under each. NY, OR and TX publish active-only lists; CO and CT include all statuses, and 'active' uses the stated basis per state. Counts are per registry, so a company registered in two states is counted in both. 'air' also matches HVAC names (AIR CONDITIONING) and 'defense' matches legal/self-defense names; no further exclusion is applied. TX is the Comptroller's franchise-tax file, not a Secretary of State registry. No entity rows are published here; the full table is in the stage file. Registry dates: NY, CO, OR and CT 2026-12-08; TX 2026-12-05. source_as_of is the oldest of these.",
  "cols": [
   "state",
   "keyword",

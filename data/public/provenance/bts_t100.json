@@ -9,7 +9,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1197363,
    "sha256": "829bdbef612238aaf52c69288e70b79fdae09fe82f4c19e0b40d1dc926a145c8",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2024-09",
    "rows": 44755
   },
@@ -19,7 +20,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1204310,
    "sha256": "4b998a35bddb97dd9688cd265e1fe7308c612565145d5e8594d9f7088a0a5fa8",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2024-10",
    "rows": 44949
   },
@@ -29,7 +31,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1215249,
    "sha256": "7a787b6e644ee817bb4ee5eaf0fe6d5ff9881401f124946be6159db10fed8c17",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2024-11",
    "rows": 45727
   },
@@ -39,7 +42,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1274331,
    "sha256": "22e9ad17344815bbc3b639bdff56306e6480fb3e21717e07054b39386d7275bd",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2024-12",
    "rows": 47812
   },
@@ -49,7 +53,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1224957,
    "sha256": "797bae0b508dba044d4c127d178f6d33f24728797dc4ac06e5b20ad7d9777f6c",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-01",
    "rows": 45453
   },
@@ -59,7 +64,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1169839,
    "sha256": "325971f05aca27f73c67e3e6dbf249a454e0228c2046d3ddb092fae29e425aed",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-02",
    "rows": 43875
   },
@@ -69,7 +75,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1280699,
    "sha256": "a08a5f2770a20cd4cdc1ec63cf3e74e5d02619c8e01bac10e63761620b1cef84",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-03",
    "rows": 48154
   },
@@ -79,7 +86,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1221644,
    "sha256": "fc85246c16efc7b1b874bc2077041cbd572faaef9045c48112131fb3f321e181",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-04",
    "rows": 45918
   },
@@ -89,7 +97,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1277543,
    "sha256": "277c8eb050493edb6455f8eab1c623ce88ee73e45417282745fd5c7e7fbc8431",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-05",
    "rows": 47641
   },
@@ -99,7 +108,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1337544,
    "sha256": "a5529d85ac231b6647d9fe86627060a19d61502549c822f39af98fd2476ab509",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-06",
    "rows": 50111
   },
@@ -109,7 +119,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1325573,
    "sha256": "a7d214c9249b6ba1788fb34142cd271d4f1efb3c41682b0fc9cf4072bcbb1e91",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-07",
    "rows": 49604
   },
@@ -119,7 +130,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1323063,
    "sha256": "5005a80db8b9c80857f48e2585b809c7415da0d4f86080d5557391d892a177d2",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-08",
    "rows": 49734
   },
@@ -129,7 +141,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1224184,
    "sha256": "ddebb5099131813df6a98ce3b36c495c142beec2d0e3fe76b2500ad4a43325e3",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-09",
    "rows": 45152
   },
@@ -139,7 +152,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1290552,
    "sha256": "ac6a84ff2b86deb957db77c27a7434dc76fb2f9224217d20914f495a0038a479",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-10",
    "rows": 47935
   },
@@ -149,7 +163,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1295496,
    "sha256": "09463770ed9983978dd4d2425b4ee420a5f6dd6cd6367723cca43733bb379ed1",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-11",
    "rows": 48343
   },
@@ -159,7 +174,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1333796,
    "sha256": "5c80157f27130eb4574f2849c7d37b6e869d2b0e91c03b68dba6a3b9e2d70a7e",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2025-12",
    "rows": 49342
   },
@@ -169,7 +185,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1305478,
    "sha256": "788ad58013e7537856b13825e1777b44533a9676a14ecfdde82f298b0c384c34",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2026-01",
    "rows": 48139
   },
@@ -179,7 +196,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1220120,
    "sha256": "3ef2dca4ceefe62c4b32ad539d47342ed117f00dd983c6d9212c6f16b924820f",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2026-02",
    "rows": 44993
   },
@@ -189,7 +207,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1326123,
    "sha256": "b4f6bda95a11bca46ec263e672965806e86f4c9723ac79646f7e0b469b4549a8",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2026-03",
    "rows": 48981
   },
@@ -199,7 +218,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1261649,
    "sha256": "ef0865bcd5bcd9c8beb9aae9cdc9736cf35945607759282373fe6fac22ff67cf",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2026-04",
    "rows": 46871
   },
@@ -209,7 +229,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1301564,
    "sha256": "5e65615d1afa931479da7f01095b33e5763b8cdee91a9515947b2922d3e1e7ef",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2026-05",
    "rows": 47931
   },
@@ -219,7 +240,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1295500,
    "sha256": "a573de0409dff22bc1f285119d6aaab6fec84e20d6220accca2b506405e08073",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2026-06",
    "rows": 47620
   },
@@ -229,7 +251,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1311589,
    "sha256": "fc81a9d2642f02ab910d38c6aac05efc03500d12116f78875a0248de7f6d18b5",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2026-07",
    "rows": 48409
   },
@@ -239,7 +262,8 @@
    "retrieved": "2026-12-08",
    "bytes": 1316843,
    "sha256": "e47e912c27e106d1b3c71f3b9f8fbb84600a937395d912c6d7f60f2eae186f8a",
-   "source_as_of": "Latest Available Data: August 2026",
+   "source_as_of": "2026-08-31",
+   "source_as_of_note": "BTS TranStats shows 'Latest Available Data: August 2026'. The data runs through August 2026, so the as-of date is the last day of that month.",
    "period": "2026-08",
    "rows": 48649
   }

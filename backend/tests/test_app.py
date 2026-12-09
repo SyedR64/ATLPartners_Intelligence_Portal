@@ -274,7 +274,7 @@ def test_stream_meta_text_done(client, fake):
     assert req['model'] == 'claude-opus-5-5' and req['max_tokens'] == backend.AGENT['maxTokens']
     assert req['system'][0]['cache_control'] == {'type': 'ephemeral'} and 'ATL Partners' in req['system'][0]['text']
     assert 'Today is' in req['system'][1]['text'] and 'cache_control' not in req['system'][1]
-    assert [t['name'] for t in req['tools']] == ['firm_facts', 'query_portfolio', 'show_view']   # the portal: firm-wide, no drafts
+    assert [t['name'] for t in req['tools']] == ['firm_facts', 'query_portfolio', 'show_view', 'query_public_data']   # the portal: firm-wide, no drafts
     assert req['betas'] == [backend.FALLBACK_BETA] and req['fallbacks'] == 'default'
     assert req['output_config'] == {'effort': 'medium'} and req['thinking'] == {'type': 'adaptive', 'display': 'summarized'}
     assert 'tool_choice' not in req

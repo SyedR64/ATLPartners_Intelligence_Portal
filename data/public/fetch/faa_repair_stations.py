@@ -22,11 +22,20 @@ Filters
     state is kept only when it is a valid US state/territory code; zip5 is the first 5 digits of a US postal code
     (4-digit codes left-padded with 0, the leading zero having been lost upstream).
 
-Derived
-    accessory_capable = Accessory rating Class 1, 2 or 3, OR any Instrument rating, OR any Propeller rating,
+Derived (computed here, not published by the FAA; every derived field name ends in _calc)
+    accessory_capable_calc = Accessory rating Class 1, 2 or 3, OR any Instrument rating, OR any Propeller rating,
     OR any Radio rating (class or "Limited"). An Accessory "Limited" rating alone does not set it.
-    accessory_basis = which of those matched, e.g. "accessory,instrument,radio". lat/lon = Census ZCTA internal
-    point for zip5 (geo_precision "zip"), null when the ZIP has no ZCTA or the station is foreign.
+    accessory_basis_calc = which of those matched, e.g. "accessory,instrument,radio".
+    is_person_calc = the certificate holder's published name reads as an individual's name, not a firm's
+    (see person_name()). Those rows keep only business-matching fields in stage (agency_phone is blanked) and
+    are left out of the web file. lat/lon = Census ZCTA internal point for zip5 (geo_precision "zip"), null when
+    the ZIP has no ZCTA or the station is foreign.
+
+Re-deriving without the FAA file
+    --from-stage re-reads <stage-dir>/stations.jsonl.gz (written by an earlier full run), recomputes every
+    derived field from the published columns, and rewrites stage, web and provenance. The FAA source entry and
+    read counts are carried over from the existing provenance file. Use it when the crosstab has already been
+    deleted from the raw folder.
 
 Outputs
     stage  <stage-dir>/stations.jsonl.gz                 all certificates (US and foreign), one JSON object per line
@@ -81,7 +90,32 @@ US_CODES = set("""AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD
 NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR GU VI MP AS AA AE AP""".split())
 WEB_COLS = ["faa_cert", "name", "dba", "street", "city", "state", "zip5", "lat", "lon",
             "r_accessory", "r_airframe", "r_instrument", "r_limited", "r_powerplant", "r_propeller", "r_radio",
-            "bilateral", "accessory_capable", "accessory_basis"]
+            "bilateral", "accessory_capable_calc", "accessory_basis_calc"]
+STAGE_ORDER = ["faa_cert", "faa_designator", "name", "dba", "street", "city", "state", "province", "zip5",
+               "postal_code", "country", "is_us", "lat", "lon", "geo_precision", "agency_phone",
+               "r_accessory", "r_airframe", "r_instrument", "r_limited", "r_powerplant", "r_propeller", "r_radio",
+               "bilateral", "accessory_capable_calc", "accessory_basis_calc", "is_person_calc",
+               "cert_date", "fsdo", "source_as_of"]
+DASHBOARD_NOTE = "Data updated 12/7/2026"  # text the dashboard showed for the snapshot this build read
+
+# Person-name screen (is_person_calc). A firm's name nearly always carries a legal form or a trade word; a
+# certificate held by an individual is published as "LAST, FIRST M." or "FIRST M. LAST" (often with a DBA).
+BUSINESS_WORDS = re.compile(
+    r"\b(INC|INCORPORATED|INCORPORTED|LLC|L\.?L\.?C|LC|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|LP|L\.P|LLP|PLLC|"
+    r"PC|GMBH|SA|S\.A|AG|BV|PT|PTE|PTY|PLC|SRL|SPA|AB|OY|AS|A\.S|KK|SDN|BHD|LDA|LTDA|CV|DE|USA|"
+    r"AVIATION|AERO\w*|AIR\w*|SERVICES?|TECH\w*|GROUP|INDUSTRIES|ENTERPRISES?|SYSTEMS?|INTERNATIONAL|HELI\w*|"
+    r"AVIONICS|UNIVERSITY|COLLEGE|STATE|COUNTY|CITY|DEPT|DEPARTMENT|ENGINES?|PROPELLERS?|INSTRUMENTS?|"
+    r"COMPONENTS?|MAINTENANCE|REPAIR|ASSOCIATES|PARTNERS|TRUST|HOLDINGS?|FOUNDATION|BALLOON\w*|SHOP|WORKS|"
+    r"CENTER|CENTRE|JET\w*|FLIGHT\w*|WINGS?|SKY\w*|AIRWAYS|LINES|MRO|PARTS|ELECTRONICS|ENGINEER\w*|"
+    r"MANUFACTURING|DIVISION|SOLUTIONS|SUPPLY|LABS?|LABORATOR\w*|NAVY|ARMY|FORCE|GOVERNMENT|AUTHORITY|"
+    r"WELDING|TESTING|METROLOGY|CALIBRATIONS?|TURBINES|UPHOLSTERY|PRECISION|CONTROLS?|EXPRESS|CHEMICAL|"
+    r"GRID|PUMP|SPRAY|FINISHING|BENDING|CLIMATE|RESEARCH|DEVELOPMENT|CONNECTION|APPLICANT|INTERIORS)\b",
+    re.I)
+NAME_TOKEN = re.compile(r"^(?:[A-Z][A-Z'\-]*|[A-Z]\.)$")
+INITIAL = re.compile(r"^[A-Z]\.?$")
+SUFFIX = {"JR", "SR", "II", "III", "IV"}
+# Names the screen flags that were checked by hand and are firms (a plant or division named after a place).
+NOT_PERSON_REVIEWED = {"CELESTICA MAPLE GROVE", "GTC COSTA RICA"}
 
 
 def log(msg):
@@ -209,6 +243,48 @@ def read_crosstab(path, stats):
             yield row
 
 
+def person_name(name, dba):
+    """True when a published holder name reads as an individual's: 'LAST, FIRST [M.]' (also two people joined
+    with & or AND), 'FIRST M. LAST' (a middle initial), or two or three plain name words alongside a DBA that
+    does not start with the same word. Names with any legal form or trade word never count."""
+    n = re.sub(r"\s+", " ", (name or "").upper()).strip()
+    if not n or n in NOT_PERSON_REVIEWED or BUSINESS_WORDS.search(n) or re.search(r"\d", n):
+        return False
+    if "," in n:
+        head = n.split(",", 1)[0].split()
+        if head and len([w for w in head if w not in SUFFIX]) == 1 and all(NAME_TOKEN.match(w) for w in head):
+            rest = [w for w in re.split(r"[\s,&]+", n.split(",", 1)[1]) if w and w != "AND"]
+            return bool(rest) and all(NAME_TOKEN.match(w) for w in rest)
+        return False
+    words = [w for w in n.split() if w not in SUFFIX]
+    if not 2 <= len(words) <= 4 or not all(NAME_TOKEN.match(w) for w in words):
+        return False
+    if INITIAL.match(words[0]) or INITIAL.match(words[-1]):
+        return False
+    if any(INITIAL.match(w) for w in words[1:-1]):
+        return True
+    d = re.sub(r"\s+", " ", (dba or "").upper()).strip()
+    return len(words) <= 3 and bool(d) and not d.startswith(words[0])
+
+
+def derive(rec):
+    """(Re)compute every derived field from the published columns; return the record in STAGE_ORDER."""
+    basis = []
+    if has_class(rec.get("r_accessory"), (1, 2, 3)):
+        basis.append("accessory")
+    for f, lab in (("r_instrument", "instrument"), ("r_propeller", "propeller"), ("r_radio", "radio")):
+        if rec.get(f):
+            basis.append(lab)
+    rec["accessory_capable_calc"] = bool(basis)
+    rec["accessory_basis_calc"] = ",".join(basis) or None
+    rec["is_person_calc"] = person_name(rec.get("name"), rec.get("dba"))
+    if rec["is_person_calc"]:
+        rec["agency_phone"] = None  # an individual's phone is not needed for business matching
+    rec.pop("accessory_capable", None)
+    rec.pop("accessory_basis", None)
+    return {k: rec.get(k) for k in STAGE_ORDER}
+
+
 def normalise(row):
     country_up = (s(row["Country"]) or "").upper()
     is_us = country_up == "UNITED STATES"
@@ -235,18 +311,10 @@ def normalise(row):
     for f, c in RATING_COLS:
         rec[f] = norm_rating(row[c])
     rec["bilateral"] = s(row["Bilateral Agreements"])
-    basis = []
-    if has_class(rec["r_accessory"], (1, 2, 3)):
-        basis.append("accessory")
-    for f, lab in (("r_instrument", "instrument"), ("r_propeller", "propeller"), ("r_radio", "radio")):
-        if rec[f]:
-            basis.append(lab)
-    rec["accessory_capable"] = bool(basis)
-    rec["accessory_basis"] = ",".join(basis) or None
     rec["cert_date"] = None  # not published in the source
     rec["fsdo"] = None       # not published in the source
     rec["source_as_of"] = us_date(row["Update_Date"])
-    return rec
+    return derive(rec)
 
 
 # ---------------------------------------------------------------- Census ZCTA gazetteer
@@ -293,6 +361,28 @@ def gazetteer(raw_dir):
 
 
 # ---------------------------------------------------------------- main
+def read_stats_from_prov(prev):
+    """Read counts and the FAA source entry from an earlier provenance file (for --from-stage)."""
+    st = prev["tables"]["stations"]
+    rd = st.get("read") or {}
+    filt = prev.get("filters", "")
+    m_blank = re.search(r"(\d+) rows had no Cert_No", filt)
+    m_dupes = re.search(r"(\d+) duplicate\s+Cert_No", filt)
+    m_certs = re.search(r"first occurrence kept \(([^:)]*)", filt)
+    faa_prev = prev["sources"][0]
+    stats = {
+        "rows_source": rd.get("rows_source", st["rows_source"]),
+        "blank_cert": rd.get("blank_cert", int(m_blank.group(1)) if m_blank else 0),
+        "dupes": rd.get("dupes", int(m_dupes.group(1)) if m_dupes else 0),
+        "encoding": rd.get("encoding") or ("utf-16" if "utf-16" in faa_prev.get("note", "") else None),
+    }
+    dupe_certs = rd.get("dupe_certs")
+    if dupe_certs is None:
+        dupe_certs = [c.strip() for c in m_certs.group(1).split(",")] if m_certs and m_certs.group(1) != "none" else []
+    gaz = [s_ for s_ in prev["sources"][1:] if "gazetteer" in (s_.get("url") or "").lower()]
+    return stats, dupe_certs, faa_prev, (gaz[0] if gaz else None)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--raw-dir", default=DEFAULT_RAW)
@@ -301,51 +391,66 @@ def main():
     ap.add_argument("--retrieved", default=dt.date.today().isoformat(),
                     help="date the crosstab was exported (YYYY-MM-DD)")
     ap.add_argument("--keep-raw", action="store_true")
+    ap.add_argument("--from-stage", action="store_true",
+                    help="re-derive from the existing stage file and provenance instead of the FAA crosstab")
     a = ap.parse_args()
 
     os.makedirs(a.raw_dir, exist_ok=True)
-    src_path = find_input(a.raw_dir, a.input)
-    if not src_path:
-        log("No crosstab found (looked for --input or %s in %s)." % (" / ".join(INPUT_NAMES), a.raw_dir))
-        log("The FAA file cannot be fetched by script. Export it in a browser: %s -> Download Crosstab -> "
-            "'Repair Station Contacts with Ratings (Download)' -> CSV, save it to %s, and re-run. "
-            "Nothing was written." % (EXPORT_URL, a.raw_dir))
-        sys.exit(2)
-    log("reading %s" % src_path)
-    faa_bytes, faa_sha = os.path.getsize(src_path), sha256_file(src_path)
+    stage_path = os.path.join(a.stage_dir, "stations.jsonl.gz")
+    src_path = gaz_path = None
+    if a.from_stage:
+        if not (os.path.isfile(stage_path) and os.path.isfile(PROV_PATH)):
+            log("--from-stage needs %s and %s; nothing was written." % (stage_path, PROV_PATH))
+            sys.exit(2)
+        with open(PROV_PATH, encoding="utf-8") as f:
+            prev = json.load(f)
+        stats, dupe_certs, faa_prev, gaz_src = read_stats_from_prov(prev)
+        with gzip.open(stage_path, "rt", encoding="utf-8") as g:
+            recs = [derive(json.loads(line)) for line in g if line.strip()]
+        retrieved = faa_prev.get("retrieved") or a.retrieved
+        faa_bytes, faa_sha, faa_file = faa_prev.get("bytes"), faa_prev.get("sha256"), faa_prev.get("file")
+        log("re-deriving from %s (%d rows); FAA source entry carried over from %s" % (stage_path, len(recs), PROV_PATH))
+    else:
+        src_path = find_input(a.raw_dir, a.input)
+        if not src_path:
+            log("No crosstab found (looked for --input or %s in %s)." % (" / ".join(INPUT_NAMES), a.raw_dir))
+            log("The FAA file cannot be fetched by script. Export it in a browser: %s -> Download Crosstab -> "
+                "'Repair Station Contacts with Ratings (Download)' -> CSV, save it to %s, and re-run "
+                "(or re-derive from an existing stage file with --from-stage). Nothing was written."
+                % (EXPORT_URL, a.raw_dir))
+            sys.exit(2)
+        log("reading %s" % src_path)
+        faa_bytes, faa_sha, faa_file = os.path.getsize(src_path), sha256_file(src_path), os.path.basename(src_path)
+        retrieved = a.retrieved
+        stats = {"rows_source": 0, "blank_cert": 0, "dupes": 0}
+        recs, seen, dupe_certs = [], set(), []
+        for row in read_crosstab(src_path, stats):
+            if not s(row["Cert_No"]):
+                stats["blank_cert"] += 1
+                continue
+            r = normalise(row)
+            if r["faa_cert"] in seen:
+                stats["dupes"] += 1
+                dupe_certs.append(r["faa_cert"])
+                continue
+            seen.add(r["faa_cert"])
+            recs.append(r)
+        cent, gaz_src, gaz_path = gazetteer(a.raw_dir)
+        gaz_src["retrieved"] = dt.date.today().isoformat()
+        for r in recs:
+            if r["is_us"] and r["zip5"] and r["zip5"] in cent:
+                r["lat"], r["lon"] = cent[r["zip5"]]
+                r["geo_precision"] = "zip"
 
-    stats = {"rows_source": 0, "blank_cert": 0, "dupes": 0}
-    recs, seen, dupe_certs = [], set(), []
-    for row in read_crosstab(src_path, stats):
-        if not s(row["Cert_No"]):
-            stats["blank_cert"] += 1
-            continue
-        r = normalise(row)
-        if r["faa_cert"] in seen:
-            stats["dupes"] += 1
-            dupe_certs.append(r["faa_cert"])
-            continue
-        seen.add(r["faa_cert"])
-        recs.append(r)
     as_of_vals = sorted({r["source_as_of"] for r in recs if r["source_as_of"]})
     source_as_of = as_of_vals[-1] if as_of_vals else None
     log("rows_source=%d kept=%d blank_cert=%d dupes=%d as_of=%s encoding=%s" % (
-        stats["rows_source"], len(recs), stats["blank_cert"], stats["dupes"], as_of_vals, stats["encoding"]))
-
-    cent, gaz_src, gaz_path = gazetteer(a.raw_dir)
-    gaz_src["retrieved"] = dt.date.today().isoformat()
-    geo_hit = geo_miss = 0
-    for r in recs:
-        if r["is_us"] and r["zip5"] and r["zip5"] in cent:
-            r["lat"], r["lon"] = cent[r["zip5"]]
-            r["geo_precision"] = "zip"
-            geo_hit += 1
-        elif r["is_us"]:
-            geo_miss += 1
+        stats["rows_source"], len(recs), stats["blank_cert"], stats["dupes"], as_of_vals, stats.get("encoding")))
+    geo_hit = sum(1 for r in recs if r["is_us"] and r["geo_precision"] == "zip")
+    geo_miss = sum(1 for r in recs if r["is_us"] and r["geo_precision"] != "zip")
 
     # ---- stage
     os.makedirs(a.stage_dir, exist_ok=True)
-    stage_path = os.path.join(a.stage_dir, "stations.jsonl.gz")
     tmp = stage_path + ".tmp"
     with gzip.open(tmp, "wt", encoding="utf-8") as g:
         for r in recs:
@@ -354,33 +459,40 @@ def main():
 
     us = [r for r in recs if r["is_us"]]
     us.sort(key=lambda r: (r["state"] or "~", r["city"] or "", r["name"] or "", r["faa_cert"]))
-    n_cap = sum(1 for r in us if r["accessory_capable"])
+    us_people = [r for r in us if r["is_person_calc"]]
+    web_us = [r for r in us if not r["is_person_calc"]]
+    n_person_all = sum(1 for r in recs if r["is_person_calc"])
+    n_cap = sum(1 for r in us if r["accessory_capable_calc"])
+    n_cap_web = sum(1 for r in web_us if r["accessory_capable_calc"])
     n_acc_lim_only = sum(1 for r in us if r["r_accessory"] and not has_class(r["r_accessory"], (1, 2, 3))
-                         and not r["accessory_capable"])
-    basis_counts = {k: sum(1 for r in us if r["accessory_basis"] and k in r["accessory_basis"].split(","))
+                         and not r["accessory_capable_calc"])
+    basis_counts = {k: sum(1 for r in us if r["accessory_basis_calc"] and k in r["accessory_basis_calc"].split(","))
                     for k in ("accessory", "instrument", "propeller", "radio")}
     bad_state = sum(1 for r in us if r["state"] is None)
     no_zip = sum(1 for r in us if r["zip5"] is None)
     no_country = sum(1 for r in recs if not r["country"])
+    web_geo_miss = sum(1 for r in web_us if r["geo_precision"] != "zip")
 
     note = (
-        "All %d US certificated Part 145 repair stations in the FAA list (Country 'UNITED STATES', incl. PR/GU/MP), "
-        "of %d certificates worldwide, as of %s. One row per certificate; names and addresses as published "
-        "(Address Line 1 is truncated at ~36 chars in the source). Ratings are the FAA rating strings "
+        "%d of the %d US certificated Part 145 repair stations in the FAA list (Country 'UNITED STATES', incl. "
+        "PR/GU/MP; %d certificates worldwide), as of %s. The %d US certificates whose holder is named as an "
+        "individual are left out. One row per certificate; names and addresses as published "
+        "(Address Line 1 is truncated at ~36 chars in the source). Ratings (r_*) are the FAA rating strings "
         "(14 CFR 145.59): Accessory Class 1-3 (mechanical/electrical/electronic), Airframe 1-4, Instrument 1-4, "
         "Powerplant 1-3, Propeller 1-2, Radio 1-3, 'Limited' = limited to named articles; r_limited lists limited "
         "specialities (NDT, landing gear, specialized service...). A rating says what a station is certificated "
-        "to do, not its size, capacity or revenue. accessory_capable (derived) = Accessory Class 1, 2 or 3, or any "
-        "Instrument, Propeller or Radio rating (class or Limited); an Accessory 'Limited' rating alone does not "
-        "count. accessory_basis lists which matched. %d of %d US stations are accessory_capable. lat/lon are "
-        "Census ZCTA centroids for zip5 (geo_precision zip), null for %d US stations whose ZIP has no ZCTA or is "
-        "blank. Certificate issue date, FSDO, headcount, revenue and parent company are not published in this "
-        "list. Named individuals (accountable manager, liaison) are excluded."
-    ) % (len(us), len(recs), source_as_of, n_cap, len(us), geo_miss)
+        "to do, not its size, capacity or revenue. accessory_capable_calc is derived here, not published by the "
+        "FAA: true when the station holds Accessory Class 1, 2 or 3, or any Instrument, Propeller or Radio rating "
+        "(class or Limited); an Accessory 'Limited' rating alone does not count. accessory_basis_calc (also "
+        "derived) lists which of those matched. %d of the %d rows are accessory_capable_calc. lat/lon are "
+        "Census ZCTA centroids for zip5 (approximate: ZIP-level, not the station's location), null for %d rows "
+        "whose ZIP has no ZCTA or is blank. Certificate issue date, FSDO, headcount, revenue and parent company "
+        "are not published in this list. Named individuals (accountable manager, liaison) are excluded."
+    ) % (len(web_us), len(us), len(recs), source_as_of, len(us_people), n_cap_web, len(web_us), web_geo_miss)
     web = {
-        "dataset": DATASET, "title": TITLE, "source_url": DASHBOARD_URL, "retrieved": a.retrieved,
+        "dataset": DATASET, "title": TITLE, "source_url": DASHBOARD_URL, "retrieved": retrieved,
         "source_as_of": source_as_of, "note": note, "cols": WEB_COLS,
-        "rows": [[r[c] for c in WEB_COLS] for r in us],
+        "rows": [[r[c] for c in WEB_COLS] for r in web_us],
     }
     os.makedirs(os.path.dirname(WEB_PATH), exist_ok=True)
     with open(WEB_PATH, "w", encoding="utf-8") as f:
@@ -403,10 +515,12 @@ def main():
         "postal_code": "Postal Code as published (US and foreign)",
         "country": "source Country, title-cased",
         "is_us": "true when Country is UNITED STATES",
-        "lat": "latitude, decimal degrees: Census ZCTA internal point for zip5 (US only), else null",
-        "lon": "longitude, decimal degrees: Census ZCTA internal point for zip5 (US only), else null",
+        "lat": "latitude, decimal degrees: Census ZCTA internal point for zip5 (US only), else null; approximate "
+               "(ZIP-level, not the station's own location)",
+        "lon": "longitude, decimal degrees: Census ZCTA internal point for zip5 (US only), else null; approximate",
         "geo_precision": "'zip' when lat/lon come from the ZCTA centroid, else null",
-        "agency_phone": "station's business phone; source Agency Phone Number (stage only, not in web file)",
+        "agency_phone": "station's business phone; source Agency Phone Number (stage only, not in web file); "
+                        "null where is_person_calc is true",
         "r_accessory": "source Rating - Accessory (e.g. 'Class 1, Class 2, Class 3', 'Limited')",
         "r_airframe": "source Rating - Airframe",
         "r_instrument": "source Rating - Instrument",
@@ -415,46 +529,64 @@ def main():
         "r_propeller": "source Rating - Propeller; bare digits normalised to 'Class n'",
         "r_radio": "source Rating - Radio",
         "bilateral": "source Bilateral Agreements (EASA, United Kingdom, TCCA (Canada), Brazil, Singapore)",
-        "accessory_capable": "DERIVED: Accessory Class 1/2/3, or any Instrument, Propeller or Radio rating",
-        "accessory_basis": "DERIVED: comma list of which of accessory/instrument/propeller/radio set accessory_capable",
+        "accessory_capable_calc": "DERIVED here (not an FAA field): true when r_accessory has Class 1/2/3, or "
+                                  "r_instrument, r_propeller or r_radio is set (class or Limited)",
+        "accessory_basis_calc": "DERIVED here (not an FAA field): comma list of which of accessory/instrument/"
+                                "propeller/radio set accessory_capable_calc; null when none",
+        "is_person_calc": "DERIVED here (not an FAA field): true when the holder name reads as an individual's "
+                          "('LAST, FIRST M.', 'FIRST M. LAST', or two-three plain name words with a different "
+                          "DBA) and carries no legal-form or trade word; such rows are not in the web file",
         "cert_date": "always null: certificate issue date is not published in this list",
         "fsdo": "always null: the overseeing FSDO/office is not published in this list",
         "source_as_of": "publisher snapshot date; source Update_Date (m/d/yyyy -> ISO)",
     }
+    faa_src = {"url": DASHBOARD_URL, "export_url": EXPORT_URL, "file": faa_file or INPUT_NAMES[1],
+               "retrieved": retrieved, "bytes": faa_bytes, "sha256": faa_sha, "source_as_of": source_as_of,
+               "source_as_of_note": "the export's Update_Date; the dashboard showed '%s'" % DASHBOARD_NOTE,
+               "note": "Public page (url) embeds the Tableau workbook at export_url. The crosstab was exported "
+                       "manually in a browser (Download view, Download Crosstab, CSV); content is %s tab-delimited "
+                       "text. Scripted download is refused by the export host (HTTP 403), so the script reads the "
+                       "saved file." % (stats.get("encoding") or "utf-16")}
+    if gaz_src is not None:
+        gaz_src = dict(gaz_src)
+        gaz_src.setdefault("source_as_of_note", "server Last-Modified date of the zip")
     prov = {
         "dataset": DATASET,
         "title": TITLE,
         "publisher": "Federal Aviation Administration (AVInfo Find a Facility dashboard, hosted on explore.dot.gov)",
-        "sources": [
-            {"url": EXPORT_URL, "file": "Repair Station Contacts with Ratings (Download).csv",
-             "retrieved": a.retrieved, "bytes": faa_bytes, "sha256": faa_sha, "source_as_of": source_as_of,
-             "note": "Tableau crosstab exported manually in a browser from the dashboard at %s (Download view, "
-                     "Download Crosstab, CSV); content is %s tab-delimited text. Scripted download is refused "
-                     "by the host, so the script reads the saved file." % (DASHBOARD_URL, stats["encoding"])},
-            gaz_src,
-        ],
+        "sources": [faa_src] + ([gaz_src] if gaz_src else []),
+        "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no explicit licence published",
         "licence": "No explicit licence published; US federal government work (public domain, 17 U.S.C. 105); "
                    "see https://www.faa.gov/web_policies . Census Gazetteer files are likewise US government works.",
-        "refresh": "Whole-list snapshot; dashboard shows 'Data updated 12/7/2026'. Snapshots seen 2026-10-05, "
-                   "2026-10-26 and 2026-12-07 suggest weekly to monthly updates; plan a monthly manual export.",
+        "refresh": "Whole-list snapshot; dashboard shows '%s'. Snapshots seen 2026-10-05, "
+                   "2026-10-26 and 2026-12-07 suggest weekly to monthly updates; plan a monthly manual export."
+                   % DASHBOARD_NOTE,
         "filters": (
             "All %d data rows of the crosstab were read. %d rows had no Cert_No and were dropped. %d duplicate "
             "Cert_No row(s) dropped, first occurrence kept (%s: the same certificate listed at two addresses). "
             "Stage keeps all %d certificates (US and foreign). Web file keeps the %d US certificates (Country "
-            "'UNITED STATES'), sorted by state, city, name. Columns Accountable Manager, Liaison (with their "
-            "phones and emails), Agency Email and the unheaded trailing column are discarded at read time and "
-            "never stored." % (stats["rows_source"], stats["blank_cert"], stats["dupes"],
-                               ", ".join(dupe_certs) or "none", len(recs), len(us))),
+            "'UNITED STATES') whose holder is not named as an individual (%d US certificates with "
+            "is_person_calc true are left out), sorted by state, city, name. Columns Accountable Manager, "
+            "Liaison (with their phones and emails), Agency Email and the unheaded trailing column are discarded "
+            "at read time and never stored; agency_phone is blanked in stage where is_person_calc is true."
+            % (stats["rows_source"], stats["blank_cert"], stats["dupes"], ", ".join(dupe_certs) or "none",
+               len(recs), len(web_us), len(us_people))),
         "tables": {"stations": {"rows_source": stats["rows_source"], "rows_kept": len(recs),
                                 "rows_us": len(us), "rows_foreign": len(recs) - len(us),
-                                "us_accessory_capable": n_cap, "us_accessory_basis_counts": basis_counts,
+                                "rows_person_calc": n_person_all, "rows_us_person_calc": len(us_people),
+                                "us_accessory_capable_calc": n_cap, "us_accessory_basis_calc_counts": basis_counts,
                                 "us_accessory_limited_only_not_capable": n_acc_lim_only,
                                 "us_geo_matched": geo_hit, "us_geo_unmatched": geo_miss,
                                 "us_invalid_state_code": bad_state, "us_no_zip5": no_zip,
+                                "read": {"rows_source": stats["rows_source"], "blank_cert": stats["blank_cert"],
+                                         "dupes": stats["dupes"], "dupe_certs": dupe_certs,
+                                         "encoding": stats.get("encoding")},
                                 "stage_path": "~/ATL/public-data-cache/stage/%s/stations.jsonl.gz" % DATASET,
                                 "fields": fields}},
-        "web": {"path": "data/public/web/%s.json" % DATASET, "rows": len(us), "bytes": web_bytes,
-                "cols": WEB_COLS, "rule": "all US certificates"},
+        "web": {"path": "data/public/web/%s.json" % DATASET, "rows": len(web_us), "bytes": web_bytes,
+                "cols": WEB_COLS, "rule": "all US certificates except those held by individuals (is_person_calc)"},
+        "derived": ["accessory_capable_calc", "accessory_basis_calc", "is_person_calc",
+                    "lat/lon (ZIP centroid, geo_precision zip)"],
         "keys": ["faa_cert", "faa_designator", "name", "dba", "street", "city", "state", "zip5", "country"],
         "gaps": [
             "No scriptable bulk download: the only current official export is the Tableau dashboard on "
@@ -471,6 +603,10 @@ def main():
             "%d certificate(s) have a blank Country (most also have no address). They are kept in stage with "
             "country null and are NOT treated as US, so they are not in the web file, even where city/ZIP suggest "
             "Puerto Rico or the US mainland: the country is not inferred." % no_country,
+            "The list has no holder-type field, so certificates held by individuals are found from the shape of "
+            "the published name (is_person_calc): %d in all, %d of them US. The screen can miss an individual "
+            "whose name looks like a firm's, or flag a firm whose name looks like a person's." % (
+                n_person_all, len(us_people)),
             "Named individuals (Accountable Manager, Liaison) and agency emails are deliberately not stored.",
             "Foreign stations (%d) are in the stage table only, not in the web file." % (len(recs) - len(us)),
         ],
@@ -481,12 +617,14 @@ def main():
         f.write("\n")
 
     log("stage %s (%d rows); web %s (%d rows, %d bytes); prov %s" % (
-        stage_path, len(recs), WEB_PATH, len(us), web_bytes, PROV_PATH))
-    log("US=%d foreign=%d accessory_capable(US)=%d geo hit/miss=%d/%d" % (
-        len(us), len(recs) - len(us), n_cap, geo_hit, geo_miss))
+        stage_path, len(recs), WEB_PATH, len(web_us), web_bytes, PROV_PATH))
+    log("US=%d (individual holders left out of web: %d) foreign=%d accessory_capable_calc(US)=%d "
+        "geo hit/miss=%d/%d" % (len(us), len(us_people), len(recs) - len(us), n_cap, geo_hit, geo_miss))
 
     if not a.keep_raw:
         for p in (src_path, gaz_path):
+            if not p:
+                continue
             if os.path.abspath(os.path.dirname(p)) == os.path.abspath(a.raw_dir) and os.path.exists(p):
                 os.remove(p)
                 log("deleted raw %s" % p)

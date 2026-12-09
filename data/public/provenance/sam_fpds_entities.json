@@ -1,0 +1,146 @@
+{
+ "dataset": "sam_fpds_entities",
+ "title": "Federal contractor entity identifiers: SAM.gov public entity registrations, FPDS cross-check, USAspending recipients",
+ "publisher": "General Services Administration (SAM.gov Entity Registration; FPDS-NG); U.S. Treasury (USAspending.gov)",
+ "sources": [
+  {
+   "url": "https://sam.gov/data-services/Entity%20Registration/Public%20V2",
+   "file": "SAM_PUBLIC_UTF-8_MONTHLY_V2_20261206.ZIP",
+   "retrieved": "2026-12-08",
+   "bytes": 150655846,
+   "sha256": "24742b3db918aa65b901fdd49ab6de1577d7714a979d8134d8e472be548322f7",
+   "source_as_of": "2026-12-06",
+   "hash_note": "monthly public extract (zip containing a zip containing one pipe-delimited .dat); header says: BOF PUBLIC V2 00000000 20261206 0918786 0008423"
+  },
+  {
+   "url": "https://open.gsa.gov/api/sam-entity-extracts-api/v1/SAM%20Master%20Extract%20Mapping%20v6.0%20Public%20File%20V2%20Layout.xlsx",
+   "file": "SAM Master Extract Mapping v6.0 Public File V2 Layout.xlsx",
+   "retrieved": "2026-12-08",
+   "bytes": null,
+   "sha256": null,
+   "source_as_of": null
+  },
+  {
+   "url": "https://www.fpds.gov/ezsearch/FEEDS/ATOM?FEEDNAME=PUBLIC&q=VENDOR_UEI:<uei>",
+   "file": "GET one page per top-150 recipient",
+   "retrieved": "2026-12-08",
+   "bytes": null,
+   "sha256": null,
+   "source_as_of": null
+  },
+  {
+   "url": "https://api.usaspending.gov/api/v2/recipient/{recipient_hash}/",
+   "file": "recipient list, parent UEIs and obligations, taken from dataset usaspending_awards (see its provenance file)",
+   "retrieved": "2026-12-08",
+   "bytes": null,
+   "sha256": null,
+   "source_as_of": null
+  }
+ ],
+ "licence": "SAM.gov public entity data is released as public information available under FOIA (extract documentation, https://open.gsa.gov/api/sam-entity-extracts-api/). Records whose EVS source is D&B (last updated before 2022-04-04) carry Dun & Bradstreet's limited licence: written attribution to D&B and no bulk use of D&B Open Data (legal name and address) as a substitute for D&B's product; such records are flagged evs_source=D&B and kept out of the web file. FPDS-NG and USAspending are US federal data with no key and no stated attribution requirement (USAspending repository licence CC0-1.0).",
+ "refresh": "SAM public monthly extract is produced on the first Sunday of each month (file dated that day; this one 20261206 was posted on a Monday Dec 7). Rebuild monthly. FPDS ATOM is near real time but announced for retirement in FY 2026.",
+ "filters": "Kept: (a) every SAM public record whose UEI is a recipient in usaspending_awards (any status, active or expired in the last 6 months); (b) every active (SAM extract code A) registration for all awards (purpose Z2 or Z5) with any NAICS in ['334220', '334511', '336411', '336412', '336413', '336414', '336415', '336419', '488190', '811310'] or primary NAICS in ['541330', '541715']. USAspending recipients with no SAM public record are kept with source=usaspending_recipient_only. Sole proprietors (entity structure 2J) keep only uei, cage, name, state, country, NAICS and types; street, city, zip, DBA and URL are dropped. Points of contact, mailing address, fiscal-year-end, credit-card flag, EFT indicator, debt and exclusion flags are never read.",
+ "tables": {
+  "entities": {
+   "rows_source": 918786,
+   "rows_kept": 69401,
+   "counts": {
+    "sam_records_in_extract": 918786,
+    "sam_status_active": 837025,
+    "sam_status_expired": 81760,
+    "extra_eft_rows_merged": 305,
+    "entities_with_several_cages": 253,
+    "usaspending_recipients": 20659,
+    "usaspending_recipients_with_sam_record": 19361,
+    "usaspending_recipient_only": 1298,
+    "industry_match": 59420,
+    "industry_match_and_recipient": 10678,
+    "with_cage": 68104,
+    "cage_from_fpds": 2,
+    "with_parent_uei": 1000,
+    "sole_proprietors": 6681,
+    "evs_source_dnb": 94,
+    "fpds_cage_compared": 145,
+    "fpds_cage_agree": 145,
+    "fpds_cage_in_sam_cages": 145
+   },
+   "fields": {
+    "uei": "Unique Entity ID (extract column 1)",
+    "cage": "CAGE code (col 4) of the main row (else the first CAGE on the UEI's extra EFT-indicator rows); from FPDS ATOM when cage_source=fpds_atom",
+    "cages": "every CAGE published for the UEI across its main and EFT-indicator rows (col 4), in file order",
+    "name": "legal business name (col 12)",
+    "dba": "DBA name (col 13)",
+    "parent_uei": "ultimate parent UEI from the USAspending recipient profile, filled only for the top 1000 USAspending recipients by FY obligations (1,000 rows in this stage, none from FPDS ATOM); null otherwise, which means not fetched, not no parent (SAM hierarchy is FOUO only)",
+    "parent_name": "parent legal name, same source",
+    "street": "physical address lines 1 and 2 (cols 16-17)",
+    "city": "col 18",
+    "state": "col 19, US only",
+    "zip5": "col 20 first five digits, US only",
+    "country": "col 22 (ISO-3 code)",
+    "url": "entity website (col 27)",
+    "entity_structure": "col 28: 2J sole proprietorship, 2K partnership, 2L corporate not tax exempt, 8H corporate tax exempt, 2A US government, CY foreign government, X6 international organization, ZZ other",
+    "sole_proprietor": "true when entity_structure is 2J",
+    "purpose_of_registration": "col 7: Z1 federal assistance, Z2 all awards, Z3 IGT only, Z4, Z5",
+    "sam_status": "col 6: A active, E expired (kept 6 months)",
+    "registered_initial": "col 8",
+    "registered_expires": "col 9",
+    "registered_updated": "col 10",
+    "entity_start_date": "col 25",
+    "business_types": "col 32 codes, ~ separated (decode via BUSINESS_TYPES in the script; examples 8W woman-owned small, QF SDVOSB, MF manufacturer)",
+    "sba_certifications": "col 118 codes with SBA expiry date as CODE:YYYY-MM-DD; A6 = 8(a) participant, XX = HUBZone",
+    "primary_naics": "col 33",
+    "primary_naics_small": "small-business flag (Y/N/E) the entity gave for its primary NAICS (col 35)",
+    "naics": "all NAICS codes registered (col 35, six digits)",
+    "evs_source": "col 122: E&Y, D&B or null",
+    "in_usaspending": "UEI is a recipient in usaspending_awards",
+    "obligated_fy_total": "USD obligated to this recipient FY2024 to date, from usaspending_awards recipients",
+    "business_types_usaspending": "USAspending business category names",
+    "source": "sam_public_extract or usaspending_recipient_only",
+    "industry_match": "meets filter (b)",
+    "cage_source": "present only when cage came from FPDS ATOM"
+   }
+  },
+  "fpds_xcheck": {
+   "rows_source": 150,
+   "rows_kept": 150,
+   "fields": {
+    "uei": "recipient UEI",
+    "cage_fpds": "cageCode in the newest FPDS ATOM entry (modified since 2025-10-01) for that vendor UEI",
+    "cage_sam": "CAGE in SAM public extract",
+    "cage_match": "true/false when both present (FPDS CAGE equals the SAM main-row CAGE)",
+    "cage_in_sam_cages": "true/false: FPDS CAGE is any of the UEI's SAM CAGEs",
+    "ultimate_parent_uei_fpds": "ultimateParentUEI of that award",
+    "ultimate_parent_name_fpds": "its name",
+    "vendor_name_fpds": "UEILegalBusinessName",
+    "signed_date_fpds": "signed date of that action",
+    "name_usaspending": "recipient name in usaspending_awards",
+    "parent_uei_usaspending": "parent UEI from the USAspending recipient profile, as held when this stage was built",
+    "modified_fpds": "FPDS last-modified stamp of the entry used (newest entry with a CAGE, modified since 2025-10-01)"
+   }
+  }
+ },
+ "keys": [
+  "uei",
+  "cage",
+  "cages",
+  "name",
+  "dba",
+  "parent_uei",
+  "street",
+  "city",
+  "state",
+  "zip5",
+  "naics"
+ ],
+ "gaps": [
+  "The SAM.gov Entity and Opportunities APIs need a SAM.gov Public API key; this build uses the keyless public extract, which carries the same public entity fields, CAGE included.",
+  "SAM entity hierarchy (parent/child) and points of contact (emails, phones) are FOUO and need a federal system account, so SAM itself gives no parent. The SAM stage (<cache>/stage/sam_fpds_entities/entities.jsonl.gz) holds parent_uei and parent_name for 1,000 of its 69,401 entities: the top 1,000 USAspending recipients by FY obligations, copied from USAspending recipient profiles when this stage was built. All 1,000 equal the parent UEI in usaspending_awards; none comes from FPDS ATOM. That is a different count from the usaspending_awards recipients table of this build, where USAspending recipient profiles supply a parent UEI for 8,902 of 20,659 recipients (profiles were fetched later for every recipient with at least 1,000,000 USD obligated as well). For a recipient's parent use usaspending_awards recipients.parent_uei; the SAM stage's parent_uei covers only the top 1,000. The FPDS ATOM ultimate parent for 150 top recipients is kept apart in fpds_xcheck.ultimate_parent_uei_fpds and is not copied into parent_uei.",
+  "SAM.gov Contract Awards API (api.sam.gov/contract-awards/v1/search, replaces the FPDS ATOM feed) needs a key; FPDS ATOM was still answering on 2026-12-08 but is announced for retirement.",
+  "Opted-out (no public display) entities are not in the public extract; registrations expired more than 6 months are dropped from it.",
+  "Business type codes JS and JV (about 24k records) and SBA codes A9, A0 and JT are not described in the layout workbook, so they are carried as raw codes without a label.",
+  "DUNS numbers are not in the extract (retired); exclusion/debarment flag deliberately not carried.",
+  "The extract repeats a UEI on extra rows, one per EFT indicator (other sites / payment locations), each with its own CAGE or none. The build keeps one row per UEI (the main row with a blank EFT indicator) and merges every CAGE into cages (counts: extra_eft_rows_merged, entities_with_several_cages).",
+  "The download route used (the SAM.gov Data Services page, no login) is not the documented API route. If SAM.gov closes it, the documented route (api.sam.gov/data-services/v1/extracts) needs a SAM.gov Public API key."
+ ],
+ "script": "data/public/fetch/sam_fpds_entities.py"
+}

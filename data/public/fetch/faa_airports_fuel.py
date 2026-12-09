@@ -13,6 +13,10 @@ Sources (all Federal Aviation Administration, free public downloads, no key or l
        AirportsOperations.xlsx and BasedAircraft.xlsx, streamed with a stdlib inlineStr-aware XLSX reader.
        Kept: scenario 0 (historical actuals) for the latest actual fiscal year in the file (FY2024 in the 2025 TAF).
        NASR no longer publishes annual operations or based aircraft, so these come from the TAF.
+       Airports.xlsx (same zip) gives the TAF's own tower flag ATCT_FLAG (1 = airport traffic control tower).
+       Operations at an airport without a tower are not tower counts but FAA estimates, so every row carries
+       ops_est = true when ATCT_FLAG is 0 (falls back to NASR TWR_TYPE_CODE NON-ATCT if the TAF has no
+       Airports row for the id), false when ATCT_FLAG is 1, null when there are no TAF operations.
     3. Passenger boarding and all-cargo data, linked from
          https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger
        arp-cyYYYY-all-enplanements.xlsx (rank, region, state, locid, service level, hub L/M/S/N, enplanements)
@@ -31,6 +35,10 @@ Filters
                      TRACON overflights) descending; airports with no TAF row follow, ordered by state then name.
                      Military JP grades (J4, J5, J8, J8+10) alone do not qualify.
     A value the source does not give is null, never 0. A published 0 stays 0.
+
+source_as_of
+    Every provenance source_as_of is an ISO date (YYYY-MM-DD) the publisher states, or null; the label text
+    (TAF edition, calendar year, which page gave the date) goes in a separate source_as_of_note field.
 
 Outputs
     <stage-dir>/airports.jsonl.gz, enplanements.jsonl.gz   (default ~/ATL/public-data-cache/stage/faa_airports_fuel)
@@ -311,6 +319,16 @@ def mdy_to_iso(v):
     return "%04d-%02d-%02d" % (int(y), int(m), int(d))
 
 
+def long_date_to_iso(v):
+    """'Friday, February 27, 2026' -> '2026-02-27'; None if it does not parse."""
+    if not v:
+        return None
+    try:
+        return datetime.datetime.strptime(re.sub(r"\s+", " ", v.strip()), "%A, %B %d, %Y").date().isoformat()
+    except ValueError:
+        return None
+
+
 # --- readers -------------------------------------------------------------------------------------
 def read_nasr(zip_path):
     """Return (base_rows, rwy_longest {site_no: (len_ft, surface)}, eff_date, rows_source)."""
@@ -337,7 +355,7 @@ def read_nasr(zip_path):
 
 
 def read_taf(zip_path):
-    """Return (ops {locid: row}, based {locid: row}, year, counts)."""
+    """Return (ops {locid: row}, based {locid: row}, ops year, based year, atct {locid: bool}, counts)."""
     with zipfile.ZipFile(zip_path) as z:
         names = {os.path.basename(n): n for n in z.namelist()}
         member_dates = sorted(datetime.date(*z.getinfo(n).date_time[:3]).isoformat() for n in z.namelist())
@@ -362,10 +380,16 @@ def read_taf(zip_path):
         ops_by_year, ops_locids = load("AirportsOperations.xlsx",
                                        ["itn_Ac", "itn_at", "itn_ga", "itn_mil", "loc_ga", "loc_mil", "tot_overs"])
         based_by_year, based_locids = load("BasedAircraft.xlsx", ["single", "jet", "multi", "helo", "other"])
+        atct = {}
+        if "Airports.xlsx" in names:
+            for rec in xlsx_records(io.BytesIO(z.read(names["Airports.xlsx"])), "LOCID"):
+                loc, flag = s(rec.get("LOCID")), num(rec.get("ATCT_FLAG"))
+                if loc and flag in (0, 1):
+                    atct[loc] = bool(flag)
     year = max(ops_by_year)
     byear = max(based_by_year)
-    return (ops_by_year[year], based_by_year.get(year, {}), year, byear,
-            {"ops_locids": len(ops_locids), "based_locids": len(based_locids),
+    return (ops_by_year[year], based_by_year.get(year, {}), year, byear, atct,
+            {"ops_locids": len(ops_locids), "based_locids": len(based_locids), "atct_locids": len(atct),
              "ops_latest_rows": len(ops_by_year[year]), "based_latest_rows": len(based_by_year.get(year, {})),
              "member_date_max": member_dates[-1] if member_dates else None})
 
@@ -481,8 +505,9 @@ def main():
     # 2. read
     base, rwy, eff = read_nasr(paths["nasr"])
     log("NASR APT_BASE rows %d, EFF_DATE %s, runways for %d sites" % (len(base), eff, len(rwy)))
-    ops, based, ops_year, based_year, taf_counts = read_taf(paths["taf"])
-    log("TAF ops FY%d rows %d ; based FY%d rows %d" % (ops_year, len(ops), based_year, len(based)))
+    ops, based, ops_year, based_year, atct, taf_counts = read_taf(paths["taf"])
+    log("TAF ops FY%d rows %d ; based FY%d rows %d ; ATCT flags %d (towered %d)" % (
+        ops_year, len(ops), based_year, len(based), len(atct), sum(1 for v in atct.values() if v)))
     enpl_rows, enpl_raw = read_enplanements(paths["enpl"])
     cargo_rows, cargo_raw = read_cargo(paths["cargo"])
     enpl_cy = re.search(r"cy(\d{4})", enpl_url, re.I).group(1)
@@ -516,6 +541,17 @@ def main():
         ops_total = sum_or_none(ops_cols) if ops_cols else None
         if not fuels and not (ops_total and ops_total > 0):
             continue
+        # TAF tower flag; NASR tower type only when the TAF has no Airports row for this id
+        taf_atct = atct.get(fid)
+        if taf_atct is not None:
+            ops_est, est_basis = (not taf_atct), "taf_atct_flag"
+        else:
+            twr = s(r.get("TWR_TYPE_CODE"))
+            ops_est, est_basis = ((twr == "NON-ATCT") if twr else None), ("nasr_tower_type" if twr else None)
+        if ops_total is None:
+            ops_est, est_basis = None, None
+        else:
+            counts["ops_est_basis_" + str(est_basis)] = counts.get("ops_est_basis_" + str(est_basis), 0) + 1
         if fuels:
             counts["with_fuel"] += 1
         else:
@@ -549,6 +585,7 @@ def main():
             "ops_ga_itinerant": o["itn_ga"] if o else None, "ops_mil_itinerant": o["itn_mil"] if o else None,
             "ops_ga_local": o["loc_ga"] if o else None, "ops_mil_local": o["loc_mil"] if o else None,
             "ops_total": ops_total, "ops_year": ("FY%d" % ops_year) if o else None,
+            "taf_atct": taf_atct, "ops_est": ops_est, "ops_est_basis": est_basis,
             "based_single": b["single"] if b else None, "based_jet": b["jet"] if b else None,
             "based_multi": b["multi"] if b else None, "based_helo": b["helo"] if b else None,
             "based_other": b["other"] if b else None,
@@ -600,7 +637,7 @@ def main():
     unranked = sorted([r for r in jet_rows if r["ops_total"] is None],
                       key=lambda r: (r["state"] or "", r["name"] or "", r["faa_id"] or ""))
     cols = ["faa_id", "icao", "name", "city", "state", "lat", "lon", "jet_grades", "other_fuel", "ops_total",
-            "ops_air_carrier", "ops_air_taxi", "ops_ga", "ops_mil", "based_total", "based_jet", "hub",
+            "ops_est", "ops_air_carrier", "ops_air_taxi", "ops_ga", "ops_mil", "based_total", "based_jet", "hub",
             "enpl_cy%s" % enpl_cy[2:], "tower", "rwy_ft", "last_5010_insp", "services"]
 
     def add(*v):
@@ -610,7 +647,7 @@ def main():
         web_rows.append([
             r["faa_id"], r["icao_id"], r["name"], r["city"], r["state"],
             round(r["lat"], 5) if r["lat"] is not None else None, round(r["lon"], 5) if r["lon"] is not None else None,
-            ",".join(r["jet_grades"]), ",".join(r["other_fuel"]) or None, r["ops_total"],
+            ",".join(r["jet_grades"]), ",".join(r["other_fuel"]) or None, r["ops_total"], r["ops_est"],
             r["ops_air_carrier"], r["ops_air_taxi"], add(r["ops_ga_itinerant"], r["ops_ga_local"]),
             add(r["ops_mil_itinerant"], r["ops_mil_local"]), r["based_total"], r["based_jet"], r["hub"], r[ek],
             r["tower_type"], r["longest_runway_ft"], r["last_inspection"], ",".join(r["services"]) or None,
@@ -621,13 +658,16 @@ def main():
             "ordered by state then name. Fuel = grades the FAA lists as available for public use (NASR cycle %s); the FAA "
             "publishes no fuel provider/FBO names, prices or gallons. ops = FAA Terminal Area Forecast FY%d actuals "
             "(scenario 0), sum of itinerant air carrier, air taxi/commuter, GA and military plus local GA and military; "
-            "TRACON overflights excluded. NASR no longer publishes operations or based aircraft, and TAF figures for "
-            "non-towered fields are FAA estimates. ops_ga = itinerant + local GA; ops_mil = itinerant + local military. "
+            "TRACON overflights excluded. NASR no longer publishes operations or based aircraft. ops_est = true where "
+            "the TAF's own tower flag (ATCT_FLAG) says the airport has no air traffic control tower: there the FAA "
+            "has no tower count and the operations figures are FAA estimates, not counts (%d of the %d rows with "
+            "ops); false = towered airport (tower count); null = no TAF operations. ops_ga = itinerant + local GA; ops_mil = itinerant + local military. "
             "based = TAF FY%d based aircraft (single, multi, jet, helo, other; hubs often report 0 GA based aircraft). "
             "hub = CY%s FAA passenger boarding file (L large, M medium, S small, N nonhub primary; null = not a primary "
             "airport in that file). enpl = CY%s enplanements. tower = NASR tower type. rwy_ft = longest runway length. "
             "last_5010_insp = last FAA 5010 physical inspection date." % (
-                len(web_rows), len(unranked), eff, ops_year, ops_year, enpl_cy, enpl_cy))
+                len(web_rows), len(unranked), eff, ops_year, sum(1 for r in ranked if r["ops_est"]), len(ranked),
+                ops_year, enpl_cy, enpl_cy))
     web = {"dataset": DATASET, "title": TITLE, "source_url": NASR_LANDING, "retrieved": a.retrieved,
            "source_as_of": eff, "note": note, "cols": cols, "rows": web_rows}
     os.makedirs(os.path.dirname(WEB_PATH), exist_ok=True)
@@ -639,25 +679,37 @@ def main():
     log("wrote %s (%d rows, %d bytes)" % (WEB_PATH, len(web_rows), len(blob.encode("utf-8"))))
 
     # 7. provenance
+    # source_as_of is always an ISO date the publisher states (or null); the label goes in source_as_of_note.
+    taf_page_iso = long_date_to_iso(taf_page_updated)
+    taf_edition = re.search(r"(20\d\d)", os.path.basename(taf_url)).group(1)
     as_of = {
-        "nasr": eff,
-        "taf": "%s TAF (zip members dated %s; FAA TAF page last updated %s); actuals through FY%d" % (
-            re.search(r"(20\d\d)", os.path.basename(taf_url)).group(1), taf_counts["member_date_max"],
-            taf_page_updated, ops_year),
-        "enpl": "CY%s (page says updated %s)" % (enpl_cy, mdy_to_iso(enpl_updated)) if enpl_updated else "CY" + enpl_cy,
-        "cargo": "CY%s (page says added %s)" % (cargo_cy, mdy_to_iso(cargo_added)) if cargo_added else "CY" + cargo_cy,
+        "nasr": (eff, "NASR 28-day cycle effective %s (APT_BASE EFF_DATE)" % eff),
+        "taf": (taf_page_iso or taf_counts["member_date_max"],
+                "%s TAF; date is the TAF page's 'Last updated' (%s); zip members dated %s; operations and based "
+                "aircraft are FY%d actuals (Oct %d - Sep %d)" % (
+                    taf_edition, taf_page_updated or "not shown", taf_counts["member_date_max"], ops_year,
+                    ops_year - 1, ops_year)),
+        "enpl": (mdy_to_iso(enpl_updated),
+                 "CY%s enplanements; date is the passenger-boarding page's '(updated ...)' text%s" % (
+                     enpl_cy, "" if enpl_updated else " (not found on this run)")),
+        "cargo": (mdy_to_iso(cargo_added),
+                  "CY%s all-cargo landed weight; date is the page's 'Cargo Data (added ...)' text%s" % (
+                      cargo_cy, "" if cargo_added else " (not found on this run)")),
     }
     srcs = []
     for sct in sources:
         d = dict(sct)
-        d["source_as_of"] = as_of[d.pop("key")]
+        d["source_as_of"], d["source_as_of_note"] = as_of[d.pop("key")]
         srcs.append(d)
     srcs.insert(1, {"url": cycle_url, "file": None, "retrieved": a.retrieved, "bytes": None, "sha256": None,
-                    "source_as_of": eff, "role": "NASR cycle landing page, read to find the APT CSV zip"})
+                    "source_as_of": eff, "source_as_of_note": "NASR cycle effective date",
+                    "role": "NASR cycle landing page, read to find the APT CSV zip"})
     srcs.append({"url": TAF_LANDING, "file": None, "retrieved": a.retrieved, "bytes": None, "sha256": None,
-                 "source_as_of": None, "role": "TAF landing page, read to find the current TAF zip"})
+                 "source_as_of": taf_page_iso, "source_as_of_note": "page 'Last updated' date",
+                 "role": "TAF landing page, read to find the current TAF zip"})
     srcs.append({"url": PAX_LANDING, "file": None, "retrieved": a.retrieved, "bytes": None, "sha256": None,
-                 "source_as_of": None, "role": "Passenger boarding / all-cargo page, read to find the latest CY files"})
+                 "source_as_of": None, "source_as_of_note": "the page dates each file separately (see the xlsx sources)",
+                 "role": "Passenger boarding / all-cargo page, read to find the latest CY files"})
 
     yr = "FY%d" % ops_year
     af = {
@@ -698,6 +750,12 @@ def main():
         "ops_total": "sum of the six TAF operation columns above (tot_overs, TRACON overflights, excluded); "
                      "null when the airport has no TAF row",
         "ops_year": "fiscal year of the ops figures (Oct-Sep), null when no TAF row",
+        "taf_atct": "TAF Airports.xlsx ATCT_FLAG as true/false (true = airport traffic control tower); null when the "
+                    "TAF has no Airports row for this id",
+        "ops_est": "true when the ops_* figures are FAA estimates, not tower counts: TAF ATCT_FLAG 0 (no tower), or, "
+                   "only when the TAF has no Airports row, NASR TWR_TYPE_CODE NON-ATCT; false for towered airports; "
+                   "null when there are no TAF operations",
+        "ops_est_basis": "which flag set ops_est: taf_atct_flag or nasr_tower_type (null when ops_est is null)",
         "based_single": "TAF %s based single-engine aircraft" % yr, "based_jet": "TAF %s based jet aircraft" % yr,
         "based_multi": "TAF %s based multi-engine aircraft" % yr, "based_helo": "TAF %s based helicopters" % yr,
         "based_other": "TAF %s other based aircraft" % yr, "based_total": "sum of the five based-aircraft columns",
@@ -723,6 +781,7 @@ def main():
     jet_in_enpl = sum(1 for r in jet_rows if r["faa_id"] in enpl)
     prov = {
         "dataset": DATASET, "title": TITLE, "publisher": PUBLISHER, "sources": srcs,
+        "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no named open licence",
         "licence": ("No licence or terms-of-use text on the NASR, TAF or passenger-boarding pages (checked %s); "
                     "US federal government work (17 U.S.C. 105), free public download with no key or registration; "
                     "FAA disclaimer and web policies at %s. No named open licence is claimed." % (a.retrieved, TERMS_URL)),
@@ -761,8 +820,13 @@ def main():
             "No fuel prices and no fuel volumes (gallons) in any FAA file; FUEL_TYPES only lists grades available for "
             "public use. Operations are not a fuel volume and no fuel proxy is derived here.",
             "Annual operations and based aircraft are no longer published in NASR (blank in all APT.txt records, absent "
-            "from the CSV); TAF %s actuals are used instead, and for non-towered fields they are FAA estimates "
-            "(often from 5010 forms). TAF is annual, so figures lag 1-2 years." % yr,
+            "from the CSV); TAF %s actuals are used instead. At airports without a tower (TAF ATCT_FLAG 0) these "
+            "are FAA estimates, not counts (often carried from 5010 airport records); every row says so in ops_est. "
+            "TAF is annual, so figures lag 1-2 years." % yr,
+            "%d airports with TAF operations have ATCT_FLAG 0 in the TAF although the current NASR cycle lists a "
+            "tower type starting ATCT; ops_est follows the TAF's own flag for them." % sum(
+                1 for r in airports if r["ops_total"] is not None and r["taf_atct"] is False
+                and (r["tower_type"] or "").startswith("ATCT")),
             "%d of %d jet-fuel airports have no TAF row, so their ops and based-aircraft fields are null." % (
                 len(jet_rows) - jet_with_ops, len(jet_rows)),
             "ADIP (adip.faa.gov, 5010 forms with ops and based aircraft per airport) needs a login and has no bulk "

@@ -408,6 +408,438 @@ def is_individual(business_types):
     return False
 
 
+# ---------------------------------------------------------------- recipient profiles (parent UEI, business types)
+
+PROFILE_CACHE = "recipient_detail.jsonl"
+
+
+def load_profile_cache(raw_dir):
+    """Recipient profiles already fetched (resumable cache in raw_dir), keyed by recipient hash."""
+    out = {}
+    path = os.path.join(raw_dir, PROFILE_CACHE)
+    if os.path.exists(path):
+        with open(path) as fh:
+            for line in fh:
+                if line.strip():
+                    try:
+                        o = json.loads(line)
+                    except ValueError:
+                        continue  # a line cut short by an interrupted run
+                    out[o["_hash"]] = o
+    return out
+
+
+def fetch_profile(h):
+    """GET /recipient/{hash}/ and keep only the fields used here (no contacts, no amounts)."""
+    try:
+        o = get("recipient/%s/" % h)
+    except RuntimeError as e:
+        log("recipient %s: %s" % (h, e))
+        o = {"_error": str(e)[:200]}
+    return {"_hash": h, "name": o.get("name"), "uei": o.get("uei"), "duns": o.get("duns"),
+            "parent_name": o.get("parent_name"), "parent_uei": o.get("parent_uei"),
+            "parent_id": o.get("parent_id"), "business_types": o.get("business_types"),
+            "recipient_level": o.get("recipient_level"), "_error": o.get("_error")}
+
+
+def profile_hash(hashes):
+    """The child-level (-C) hash when there is one: its profile carries the parent."""
+    hs = sorted(hashes or [], key=lambda h: (not h.endswith("-C"), h))
+    return hs[0] if hs else None
+
+
+def recipient_obligations(r):
+    """Larger of FY2024-to-date transaction obligations and obligations to date on its awards (USD)."""
+    return max(r.get("obligated_fy_total") or 0.0, r.get("awards_obligated_to_date") or 0.0)
+
+
+SAM_STAGE = os.path.join(HOME, "ATL", "public-data-cache", "stage", "sam_fpds_entities")
+FAA_AIRCRAFT_STAGE = os.path.join(HOME, "ATL", "public-data-cache", "stage", "faa_registry", "aircraft.jsonl.gz")
+PLACEHOLDER_INDIVIDUAL = {"REDACTED DUE TO PII", "PRIVATE INDIVIDUAL"}
+WEB_FILTER_TEXT = ("Web file leaves out placeholder names (e.g. MULTIPLE RECIPIENTS) and every recipient flagged is_person "
+                   "(sole proprietors and individuals; see the recipients field is_person); individuals keep no street in stage.")
+
+
+def load_sam_side():
+    """From the sam_fpds_entities stage (if built): uei -> {parent from the FPDS ATOM cross-check, entity structure}."""
+    out = {}
+    epath = os.path.join(SAM_STAGE, "entities.jsonl.gz")
+    xpath = os.path.join(SAM_STAGE, "fpds_xcheck.jsonl.gz")
+    fpds = {}
+    if os.path.exists(xpath):
+        for x in iter_jsonl_gz(xpath):
+            if x.get("ultimate_parent_uei_fpds"):
+                fpds[x["uei"]] = (x["ultimate_parent_uei_fpds"], x.get("ultimate_parent_name_fpds"))
+    if os.path.exists(epath):
+        for e in iter_jsonl_gz(epath):
+            if e.get("uei"):
+                out[e["uei"]] = {"structure": e.get("entity_structure"), "fpds_parent": fpds.get(e["uei"])}
+    for u, p in fpds.items():
+        out.setdefault(u, {"structure": None, "fpds_parent": p})
+    return out
+
+
+def complete_recipients(args, recipients, profiles):
+    """Fill parent_uei/parent_name for every recipient that can be filled, and flag individuals.
+    Order for the parent: (1) a recipient profile already fetched; (2) the FPDS ATOM ultimate parent held in the
+    sam_fpds_entities stage (the SAM public extract itself carries no hierarchy: that is FOUO); (3) GET /recipient/{hash}/
+    for every remaining recipient with obligations >= --parent-min-usd (resumable cache in raw_dir).
+    Sets parent_source, parent_status ('found', 'none_listed' = profile fetched and lists no parent, 'not_fetched'),
+    is_person / is_person_basis, and drops street for individuals. Returns coverage counts."""
+    import sam_fpds_entities as samx  # same folder; shared person-name screen
+    sam = load_sam_side()
+    given, surnames = samx.load_given_names(FAA_AIRCRAFT_STAGE)
+    log("SAM-side rows %d; name lists: %d given names, %d surnames" % (len(sam), len(given), len(surnames)))
+    cov = Counter()
+    for r in recipients:
+        if r.get("parent_uei"):
+            r["parent_source"] = r.get("parent_source") or "usaspending_recipient_profile"
+            continue
+        s = sam.get(r.get("uei") or "")
+        if s and s.get("fpds_parent"):
+            r["parent_uei"], r["parent_name"] = s["fpds_parent"]
+            r["parent_source"] = "fpds_atom_ultimate_parent"
+    todo = [r for r in recipients if not r.get("parent_uei") and not r.get("redacted_name")
+            and recipient_obligations(r) >= args.parent_min_usd and profile_hash(r.get("recipient_hashes"))
+            and profile_hash(r.get("recipient_hashes")) not in profiles]
+    log("recipient profiles to fetch: %d (obligations >= %.0f, no parent yet; %d cached)"
+        % (len(todo), args.parent_min_usd, len(profiles)))
+    with open(os.path.join(args.raw_dir, PROFILE_CACHE), "a") as fh:
+        for i, r in enumerate(todo, 1):
+            h = profile_hash(r["recipient_hashes"])
+            keep = fetch_profile(h)
+            profiles[h] = keep
+            fh.write(json.dumps(keep) + "\n")
+            fh.flush()
+            if i % 200 == 0:
+                log("profiles fetched %d/%d" % (i, len(todo)))
+    if getattr(args, "fetch_profiles_only", False):
+        return None
+    for r in recipients:
+        p = None
+        for h in r.get("recipient_hashes") or []:
+            q = profiles.get(h)
+            if q and not q.get("_error"):
+                p = q
+                break
+        if p:
+            if not r.get("parent_enriched"):
+                r["parent_enriched"] = True
+                r["business_types"] = r.get("business_types") or p.get("business_types")
+                r["duns"] = r.get("duns") or p.get("duns")
+            if not r.get("parent_uei") and p.get("parent_uei"):
+                r["parent_uei"], r["parent_name"] = p.get("parent_uei"), p.get("parent_name")
+                r["parent_source"] = "usaspending_recipient_profile"
+        r.setdefault("parent_source", None)
+        if r.get("parent_uei"):
+            r["parent_status"] = "found"
+        elif r.get("parent_enriched"):
+            r["parent_status"] = "none_listed"
+        else:
+            r["parent_status"] = "not_fetched"
+        s = sam.get(r.get("uei") or "") or {}
+        basis = samx.person_basis(r.get("name"), s.get("structure"), r.get("business_types"), given, surnames,
+                                  r.get("country"))
+        if not basis and r.get("name") in PLACEHOLDER_INDIVIDUAL:
+            basis = "usaspending_placeholder_individual"
+        r["is_person"] = bool(basis)
+        r["is_person_basis"] = basis
+        if basis:
+            r["street"] = None
+        cov["recipients"] += 1
+        cov["parent_" + r["parent_status"]] += 1
+        if r.get("parent_source"):
+            cov["parent_source_" + r["parent_source"]] += 1
+        big = recipient_obligations(r) >= args.parent_min_usd
+        cov["recipients_ge_min"] += big
+        cov["recipients_ge_min_parent_found"] += big and r["parent_status"] == "found"
+        cov["recipients_ge_min_none_listed"] += big and r["parent_status"] == "none_listed"
+        cov["recipients_ge_min_not_fetched"] += big and r["parent_status"] == "not_fetched"
+        cov["profiles_fetched"] += bool(r.get("parent_enriched"))
+        cov["is_person"] += r["is_person"]
+        if basis:
+            cov["is_person_" + basis] += 1
+    cov["profile_errors"] = sum(1 for q in profiles.values() if q.get("_error"))
+    return dict(cov)
+
+
+def patch_award(a, rec_by_key):
+    """Carry the recipient's parent and individual flag onto one award row (stage awards / expiring_awards).
+    A parent already on the row (from the award's own detail record) is kept."""
+    r = rec_by_key.get(recipient_key(a.get("uei"), a.get("recipient_hash"), a.get("name"))) or {}
+    if a.get("parent_uei"):
+        if not a.get("parent_source"):
+            a["parent_source"] = r.get("parent_source") if r.get("parent_uei") == a["parent_uei"] else "award_detail"
+    elif r.get("parent_uei"):
+        a["parent_uei"], a["parent_name"], a["parent_source"] = r["parent_uei"], r.get("parent_name"), r.get("parent_source")
+    else:
+        a["parent_source"] = None
+    a["parent_status"] = "found" if a.get("parent_uei") else (r.get("parent_status") or "not_fetched")
+    a["recipient_is_person"] = bool(r.get("is_person")) or a.get("name") in PLACEHOLDER_INDIVIDUAL
+    if a["recipient_is_person"]:
+        a["street"] = None
+    return a
+
+
+def write_web(exp_list, recipients, fys, fy_cols, retrieved, source_as_of, window_end, start_s, exp_end_s, n_exp):
+    """Web file: the top expiring awards and the top recipients, leaving out placeholders and individuals."""
+    web_cols = ["award_id", "idv_piid", "name", "uei", "parent_name", "parent_uei", "city", "state", "agency", "sub_agency",
+                "office", "naics", "psc", "psc_desc", "vehicle_type", "obligated", "base_and_all_options", "pop_start",
+                "pop_end", "potential_end_date", "extent_competed", "set_aside", "number_of_offers_received",
+                "dod_acquisition_program", "description"]
+    web_rows = []
+    skipped_ind = 0
+    for r in exp_list:
+        if len(web_rows) >= WEB_EXPIRING_N:
+            break
+        if r["name"] in REDACTED_NAMES or is_individual(r.get("business_categories")) or r.get("recipient_is_person"):
+            skipped_ind += 1
+            continue
+        row = []
+        for c in web_cols:
+            v = r.get(c)
+            if c == "description" and v and len(v) > 160:
+                v = v[:157].rstrip() + "..."
+            row.append(v)
+        web_rows.append(row)
+    rec_cols = ["uei", "name", "parent_name", "parent_uei", "city", "state"] + [fy_cols[k] for k in sorted(fy_cols)] + \
+               ["obligated_fy_total", "award_count", "top_naics", "sub_agencies"]
+    rec_rows = []
+    for r in recipients:
+        if len(rec_rows) >= WEB_RECIPIENTS_N:
+            break
+        if r["redacted_name"] or is_individual(r.get("business_types")) or r.get("is_person"):
+            continue
+        row = []
+        for c in rec_cols:
+            v = r.get(c)
+            if c == "sub_agencies":
+                v = "; ".join((v or [])[:3]) or None
+            row.append(v)
+        rec_rows.append(row)
+    fy_text = ", ".join("FY%d %s to %s" % (fy, s, e) for fy, s, e, _ in fys)
+    web = {
+        "dataset": DATASET,
+        "title": "Federal contract awards: DoD, DHS and NASA, aerospace and defense NAICS (USAspending.gov)",
+        "source_url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+        "retrieved": retrieved,
+        "source_as_of": source_as_of,
+        "note": ("Prime contract awards (types A-D: BPA calls, purchase orders, delivery orders, definitive contracts; IDV "
+                 "master vehicles excluded) awarded by DoD, DHS or NASA under NAICS %s, with contract activity from "
+                 "%s to %s. Rows: the %d awards with the largest obligations to date whose current period-of-performance "
+                 "end (pop_end, exercised options only) falls between %s and %s (18 months), out of %d such awards; "
+                 "these are recompete signals. obligated = dollars obligated to date, NOT the ceiling; "
+                 "base_and_all_options (ceiling), potential_end_date, office, competition and set-aside come from each "
+                 "award's detail record. A delivery order's idv_piid is its parent vehicle. parent_name/parent_uei = the "
+                 "ultimate parent from USAspending's recipient profile (or the award detail or FPDS record); a blank parent "
+                 "means none is listed or it was not fetched (see the recipients table's parent_status). USAspending does "
+                 "not publish CAGE codes (the sam_fpds_entities dataset has them from the keyless SAM public extract), "
+                 "solicitation due dates or SAM notices (those need the SAM.gov Opportunities API key). Individuals and "
+                 "sole proprietors are left out. DoD publishes contract actions with a 90-day delay, so the latest quarter "
+                 "is incomplete for DoD. recipients_rows: the %d recipients with the largest obligations in these filters "
+                 "summed over %s (transaction action dates), with fiscal-year columns.")
+                % (", ".join(NAICS_KEEP), WINDOW_START, window_end, len(web_rows), start_s, exp_end_s, n_exp,
+                   len(rec_rows), fy_text),
+        "cols": web_cols,
+        "rows": web_rows,
+        "recipients_cols": rec_cols,
+        "recipients_rows": rec_rows,
+    }
+    os.makedirs(os.path.dirname(WEB_PATH), exist_ok=True)
+    with open(WEB_PATH, "w") as fh:
+        json.dump(web, fh, separators=(",", ":"), ensure_ascii=False)
+    log("web file %d bytes" % os.path.getsize(WEB_PATH))
+    return len(web_rows), len(rec_rows), skipped_ind
+
+
+def prov_fields(args, fys, fy_cols):
+    """Field descriptions for the provenance file (shared by the full build and --restage-parents)."""
+    award_fields = {
+        "award_key": "USAspending generated_internal_id (CONT_AWD_<piid>_<agency>_<parent piid>_<parent agency>); primary key",
+        "award_id": "PIID, contract or order number (Award ID); not unique on its own",
+        "idv_piid": "parent IDV PIID for delivery orders/BPA calls, parsed from generated_internal_id; null if none",
+        "vehicle_type": "Contract Award Type: DEFINITIVE CONTRACT, DELIVERY ORDER, PURCHASE ORDER, BPA CALL",
+        "name": "recipient name as published (Recipient Name)",
+        "uei": "recipient SAM Unique Entity ID (Recipient UEI)",
+        "recipient_hash": "USAspending recipient id (hash; -C child, -P parent, -R recipient)",
+        "parent_uei": "ultimate parent UEI: the recipient's (see recipients.parent_uei), or the award's own detail record (parent_source award_detail); null when none is listed or the recipient profile was not fetched (parent_status)",
+        "parent_name": "parent name, same source as parent_uei",
+        "parent_source": "usaspending_recipient_profile, fpds_atom_ultimate_parent (FPDS ATOM record held in sam_fpds_entities) or award_detail; null when parent_uei is null",
+        "parent_status": "found; none_listed (the recipient profile was fetched and lists no parent); not_fetched (recipient below the profile-fetch threshold: a null parent then means unknown, not 'no parent')",
+        "recipient_is_person": "derived: the recipient is flagged is_person in the recipients table (street is then null); such awards are never shown in web files",
+        "cage": "always null: USAspending does not publish CAGE codes (join on uei to sam_fpds_entities.entities for CAGE)",
+        "street": "recipient address line 1 (Recipient Location.address_line1)",
+        "city": "recipient city", "state": "recipient state (2-letter)", "zip5": "recipient ZIP5",
+        "country": "recipient country code (ISO alpha-3 as published, e.g. USA)",
+        "pop_city": "place of performance city", "pop_state": "place of performance state",
+        "pop_zip5": "place of performance ZIP5", "pop_country": "place of performance country code",
+        "agency": "awarding toptier agency", "sub_agency": "awarding sub-tier agency (e.g. Department of the Navy, Missile Defense Agency)",
+        "office": "awarding office; null in awards (search API does not return it), filled in expiring_awards for detail-enriched rows",
+        "funding_agency": "funding toptier agency", "funding_sub_agency": "funding sub-tier agency",
+        "naics": "NAICS code (6-digit)", "naics_desc": "NAICS description",
+        "psc": "product/service code", "psc_desc": "PSC description",
+        "obligated": "Award Amount: total dollars obligated to date on the award (USD), not the ceiling; can be 0 or negative after de-obligations",
+        "pop_start": "period of performance start (Start Date)",
+        "pop_end": "current period of performance end, exercised options only (End Date)",
+        "start_fy": "federal fiscal year of pop_start (Oct-Sep), derived",
+        "base_obligation_date": "date of the base award obligation",
+        "last_date_to_order": "last date to order (mostly null for these award types)",
+        "last_modified": "USAspending last modified timestamp",
+        "description": "award description as published",
+    }
+    rec_fields = {
+        "recipient_key": "UEI, else 'hash:'+USAspending recipient hash, else 'name:'+name",
+        "uei": "SAM UEI", "name": "recipient name (from the most recently modified award)",
+        "recipient_hashes": "USAspending recipient ids seen for this UEI",
+        "duns": "legacy DUNS as published by USAspending (may be null)",
+        "cage": "always null (not published by USAspending; join on uei to sam_fpds_entities.entities for CAGE)",
+        "parent_uei": ("ultimate parent UEI (a top-level company lists itself): from GET /recipient/{hash}/ (the child-level "
+                       "profile) for the top %d recipients by FY obligations and every recipient with at least %.0f USD "
+                       "obligated, else from the FPDS ATOM ultimate parent held in sam_fpds_entities; null when none is "
+                       "listed or not fetched (see parent_status)" % (args.enrich_top, args.parent_min_usd)),
+        "parent_name": "parent name, same source", "parent_source": "usaspending_recipient_profile or fpds_atom_ultimate_parent; null when parent_uei is null",
+        "parent_status": "found; none_listed (profile fetched, no parent listed); not_fetched (no profile fetched and no FPDS parent: unknown, not 'no parent')",
+        "business_types": "USAspending business category codes from the recipient profile (fetched rows only; null otherwise)",
+        "parent_enriched": "true if the recipient profile was fetched",
+        "is_person": ("derived: true when the recipient is an individual or sole proprietor: SAM entity structure 2J, "
+                      "USAspending business categories sole proprietorship/individual, a PII placeholder name, or a "
+                      "person-shaped name with no business word (rules in sam_fpds_entities.person_name_basis). Street is "
+                      "null on these rows; they are never shown in web files"),
+        "is_person_basis": "which rule set is_person (sam_sole_proprietorship, usaspending_sole_proprietorship, usaspending_placeholder_individual, person_name_initial, person_name_given_name, person_name_given_first); null otherwise",
+        "street": "address line 1 from the most recently modified award; null for is_person rows", "city": "city", "state": "state",
+        "zip5": "ZIP5", "country": "country code",
+        "obligated_fy_total": "sum of the fiscal-year columns",
+        "award_count": "number of awards in the awards table for this recipient",
+        "awards_obligated_to_date": "sum of obligated (to date) over those awards",
+        "sub_agencies": "awarding sub-agencies, largest obligations first", "agencies": "awarding toptier agencies",
+        "top_naics": "NAICS with the largest obligations to date", "naics_list": "all NAICS, largest first",
+        "redacted_name": "true when the published name is a placeholder (e.g. MULTIPLE RECIPIENTS)",
+        "rank_by_fy_obligations": "rank by obligated_fy_total, then awards_obligated_to_date",
+    }
+    for fy, s, e, partial in fys:
+        rec_fields[fy_cols[fy]] = ("obligations (USD) on transactions dated %s to %s, same agency/NAICS/award-type filters, "
+                                   "from POST /search/spending_by_category/recipient/; null when the endpoint lists no obligations for the "
+                                   "recipient in that year%s" % (s, e, "; partial year" if partial else ""))
+    exp_fields = dict(award_fields)
+    exp_fields.update({
+        "base_and_all_options": "ceiling: base plus all options value (USD) from GET /awards/{id}/; detail-enriched rows only",
+        "potential_end_date": "potential end date if all options are exercised (detail)",
+        "office": "awarding office (detail)", "funding_office": "funding office (detail)",
+        "extent_competed": "extent competed (detail, latest transaction)",
+        "set_aside": "type of set-aside (detail)", "number_of_offers_received": "offers received (detail)",
+        "solicitation_identifier": "solicitation id if published (detail; often null)",
+        "solicitation_procedures": "solicitation procedures (detail)", "contract_pricing": "type of contract pricing (detail)",
+        "multi_year_contract": "multi-year contract flag (detail)", "dod_acquisition_program": "DoD acquisition program description (detail)",
+        "business_categories": "recipient business categories (detail)",
+        "detail_enriched": "true for the top %d rows fetched from GET /awards/{id}/" % args.detail_top,
+        "rank_by_obligated": "rank by obligated, descending",
+    })
+    return award_fields, rec_fields, exp_fields
+
+
+def profile_source_note(args, cov):
+    return ("GET recipient profiles: top %d recipients by FY obligations plus every recipient with at least %.0f USD "
+            "obligated and no parent yet (%d profiles)" % (args.enrich_top, args.parent_min_usd, (cov or {}).get("profiles_fetched", 0)))
+
+
+def prov_gaps(args, cov, n_detail, fys):
+    """Gaps list for the provenance file (shared by the full build and --restage-parents)."""
+    cov = cov or {}
+    return [
+        ("cage is null in these tables: no USAspending endpoint publishes CAGE codes. CAGE needs no key: the sam_fpds_entities "
+         "dataset carries it from the SAM.gov public monthly entity extract (fetched through the SAM.gov Data Services page's "
+         "public download endpoint, no login), so join on uei."),
+        ("What still needs a SAM.gov API key (a SAM.gov Public API Key, free with a SAM.gov account): the Get Opportunities "
+         "Public API (https://open.gsa.gov/api/get-opportunities-public-api/; every call needs the key, postedFrom/postedTo at "
+         "most one year apart, up to 1,000 rows per call), so Trident's solicitation_number, due_date and sam_notice_id/url "
+         "stay null; and the Entity Management API (https://open.gsa.gov/api/entity-api/) for anything beyond the public "
+         "extract. Entity hierarchy (SAM parent/child), points of contact and other FOUO fields need a federal system account, "
+         "not just a key."),
+        ("parent_uei/parent_name: the award search returns them null. Filled for %d of %d recipients (%d from the "
+         "USAspending recipient profile, %d from the FPDS ATOM ultimate parent held in sam_fpds_entities). Profiles were "
+         "fetched for the top %d recipients by FY obligations and every recipient with at least %.0f USD obligated: of the "
+         "%d such recipients, %d have a parent, %d list none and %d could not be fetched. The other %d recipients (below "
+         "the threshold, no FPDS parent) have parent_status not_fetched: their null parent means unknown, not 'no parent'. "
+         "A top-level company lists itself as its own parent."
+         % (cov.get("parent_found", 0), cov.get("recipients", 0), cov.get("parent_source_usaspending_recipient_profile", 0),
+            cov.get("parent_source_fpds_atom_ultimate_parent", 0), args.enrich_top, args.parent_min_usd,
+            cov.get("recipients_ge_min", 0), cov.get("recipients_ge_min_parent_found", 0),
+            cov.get("recipients_ge_min_none_listed", 0), cov.get("recipients_ge_min_not_fetched", 0),
+            cov.get("parent_not_fetched", 0) - cov.get("recipients_ge_min_not_fetched", 0))),
+        ("business_types (USAspending business categories) exist only for recipients whose profile was fetched (%d); "
+         "is_person also uses SAM entity structure and a name-shape test, so individuals below the threshold can still be "
+         "missed when their name carries a business word." % cov.get("profiles_fetched", 0)),
+        "Awarding office, ceiling (base_and_all_options), potential end date, extent competed, set-aside and offers received are only in the per-award detail endpoint, fetched for the top %d expiring awards (%d succeeded)." % (args.detail_top, n_detail),
+        "DoD publishes contract actions about 90 days after the action date, so FY%d to date (and the last quarter of FY2026) is incomplete for DoD." % fys[-1][0],
+        "obligated is obligations to date on each award; it is not annual spend and not the ceiling. Fiscal-year obligations are in the recipients table only.",
+        "pop_end is the current end with exercised options only; an award can run longer if options are exercised (see potential_end_date where fetched).",
+        "The async bulk download (POST /api/v2/download/awards/) stayed queued in research testing and files.usaspending.gov/award_data_archive is not listable (403), so the paged search API was used.",
+        "Only awarding agencies DoD, DHS and NASA and the listed NAICS codes are covered; IDV master vehicles (IDV_A to IDV_E) are excluded.",
+    ]
+
+
+def restage_parents(args):
+    """Fill parents and person flags in the stage tables written by a full run (raw award pages are not needed), then
+    rebuild the web file and update the provenance file in place."""
+    st = args.stage_dir
+    with open(PROV_PATH) as fh:
+        prov = json.load(fh)
+    retrieved = prov["sources"][0]["retrieved"]
+    source_as_of = prov["sources"][0]["source_as_of"]
+    window_end = retrieved
+    rpath = os.path.join(st, "recipients.jsonl.gz")
+    apath = os.path.join(st, "awards.jsonl.gz")
+    epath = os.path.join(st, "expiring_awards.jsonl.gz")
+    recipients = list(iter_jsonl_gz(rpath))
+    profiles = load_profile_cache(args.raw_dir)
+    cov = complete_recipients(args, recipients, profiles)
+    if cov is None:
+        log("profile cache filled; stopping (--fetch-profiles-only)")
+        return
+    log("coverage %s" % cov)
+    rec_by_key = {r["recipient_key"]: r for r in recipients}
+    n_awards = write_jsonl_gz(apath, (patch_award(a, rec_by_key) for a in iter_jsonl_gz(apath)))
+    exp_list = [patch_award(a, rec_by_key) for a in iter_jsonl_gz(epath)]
+    n_exp = write_jsonl_gz(epath, exp_list)
+    n_rec = write_jsonl_gz(rpath, recipients)
+    log("restaged awards %d, expiring %d, recipients %d" % (n_awards, n_exp, n_rec))
+
+    fys = fiscal_years(window_end)
+    fy_cols = {fy: "obligated_fy%d%s" % (fy, "_to_date" if partial else "") for fy, s, e, partial in fys}
+    start = dt.date.fromisoformat(retrieved)
+    em = start.month - 1 + EXPIRY_MONTHS
+    exp_end = dt.date(start.year + em // 12, em % 12 + 1, min(start.day, 28))
+    n_web, n_web_rec, skipped_ind = write_web(exp_list, recipients, fys, fy_cols, retrieved, source_as_of, window_end,
+                                              start.isoformat(), exp_end.isoformat(), n_exp)
+    n_detail = sum(1 for r in exp_list if r.get("detail_enriched"))
+    award_fields, rec_fields, exp_fields = prov_fields(args, fys, fy_cols)
+    prov["tables"]["awards"]["fields"] = award_fields
+    prov["tables"]["recipients"]["fields"] = rec_fields
+    prov["tables"]["expiring_awards"]["fields"] = exp_fields
+    for s in prov["sources"]:
+        if s["url"].endswith("recipient/{recipient_hash}/"):
+            s["file"] = profile_source_note(args, cov)
+            s["retrieved"] = dt.date.today().isoformat()
+    f = prov["filters"]
+    cut = f.find("Web file leaves out")
+    prov["filters"] = (f[:cut] if cut >= 0 else f + " ") + WEB_FILTER_TEXT
+    prov["gaps"] = prov_gaps(args, cov, n_detail, fys)
+    prov["parent_coverage"] = cov
+    prov["web_file"] = {"rows": n_web, "recipients_rows": n_web_rec, "skipped_placeholder_or_individual": skipped_ind}
+    prov["restaged"] = ("%s: parents, business types and person flags filled with --restage-parents from the stage tables "
+                        "of the %s build (award rows unchanged)." % (dt.date.today().isoformat(), retrieved))
+    with open(PROV_PATH, "w") as fh:
+        json.dump(prov, fh, indent=1, ensure_ascii=False)
+        fh.write("\n")
+    log("provenance updated")
+    if not args.keep_raw:
+        try:
+            os.remove(os.path.join(args.raw_dir, PROFILE_CACHE))
+        except FileNotFoundError:
+            pass
+        log("profile cache deleted")
+
+
 # ---------------------------------------------------------------- main build
 
 def sha_of_files(paths):
@@ -444,7 +876,17 @@ def main():
     ap.add_argument("--enrich-top", type=int, default=1000, help="recipients enriched with parent UEI/name")
     ap.add_argument("--detail-top", type=int, default=WEB_EXPIRING_N, help="expiring awards enriched from /awards/{id}/")
     ap.add_argument("--only-naics", default=None, help=argparse.SUPPRESS)  # testing: comma list
+    ap.add_argument("--parent-min-usd", type=float, default=1e6,
+                    help="fetch the recipient profile (parent, business types) for every recipient at or above this many "
+                         "USD obligated that has no parent yet")
+    ap.add_argument("--restage-parents", action="store_true",
+                    help="no award re-paging: fill parents and person flags in the existing stage tables, then rebuild "
+                         "the web and provenance files")
+    ap.add_argument("--fetch-profiles-only", action="store_true", help="with --restage-parents: only fill the profile cache")
     args = ap.parse_args()
+    os.makedirs(args.raw_dir, exist_ok=True)
+    if args.restage_parents:
+        return restage_parents(args)
     if args.only_naics:
         NAICS_KEEP[:] = [n for n in args.only_naics.split(",") if n]
     os.makedirs(args.raw_dir, exist_ok=True)
@@ -550,14 +992,8 @@ def main():
     ranked = sorted(agg.values(), key=lambda g: (-fy_total(g), -g["awards_obligated_to_date"], g["recipient_key"]))
 
     # 4. parent enrichment for the largest recipients
-    enrich_path = os.path.join(args.raw_dir, "recipient_detail.jsonl")
-    enriched = {}
-    if os.path.exists(enrich_path):
-        with open(enrich_path) as fh:
-            for line in fh:
-                if line.strip():
-                    o = json.loads(line)
-                    enriched[o["_hash"]] = o
+    enrich_path = os.path.join(args.raw_dir, PROFILE_CACHE)
+    enriched = load_profile_cache(args.raw_dir)
     with open(enrich_path, "a") as fh:
         done = 0
         for g in ranked[:args.enrich_top]:
@@ -586,7 +1022,6 @@ def main():
                 log("enriched %d recipients" % done)
 
     recipients = []
-    parent_by_key = {}
     for rank, g in enumerate(ranked, 1):
         e = None
         for h in g["recipient_hashes"]:
@@ -620,8 +1055,8 @@ def main():
         row["redacted_name"] = bool(name in REDACTED_NAMES) if name else True
         row["rank_by_fy_obligations"] = rank
         recipients.append(row)
-        if e:
-            parent_by_key[g["recipient_key"]] = (e.get("parent_uei"), e.get("parent_name"))
+    cov = complete_recipients(args, recipients, enriched)
+    rec_by_key = {r["recipient_key"]: r for r in recipients}
 
     # 5. second pass: write awards (with parent where enriched), collect expiring
     start = dt.date.fromisoformat(retrieved)
@@ -640,10 +1075,7 @@ def main():
                 if k in seen2:
                     continue
                 seen2.add(k)
-                a = norm_award(r)
-                pk = parent_by_key.get(recipient_key(a["uei"], a["recipient_hash"], a["name"]))
-                if pk:
-                    a["parent_uei"], a["parent_name"] = pk
+                a = patch_award(norm_award(r), rec_by_key)
                 for f in ("award_key", "award_id", "name", "uei", "naics", "obligated", "pop_end"):
                     if a[f] is None:
                         stats["null_" + f] += 1
@@ -715,6 +1147,7 @@ def main():
                     r["base_and_all_options"] = money(dd.get("base_and_all_options"))
                 if not r["parent_uei"] and dd.get("parent_uei"):
                     r["parent_uei"], r["parent_name"] = dd.get("parent_uei"), dd.get("parent_name")
+                    r["parent_source"], r["parent_status"] = "award_detail", "found"
                 if dd.get("number_of_offers_received") not in (None, ""):
                     try:
                         r["number_of_offers_received"] = int(dd["number_of_offers_received"])
@@ -730,69 +1163,8 @@ def main():
     log("expiring %d, recipients %d" % (n_exp, n_rec))
 
     # 7. web file
-    web_cols = ["award_id", "idv_piid", "name", "uei", "parent_name", "parent_uei", "city", "state", "agency", "sub_agency",
-                "office", "naics", "psc", "psc_desc", "vehicle_type", "obligated", "base_and_all_options", "pop_start",
-                "pop_end", "potential_end_date", "extent_competed", "set_aside", "number_of_offers_received",
-                "dod_acquisition_program", "description"]
-    web_rows = []
-    skipped_ind = 0
-    for r in exp_list:
-        if len(web_rows) >= WEB_EXPIRING_N:
-            break
-        if r["name"] in REDACTED_NAMES or is_individual(r.get("business_categories")):
-            skipped_ind += 1
-            continue
-        row = []
-        for c in web_cols:
-            v = r.get(c)
-            if c == "description" and v and len(v) > 160:
-                v = v[:157].rstrip() + "..."
-            row.append(v)
-        web_rows.append(row)
-    rec_cols = ["uei", "name", "parent_name", "parent_uei", "city", "state"] + [fy_cols[k] for k in sorted(fy_cols)] + \
-               ["obligated_fy_total", "award_count", "top_naics", "sub_agencies"]
-    rec_rows = []
-    for r in recipients:
-        if len(rec_rows) >= WEB_RECIPIENTS_N:
-            break
-        if r["redacted_name"] or is_individual(r.get("business_types")):
-            continue
-        row = []
-        for c in rec_cols:
-            v = r.get(c)
-            if c == "sub_agencies":
-                v = "; ".join((v or [])[:3]) or None
-            row.append(v)
-        rec_rows.append(row)
-    fy_text = ", ".join("FY%d %s to %s" % (fy, s, e) for fy, s, e, _ in fys)
-    web = {
-        "dataset": DATASET,
-        "title": "Federal contract awards: DoD, DHS and NASA, aerospace and defense NAICS (USAspending.gov)",
-        "source_url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
-        "retrieved": retrieved,
-        "source_as_of": source_as_of,
-        "note": ("Prime contract awards (types A-D: BPA calls, purchase orders, delivery orders, definitive contracts; IDV "
-                 "master vehicles excluded) awarded by DoD, DHS or NASA under NAICS %s, with contract activity from "
-                 "%s to %s. Rows: the %d awards with the largest obligations to date whose current period-of-performance "
-                 "end (pop_end, exercised options only) falls between %s and %s (18 months), out of %d such awards; "
-                 "these are recompete signals. obligated = dollars obligated to date, NOT the ceiling; "
-                 "base_and_all_options (ceiling), potential_end_date, office, competition and set-aside come from each "
-                 "award's detail record. A delivery order's idv_piid is its parent vehicle. parent_* comes from "
-                 "USAspending's recipient profile. CAGE, solicitation due dates and SAM notices are not published by "
-                 "USAspending (they need a SAM.gov API key). DoD publishes contract actions with a 90-day delay, so the "
-                 "latest quarter is incomplete for DoD. recipients_rows: the %d recipients with the largest obligations "
-                 "in these filters summed over %s (transaction action dates), with fiscal-year columns.")
-                % (", ".join(NAICS_KEEP), WINDOW_START, window_end, len(web_rows), start_s, exp_end_s, n_exp,
-                   len(rec_rows), fy_text),
-        "cols": web_cols,
-        "rows": web_rows,
-        "recipients_cols": rec_cols,
-        "recipients_rows": rec_rows,
-    }
-    os.makedirs(os.path.dirname(WEB_PATH), exist_ok=True)
-    with open(WEB_PATH, "w") as fh:
-        json.dump(web, fh, separators=(",", ":"), ensure_ascii=False)
-    log("web file %d bytes" % os.path.getsize(WEB_PATH))
+    n_web, n_web_rec, skipped_ind = write_web(exp_list, recipients, fys, fy_cols, retrieved, source_as_of, window_end,
+                                              start_s, exp_end_s, n_exp)
 
     # 8. provenance
     award_sha, award_bytes = sha_of_files(award_files)
@@ -801,77 +1173,10 @@ def main():
     slice_counts = Counter()
     for s in plan["slices"]:
         slice_counts[s["agency"]] += 1
-    n_enriched = sum(1 for r in recipients if r["parent_enriched"])
-    n_parent = sum(1 for r in recipients if r["parent_uei"])
+    fy_text = ", ".join("FY%d %s to %s" % (fy, s, e) for fy, s, e, _ in fys)
     n_detail = sum(1 for r in exp_list if r["detail_enriched"])
 
-    award_fields = {
-        "award_key": "USAspending generated_internal_id (CONT_AWD_<piid>_<agency>_<parent piid>_<parent agency>); primary key",
-        "award_id": "PIID, contract or order number (Award ID); not unique on its own",
-        "idv_piid": "parent IDV PIID for delivery orders/BPA calls, parsed from generated_internal_id; null if none",
-        "vehicle_type": "Contract Award Type: DEFINITIVE CONTRACT, DELIVERY ORDER, PURCHASE ORDER, BPA CALL",
-        "name": "recipient name as published (Recipient Name)",
-        "uei": "recipient SAM Unique Entity ID (Recipient UEI)",
-        "recipient_hash": "USAspending recipient id (hash; -C child, -P parent, -R recipient)",
-        "parent_uei": "parent UEI from GET /recipient/{hash}/ (only for the largest recipients) or the award detail record; else null",
-        "parent_name": "parent name, same source as parent_uei",
-        "cage": "always null: USAspending does not publish CAGE codes",
-        "street": "recipient address line 1 (Recipient Location.address_line1)",
-        "city": "recipient city", "state": "recipient state (2-letter)", "zip5": "recipient ZIP5",
-        "country": "recipient country code (ISO alpha-3 as published, e.g. USA)",
-        "pop_city": "place of performance city", "pop_state": "place of performance state",
-        "pop_zip5": "place of performance ZIP5", "pop_country": "place of performance country code",
-        "agency": "awarding toptier agency", "sub_agency": "awarding sub-tier agency (e.g. Department of the Navy, Missile Defense Agency)",
-        "office": "awarding office; null in awards (search API does not return it), filled in expiring_awards for detail-enriched rows",
-        "funding_agency": "funding toptier agency", "funding_sub_agency": "funding sub-tier agency",
-        "naics": "NAICS code (6-digit)", "naics_desc": "NAICS description",
-        "psc": "product/service code", "psc_desc": "PSC description",
-        "obligated": "Award Amount: total dollars obligated to date on the award (USD), not the ceiling; can be 0 or negative after de-obligations",
-        "pop_start": "period of performance start (Start Date)",
-        "pop_end": "current period of performance end, exercised options only (End Date)",
-        "start_fy": "federal fiscal year of pop_start (Oct-Sep), derived",
-        "base_obligation_date": "date of the base award obligation",
-        "last_date_to_order": "last date to order (mostly null for these award types)",
-        "last_modified": "USAspending last modified timestamp",
-        "description": "award description as published",
-    }
-    rec_fields = {
-        "recipient_key": "UEI, else 'hash:'+USAspending recipient hash, else 'name:'+name",
-        "uei": "SAM UEI", "name": "recipient name (from the most recently modified award)",
-        "recipient_hashes": "USAspending recipient ids seen for this UEI",
-        "duns": "legacy DUNS as published by USAspending (may be null)",
-        "cage": "always null (not published by USAspending)",
-        "parent_uei": "parent UEI from GET /recipient/{hash}/; enriched only for the top %d recipients by FY obligations" % args.enrich_top,
-        "parent_name": "parent name, same source", "business_types": "USAspending business type codes (enriched rows only)",
-        "parent_enriched": "true if the recipient profile was fetched",
-        "street": "address line 1 from the most recently modified award", "city": "city", "state": "state",
-        "zip5": "ZIP5", "country": "country code",
-        "obligated_fy_total": "sum of the fiscal-year columns",
-        "award_count": "number of awards in the awards table for this recipient",
-        "awards_obligated_to_date": "sum of obligated (to date) over those awards",
-        "sub_agencies": "awarding sub-agencies, largest obligations first", "agencies": "awarding toptier agencies",
-        "top_naics": "NAICS with the largest obligations to date", "naics_list": "all NAICS, largest first",
-        "redacted_name": "true when the published name is a placeholder (e.g. MULTIPLE RECIPIENTS)",
-        "rank_by_fy_obligations": "rank by obligated_fy_total, then awards_obligated_to_date",
-    }
-    for fy, s, e, partial in fys:
-        rec_fields[fy_cols[fy]] = ("obligations (USD) on transactions dated %s to %s, same agency/NAICS/award-type filters, "
-                                   "from POST /search/spending_by_category/recipient/; null when the endpoint lists no obligations for the "
-                                   "recipient in that year%s" % (s, e, "; partial year" if partial else ""))
-    exp_fields = dict(award_fields)
-    exp_fields.update({
-        "base_and_all_options": "ceiling: base plus all options value (USD) from GET /awards/{id}/; detail-enriched rows only",
-        "potential_end_date": "potential end date if all options are exercised (detail)",
-        "office": "awarding office (detail)", "funding_office": "funding office (detail)",
-        "extent_competed": "extent competed (detail, latest transaction)",
-        "set_aside": "type of set-aside (detail)", "number_of_offers_received": "offers received (detail)",
-        "solicitation_identifier": "solicitation id if published (detail; often null)",
-        "solicitation_procedures": "solicitation procedures (detail)", "contract_pricing": "type of contract pricing (detail)",
-        "multi_year_contract": "multi-year contract flag (detail)", "dod_acquisition_program": "DoD acquisition program description (detail)",
-        "business_categories": "recipient business categories (detail)",
-        "detail_enriched": "true for the top %d rows fetched from GET /awards/{id}/" % args.detail_top,
-        "rank_by_obligated": "rank by obligated, descending",
-    })
+    award_fields, rec_fields, exp_fields = prov_fields(args, fys, fy_cols)
     prov = {
         "dataset": DATASET,
         "title": "USAspending.gov prime contract awards: DoD, DHS and NASA in aerospace and defense NAICS, FY2024 to date",
@@ -882,7 +1187,7 @@ def main():
              "hash_note": "sha256 and bytes cover the stored result rows (JSON lines) of all slices, in slice-id order"},
             {"url": API + "search/spending_by_category/recipient/", "file": "POST spending_by_category/recipient pages by agency x fiscal year",
              "retrieved": retrieved, "bytes": fy_bytes, "sha256": fy_sha, "source_as_of": source_as_of},
-            {"url": API + "recipient/{recipient_hash}/", "file": "GET recipient profiles (top %d recipients)" % args.enrich_top,
+            {"url": API + "recipient/{recipient_hash}/", "file": profile_source_note(args, cov),
              "retrieved": retrieved, "bytes": None, "sha256": None, "source_as_of": source_as_of},
             {"url": API + "awards/{generated_internal_id}/", "file": "GET award detail (top %d expiring awards)" % args.detail_top,
              "retrieved": retrieved, "bytes": None, "sha256": None, "source_as_of": source_as_of},
@@ -902,9 +1207,9 @@ def main():
                     "on or after the start and base signed date on or before the end), i.e. awards with activity in FY2024 "
                     "through FY%d to date. Paged per agency x NAICS, with slices over %d rows split into award-amount bands; "
                     "rows de-duplicated on generated_internal_id. expiring_awards: pop_end between %s and %s and obligated > 0, "
-                    "sorted by obligated descending. Recipient FY columns: %s. Web file leaves out placeholder names "
-                    "(e.g. MULTIPLE RECIPIENTS) and any recipient whose business types mark a sole proprietor or individual."
-                    % (", ".join(NAICS_KEEP), WINDOW_START, window_end, fys[-1][0], SLICE_MAX, start_s, exp_end_s, fy_text)),
+                    "sorted by obligated descending. Recipient FY columns: %s. "
+                    % (", ".join(NAICS_KEEP), WINDOW_START, window_end, fys[-1][0], SLICE_MAX, start_s, exp_end_s, fy_text))
+                   + WEB_FILTER_TEXT,
         "tables": {
             "awards": {"rows_source": rows_source, "rows_kept": n_awards,
                        "rows_source_note": ("rows paged from the API including %d boundary duplicates between amount bands; "
@@ -919,21 +1224,11 @@ def main():
         },
         "keys": ["uei", "parent_uei", "name", "street", "city", "state", "zip5", "naics", "award_id (PIID)",
                  "award_key (generated_internal_id)", "duns (legacy, recipients only)"],
-        "gaps": [
-            "cage is null everywhere: no USAspending endpoint publishes CAGE codes. They are in SAM.gov Entity Management data, which needs an API key.",
-            "SAM.gov Entity Management API and its public entity extract (https://open.gsa.gov/api/entity-api/) need a SAM.gov api_key; not fetched. Syed would need a free SAM.gov account (login.gov), then Account Details > request a Public API Key (personal, non-federal: 10 requests/day without a role, 1,000/day with a role). The bulk entity extract also needs extract access: request a System Account with Read Public and extract permission, or confirm the personal key has it. This would add CAGE, entity addresses, business types and public parent/hierarchy fields.",
-            "SAM.gov Get Opportunities Public API (https://open.gsa.gov/api/get-opportunities-public-api/) needs the same api_key on every call (postedFrom/postedTo at most one year apart, up to 1,000 rows per call); not fetched. Trident's solicitation_number, due_date and sam_notice_id/url stay null until a key exists.",
-            "parent_uei/parent_name: the award search returns them null, so they come from GET /recipient/{hash}/ for the top %d recipients by FY obligations (%d enriched, %d with a parent UEI) and from the award detail record for the top %d expiring awards; null elsewhere." % (args.enrich_top, n_enriched, n_parent, args.detail_top),
-            "Awarding office, ceiling (base_and_all_options), potential end date, extent competed, set-aside and offers received are only in the per-award detail endpoint, fetched for the top %d expiring awards (%d succeeded)." % (args.detail_top, n_detail),
-            "DoD publishes contract actions about 90 days after the action date, so FY%d to date (and the last quarter of FY2026) is incomplete for DoD." % fys[-1][0],
-            "obligated is obligations to date on each award; it is not annual spend and not the ceiling. Fiscal-year obligations are in the recipients table only.",
-            "pop_end is the current end with exercised options only; an award can run longer if options are exercised (see potential_end_date where fetched).",
-            "The async bulk download (POST /api/v2/download/awards/) stayed queued in research testing and files.usaspending.gov/award_data_archive is not listable (403), so the paged search API was used.",
-            "Only awarding agencies DoD, DHS and NASA and the listed NAICS codes are covered; IDV master vehicles (IDV_A to IDV_E) are excluded.",
-        ],
+        "gaps": prov_gaps(args, cov, n_detail, fys),
+        "parent_coverage": cov,
         "script": "data/public/fetch/%s.py" % DATASET,
         "slices": {"count": len(plan["slices"]), "by_agency": dict(slice_counts)},
-        "web_file": {"rows": len(web_rows), "recipients_rows": len(rec_rows), "skipped_placeholder_or_individual": skipped_ind},
+        "web_file": {"rows": n_web, "recipients_rows": n_web_rec, "skipped_placeholder_or_individual": skipped_ind},
     }
     with open(PROV_PATH, "w") as fh:
         json.dump(prov, fh, indent=1, ensure_ascii=False)

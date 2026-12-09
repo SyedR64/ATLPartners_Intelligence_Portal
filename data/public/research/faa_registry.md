@@ -68,8 +68,8 @@ Registrant names that appear as "TRUSTEE" are business trust companies and are f
 Daily at 23:30 US Central (page text). The portal needs no more than a weekly or monthly rebuild; record `source_as_of` from the zip member date.
 
 ## Sample pull (done)
-- Full ZIP downloaded (it is only 73 MB) to `/Users/syed/ATL/public-data-cache/raw/faa_registry/ReleasableAircraft.zip` (builder should delete it after staging).
-- First 300 lines of MASTER, ACFTREF, ENGINE, DEREG in `/Users/syed/ATL/public-data-cache/raw/faa_registry/sample/` (the MASTER lines are mostly individuals, so they stay in the cache only).
+- Full ZIP downloaded (it is only 73 MB) to the cache folder, `raw/faa_registry/ReleasableAircraft.zip` (builder should delete it after staging).
+- First 300 lines of MASTER, ACFTREF, ENGINE, DEREG in the cache folder, `raw/faa_registry/sample/` (the MASTER lines are mostly individuals, so they stay in the cache only).
 - Business sample records (current valid aircraft, after joins; individuals excluded):
 
 | n_number | serial | mfr / model | type_acft/eng | engine | year | reg type | name | city, state, zip5 | status | cert issue | expires | mode S hex |
@@ -101,7 +101,7 @@ Daily at 23:30 US Central (page text). The portal needs no more than a weekly or
 11. ZIP CODE mixes 5 and 9 digit forms (and 5,179 blanks): `zip5 = digits[:5]` or null.
 
 ## Build plan for the builder (`data/public/fetch/faa_registry.py`, python3.9 stdlib only)
-1. Download `ReleasableAircraft.zip` to `~/ATL/public-data-cache/raw/faa_registry/` with `urllib.request` (plain User-Agent, stream to file, GET not HEAD); record bytes and sha256; skip the download if the file exists and `--no-download` is passed.
+1. Download `ReleasableAircraft.zip` to `<cache>/raw/faa_registry/` with `urllib.request` (plain User-Agent, stream to file, GET not HEAD); record bytes and sha256; skip the download if the file exists and `--no-download` is passed.
 2. Read members straight from the zip: `io.TextIOWrapper(z.open(name), encoding="utf-8-sig", newline="")` into `csv.reader`; strip every value; drop the empty trailing column.
 3. Load ACFTREF into `{code: row}` and ENGINE into `{code: row}`. Skip DEREG, DEALER, DOCINDEX, RESERVED (DEREG alone is 278 MB for a history the tools do not show; say that in `gaps`).
 4. Stage `stage/faa_registry/aircraft.jsonl.gz`: every MASTER row (319,771) with fields `n_number, serial, mfr, model, type_aircraft, type_engine, class` (jet / turboprop / piston / rotorcraft / other, from the rules above), `engine_mfr, engine_model, thrust_lbf` (null when 0 or blank), `year_mfr, registrant_type, name, street, city, state, zip5, country, status_code, cert_issue_date, expiration_date, mode_s_hex, fractional, seats, mtow_class, family` (see 8) and `other_names` only when registrant_type is not 1. For registrant_type 1 set `street` and `other_names` to null.

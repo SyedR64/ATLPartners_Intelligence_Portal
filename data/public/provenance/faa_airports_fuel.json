@@ -9,7 +9,8 @@
       "retrieved": "2026-12-08",
       "bytes": 8513519,
       "sha256": "eef99c93e896073f2f8634232346de44ff833cc0a5113ca89cae15daab5a854b",
-      "source_as_of": "2026-11-26"
+      "source_as_of": "2026-11-26",
+      "source_as_of_note": "NASR 28-day cycle effective 2026-11-26 (APT_BASE EFF_DATE)"
     },
     {
       "url": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-11-26",
@@ -18,6 +19,7 @@
       "bytes": null,
       "sha256": null,
       "source_as_of": "2026-11-26",
+      "source_as_of_note": "NASR cycle effective date",
       "role": "NASR cycle landing page, read to find the APT CSV zip"
     },
     {
@@ -26,7 +28,8 @@
       "retrieved": "2026-12-08",
       "bytes": 15670789,
       "sha256": "ff3b7048a56ef580fb33a307240c45bc42a189717c3c52b22005719508c2ae12",
-      "source_as_of": "2025 TAF (zip members dated 2026-03-20; FAA TAF page last updated Friday, February 27, 2026); actuals through FY2024"
+      "source_as_of": "2026-02-27",
+      "source_as_of_note": "2025 TAF; date is the TAF page's 'Last updated' (Friday, February 27, 2026); zip members dated 2026-03-20; operations and based aircraft are FY2024 actuals (Oct 2023 - Sep 2024)"
     },
     {
       "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.xlsx",
@@ -34,7 +37,8 @@
       "retrieved": "2026-12-08",
       "bytes": 152014,
       "sha256": "c4496b4071316b60585fe43a93a0ab05c55f71416c7c707cceb19e636e28fb35",
-      "source_as_of": "CY2025 (page says updated 2026-09-24)"
+      "source_as_of": "2026-09-24",
+      "source_as_of_note": "CY2025 enplanements; date is the passenger-boarding page's '(updated ...)' text"
     },
     {
       "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/ARP-CY2025-all-cargo-airports.xlsx",
@@ -42,7 +46,8 @@
       "retrieved": "2026-12-08",
       "bytes": 28698,
       "sha256": "61b3ade9f8d823fe334d1137463f076014a03bb9d60facc06d8c6f151e76e265",
-      "source_as_of": "CY2025 (page says added 2026-09-22)"
+      "source_as_of": "2026-09-22",
+      "source_as_of_note": "CY2025 all-cargo landed weight; date is the page's 'Cargo Data (added ...)' text"
     },
     {
       "url": "https://www.faa.gov/data_research/aviation/taf",
@@ -50,7 +55,8 @@
       "retrieved": "2026-12-08",
       "bytes": null,
       "sha256": null,
-      "source_as_of": null,
+      "source_as_of": "2026-02-27",
+      "source_as_of_note": "page 'Last updated' date",
       "role": "TAF landing page, read to find the current TAF zip"
     },
     {
@@ -60,9 +66,11 @@
       "bytes": null,
       "sha256": null,
       "source_as_of": null,
+      "source_as_of_note": "the page dates each file separately (see the xlsx sources)",
       "role": "Passenger boarding / all-cargo page, read to find the latest CY files"
     }
   ],
+  "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no named open licence",
   "licence": "No licence or terms-of-use text on the NASR, TAF or passenger-boarding pages (checked 2026-12-08); US federal government work (17 U.S.C. 105), free public download with no key or registration; FAA disclaimer and web policies at https://www.faa.gov/web_policies. No named open licence is claimed.",
   "refresh": "NASR: 28-day cycle (this build: cycle effective 2026-11-26; FAA TXT subscriber files end after 2026, CSV is used). TAF: annual (about Feb-Mar), actuals lag 1-2 fiscal years. Enplanements/all-cargo: annual by calendar year, final data about late August-September of the following year.",
   "filters": "airports: NASR APT_BASE rows with COUNTRY_CODE US (50 states, DC and US territories; Canadian, Bahamian, Caribbean and Pacific freely-associated-state facilities that the NASR also lists are dropped), SITE_TYPE_CODE A (airports only; heliports, seaplane bases, gliderports, ultralight and balloon ports excluded), FACILITY_USE_CODE PU (open to public use), ARPT_STATUS O (operational), and a non-blank FUEL_TYPES or TAF FY2024 operations > 0. TAF: scenario 0 (historical actual) rows for the latest actual fiscal year in the file (FY2024), joined on FAA id (LOCID trimmed). Hub, enplanements and cargo joined on FAA id from the CY2025 files. enplanements: every airport row in the CY2025 all-enplanements file (footer/total rows dropped: they lack a numeric rank, a 2-letter state or a letter in the locid) outer-joined with the CY2025 all-cargo file. Web file: airports rows whose FUEL_TYPES lists a jet grade (A, A+, A++, A++10, A1, A1+, B, B+, J), ranked by ops_total descending, airports with no TAF row last (state, name). Missing values are null, never 0; published zeros are kept. NASR contact persons (APT_CON) and FSS phone numbers are not read or stored.",
@@ -114,6 +122,9 @@
         "ops_mil_local": "TAF FY2024 local military operations (loc_mil)",
         "ops_total": "sum of the six TAF operation columns above (tot_overs, TRACON overflights, excluded); null when the airport has no TAF row",
         "ops_year": "fiscal year of the ops figures (Oct-Sep), null when no TAF row",
+        "taf_atct": "TAF Airports.xlsx ATCT_FLAG as true/false (true = airport traffic control tower); null when the TAF has no Airports row for this id",
+        "ops_est": "true when the ops_* figures are FAA estimates, not tower counts: TAF ATCT_FLAG 0 (no tower), or, only when the TAF has no Airports row, NASR TWR_TYPE_CODE NON-ATCT; false for towered airports; null when there are no TAF operations",
+        "ops_est_basis": "which flag set ops_est: taf_atct_flag or nasr_tower_type (null when ops_est is null)",
         "based_single": "TAF FY2024 based single-engine aircraft",
         "based_jet": "TAF FY2024 based jet aircraft",
         "based_multi": "TAF FY2024 based multi-engine aircraft",
@@ -136,6 +147,7 @@
         "kept_ops_only": 436,
         "dropped_non_us": 134,
         "dropped_non_us_jet": 43,
+        "ops_est_basis_taf_atct_flag": 3239,
         "jet_fuel_airports": 2264,
         "jet_with_taf_ops": 2165,
         "jet_without_taf": 99,
@@ -189,6 +201,7 @@
       "jet_grades",
       "other_fuel",
       "ops_total",
+      "ops_est",
       "ops_air_carrier",
       "ops_air_taxi",
       "ops_ga",
@@ -217,7 +230,8 @@
   "gaps": [
     "No FBO, fuel-provider or fueler names in any FAA file: SkyMark/Rampmaster's fueling_provider cannot be filled from FAA data (a per-airport commercial source would be needed; AirNav terms bar scraping, not tried).",
     "No fuel prices and no fuel volumes (gallons) in any FAA file; FUEL_TYPES only lists grades available for public use. Operations are not a fuel volume and no fuel proxy is derived here.",
-    "Annual operations and based aircraft are no longer published in NASR (blank in all APT.txt records, absent from the CSV); TAF FY2024 actuals are used instead, and for non-towered fields they are FAA estimates (often from 5010 forms). TAF is annual, so figures lag 1-2 years.",
+    "Annual operations and based aircraft are no longer published in NASR (blank in all APT.txt records, absent from the CSV); TAF FY2024 actuals are used instead. At airports without a tower (TAF ATCT_FLAG 0) these are FAA estimates, not counts (often carried from 5010 airport records); every row says so in ops_est. TAF is annual, so figures lag 1-2 years.",
+    "3 airports with TAF operations have ATCT_FLAG 0 in the TAF although the current NASR cycle lists a tower type starting ATCT; ops_est follows the TAF's own flag for them.",
     "99 of 2264 jet-fuel airports have no TAF row, so their ops and based-aircraft fields are null.",
     "ADIP (adip.faa.gov, 5010 forms with ops and based aircraft per airport) needs a login and has no bulk download, so it is not used.",
     "Hub class is null for airports not in the CY2025 enplanement file (not a primary airport there); it is not the NPIAS hub designation used by the model page's classifyHub.",

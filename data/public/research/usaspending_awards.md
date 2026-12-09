@@ -1,6 +1,6 @@
 # usaspending_awards: USAspending.gov federal contract awards (feeds Trident Solutions)
 
-Researched 2026-12-08. Sample files: `~/ATL/public-data-cache/raw/usaspending_awards/sample/` (sample_awards.json, award_detail.json, q*.json).
+Researched 2026-12-08. Sample files: `<cache>/raw/usaspending_awards/sample/` (sample_awards.json, award_detail.json, q*.json).
 
 ## Source
 - API base: `https://api.usaspending.gov/api/v2/` (no key, no auth). Docs: https://api.usaspending.gov/docs/endpoints
@@ -98,9 +98,10 @@ Single-award check (N0001926C1010): `total_obligation` $1.61B vs `base_and_all_o
 - Async download endpoint stalled; treat as unavailable.
 - Large DoD windows: keep each slice < 10k rows (monthly x agency x NAICS group) to avoid offset caps.
 
-## SAM.gov (needs a key: record in `gaps`, do not fetch)
+## SAM.gov (API routes need a key: record in `gaps`, do not fetch)
+- Update 2026-12-08: the SAM public monthly entity extract needs no key. The sam_fpds_entities dataset fetches it through the SAM.gov Data Services page's public download endpoint and carries CAGE codes; only the API routes below need a key.
 - **Entity Management API / public extract** (https://open.gsa.gov/api/entity-api/): needs a SAM.gov `api_key`. Public data (name, UEI, CAGE, addresses, business types, NAICS, PSC, registration/expiration dates) via a Personal API key from a SAM.gov account or a System Account key with "Read Public". Extract (CSV/JSON) download URLs also require an API key with extract privileges; a plain key may be rejected as not authorised for extracts. Limits: non-federal personal key without role 10 requests/day; with a role 1,000/day; non-federal system account 1,000/day. FOUO (hierarchy, POC email/phone) needs a federal key: out of scope.
-  What Syed needs: a free SAM.gov account (login.gov), then Account Details > request Public API Key (key shown after entering the account password; he must handle it). For the monthly/daily entity extract he should also request a System Account with Read Public + extract access, or ask whether his personal key has extract rights. This would add CAGE and parent hierarchy (public ownership fields only) for Trident entity matching.
+  What the API routes need: a SAM.gov Public API Key (free with a SAM.gov account). CAGE does not need it (see the update above); SAM parent/child hierarchy is FOUO and needs a federal system account.
 - **Opportunities API** (https://open.gsa.gov/api/get-opportunities-public-api/): `api_key` required on every call; `postedFrom`/`postedTo` (MM/dd/yyyy) required, max one year apart; `limit` max 1000; returns `noticeId, solicitationNumber, title, responseDeadLine, naicsCode, classificationCode, type, active, award, placeOfPerformance, officeAddress, uiLink`. Daily limits depend on account role (numbers not on the page; same table as Entity API, 10/day without a role, 1,000/day with one). This is what would populate Trident's `due_date`, `solicitation_number`, `sam_notice_id/url`. Set those fields null until a key exists.
 - Neither source fetched; no key typed, printed or stored.
 

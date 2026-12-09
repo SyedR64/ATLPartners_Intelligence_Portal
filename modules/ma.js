@@ -50,7 +50,7 @@ function realBundle(j, srcFile, fmt) {
     if (v == null) return null;
     switch (key) {
       case 'faa_ratings': return Array.isArray(v) ? (v.length ? v.join(', ') : null) : String(v);
-      case 'fleet': return [v.n != null && `${fmt.num(v.n)} aircraft`, v.avg_age_yrs != null && `average age ${v.avg_age_yrs} yrs`].filter(Boolean).join(', ');
+      case 'fleet': return [v.n != null && `${fmt.num(v.n)} aircraft`, (v.avg_age_yrs_calc ?? v.avg_age_yrs) != null && `average age ${v.avg_age_yrs_calc ?? v.avg_age_yrs} yrs (calculated)`].filter(Boolean).join(', ');
       case 'power_units': return `${fmt.num(v)} trucks`;
       case 'awards': { const ag = Object.entries(v.by_agency || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, u]) => `${a} ${fmt.moneyFull(u)}`); return [v.usd != null && fmt.moneyFull(v.usd), v.n != null && `${fmt.num(v.n)} award${v.n === 1 ? '' : 's'}`].filter(Boolean).join(' across ') + (ag.length ? ` (${ag.join(', ')})` : ''); }
       case 'sba': return [v.n != null && `${fmt.num(v.n)} loan${v.n === 1 ? '' : 's'}`, v.usd != null && fmt.moneyFull(v.usd), v.last && `latest ${day(v.last)}`].filter(Boolean).join(', ');

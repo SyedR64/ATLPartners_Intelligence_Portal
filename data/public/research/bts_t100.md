@@ -25,7 +25,7 @@ Origin: `ORIGIN_AIRPORT_ID, ORIGIN (3-letter code), ORIGIN_CITY_NAME ("City, ST"
 Other: `AIRCRAFT_GROUP, AIRCRAFT_TYPE, AIRCRAFT_CONFIG, YEAR, QUARTER, MONTH, DISTANCE_GROUP, CLASS (F scheduled pax/cargo, G non-sched, L non-sched cargo, P non-sched pax per BTS class codes; sample mix F 92%), DATA_SOURCE (DU domestic US carrier, DF domestic foreign carrier, IU intl US carrier, IF intl foreign carrier)`.
 Not in the data: lat/lon, airport names, aircraft type names (AIRCRAFT_TYPE is a numeric DOT code; lookup is a separate BTS table, L_AIRCRAFT_TYPE, not pulled). Airport state is in the city name field; there is no zip.
 
-## Sample (Aug 2026, `/Users/syed/ATL/public-data-cache/raw/bts_t100/sample/`, zip kept; csv removed)
+## Sample (Aug 2026, the cache folder, `raw/bts_t100/sample/`, zip kept; csv removed)
 Total 48,649 rows; sum DEPARTURES_PERFORMED = 958,759; PASSENGERS = 95,959,352. Top origins by departures: ORD 40,948, ATL 33,884, DFW 31,808, DEN 30,737, LAX 22,946, CLT 21,013, SEA 20,338, MIA 19,201. Origin country US 44,062 rows, CA 864, MX 845.
 First rows (business records; carrier/airport level, no individuals):
 - 9K Hyannis Air Service dba Cape Air, VQS (Vieques PR) -> STT, distance 37, all measures 0.00 (scheduled-only/zero rows exist)
@@ -53,12 +53,12 @@ Monthly; BTS publishes ~10 weeks after the month (Aug 2026 data available by Dec
 - The 12 months: latest window = 2025-09..2026-08; prior-year window = 2024-09..2025-08.
 
 ## Build plan (for `data/public/fetch/bts_t100.py`, python3.9 stdlib)
-1. Probe for latest available month (start from current month, step back until a zip is returned). Define window W1 = latest 12 months, W0 = same 12 months a year earlier. Pull 24 months into `~/ATL/public-data-cache/raw/bts_t100/<YYYY>_<MM>.zip`, unzip streaming, 2 s pause, retry x3.
+1. Probe for latest available month (start from current month, step back until a zip is returned). Define window W1 = latest 12 months, W0 = same 12 months a year earlier. Pull 24 months into `<cache>/raw/bts_t100/<YYYY>_<MM>.zip`, unzip streaming, 2 s pause, retry x3.
 2. Stream each csv with csv.DictReader; aggregate on the fly (no full load): 
    - `airport_month`: key (ORIGIN_AIRPORT_ID, ORIGIN, ORIGIN_CITY_NAME, ORIGIN_STATE_ABR, ORIGIN_COUNTRY, YEAR, MONTH) -> departures_performed, departures_scheduled, seats, passengers, freight_lbs, mail_lbs.
    - `carrier_year`: key (AIRLINE_ID, UNIQUE_CARRIER_NAME, UNIQUE_CARRIER, window W0/W1) -> departures, seats, passengers, freight_lbs, mail_lbs, `asm_calc = sum(seats*DISTANCE)`, `rpm_calc = sum(passengers*DISTANCE)`, `load_factor_calc = rpm/asm` (null if asm 0); also payload_lbs, air_time_min. Use full float values, round at output. Per row, seats and passengers are already totals over the row's departures, so multiply by DISTANCE only (do not multiply by departures).
    - Compute YoY pct (`yoy_*`) only when the prior value is > 0, else null. Include a split of departures by DATA_SOURCE if cheap.
-3. Stage: `~/ATL/public-data-cache/stage/bts_t100/airport_month.jsonl.gz`, `carrier_year.jsonl.gz` (and optional `airport_year`). Delete raw zips after staging.
+3. Stage: `<cache>/stage/bts_t100/airport_month.jsonl.gz`, `carrier_year.jsonl.gz` (and optional `airport_year`). Delete raw zips after staging.
 4. Web file `data/public/web/bts_t100.json` (<= 2 MB): two tables or two files (`bts_t100_airports`, `bts_t100_airlines` if contract allows one file per dataset, use one JSON with `tables`; otherwise two row sets in `note`). Airports: top 300 US-origin airports by W1 departures with cols code, name (city, state), departures, seats, passengers, freight_lbs, yoy_departures, yoy_seats, yoy_passengers, yoy_freight. Airlines: all carriers ranked by W1 departures (cap ~250) with departures, seats, passengers, asm_calc, rpm_calc, load_factor_calc and YoY. Maybe add a 12-value monthly departures array per airport for sparklines if size allows.
 5. Provenance `data/public/provenance/bts_t100.json`: sources = the 24 monthly pulls (url = DL_SelectFields, file name, retrieved 2026-12-08, bytes, sha256, source_as_of = "August 2026"); licence text above; refresh "monthly, ~10 weeks lag"; fields documented; keys: airport code and ID, airline_id, unique_carrier; gaps: TranStats/BTS policy page 403 to automated clients (terms not quoted from the source), no airport names/lat-lon (join to FAA/OurAirports dataset), AIRCRAFT_TYPE codes undecoded, ASM/RPM are derived (*_calc) from seats x distance, not the BTS-reported figures; foreign-to-foreign segments not published.
 6. Entity matching: airport `ORIGIN` code (join to faa_nasr/airports), carrier by name and AIRLINE_ID; no dot_number etc. in this source.

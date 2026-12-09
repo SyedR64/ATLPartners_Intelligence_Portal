@@ -22,7 +22,7 @@
   ],
   "licence": "No licence stated by the FAA on the download page or in the data dictionary. US federal public record, free download without key or login. The page notes that under 49 U.S.C. 44114(b) private owners can ask for names and addresses to be withheld from public display. Terms: https://www.faa.gov/licenses_certificates/aircraft_certification/aircraft_registry/releasable_aircraft_download ; https://www.faa.gov/web_policies",
   "refresh": "Daily at 11:30 pm US Central (FAA download page). Weekly or monthly rebuild is enough for the portal.",
-  "filters": "aircraft: all 319771 MASTER rows kept (all status codes; 304365 are status V). People (registrant type 1, plus co-owned types 4/9/blank whose name carries no business word: 153398 rows) keep only name, city, state, zip5 and country for matching; street, street2 and other_names are null. owners: status V rows with a published name, people excluded, grouped by normalised name + state. models: counts by (mfr, model). web: top 300 owners by jets + turboprops (status V), plus family counts. Family regexes on ACFTREF MODEL, jets/turboprops, status V: A320 family ^A3(18|19|20|21)-; 737 family ^737- with MFR containing BOEING; E-Jets ^(ERJ ?|EMB-?)1(70|75|90|95)- or ^E1(70|75|90|95); CRJ ^CL-600-2(B19|C10|C11|D15|D24|E25) (CRJ100/200, CRJ700, CRJ550, CRJ705/900, CRJ1000; CL-600-2B16 is the Challenger business jet and is excluded); ATR ^ATR; Dash 8 ^DHC-?8; A220 ^BD-500-. Models matched per family are listed in the web file. Not read: DEREG, DEALER, DOCINDEX, RESERVED.",
+  "filters": "aircraft: all 319771 MASTER rows kept (all status codes; 304365 are status V). Private persons (157572 rows: 128806 individual, 3197 trustee, 23197 co-owned, 2372 partnership; see person_basis) keep only name, city, state, zip5 and country for matching; street, street2 and other_names are null. A person is a registrant of type 1 (Individual), a co-owned (4/9/blank) or partnership (2) registrant whose name carries no business word, or a person acting as trustee ('LAST FIRST TRUSTEE', 'LAST FIRST CO-TRUSTEE', a family/revocable/living trust) of any type except 5; corporate trustees (BANK OF UTAH TRUSTEE, WILMINGTON TRUST CO, UMB BANK NA) and owner trusts stay businesses. Type-1 rows whose name carries a legal-entity word after its first word (INC, LLC, CORP, CO, LTD, LP, AIRLINES, AIR LINES ...) are companies the FAA coded as individuals: 85 rows (83 status V). Against the first-pass rule this moved 85 rows to companies (83 status V) and 4259 rows to persons (4117 status V: partnership 2274, trustee 1843). owners: status V rows with a published name, persons excluded, grouped by normalised name + state. models: counts by (mfr, model). web: top 300 owners by jets + turboprops (status V), plus family counts. Family regexes on ACFTREF MODEL, jets/turboprops, status V: A320 family ^A3(18|19|20|21)-; 737 family ^737- with MFR containing BOEING; E-Jets ^(ERJ ?|EMB-?)1(70|75|90|95)- or ^E1(70|75|90|95); CRJ ^CL-600-2(B19|C10|C11|D15|D24|E25) (CRJ100/200, CRJ700, CRJ550, CRJ705/900, CRJ1000; CL-600-2B16 is the Challenger business jet and is excluded); ATR ^ATR; Dash 8 ^DHC-?8; A220 ^BD-500-. Models matched per family are listed in the web file. Not read: DEREG, DEALER, DOCINDEX, RESERVED.",
   "tables": {
     "aircraft": {
       "rows_source": 319771,
@@ -46,7 +46,8 @@
         "weight_class": "Maximum take-off weight class as published (ACFTREF AC-WEIGHT: CLASS 1 up to 12,499 lb, CLASS 2 12,500-19,999 lb, CLASS 3 20,000 lb and over, CLASS 4 UAV up to 55 lb)",
         "year_mfr": "Year manufactured (MASTER YEAR MFR); null when blank",
         "registrant_type": "MASTER TYPE REGISTRANT: 1 Individual, 2 Partnership, 3 Corporation, 4 Co-owned, 5 Government, 7 LLC, 8 Non-citizen corporation, 9 Non-citizen co-owned",
-        "is_person": "Derived: true for registrant type 1, and for co-owned/blank-type registrants whose name has no business word",
+        "is_person": "Derived: true when person_basis is set (a private person). These rows exist in the stage file only and must never be published",
+        "person_basis": "Derived reason a row is treated as a private person: individual (registrant type 1 unless the name has a legal-entity word such as INC, LLC, CORP, CO, LTD, LP, AIRLINES after its first word; 'X DBA Y' stays a person), trustee (a person acting as trustee or a family, revocable or living trust, any type except 5, when the name has no business word, no digits and no further TRUST), co-owned (types 4/9/blank with no business word), partnership (type 2 with no business word); null for businesses and government",
         "name": "Registrant name as published (MASTER NAME)",
         "street": "Mailing street (MASTER STREET); null for people",
         "street2": "Mailing street line 2 (MASTER STREET2); null for people",
@@ -70,7 +71,7 @@
     },
     "owners": {
       "rows_source": 300611,
-      "rows_kept": 83354,
+      "rows_kept": 79820,
       "rows_source_basis": "status-V MASTER rows with a published name (people then excluded and grouped)",
       "fields": {
         "name": "Most common published form of the registrant name in the group",
@@ -80,7 +81,8 @@
         "city": "Most common mailing city in the group",
         "zip5": "Most common zip5 in the group",
         "country": "Most common country code in the group",
-        "registrant_type": "Most common registrant type code in the group",
+        "registrant_type": "Most common registrant type code in the group (one code; see registrant_types for the mix)",
+        "registrant_types": "Mix of FAA registrant types across the group's aircraft, most common first, e.g. 'Co-owned 142, LLC 106'",
         "aircraft": "Status-V aircraft registered to the group",
         "jets": "Of which class jet",
         "turboprops": "Of which class turboprop",
@@ -110,9 +112,10 @@
   "web": {
     "path": "data/public/web/faa_registry.json",
     "rows": 300,
-    "bytes": 48487,
-    "rule": "top 300 owners by jets + turboprops, status V, people excluded; plus families block"
+    "bytes": 52565,
+    "rule": "top 300 owners by jets + turboprops, status V, persons excluded; plus families block"
   },
+  "privacy": "Rows for private persons (aircraft.is_person true: 157572 rows) exist only in the stage file <cache>/stage/faa_registry/aircraft.jsonl.gz, which is not in git. They must never be published: not in a web file, not in the published database (atl_public.sqlite.gz), not in an answer. Stage keeps only name, city, state, zip5 and country for them, for matching. The owners table and the web file hold no person rows by construction.",
   "checks": {
     "acftref_join_misses": 0,
     "engine_join_misses_nonblank": 0,
@@ -128,6 +131,37 @@
       "jet": 29346
     },
     "web_person_name_hits": 0,
+    "owner_names_reading_as_person": 0,
+    "person_rows_by_basis": {
+      "individual": 128806,
+      "trustee": 3197,
+      "co-owned": 23197,
+      "partnership": 2372
+    },
+    "type1_rows_counted_as_companies": {
+      "all_status": 85,
+      "status_v": 83,
+      "status_v_names_2plus": [
+        [
+          "UNITED AIRLINES INC",
+          3
+        ],
+        [
+          "BANK OF UTAH TRUSTEE",
+          2
+        ]
+      ]
+    },
+    "moved_vs_first_pass_rule": {
+      "to_company_all": 85,
+      "to_company_status_v": 83,
+      "to_person_all": 4259,
+      "to_person_status_v": 4117,
+      "to_person_status_v_by_basis": {
+        "trustee": 1843,
+        "partnership": 2274
+      }
+    },
     "problems": []
   },
   "keys": [
@@ -147,7 +181,8 @@
     "Deregistered history (DEREG.txt, ~278 MB) is not staged.",
     "US N-register only, not world fleet; foreign-registered aircraft operated by or leased to US airlines are absent.",
     "Owners that opted out of publication under 49 U.S.C. 44114(b) are absent or redacted.",
-    "No street address or co-owner names are kept for people; people never appear in the web file.",
+    "No street address or co-owner names are kept for private persons. Their rows exist only in the stage aircraft file (not in git) and must never be published in a web file or the published database.",
+    "Person detection reads the published name and registrant type. A personal name registered under a corporation or LLC code (types 3/7/8) with no trustee wording cannot be told apart from a company and is kept as a business; a co-owned or partnership name that happens to contain a business word (e.g. a surname such as City or State) is kept as a business.",
     "FAA engine-type codes contain errors that this build does not correct: ACFTREF codes the Cessna T182T (a turbocharged piston, ~850 valid aircraft) as Turbo-prop, and some ENGINE records code the PT6A turboprop as Reciprocating. class follows ACFTREF as published, so turboprop counts include those T182T aircraft."
   ],
   "script": "data/public/fetch/faa_registry.py"

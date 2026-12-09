@@ -6,7 +6,7 @@ Feeds: Aero Accessories (Part 145 MRO acquisition targets). Replaces the illustr
 The data is real, current and free, but the official export can only be obtained through a real browser session.
 There is no scriptable download URL any more. A builder script written in plain Python3.9 stdlib cannot fetch it
 (Akamai returns "Access Denied" to curl/urllib). The builder must be a two-step job: (1) get the crosstab file into
-`~/ATL/public-data-cache/raw/faa_repair_stations/` with a browser, (2) a stdlib script normalises it. See "Build plan".
+`<cache>/raw/faa_repair_stations/` with a browser, (2) a stdlib script normalises it. See "Build plan".
 
 ## Source (current, verified 2026-12-08)
 - Official page: https://www.faa.gov/av-info/facility-dashboard ("AVInfo Find a Facility Dashboard", page last updated 2026-08-11).
@@ -38,7 +38,7 @@ There is no scriptable download URL any more. A builder script written in plain 
    header + first ~35 rows through the pane's network inspector (about 6 KB), and saved the business columns of 10 rows as the sample.
 
 ## Schema: real column names of "Repair Station Contacts with Ratings (Download)" (28 headed columns, tab-separated)
-Saved at `~/ATL/public-data-cache/raw/faa_repair_stations/sample/crosstab_columns.txt`.
+Saved at `<cache>/raw/faa_repair_stations/sample/crosstab_columns.txt`.
 
 | # | Column (exact header) | Meaning / observed values | Maps to |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Note `Rating - Propeller` has a bare "1, 2, Limited" spelling variant: normalise
 - Header `Country ` has a trailing space; DBA field may contain quoted embedded newlines (use csv module with delimiter="\t", newline="" and quoting handling, not split on lines).
 - Rows with an extra trailing field; ignore beyond header width.
 - Encoding unknown for the saved file (Tableau crosstab CSV is often UTF-16 LE with BOM). Detect by BOM, fall back to utf-8-sig.
-- Non-ASCII names exist (e.g. "SÉRGIO SOUSA" in contact fields), so do not force ASCII.
+- Non-ASCII names exist (accented letters such as É appear in contact fields, e.g. "FIRST LAST" spelt with an accent), so do not force ASCII.
 - US `State/Province` is a 2-letter code but foreign provinces also appear (`ENG`, `RO`); only accept 2-letter when Country is UNITED STATES. Territories (PR, GU, VI) come as UNITED STATES or their own country: check the sample of the full file.
 - Address Line 1 is truncated at about 36 characters on some rows. Keep as published.
 - Names are not unique across sites; `faa_cert` is. Multi-site groups appear as separate certificates (no parent field).
@@ -134,17 +134,17 @@ Note `Rating - Propeller` has a bare "1, 2, Limited" spelling variant: normalise
 
 ## Build plan for the builder (`data/public/fetch/faa_repair_stations.py`)
 1. Raw acquisition (cannot be done by the script). Provide an `--input PATH` argument. The raw file is produced by the browser steps above and saved as
-   `~/ATL/public-data-cache/raw/faa_repair_stations/repair_station_contacts_with_ratings.csv`. Ways to get it:
-   a) ask Syed or a person to click through the 3 steps (about 1 minute; this is the reliable path), or
+   `<cache>/raw/faa_repair_stations/repair_station_contacts_with_ratings.csv`. Ways to get it:
+   a) have a person click through the 3 steps (about 1 minute; this is the reliable path), or
    b) a builder with a browser tool can run the same clicks in the Browser pane, but the pane did not save the download, so use option (a)
-      unless the builder has a browser that writes downloads to disk (claude-in-chrome or a normal Chrome profile saves to ~/Downloads; then move the file).
+      unless the builder has a browser that writes downloads to disk (claude-in-chrome or a normal Chrome profile saves to the browser's downloads folder; then move the file).
    If the file is absent the script must exit with a clear message and write nothing (never fabricate rows).
 2. Also fetch the ZCTA gazetteer with urllib (plain UA "ATL-public-data/1.0"), keep zip+txt in raw, compute sha256 for provenance.
 3. Parse: sniff BOM (utf-16 / utf-8-sig), `csv.reader(delimiter="\t")`, header row mapping by name (strip header whitespace), skip blank lines,
    ignore columns beyond the header, require `Cert_No` non-empty; de-duplicate on `faa_cert` and count dupes.
 4. Normalise per the schema table. Drop Accountable Manager and Liaison columns immediately (do not hold in memory, do not write to stage).
    `state` only for UNITED STATES; `zip5` first 5 digits for US; `country` title-cased from source; `dba` cleaned.
-5. Stage: `~/ATL/public-data-cache/stage/faa_repair_stations/stations.jsonl.gz` with fields
+5. Stage: `<cache>/stage/faa_repair_stations/stations.jsonl.gz` with fields
    `faa_cert, faa_designator, name, dba, street, city, state, zip5, country, lat, lon, geo_precision, r_accessory, r_airframe, r_instrument, r_limited,
    r_powerplant, r_propeller, r_radio, bilateral, accessory_capable, accessory_basis, cert_date(null), fsdo(null), source_as_of`.
 6. Web file `data/public/web/faa_repair_stations.json`: US stations only (country == United States), all about 4,000 rows, compact array rows

@@ -214,6 +214,14 @@ def s(v):
     return v or None
 
 
+def s0(v):
+    """Text field where the source writes zeros ('0', '00000') for 'none': those become null."""
+    v = s(v)
+    if v is None or set(v) <= {"0"}:
+        return None
+    return v
+
+
 def num(v):
     v = s(v)
     if v is None:
@@ -226,13 +234,26 @@ def num(v):
 
 
 def dot_key(v):
+    """USDOT number as an unpadded string; null when blank or 0 (the source's placeholder for 'no USDOT')."""
     v = s(v)
     if v is None:
         return None
     try:
-        return str(int(float(v)))
+        n = int(float(v))
     except ValueError:
         return None
+    return str(n) if n > 0 else None
+
+
+MIN_YEAR = 1950
+
+
+def year(v):
+    """Calendar year, or null when blank, 0 (the source's placeholder) or not a plausible year (e.g. 1, 100, 1000)."""
+    n = num(v)
+    if n is None or not isinstance(n, int) or not MIN_YEAR <= n <= datetime.date.today().year + 1:
+        return None
+    return n
 
 
 def ymd(v):
@@ -243,12 +264,12 @@ def ymd(v):
 
 
 def zip5(v, country=None):
-    """First 5 digits of a US ZIP; null for non-US addresses (their code is kept in postal_code)."""
-    v = s(v)
+    """First 5 digits of a US ZIP; null for non-US addresses (their code is kept in postal_code) and for 00000."""
+    v = s0(v)
     if not v or (s(country) or "US") != "US":
         return None
     m = re.match(r"^(\d{5})", v)
-    return m.group(1) if m else None
+    return m.group(1) if m and m.group(1) != "00000" else None
 
 
 def docket(prefix, number):
@@ -301,17 +322,17 @@ def norm_carrier(r):
     bod = s(r.get("business_org_desc"))
     return {
         "dot_number": dot_key(r.get("dot_number")),
-        "name": s(r.get("legal_name")),
-        "dba": s(r.get("dba_name")),
-        "street": s(r.get("phy_street")),
+        "name": s0(r.get("legal_name")),
+        "dba": s0(r.get("dba_name")),
+        "street": s0(r.get("phy_street")),
         "city": s(r.get("phy_city")),
         "state": s(r.get("phy_state")),
         "zip5": zip5(r.get("phy_zip"), r.get("phy_country")),
-        "postal_code": s(r.get("phy_zip")),
+        "postal_code": s0(r.get("phy_zip")),
         "country": s(r.get("phy_country")),
         "mc_number": mc,
         "dockets": dockets,
-        "duns": s(r.get("dun_bradstreet_no")),
+        "duns": s0(r.get("dun_bradstreet_no")),
         "status": s(r.get("status_code")),
         "carrier_operation": s(r.get("carrier_operation")),
         "interstate": s(r.get("carrier_operation")) == "A",
@@ -328,16 +349,16 @@ def norm_carrier(r):
         "bus_units": bu,
         "drivers": drv,
         "cdl_drivers": num(r.get("total_cdl")),
-        "fleetsize_code": s(r.get("fleetsize")),
+        "fleetsize_code": s0(r.get("fleetsize")),
         "mcs150_date": ymd(r.get("mcs150_date")),
         "mcs150_miles": miles if miles else None,
         "mcs150_miles_filed_zero": miles == 0,
-        "mcs150_year": num(r.get("mcs150_mileage_year")),
+        "mcs150_year": year(r.get("mcs150_mileage_year")),
         "add_date": ymd(r.get("add_date")),
         "safety_rating": s(r.get("safety_rating")),
         "safety_rating_date": ymd(r.get("safety_rating_date")),
         "cargo": cargo,
-        "cargo_other_desc": s(r.get("crgo_cargoothr_desc")),
+        "cargo_other_desc": s0(r.get("crgo_cargoothr_desc")),
         "passenger_operator": passenger,
         "pu_plausible": plausible,
         "individual_flag": (bod or "").upper() == "INDIVIDUAL" or (bod is None and not is_business_name(r.get("legal_name"))),
@@ -359,10 +380,10 @@ def build_brokers(motus_b, motus_mc, legacy, census_by_dot, motus_asof):
         if b is None:
             b = br[k] = {
                 "dot_number": dot, "mc_number": None, "mc_numbers": [],
-                "name": s(r.get("legal_name")), "dba": s(r.get("dba_name")),
-                "street": s(r.get("bus_street_po")), "city": s(r.get("bus_city")),
+                "name": s0(r.get("legal_name")), "dba": s0(r.get("dba_name")),
+                "street": s0(r.get("bus_street_po")), "city": s(r.get("bus_city")),
                 "state": s(r.get("bus_state_code")), "zip5": zip5(r.get("bus_zip_code"), r.get("bus_ctry_code")),
-                "postal_code": s(r.get("bus_zip_code")),
+                "postal_code": s0(r.get("bus_zip_code")),
                 "country": s(r.get("bus_ctry_code")),
                 "authority_types": [], "authority_status": "Active", "authority_source": "motus",
                 "in_motus": True, "in_legacy": False, "authority_as_of": motus_asof,
@@ -407,10 +428,10 @@ def build_brokers(motus_b, motus_mc, legacy, census_by_dot, motus_asof):
                 types.append("Broker (legacy file; household goods)")
             b = br[k] = {
                 "dot_number": dot, "mc_number": dk, "mc_numbers": [dk] if dk else [],
-                "name": s(r.get("legal_name")), "dba": s(r.get("dba_name")),
-                "street": s(r.get("bus_street_po")), "city": s(r.get("bus_city")),
+                "name": s0(r.get("legal_name")), "dba": s0(r.get("dba_name")),
+                "street": s0(r.get("bus_street_po")), "city": s(r.get("bus_city")),
                 "state": s(r.get("bus_state_code")), "zip5": zip5(r.get("bus_zip_code"), r.get("bus_ctry_code")),
-                "postal_code": s(r.get("bus_zip_code")),
+                "postal_code": s0(r.get("bus_zip_code")),
                 "country": s(r.get("bus_ctry_code")),
                 "authority_types": types or ["Broker (legacy file)"], "authority_status": "Active",
                 "authority_source": "legacy", "in_motus": False, "in_legacy": True,
@@ -620,14 +641,14 @@ def main():
     car_fields = {
         "dot_number": "USDOT number, unpadded string (census dot_number). Key.",
         "name": "Legal name as filed (census legal_name). Sole proprietors file personal names: see individual_flag.",
-        "dba": "Doing-business-as name (census dba_name).",
+        "dba": "Doing-business-as name (census dba_name); null when blank or 0.",
         "street": "Physical street (census phy_street).", "city": "Physical city (phy_city).",
-        "state": "Physical state/province code (phy_state).", "zip5": "First 5 digits of phy_zip for US addresses; null otherwise.",
-        "postal_code": "phy_zip as published (ZIP+4 or Canadian/Mexican postal code).",
+        "state": "Physical state/province code (phy_state).", "zip5": "First 5 digits of phy_zip for US addresses; null otherwise and for 00000.",
+        "postal_code": "phy_zip as published (ZIP+4 or Canadian/Mexican postal code); null when blank or all zeros.",
         "country": "Physical country (phy_country): US, CA, MX.",
         "mc_number": "First MC docket among census docket1-3 with status A, else first MC docket; 'MC'+digits, leading zeros dropped.",
         "dockets": "All census dockets (MC/FF/MX) with status A/I, de-duplicated.",
-        "duns": "Dun & Bradstreet number as published (dun_bradstreet_no); mostly null.",
+        "duns": "Dun & Bradstreet number as published (dun_bradstreet_no); null when blank or 0 (the census writes 0 for 'none').",
         "status": "Census status_code (A = active; all rows are A).",
         "carrier_operation": "A interstate (all rows), B intrastate hazmat, C intrastate non-hazmat.",
         "interstate": "carrier_operation == 'A'.",
@@ -642,22 +663,22 @@ def main():
         "power_units": "Total power units, integer, self-reported on MCS-150 (power_units). Often implausible: see pu_plausible.",
         "truck_units": "Total trucks (truck_units).", "bus_units": "Total buses (bus_units).",
         "drivers": "Total drivers, interstate + intrastate (total_drivers).", "cdl_drivers": "Total CDL drivers (total_cdl).",
-        "fleetsize_code": "MCMIS fleet size letter code (fleetsize).",
+        "fleetsize_code": "MCMIS fleet size letter code (fleetsize); null when blank or 0.",
         "mcs150_date": "Date of last MCS-150 filing, ISO (mcs150_date).",
         "mcs150_miles": "Annual vehicle miles reported on MCS-150 (mcs150_mileage); null when blank or filed as 0.",
         "mcs150_miles_filed_zero": "True when mcs150_mileage was filed as 0.",
-        "mcs150_year": "Calendar year of the mileage (mcs150_mileage_year).",
+        "mcs150_year": "Calendar year of the mileage (mcs150_mileage_year); null when blank, 0 (the census placeholder for 'no year') or not a plausible year (before %d or after next year; the census has a few values such as 1, 100 and 1000)." % MIN_YEAR,
         "add_date": "Date the census record was added, ISO.",
         "safety_rating": "S satisfactory, C conditional, U unsatisfactory, null unrated (safety_rating).",
         "safety_rating_date": "Date of the rating, ISO.",
         "cargo": "Cargo classes flagged X in the census crgo_* columns, column name without the crgo_ prefix (genfreight, coldfood, metalsheet, ...).",
-        "cargo_other_desc": "Free-text other cargo (crgo_cargoothr_desc).",
+        "cargo_other_desc": "Free-text other cargo (crgo_cargoothr_desc); null when blank or 0.",
         "passenger_operator": "Derived: bus_units > truck_units, or passengers is the only cargo class flagged (besides other).",
         "pu_plausible": "Derived plausibility check of the self-reported size: drivers >= 1 AND power_units <= 3 x drivers AND mcs150_mileage >= 1,000 x power_units (at least 1,000 miles per unit per year) AND power_units <= 150,000.",
         "individual_flag": "Derived: business_org INDIVIDUAL, or business_org blank and the legal name has no business word (INC, LLC, TRUCKING, ...). Rows flagged are kept in stage for matching only and never shown in web files.",
     }
     br_fields = {
-        "dot_number": "USDOT number, unpadded string (Motus usdot_number / legacy dot_number). Key; null only if the authority row has none.",
+        "dot_number": "USDOT number, unpadded string (Motus usdot_number / legacy dot_number). Key; null when the authority row has none or 0 (the legacy file writes 0 for 'no USDOT'); such rows are keyed on their docket instead, one row per docket.",
         "mc_number": "Broker docket: first Motus broker docket, else legacy docket_number; 'MC'+digits, leading zeros dropped (Motus 8-digit dockets as published).",
         "mc_numbers": "All broker dockets seen for this USDOT in either file.",
         "name": "Legal name from the authority file (Motus when present, else legacy).", "dba": "DBA name from the authority file.",
@@ -740,6 +761,10 @@ def main():
             "FMCSA's own site (fmcsa.dot.gov, ai.fmcsa.dot.gov) refuses scripted requests (HTTP 403), so the monthly MCMIS census "
             "download and FMCSA web terms were not read; data.transportation.gov is the source.",
             "Officer names, phone, fax and e-mail columns exist in the source but are deliberately never downloaded or stored.",
+            "The census and authority files write 0 where a value is missing (mcs150_mileage_year, dun_bradstreet_no, dba_name, "
+            "fleetsize, postal codes 00000, USDOT number 0 on some legacy broker rows). These are stored as null, never as 0; "
+            "mcs150_mileage filed as 0 is null in mcs150_miles with mcs150_miles_filed_zero = true. Counts the carrier filed "
+            "(power units, trucks, buses, drivers) are kept as filed, including 0.",
             "Intrastate-only carriers, private fleets and carriers under 10 power units are outside the stage filter.",
         ],
         "script": "data/public/fetch/%s.py" % DS,

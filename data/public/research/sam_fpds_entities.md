@@ -1,0 +1,69 @@
+# sam_fpds_entities: federal contractor identifiers (UEI, CAGE, names, addresses, NAICS, business types)
+
+Researched and built 2026-12-08. Feeds Trident Solutions and entity resolution for all five tools.
+Sample files: `<cache>/raw/sam_fpds_entities/sample/` (listfiles_public_v2.json, layout_public_v2.xlsx + .txt, sample_entities.jsonl, fpds_atom_vendor_uei_VTEWM5QSE598.xml, usaspending_recipient_profile.json).
+Built by `data/public/fetch/sam_fpds_entities.py` (stage `entities.jsonl.gz` 69,401 rows, `fpds_xcheck.jsonl.gz` 150 rows; web file 65 KB; provenance written).
+
+## Answers to the four questions
+
+**(a) SAM Entity Management API and the public monthly extract: key needed?**
+- Entity Management API (`https://api.sam.gov/entity-information/v1|v2|v3|v4/entities?api_key=...`, docs https://open.gsa.gov/api/entity-api/): **yes, a key**. It is a SAM.gov Public API Key (free with a SAM.gov account). Rate limits (from the docs): non-federal user with no SAM role **10 requests/day**; non-federal user with a role 1,000/day; federal user 1,000/day; non-federal system account 1,000/day; federal system account 10,000/day. Responses are 10 records per page, first 10,000 records only; the asynchronous `format=json|csv` extract path returns up to 1,000,000 records via a link that also needs the key. Without a key the call returns HTTP 404. Not used in the build.
+- Entity Extracts Download API (`https://api.sam.gov/data-services/v1/extracts`, docs https://open.gsa.gov/api/sam-entity-extracts-api/): documented as key-gated too (same limits). **But the same public monthly file is downloadable with no key and no login** from the SAM.gov Data Services page's own endpoints: list `https://sam.gov/api/prod/fileextractservices/v1/api/listfiles?domain=Entity%20Registration/Public%20V2`, download `https://sam.gov/api/prod/fileextractservices/v1/api/download/Entity%20Registration/Public%20V2/<file>?privacy=Public` (answers 303 to a short-lived presigned S3 URL). Tested 2026-12-08: worked, 150,655,846 bytes. Direct s3 URLs return 403. This is the route the build uses. Risk: it is not the documented API route and could be closed; the fallback is a Public API Key plus `api.sam.gov/data-services/v1/extracts?fileName=...`. (The SAM.gov page's HTML ships a front-end API key; it was neither used nor stored.)
+- Only the **monthly** Public extract exists for non-federal users (first Sunday of each month, check after 7 AM Eastern; the listing keeps the last two months in "Public V2" and semi-annual May/Nov snapshots in "Public - Historical"). Daily extracts and parent/child hierarchy, POC emails and phones are FOUO and need a **federal system account**; banking and TIN are Sensitive. A non-federal user cannot get those.
+
+**(b) FPDS: live or retired?**
+- `fpds.gov` now redirects to https://sam.gov/contracting. The notice there (Feb 25) says the FPDS **ezSearch is retired** and searching moved to SAM.gov, and that the **ATOM feed "will be retired later in FY 2026"**. FY2026 ended 2026-09-30, yet on 2026-12-08 `https://www.fpds.gov/ezsearch/FEEDS/ATOM?FEEDNAME=PUBLIC&q=...` **still returned data with no key**. Treat it as live but on borrowed time.
+- Query syntax that works: `q=VENDOR_UEI:<uei>` (also `CAGE_CODE:<cage>`, `PIID:<piid>`, `CONTRACTING_AGENCY_ID:9700`; `UEI_NUMBER`, `UEI`, `VENDOR_CAGE_CODE` return nothing). Add `LAST_MOD_DATE:[2025/10/01,2026/12/08]` (space-separated, brackets, use curl `-g`). 10 entries per page, `&start=10` pages on. Entries come **oldest first** and pre-UEI actions have no CAGE, so always window by LAST_MOD_DATE. Each entry carries `vendorUEIInformation/UEI`, `UEILegalBusinessName`, `ultimateParentUEI`, `ultimateParentUEIName`, `entityIdentifiers/cageCode`, address, small-business and socio-economic flags, NAICS, PSC, dollars. A full page is ~190 KB.
+- Replacement: SAM.gov Contract Awards API `https://api.sam.gov/contract-awards/v1/search` (docs https://open.gsa.gov/api/contract-awards/): **key needed** (same personal key; 10/day with no role, 1,000/day with a role), 100 records per page, `awardeeCageCode` filter (up to 100 CAGEs per call), offset x limit capped at 400,000, async file export up to 1,000,000 records. This is where award-level CAGE for all awards would come from with a key that has a role.
+- No-key CAGE route for contract actions: the FPDS ATOM feed, one lookup per UEI. Used for a 150-recipient cross-check.
+
+**(c) USAspending recipient endpoints (no key)**
+- `GET https://api.usaspending.gov/api/v2/recipient/{recipient_id}/` returns name, `alternate_names`, `duns`, `uei`, `parent_id/parent_name/parent_uei/parent_duns`, a `parents` list, `business_types` (USAspending category names, not SAM codes), full `location` (address_line1, city, state_code, zip, zip4, congressional_code) and totals. `POST /recipient/` lists/searches (keyword = UEI works). **No CAGE and no NAICS** anywhere in the recipient endpoints. One recipient can have several parents (Lockheed has three). When the SAM stage was built, `usaspending_awards` held the top-1000 profiles, so the SAM stage has parent_uei for those 1,000 only. The current `usaspending_awards` recipients table has a parent UEI from recipient profiles for 8,902 of 20,659 recipients; use that table for a recipient's parent (see `provenance/sam_fpds_entities.json` gaps).
+
+## Source used and size
+- File: `SAM_PUBLIC_UTF-8_MONTHLY_V2_20261206.ZIP` (a zip containing a zip containing `SAM_PUBLIC_UTF-8_MONTHLY_V2_20261206.dat`), 150,655,846 bytes, 581,686,893 bytes unpacked, sha256 24742b3d...; posted 2026-12-07 for the extract dated 2026-12-06. Header line `BOF PUBLIC V2 00000000 20261206 0918786 0008423`: **918,786 records** (837,025 active `A`, 81,760 expired in the last 6 months `E`). Not in the file: entities that opted out of public display; expired more than 6 months.
+- Format: pipe-delimited, one record per line, 142 fields, last field `!end`, first and last lines BOF/EOF. UTF-8 variant used. Layout (official): `SAM Master Extract Mapping v6.0 Public File V2 Layout.xlsx` at https://open.gsa.gov/api/sam-entity-extracts-api/v1/. 0-based index = layout column - 1: 0 UEI, 3 CAGE, 5 status A/E, 6 purpose of registration (Z1 assistance, Z2 all awards, Z3 IGT, Z4, Z5), 7 initial / 8 expiry / 9 last update, 11 legal name, 12 DBA, 15-16 street, 17 city, 18 state, 19-20 zip, 21 country, 24 entity start date, 26 URL, 27 entity structure (2J sole proprietorship, 2K partnership, 2L corporation, 8H tax-exempt, 2A US government, CY foreign government, X6, ZZ), 31 business types (~ separated 2-char codes), 32 primary NAICS, 34 NAICS list (6 digits + Y/N/E small-business flag), 36 PSC list, 46-111 points of contact (never read), 117 SBA certifications (code + expiry, e.g. `A620191108~XX`), 121 EVS source (E&Y, D&B or blank). Business-type code names are in sheet "STRING Clarification" (decoded in the script: 8W woman-owned small, QF SDVOSB, A5 veteran-owned, 27 self-certified SDB, MF manufacturer, LJ LLC, 2X for-profit, 20 foreign owned, 05 Alaska Native corp, ...). SBA codes described: A6 = 8(a) participant, XX = HUBZone.
+- Fill rates: CAGE on 816,215 records (89%); 19,361 of the 20,659 USAspending recipients match a SAM public record (93.7%), 19,362 recipients end with a CAGE (2 filled from FPDS), 1,298 recipients have no SAM public record (kept as `usaspending_recipient_only`).
+
+## Licence / terms
+- SAM.gov states the public extracts are "publicly available entities and their unclassified data available under the Freedom of Information Act" (extract docs). No attribution line is required for SAM data itself.
+- **D&B carve-out**: records whose EVS source is D&B (last updated before 2022-04-04; 94 in the built table) carry D&B's limited licence, quoted on the docs pages: written attribution to D&B, and no bulk use of "D&B Open Data" (legal name and address) as a substitute for D&B's product. Those records are flagged `evs_source = D&B` and kept out of the web file. The same page also bars "systematic electronic harvesting" of the website with bots; one monthly bulk file is the published bulk route, so keep to one download a month.
+- FPDS and USAspending: US federal data, no key, no attribution requirement stated (USAspending repo CC0-1.0).
+- Individuals: 112,161 records are sole proprietorships (2J). The build keeps only uei, cage, name, state, country, NAICS and types for them, drops address, DBA, URL, and the web file excludes them.
+
+## Cadence
+Monthly (first Sunday). The month's file appears the next morning. Rebuild monthly with `python3 data/public/fetch/sam_fpds_entities.py` (about 4 minutes including 150 FPDS lookups at ~1.2 s each). FPDS ATOM is near real time but ending.
+
+## Schema of the `entities` table (names follow the contract)
+uei, cage, cages (every CAGE on the UEI), name, dba, parent_uei, parent_name, street, city, state (US only), zip5, country, url, entity_structure, sole_proprietor, purpose_of_registration, sam_status, registered_initial, registered_expires, registered_updated, entity_start_date, business_types (SAM codes), sba_certifications (CODE:expiry), primary_naics, primary_naics_small, naics (list), evs_source, in_usaspending, obligated_fy_total, business_types_usaspending, source, industry_match, cage_source (only when from FPDS). Full field meanings in `provenance/sam_fpds_entities.json`. `fpds_xcheck`: uei, cage_fpds, cage_sam, cage_match, cage_in_sam_cages, name_usaspending, parent_uei_usaspending, ultimate_parent_uei_fpds/name, vendor_name_fpds, signed_date_fpds, modified_fpds.
+
+Rows kept: 69,401 = 19,361 SAM records of usaspending recipients + 59,420 industry registrations (overlap 10,678) + 1,298 recipient-only, after merging 305 extra EFT-indicator rows into their UEI (253 entities end with more than one CAGE in `cages`). `industry_match` = active, purpose Z2/Z5, any of NAICS 336411-336415, 336419, 334511, 334220, 488190, 811310, or primary NAICS 541330 / 541715 (the two broad consulting codes only when primary).
+
+## Sample business rows (SAM public extract, 2026-12-06)
+| UEI | CAGE | Name | City, ST | Primary NAICS | Types | Parent (USAspending) |
+|---|---|---|---|---|---|---|
+| G4KDGE4JFFK7 | 81755 | LOCKHEED MARTIN CORPORATION | Fort Worth, TX | 336411 | 2X MF | JSQTW5L2SSM1 |
+| XFJMYSYFJEK4 | 64059 | LOCKHEED MARTIN CORPORATION | Grand Prairie, TX | 334511 | 2X MF | itself |
+| VTEWM5QSE598 | 15090 | RAYTHEON COMPANY | Tucson, AZ | 541330 | 2X MF | PPLZG8J3N9D4 (RTX) |
+| M7H2UMXAD9V3 | 85WV9 | AERODYNE-SGT ENGINEERING SERVICES, LLC | Cape Canaveral, FL | 541715 | 2X LJ QF A5 JV JS | itself |
+| DKZQGVACR4W5 | 8M0S2 | SOUTHERN SKY AVIATION MAINTENANCE LLC | Birmingham, AL | 488190 | 2X LJ | none known |
+| KW76VKGE6KG5 | 14V74 | NOVA JETS USA CORP | Orlando, FL | 488190 | 2X 23 PI 27 | none known |
+
+Web file (`data/public/web/sam_fpds_entities.json`): counts by business type, SBA certification, entity structure and state for two populations (aero/defense registrants 53,132 non-sole-proprietor entities; USAspending recipients 18,607), plus `top_recipients` (300 largest by FY24-FY27 obligations, with UEI, CAGE, parent). Not in the contract's two-key shape: `top_recipients` is an extra block.
+
+## Pitfalls
+- Zip inside a zip; read the inner zip through memory (150 MB) or `unzip` twice.
+- The extract repeats a UEI on extra rows, one per EFT indicator (column 3: other sites / payment locations), each with its own CAGE or none (305 such rows among those kept). They are not duplicates: keep the main row (blank EFT indicator) and merge every CAGE into `cages`. Picking a row by update date alone loses CAGEs and, for some top recipients, picks a site CAGE instead of the main one.
+- CAGE is per site, not per UEI: with the main-row rule above, the SAM public CAGE and the CAGE on the newest FPDS award agree for all 145 top recipients where both exist (an earlier latest-row rule gave 141 of 143). Match on UEI first, treat CAGE as a secondary key and expect one UEI with several CAGEs.
+- FPDS `ultimateParentUEI` is per award and differs from the USAspending parent for 77 of 150 top recipients (e.g. Lockheed shows JSQTW5L2SSM1 in USAspending, ZFN2JJXBLZT3 in FPDS). Never treat a parent field as a single truth; keep the source.
+- Foreign records: `state` is a province code; the script nulls state/zip5 unless country is USA.
+- Business type codes JS, JV and SBA codes A9, A0, JT are used in the data but not described in the layout workbook; kept raw. The small-business flag per NAICS is self-certified and `E` means excluded from size standards, not "small".
+- Registration "active" is not the same as eligible to bid: the exclusion flag exists in the file but was deliberately not carried.
+- Lockheed, Raytheon and others register many UEIs (division sites); roll up by parent only where a parent is known.
+
+## Build plan (done for the keyless part)
+1. Monthly: list files, pick the newest `SAM_PUBLIC_UTF-8_MONTHLY_V2_*.ZIP`, download via the no-login Data Services endpoint, stream the .dat, build `entities` (recipient set from the usaspending_awards stage + industry registrants), delete the raw zip.
+2. FPDS ATOM cross-check for the top N recipients (CAGE fill, ultimate parent); drop the step when the feed is retired.
+3. Web file and provenance regenerated each run.
+4. Entity resolution join order: uei (exact) > cage > normalised name + state + zip5. Parent roll-ups from `parent_uei` where present.
+5. If a SAM.gov Public API Key becomes available: (i) switch the download to `api.sam.gov/data-services/v1/extracts` if the website route closes; (ii) pull award-level CAGE and parent for all awards from `contract-awards/v1/search` (replaces the ATOM cross-check and gives parent for every recipient); (iii) Entity API by UEI for registrations that opted out of the monthly file is not possible (opted-out entities are hidden from public keys).

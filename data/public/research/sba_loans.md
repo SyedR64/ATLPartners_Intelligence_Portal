@@ -77,7 +77,7 @@ Caveat for the tool pages: 811310 is the generic industrial machinery repair cod
 
 ## Sample pull
 
-Written to `~/ATL/public-data-cache/raw/sba_loans/sample/` (2.3 MB):
+Written to `<cache>/raw/sba_loans/sample/` (2.3 MB):
 - `FOIA_*_asof_260930.head.csv` : the first 400,000 bytes (HTTP range request) of each of the six files, proving headers and quoting.
 - `7a_504_foia_data_dictionary.xlsx` saved as `dict.xlsx`.
 - `sample_business_rows.jsonl` : 14 kept rows (corporations only, no individuals).
@@ -115,7 +115,7 @@ First business rows (7(a) unless noted; fields: program, name, street, city, sta
 ## Build plan (data/public/fetch/sba_loans.py, Python 3.9 stdlib)
 
 1. GET `https://data.sba.gov/dataset/7a-504-foia` with `User-Agent: ATL-public-data/1.0`; regex all `href` values ending `.csv` under `/sites/default/files/uploaded_resources/` whose name matches `FOIA_(7a|504)_`; also grab the `.xlsx` dictionary link. Expect 6 CSVs; abort with a clear error if not. Parse `asof_YYMMDD` from the file names for `source_as_of` (2026-09-30).
-2. For each file, stream with `urllib.request.urlopen` (or `curl -o` into `~/ATL/public-data-cache/raw/sba_loans/` one file at a time, then delete) and read via `csv.DictReader(io.TextIOWrapper(r, encoding="utf-8", errors="replace", newline=""))`. Compute `sha256` and byte count while streaming for provenance (hashlib on the chunks, e.g. wrap the response in a hashing reader). Largest file is 319 MB, so peak raw disk is under 0.4 GB if deleting as you go (under 1.1 GB if kept); contract limit is 3 GB.
+2. For each file, stream with `urllib.request.urlopen` (or `curl -o` into `<cache>/raw/sba_loans/` one file at a time, then delete) and read via `csv.DictReader(io.TextIOWrapper(r, encoding="utf-8", errors="replace", newline=""))`. Compute `sha256` and byte count while streaming for provenance (hashlib on the chunks, e.g. wrap the response in a hashing reader). Largest file is 319 MB, so peak raw disk is under 0.4 GB if deleting as you go (under 1.1 GB if kept); contract limit is 3 GB.
 3. Filter: `NaicsCode.strip()` in the list above (set of 27 codes). Also count `rows_source` per file for provenance.
 4. Normalise to `stage/sba_loans/loans.jsonl.gz` (one table, `loans`) with fields: `program` (`7a`/`504`), `name`, `street`, `city`, `state` (BorrState), `zip5`, `naics`, `naics_desc`, `approval_date`, `approval_fy` (int), `gross_approval`, `sba_guaranteed` (null for 504), `third_party_dollars` (504), `jobs_supported`, `loan_status` (normalised code), `chargeoff_amount`, `chargeoff_date`, `paid_in_full_date`, `franchise`, `business_type`, `lender_name` (BankName or CDC_Name), `third_party_lender`, `term_months`, `processing_method`, `project_state`, `project_county`, `source_file`. Convert amounts to float or int, blank strings to `None`. Do not store EIN (not present anyway).
 5. Aggregate stage table `borrowers.jsonl.gz` (optional): per normalised (name, street, city, state, zip5) count of loans, sum of gross, latest approval date, NAICS set. This is what the entity resolver will join to FAA repair-station and FMCSA carrier tables.
