@@ -2,10 +2,18 @@
  "built": "2026-12-09",
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 43728198,
-  "sha256": "f91ccf55ea947821b1e96c7eb9b5afa377e2cf97d2ca41b01f4e20e78a58a198"
+  "bytes": 46359367,
+  "sha256": "bcdcd0ca378155d1e6528983d9a8f14109bb702c4ad1644134427a718b187d61"
  },
  "datasets": [
+  {
+   "key": "bts_carrier_stats",
+   "title": "BTS Form 41 carrier statistics: employees, operating revenue, fleet count and age",
+   "publisher": "Bureau of Transportation Statistics, US Department of Transportation",
+   "url": "https://data.bts.gov/api/views/em9t-xx9j/rows.csv?accessType=DOWNLOAD",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-10-27"
+  },
   {
    "key": "bts_t100",
    "title": "BTS T-100 Segment (All Carriers)",
@@ -15,12 +23,52 @@
    "source_as_of": "2026-08-31"
   },
   {
+   "key": "census_business_patterns",
+   "title": "Sector market size: Census County Business Patterns 2023, Statistics of U.S. Businesses 2021, BLS QCEW 2025 annual averages",
+   "publisher": "U.S. Census Bureau (CBP, SUSB); U.S. Bureau of Labor Statistics (QCEW)",
+   "url": "https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23co.zip",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2023-12-31"
+  },
+  {
+   "key": "dol_form_5500",
+   "title": "DOL EBSA Form 5500 and Form 5500-SF filings: plan sponsors and participant counts",
+   "publisher": "U.S. Department of Labor, Employee Benefits Security Administration (EBSA)",
+   "url": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2025-01-26"
+  },
+  {
+   "key": "eia_jet_fuel",
+   "title": "EIA jet fuel by state: prime supplier sales (EIA-782C) and SEDS consumption",
+   "publisher": "U.S. Energy Information Administration",
+   "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2022-04-20"
+  },
+  {
+   "key": "faa_airport_5010",
+   "title": "FAA 5010 airport master records (ADIP all-airport workbook)",
+   "publisher": "Federal Aviation Administration, Office of Airports (ADIP)",
+   "url": "https://adip.faa.gov/publishedAirports/all-airport-data.xlsx",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-11-26"
+  },
+  {
    "key": "faa_airports_fuel",
    "title": "FAA airports, fuel grades, operations and enplanements",
    "publisher": "Federal Aviation Administration",
    "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_APT_CSV.zip",
    "retrieved": "2026-12-08",
    "source_as_of": "2026-11-26"
+  },
+  {
+   "key": "faa_part135_operators",
+   "title": "FAA-certificated Part 121/135 operators and the aircraft on their certificates",
+   "publisher": "Federal Aviation Administration, Flight Standards Service (AVS)",
+   "url": "https://www.faa.gov/about/officeorg/headquartersoffices/avs/faa-certificated-aircraft-operators-legal-part-135-holders.xlsx",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-09-02"
   },
   {
    "key": "faa_registry",
@@ -39,12 +87,28 @@
    "source_as_of": "2026-12-07"
   },
   {
+   "key": "fmc_oti",
+   "title": "Federal Maritime Commission ocean transportation intermediaries (NVOCCs and ocean freight forwarders): licence-applicant notices",
+   "publisher": "Federal Maritime Commission",
+   "url": "https://www.fmc.gov/wp-json/wp/v2/oti-update?per_page=100&page=1&_fields=id,date,modified,slug,link,title,content",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-03"
+  },
+  {
    "key": "fmcsa_census",
    "title": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority",
    "publisher": "Federal Motor Carrier Safety Administration (US DOT), published on data.transportation.gov",
    "url": "https://data.transportation.gov/resource/az4n-8mr2.json?%24select=dot_number%2Clegal_name%2Cdba_name%2Cstatus_code%2Ccarrier_operation%2Cclassdef%2Ccarship%2Cbusiness_org_desc%2Cdun_bradstreet_no%2Chm_ind%2Cpower_units%2Ctruck_units%2Cbus_units%2Ctotal_drivers%2Ctotal_cdl%2Cfleetsize%2Cmcs150_date%2Cmcs150_mileage%2Cmcs150_mileage_year%2Cadd_date%2Csafety_rating%2Csafety_rating_date%2Cphy_street%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country%2Cdocket1prefix%2Cdocket1%2Cdocket1_status_code%2Cdocket2prefix%2Cdocket2%2Cdocket2_status_code%2Cdocket3prefix%2Cdocket3%2Cdocket3_status_code%2Ccrgo_cargoothr_desc%2Ccrgo_genfreight%2Ccrgo_household%2Ccrgo_metalsheet%2Ccrgo_motoveh%2Ccrgo_drivetow%2Ccrgo_logpole%2Ccrgo_bldgmat%2Ccrgo_mobilehome%2Ccrgo_machlrg%2Ccrgo_produce%2Ccrgo_liqgas%2Ccrgo_intermodal%2Ccrgo_passengers%2Ccrgo_oilfield%2Ccrgo_livestock%2Ccrgo_grainfeed%2Ccrgo_coalcoke%2Ccrgo_meat%2Ccrgo_garbage%2Ccrgo_usmail%2Ccrgo_chem%2Ccrgo_drybulk%2Ccrgo_coldfood%2Ccrgo_beverages%2Ccrgo_paperprod%2Ccrgo_utility%2Ccrgo_farmsupp%2Ccrgo_construct%2Ccrgo_waterwell%2Ccrgo_cargoothr&%24where=status_code%3D%27A%27%20AND%20carrier_operation%3D%27A%27%20AND%20classdef%20like%20%27%25AUTHORIZED%20FOR%20HIRE%25%27%20AND%20power_units%3A%3Anumber%20%3E%3D%2010&%24order=dot_number&%24limit=50000&%24offset=0",
    "retrieved": "2026-12-08",
    "source_as_of": "2026-12-08"
+  },
+  {
+   "key": "freight_flows",
+   "title": "Freight flows: FAF5 state-to-state tons and value by mode, and BTS inbound border freight crossings",
+   "publisher": "Bureau of Transportation Statistics and Federal Highway Administration (FAF5, hosted by Oak Ridge National Laboratory); Bureau of Transportation Statistics with U.S. Customs and Border Protection counts (border crossings)",
+   "url": "https://faf.ornl.gov/faf5/data/download_files/FAF5.7.1_State.zip",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2025-08-07"
   },
   {
    "key": "gleif_lei",
@@ -55,12 +119,28 @@
    "source_as_of": "2026-12-08"
   },
   {
+   "key": "gleif_relationships_global",
+   "title": "GLEIF Level 2 relationship records: accounting-consolidation parents worldwide, sized, joined to US LEIs",
+   "publisher": "Global Legal Entity Identifier Foundation (GLEIF)",
+   "url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/09/1311095/20261209-0800-gleif-goldencopy-rr-golden-copy.csv.zip",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-09"
+  },
+  {
    "key": "sam_fpds_entities",
    "title": "Federal contractor entity identifiers: SAM.gov public entity registrations, FPDS cross-check, USAspending recipients",
    "publisher": "General Services Administration (SAM.gov Entity Registration; FPDS-NG); U.S. Treasury (USAspending.gov)",
    "url": "https://sam.gov/data-services/Entity%20Registration/Public%20V2",
    "retrieved": "2026-12-08",
    "source_as_of": "2026-12-06"
+  },
+  {
+   "key": "sam_opportunities",
+   "title": "SAM.gov Contract Opportunities (current active notices and archived notices by fiscal year)",
+   "publisher": "U.S. General Services Administration (GSA), SAM.gov Data Services",
+   "url": "https://s3.amazonaws.com/falextracts/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-08"
   },
   {
    "key": "sba_loans",
@@ -71,12 +151,52 @@
    "source_as_of": "2026-09-30"
   },
   {
+   "key": "sba_ppp",
+   "title": "SBA Paycheck Protection Program (PPP) loan-level FOIA data: sector and resolved-company loans",
+   "publisher": "U.S. Small Business Administration",
+   "url": "https://data.sba.gov/dataset/ppp-foia",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2024-09-30"
+  },
+  {
+   "key": "sbir_awards",
+   "title": "SBIR/STTR award data (no-abstract file): DOD, NASA, DOT, DHS, DOE and firms already in the layer",
+   "publisher": "U.S. Small Business Administration, SBIR/STTR program (sbir.gov)",
+   "url": "https://data.www.sbir.gov/mod_awarddatapublic_no_abstract/award_data_no_abstract.csv",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-01"
+  },
+  {
+   "key": "state_fuel_licences",
+   "title": "State fuel-tax licence holders (Texas, Washington, Missouri) with an aviation-fuel flag",
+   "publisher": "Texas Comptroller of Public Accounts; Washington State Department of Licensing; Missouri Department of Revenue",
+   "url": "https://data.texas.gov/api/views/3fc3-wv7y/rows.csv?accessType=DOWNLOAD",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-09"
+  },
+  {
    "key": "state_registries",
    "title": "State business-entity registries (NY, CO, OR, CT, TX), aerospace/transport/logistics names",
    "publisher": "NY: New York Department of State, Division of Corporations; CO: Colorado Department of State; OR: Oregon Secretary of State, Corporation Division; CT: Connecticut Secretary of the State; TX: Texas Comptroller of Public Accounts",
    "url": "https://data.ny.gov/resource/n9v6-gdp6.json",
    "retrieved": "2026-12-08",
    "source_as_of": "2026-12-08"
+  },
+  {
+   "key": "state_registries_ext",
+   "title": "State business-entity registries (IA, PA, VA), aerospace/transport/logistics names and resolved-company matches",
+   "publisher": "IA: Iowa Secretary of State (Iowa Data Hub); PA: Pennsylvania Department of State (data.pa.gov); VA: Virginia State Corporation Commission (data.virginia.gov)",
+   "url": "https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-08"
+  },
+  {
+   "key": "treasury_psp",
+   "title": "U.S. Treasury Payroll Support Program (PSP1, PSP2, PSP3) recipients",
+   "publisher": "U.S. Department of the Treasury",
+   "url": "https://home.treasury.gov/system/files/136/PSP1-08-17-2023.csv",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2023-08-17"
   },
   {
    "key": "usaspending_awards",
@@ -106,6 +226,88 @@
     "min_conf",
     "n_datasets",
     "dup_of"
+   ]
+  },
+  {
+   "name": "bts_carrier_stats__employees",
+   "rows": 796,
+   "about": "",
+   "columns": [
+    "name",
+    "dba",
+    "name_key",
+    "match",
+    "name_key_hit",
+    "unique_carrier",
+    "carrier_link",
+    "t100_airline_id",
+    "t100_name",
+    "period",
+    "year",
+    "months",
+    "partial_year",
+    "as_of",
+    "full_time_employees",
+    "part_time_employees",
+    "total_employees",
+    "fte_employees"
+   ]
+  },
+  {
+   "name": "bts_carrier_stats__fleet_age",
+   "rows": 1153,
+   "about": "",
+   "columns": [
+    "name",
+    "dba",
+    "name_key",
+    "match",
+    "name_key_hit",
+    "unique_carrier",
+    "carrier_link",
+    "t100_airline_id",
+    "t100_name",
+    "period",
+    "year",
+    "months",
+    "partial_year",
+    "as_of",
+    "aircraft_count",
+    "avg_year_of_manufacture",
+    "oldest_year_of_manufacture",
+    "youngest_year_of_manufacture",
+    "avg_age_years",
+    "oldest_age_years",
+    "youngest_age_years"
+   ]
+  },
+  {
+   "name": "bts_carrier_stats__operating_revenue",
+   "rows": 697,
+   "about": "",
+   "columns": [
+    "name",
+    "dba",
+    "name_key",
+    "match",
+    "name_key_hit",
+    "unique_carrier",
+    "carrier_link",
+    "t100_airline_id",
+    "t100_name",
+    "period",
+    "year",
+    "months",
+    "partial_year",
+    "as_of",
+    "op_revenue_total_usd",
+    "op_revenue_domestic_scheduled_usd",
+    "op_revenue_atlantic_scheduled_usd",
+    "op_revenue_latin_america_scheduled_usd",
+    "op_revenue_pacific_scheduled_usd",
+    "op_revenue_domestic_charter_usd",
+    "op_revenue_international_charter_usd",
+    "components_sum_matches_total"
    ]
   },
   {
@@ -194,6 +396,71 @@
    ]
   },
   {
+   "name": "census_business_patterns__qcew",
+   "rows": 4859,
+   "about": "",
+   "columns": [
+    "year",
+    "geo_level",
+    "area_fips",
+    "state",
+    "naics",
+    "naics_level",
+    "industry_title",
+    "ownership",
+    "disclosed",
+    "establishments",
+    "employment",
+    "total_wages_usd",
+    "avg_annual_pay_usd",
+    "avg_weekly_wage_usd",
+    "employment_lq",
+    "employment_yoy_pct",
+    "as_of"
+   ]
+  },
+  {
+   "name": "eia_jet_fuel__prime_supplier_jet",
+   "rows": 2340,
+   "about": "",
+   "columns": [
+    "series_id",
+    "product",
+    "area",
+    "area_type",
+    "state",
+    "frequency",
+    "period",
+    "year",
+    "month",
+    "as_of",
+    "value",
+    "value_status",
+    "units",
+    "series_last_updated"
+   ]
+  },
+  {
+   "name": "eia_jet_fuel__seds_jet",
+   "rows": 24960,
+   "about": "",
+   "columns": [
+    "series_id",
+    "msn",
+    "measure",
+    "sector",
+    "area_type",
+    "state",
+    "state_name",
+    "year",
+    "as_of",
+    "value",
+    "units",
+    "series_name",
+    "series_last_updated"
+   ]
+  },
+  {
    "name": "entities",
    "rows": 165538,
    "about": "one row per business after entity resolution: best name and address from the highest-priority source record, its hard identifiers (uei, cage, dot_number, mc_number, faa_cert, lei, state_ids; ids holds DUNS and any second MC number or CAGE c",
@@ -228,6 +495,53 @@
     "is_hq",
     "gleif_direct_parent_lei",
     "gleif_ultimate_parent_lei"
+   ]
+  },
+  {
+   "name": "faa_airport_5010__airports",
+   "rows": 5006,
+   "about": "",
+   "columns": [
+    "site_no",
+    "site_id",
+    "faa_id",
+    "icao_id",
+    "name",
+    "name_key",
+    "match",
+    "facility_type",
+    "city",
+    "county",
+    "state",
+    "country",
+    "faa_region",
+    "ado",
+    "lat",
+    "lon",
+    "elevation_ft",
+    "land_area_acres",
+    "cbd_distance_nm",
+    "cbd_direction",
+    "ownership",
+    "use",
+    "status",
+    "activation_date",
+    "last_inspection_date",
+    "inspection_method",
+    "far139_class",
+    "far139_month",
+    "npias_hub",
+    "npias_role",
+    "federal_agreements",
+    "fuel_types",
+    "jet_grades",
+    "sells_jet_fuel",
+    "military_jet_grades",
+    "fuel_available",
+    "airframe_repair",
+    "powerplant_repair",
+    "bottled_oxygen",
+    "bulk_oxygen"
    ]
   },
   {
@@ -299,6 +613,40 @@
     "cargo_change_frac",
     "in_enplanement_file",
     "in_cargo_file"
+   ]
+  },
+  {
+   "name": "faa_part135_operators__operators",
+   "rows": 1726,
+   "about": "",
+   "columns": [
+    "designator",
+    "name",
+    "name_key",
+    "cfr",
+    "cfr_class",
+    "chdo",
+    "aircraft",
+    "aircraft_us_n",
+    "distinct_types",
+    "jets",
+    "turboprops",
+    "helicopters",
+    "pistons",
+    "uas",
+    "unknown_type",
+    "n_in_registry",
+    "n_owned_by_operator",
+    "n_shared_with_other_certs",
+    "top_types",
+    "registry_owned_aircraft_calc",
+    "state_reg_calc",
+    "zip5_reg_calc",
+    "geo_basis_calc",
+    "name_key_in_layer",
+    "match",
+    "match_weak",
+    "as_of"
    ]
   },
   {
@@ -406,6 +754,39 @@
    ]
   },
   {
+   "name": "fmc_oti__oti_applicants",
+   "rows": 3022,
+   "about": "",
+   "columns": [
+    "name",
+    "dba",
+    "trade_names",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "naics",
+    "naics_est",
+    "oti_type",
+    "nvocc",
+    "off",
+    "application_kinds",
+    "latest_application_kinds",
+    "new_license_notice_date",
+    "first_notice_date",
+    "last_notice_date",
+    "n_notices",
+    "renamed_to",
+    "notice_url",
+    "as_of",
+    "year",
+    "name_key",
+    "match",
+    "match_on"
+   ]
+  },
+  {
    "name": "fmcsa_census__brokers",
    "rows": 26172,
    "about": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority: brokers table",
@@ -486,6 +867,52 @@
     "passenger_operator",
     "pu_plausible",
     "individual_flag"
+   ]
+  },
+  {
+   "name": "freight_flows__border_crossings",
+   "rows": 264,
+   "about": "",
+   "columns": [
+    "state",
+    "state_name",
+    "border",
+    "year",
+    "measure",
+    "measure_label",
+    "inbound_crossings",
+    "months_reported",
+    "first_month",
+    "last_month",
+    "ports_reporting",
+    "as_of"
+   ]
+  },
+  {
+   "name": "freight_flows__faf_state_totals",
+   "rows": 2652,
+   "about": "",
+   "columns": [
+    "state",
+    "state_fips",
+    "state_name",
+    "mode_code",
+    "mode",
+    "mode_label",
+    "year",
+    "year_type",
+    "out_tons_kt",
+    "in_tons_kt",
+    "within_tons_kt",
+    "out_value_musd_2017usd",
+    "in_value_musd_2017usd",
+    "within_value_musd_2017usd",
+    "out_value_musd_current",
+    "in_value_musd_current",
+    "within_value_musd_current",
+    "out_tmiles_m",
+    "in_tmiles_m",
+    "faf_version"
    ]
   },
   {
@@ -594,6 +1021,32 @@
    ]
   },
   {
+   "name": "gleif_relationships_global__parent_names",
+   "rows": 1424,
+   "about": "",
+   "columns": [
+    "parent_lei",
+    "name",
+    "name_ascii",
+    "country",
+    "city",
+    "hq_country",
+    "hq_city",
+    "jurisdiction",
+    "entity_status",
+    "category",
+    "legal_form_code",
+    "legal_form_name",
+    "legal_form_other",
+    "registration_status",
+    "name_key",
+    "n_children_global",
+    "n_children_us",
+    "match",
+    "as_of"
+   ]
+  },
+  {
    "name": "links",
    "rows": 217667,
    "about": "every source record that is part of an entity (merged=1, confidence >= 0.9) and every candidate that is NOT (merged=0, confidence < 0.9, evidence 'review' or 'conflict: ...'); candidates never feed facts or scores. record_entity_id is the e",
@@ -688,6 +1141,39 @@
    ]
   },
   {
+   "name": "sam_opportunities__notices",
+   "rows": 0,
+   "about": "",
+   "columns": [
+    "notice_id",
+    "title",
+    "sol_number",
+    "notice_type",
+    "base_type",
+    "archive_type",
+    "posted_date",
+    "response_deadline",
+    "archive_date",
+    "active",
+    "department",
+    "sub_tier",
+    "office",
+    "naics",
+    "psc",
+    "set_aside_code",
+    "set_aside",
+    "pop_city",
+    "pop_state",
+    "pop_zip5",
+    "pop_country",
+    "is_award",
+    "award_number",
+    "award_date",
+    "award_amount",
+    "link"
+   ]
+  },
+  {
    "name": "sba_loans__borrowers",
    "rows": 30517,
    "about": "SBA 7(a) & 504 FOIA loan data (aerospace, MRO and logistics NAICS): borrowers table",
@@ -749,6 +1235,45 @@
    ]
   },
   {
+   "name": "size_estimates",
+   "rows": 36518,
+   "about": "",
+   "columns": [
+    "entity_id",
+    "employees_est",
+    "est",
+    "source",
+    "source_year",
+    "platform_by_employees",
+    "other_sources"
+   ]
+  },
+  {
+   "name": "state_fuel_licences__holders",
+   "rows": 6297,
+   "about": "",
+   "columns": [
+    "name_key",
+    "zip5",
+    "name",
+    "dba",
+    "street",
+    "city",
+    "state",
+    "state_est",
+    "country",
+    "states_of_licence",
+    "licence_types",
+    "current_licence_types",
+    "n_licences",
+    "n_current",
+    "aviation",
+    "aviation_current",
+    "match",
+    "as_of"
+   ]
+  },
+  {
    "name": "state_registries__entities",
    "rows": 12895,
    "about": "State business-entity registries (NY, CO, OR, CT, TX), aerospace/transport/logistics names: entities table",
@@ -775,6 +1300,28 @@
     "lon",
     "sos_file_number",
     "tx_right_to_transact_code"
+   ]
+  },
+  {
+   "name": "treasury_psp__companies",
+   "rows": 685,
+   "about": "",
+   "columns": [
+    "name",
+    "dba",
+    "name_key",
+    "city",
+    "state",
+    "country",
+    "recipient_types",
+    "psp1_usd",
+    "psp2_usd",
+    "psp3_usd",
+    "total_usd",
+    "programs",
+    "first_agreement_date",
+    "as_of",
+    "match"
    ]
   },
   {

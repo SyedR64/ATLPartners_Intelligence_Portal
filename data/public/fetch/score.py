@@ -85,10 +85,14 @@ SIGNALS = [
     {"key": "airport", "label": "Nearest jet-fuel airport (distance calculated; traffic)",
      "source": "faa_airports_fuel, bts_t100", "est": True},
     {"key": "corroboration", "label": "Public sources that agree", "source": ", ".join(LINK_DATASETS), "est": False},
+    {"key": "employees_est", "label": "Employees (est.; not scored, used for size)",
+     "source": "bts_carrier_stats, dol_form_5500, sbir_awards, sba_ppp", "est": True},
 ]
 SIGNAL_EST_NOTE = {
     "fleet": "n and jets_turboprops are counts of registry records; avg_age_yrs_calc is calculated from build years",
     "airport": "miles is a great-circle calculation from a point or ZIP centroid, not a published distance",
+    "employees_est": "one figure per company from the highest-ranked source on file (BTS P-1(a), Form 5500 active "
+                     "participants, SBIR stated employees, PPP jobs reported); see size_rule P10",
 }
 # points per signal per segment (each segment sums to 100); a signal with no data scores 0 and is left out of score_parts
 WEIGHTS = {
@@ -1656,12 +1660,123 @@ class Family:
         return None
 
 
+# ------------------------------------------------------------------------------------------ employee estimate (P10)
+# Sources ranked best first. When they disagree the shown figure is the highest-ranked source on file for the
+# company, not the largest or the latest; the others are listed beside it. Every figure is an estimate (est.).
+EMP_SOURCES = [
+    ("bts_carrier_stats", "BTS Form 41 P-1(a) employees (full- and part-time) reported by the carrier"),
+    ("dol_form_5500", "active participants in the company's single-employer benefit plans (Form 5500 / 5500-SF), "
+                      "a close proxy for employees"),
+    ("sbir_awards", "employees the firm stated on its latest SBIR/STTR award"),
+    ("sba_ppp", "jobs reported on the company's PPP loan application (2020-21)"),
+]
+EMP_PLATFORM_MIN = 1000
+EMP_RULE = (
+    " P10 employee estimate: one employees_est per company (table size_estimates, marked est.), taken from the "
+    "highest-ranked source on file for it, ranked best first: (1) BTS Form 41 P-1(a) carrier employees (exact carrier "
+    "name, carriers only), (2) Form 5500 / 5500-SF active participants of the company's single-employer plans (a proxy "
+    "for employees; multiemployer and multiple-employer plans are left out), (3) employees stated on the latest "
+    "SBIR/STTR award, (4) jobs reported on a PPP loan (2020-21). When sources disagree the higher-ranked one is shown "
+    "and the others are listed beside it; a lower-ranked figure never overrides a higher-ranked one. Matching: UEI or "
+    "DOT number, else the normalised name with ZIP5, else the normalised name with state, used only when it points to "
+    "a single company. A company is platform-size by P10 when its shown estimate is %s or more; P10 alone seeds no "
+    "name family (P5/P7). Treasury Payroll Support Program awards carry no headcount and "
+    "are not used for size." % format(EMP_PLATFORM_MIN, ","))
+SIZE_RULE = SIZE_RULE + EMP_RULE
+
+
+def employee_estimates(conn, ents, views_all):
+    """{entity_id: {"n", "source", "year", "label", "others": [...]}} from the ranked EMP_SOURCES."""
+    uniq = collections.defaultdict(set)
+    for eid, e in ents.items():
+        if e["uei"]:
+            uniq["uei:" + e["uei"]].add(eid)
+        if e["dot_number"]:
+            uniq["dot:" + str(e["dot_number"])].add(eid)
+        for n_ in {e["name"], e["dba"]} - {None, ""}:
+            k = resolve.nm(n_)
+            if not k:
+                continue
+            if e["zip5"]:
+                uniq["nz:%s|%s" % (k, e["zip5"])].add(eid)
+            if e["state"]:
+                uniq["ns:%s|%s" % (k, e["state"])].add(eid)
+    key2e = {k: next(iter(s)) for k, s in uniq.items() if len(s) == 1}
+
+    def find(r, uei=None, dot=None):
+        for k in (uei and "uei:" + uei, dot and "dot:" + str(dot)):
+            if k and k in key2e:
+                return key2e[k]
+        nk = r.get("name_key") or resolve.nm(r.get("name"))
+        if not nk:
+            return None
+        for k in ("nz:%s|%s" % (nk, r.get("zip5")) if r.get("zip5") else None,
+                  "ns:%s|%s" % (nk, r.get("state")) if r.get("state") else None):
+            if k and k in key2e:
+                return key2e[k]
+        return None
+
+    found = collections.defaultdict(dict)       # eid -> source -> (n, year)
+
+    def put(eid, src, n, year):
+        n = num(n)
+        if eid is None or not n or n <= 0:
+            return
+        old = found[eid].get(src)
+        if not old or (year or 0, n) > (old[1] or 0, old[0]):
+            found[eid][src] = (int(round(n)), year)
+
+    def rows(t, cols):
+        if not has_table(conn, t):
+            log("size estimate: %s not loaded" % t)
+            return []
+        have = table_cols(conn, t)
+        sel = ", ".join('"%s"' % c if c in have else "NULL" for c in cols)
+        return [dict(zip(cols, r)) for r in conn.execute('SELECT %s FROM "%s"' % (sel, t))]
+
+    # (1) BTS P-1(a): exact carrier-name keys, the latest full year; the entity must be a carrier itself
+    bts = {}
+    for r in rows("bts_carrier_stats__employees", ["name", "t100_name", "year", "partial_year", "total_employees"]):
+        if truthy(r["partial_year"]) or not num(r["total_employees"]):
+            continue
+        for n_ in {r["name"], r["t100_name"]} - {None}:
+            for k in bts_keys(n_):
+                if k and (k not in bts or (r["year"] or 0) > (bts[k][1] or 0)):
+                    bts[k] = (num(r["total_employees"]), r["year"])
+    for eid, v in views_all.items():
+        full, core = bts_keys(ents[eid]["name"] or "")
+        hit = (full and bts.get(full)) or (core and bts.get(core))
+        if hit and ((v["_facts"].get("fleet") or {}).get("n") or any(c.startswith("481") for c, _w in primary_naics(v))):
+            put(eid, "bts_carrier_stats", hit[0], hit[1])
+    # (2) Form 5500 sponsors (single-employer plans only, per fetch/dol_form_5500.py)
+    for r in rows("dol_form_5500__sponsors", ["name", "name_key", "zip5", "state", "plan_year",
+                                              "active_participants_eoy", "active_participants_boy"]):
+        put(find(r), "dol_form_5500", r["active_participants_eoy"] or r["active_participants_boy"], r["plan_year"])
+    # (3) SBIR firms
+    for r in rows("sbir_awards__firms", ["name", "name_key", "zip5", "state", "uei", "number_employees",
+                                         "number_employees_year"]):
+        put(find(r, uei=r["uei"]), "sbir_awards", r["number_employees"], r["number_employees_year"])
+    # (4) PPP borrowers
+    for r in rows("sba_ppp__borrowers", ["name", "name_key", "zip5", "state", "jobs_reported_max", "year"]):
+        put(find(r), "sba_ppp", r["jobs_reported_max"], r["year"])
+    labels = dict(EMP_SOURCES)
+    out = {}
+    for eid, d in found.items():
+        order = [s for s, _l in EMP_SOURCES if s in d]
+        best = order[0]
+        out[eid] = {"n": d[best][0], "year": d[best][1], "source": best, "label": labels[best],
+                    "others": [{"source": s, "n": d[s][0], "year": d[s][1]} for s in order[1:]]}
+    log("employee estimates: %d companies (%s)" % (len(out), dict(collections.Counter(x["source"] for x in out.values()))))
+    return out
+
+
 class Sizer:
     """Size band per entity. Base: own size (P1-P3), group parent (P4g), other-than-small manufacturer (P6). Then
     large parents (P4). Then name families (P5) of every base or P4 platform entity."""
 
-    def __init__(self, conn, ents, views_all, people, words, screen, segs_by=None, pub_ok=None):
+    def __init__(self, conn, ents, views_all, people, words, screen, segs_by=None, pub_ok=None, emp=None):
         self.ents, self.views, self.screen = ents, views_all, screen
+        self.emp = emp or {}
         self.segs_by = segs_by or {}
         self.pub_ok = pub_ok or (lambda _n: True)
         given, surnames = frozenset(screen.rd.given), frozenset(screen.rd.surnames)
@@ -1703,6 +1818,10 @@ class Sizer:
             ob = otsb(v)
             if ob:
                 why.append("P6 other than small business: %s" % ob)
+            em = self.emp.get(eid)
+            if em and em["n"] >= EMP_PLATFORM_MIN:
+                why.append("P10 about %s employees (est.; %s, %s)" % (format(em["n"], ","), em["label"],
+                                                                      em["year"] or "year not given"))
             self.base[eid] = sorted(set(why))
             k = core_key(ents[eid]["name"])
             if k and not TRUST_OWNER.search(up(ents[eid]["name"])):
@@ -1726,7 +1845,7 @@ class Sizer:
             ls = {g["lei"] for g in recs(v, ("gleif_lei", "entities")) if g["lei"]} | ({ents[eid]["lei"]} - {None})
             if any(self.uei_kids.get(u, 0) >= 2 for u in us) or any(self.groups.get(x, 0) >= 2 for x in ls):
                 self.group_eids.add(eid)
-        fam0 = Family(ents, [e for e, w in self.base.items() if w and not all(x.startswith("P6") for x in w)] or [],
+        fam0 = Family(ents, [e for e, w in self.base.items() if w and not all(x.startswith(("P6", "P10")) for x in w)] or [],
                       people, words, self.stem_n, first_n=self.first_n, given=given, group_seeds=self.group_eids,
                       surnames=surnames)
         # large parents
@@ -1751,7 +1870,11 @@ class Sizer:
                 self.p4[eid] = sorted(set(why))
                 if not strong:
                     self.p4_weak.add(eid)
-        seeds = [e for e in views_all if self.base.get(e) or self.p4.get(e)]
+        # P10 alone (employee estimate) seeds no name family: an employer's size says nothing about other firms that
+        # share a name word, and leaving it out keeps every family as it was before the estimate existed
+        p4_emp = {e for e, w in self.p4.items() if all("by its employee estimate" in x for x in w)}
+        seeds = [e for e in views_all if (self.base.get(e) and not all(x.startswith("P10") for x in self.base[e]))
+                 or (self.p4.get(e) and e not in p4_emp)]
         # a registration that is platform only by P6 seeds name-word families only as before round 5 (a manufacturer,
         # primary NAICS 31-33, that USAspending types call other than small); any other P6 registration (SAM's own
         # not-small flag, or a non-manufacturer) seeds the same-name rule only, since a name-word family from a
@@ -1834,8 +1957,8 @@ class Sizer:
         w = self.base.get(eid) or []
         if not w:
             return True
-        return all(x.startswith("P6") for x in w) and not (
-            manufacturing_naics(self.views[eid]) and "USAspending" in w[0])
+        return all(x.startswith(("P6", "P10")) for x in w) and not (
+            manufacturing_naics(self.views[eid]) and "USAspending" in next((x for x in w if x.startswith("P6")), ""))
 
     def weak_large(self, p, large, own_otsb):
         """A P4 'large parent' finding that rests only on a weak P6 (the parent's or the entity's own SAM not-small
@@ -1843,14 +1966,19 @@ class Sizer:
         pid = p[4]
         if large.startswith("the parent is platform-size") and pid and self.weak_p6(pid):
             return True
-        if large.startswith(("the parent has", "the parent's legal name reads")):
+        if large.startswith(("the parent has", "the parent's legal name reads",
+                             "the parent is platform-size by its employee estimate")):
             return True         # a small group or a name marker: the child is platform, but no name family is seeded
         return large.startswith("the entity's own") and own_otsb and not own_otsb.startswith("USAspending")
 
     def parent_large(self, eid, p, own_otsb, fam):
         name, _basis, puei, plei, pid = p
+        emp_only = None     # a parent platform by its employee estimate alone is the last reason tried (weak)
         if pid and pid != eid and self.base.get(pid):
-            return "the parent is platform-size: %s" % self.base[pid][0]
+            if all(x.startswith("P10") for x in self.base[pid]):
+                emp_only = "the parent is platform-size by its employee estimate: %s" % self.base[pid][0]
+            else:
+                return "the parent is platform-size: %s" % self.base[pid][0]
         if puei and self.uei_kids.get(puei, 0) >= PARENT_UEI_MIN:
             return "%d SAM/USAspending registrations name the parent's UEI" % self.uei_kids[puei]
         if plei and self.groups.get(plei, 0) >= PARENT_GROUP_MIN:
@@ -1874,7 +2002,7 @@ class Sizer:
         if own_otsb:
             return "the entity's own records say other than small (%s), and the SBA counts the whole group for " \
                    "size" % own_otsb
-        return None
+        return emp_only
 
     def own_size(self, eid, segs=None):
         """Size reasons of the entity itself (P1-P8), without the sibling rule."""
@@ -2363,7 +2491,11 @@ def main():
     log("leasing dropped: aircraft-only fleet of a registration whose same-name, same-state twin holds a repair "
         "station:", n_mro)
     pub_ok = publish_name_test()
-    sizer = Sizer(conn, ents, views_all, people, words, screen, segs_by, pub_ok)
+    emp = employee_estimates(conn, ents, views_all)
+    for eid, em in emp.items():
+        views_all[eid]["_facts"]["employees_est"] = {"n": em["n"], "est": True, "source": em["source"],
+                                                     "year": em["year"]}
+    sizer = Sizer(conn, ents, views_all, people, words, screen, segs_by, pub_ok, emp)
 
     # pass 2: segments, size, scores
     targets = []
@@ -2484,6 +2616,14 @@ def main():
         for t in targets])
     conn.execute("CREATE INDEX IF NOT EXISTS ix_acq_seg ON acq_targets(segment, score)")
     conn.execute("CREATE INDEX IF NOT EXISTS ix_acq_entity ON acq_targets(entity_id)")
+    # one employee estimate per scored company (persons and excluded entities are not scored, so never listed)
+    conn.execute("DROP TABLE IF EXISTS size_estimates")
+    conn.execute("CREATE TABLE size_estimates (entity_id TEXT PRIMARY KEY, employees_est INTEGER, est INTEGER, "
+                 "source TEXT, source_year INTEGER, basis TEXT, platform_by_employees INTEGER, other_sources TEXT)")
+    conn.executemany("INSERT INTO size_estimates VALUES (?,?,1,?,?,?,?,?)", [
+        (eid, em["n"], em["source"], num(em["year"]), em["label"], int(em["n"] >= EMP_PLATFORM_MIN),
+         json.dumps(em["others"], separators=(",", ":")) if em["others"] else None)
+        for eid, em in sorted(emp.items()) if eid in views])
     conn.commit()
 
     # web file

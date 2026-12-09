@@ -1,0 +1,499 @@
+{
+ "dataset": "state_fuel_licences",
+ "title": "State fuel-tax licence holders (Texas, Washington, Missouri) with an aviation-fuel flag",
+ "publisher": "Texas Comptroller of Public Accounts; Washington State Department of Licensing; Missouri Department of Revenue",
+ "sources": [
+  {
+   "url": "https://data.texas.gov/api/views/3fc3-wv7y/rows.csv?accessType=DOWNLOAD",
+   "file": "3fc3-wv7y.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 12244010,
+   "sha256": "e06837c4e8b120dbac5d94752814afabd24ee429b7f9544f93ad52cf53d2f707",
+   "source_as_of": "2026-12-09",
+   "source_as_of_note": "portal rowsUpdatedAt",
+   "title": "Licensed Fuels Taxpayers",
+   "publisher": "Texas Comptroller of Public Accounts",
+   "metadata_url": "https://data.texas.gov/api/views/3fc3-wv7y.json",
+   "landing_url": "https://data.texas.gov/d/3fc3-wv7y",
+   "licence": "Public Domain (portal licence field)",
+   "refresh": "portal rowsUpdatedAt moves daily to weekly; no posting frequency stated on the dataset"
+  },
+  {
+   "url": "https://data.wa.gov/api/views/hkzi-c5cu/rows.csv?accessType=DOWNLOAD",
+   "file": "hkzi-c5cu.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 32712,
+   "sha256": "7bdd1c0311f7d426e88e160435a94c4dc29d1afdba9c4ee3e15cc94451e60b1b",
+   "source_as_of": "2026-11-30",
+   "source_as_of_note": "publisher states 'as of November 2026'; last day of that month used (portal rowsUpdatedAt 2026-12-08)",
+   "title": "Active, Revoked, or Canceled Fuel Tax Licenses by Department of Licensing",
+   "publisher": "Washington State Department of Licensing (Research and Analysis Office)",
+   "metadata_url": "https://data.wa.gov/api/views/hkzi-c5cu.json",
+   "landing_url": "https://data.wa.gov/d/hkzi-c5cu",
+   "licence": "Open Data Commons Open Database License, http://opendatacommons.org/licenses/odbl/1.0/ (portal licence field)",
+   "refresh": "monthly (dataset 'Posting Frequency'); status as of the end of the prior month, no status history"
+  },
+  {
+   "url": "https://data.wa.gov/api/views/4fmy-f43r/rows.csv?accessType=DOWNLOAD",
+   "file": "4fmy-f43r.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 4421,
+   "sha256": "4209e4e0296b0ed4c25168c24af4d262ef86d029fffe2cab72e9529c55b6302f",
+   "source_as_of": "2026-11-30",
+   "source_as_of_note": "publisher states 'as of November 2026'; last day of that month used (portal rowsUpdatedAt 2026-12-08)",
+   "title": "Aircraft Fuel Users Certified by Department of Licensing",
+   "publisher": "Washington State Department of Licensing (Research and Analysis Office)",
+   "metadata_url": "https://data.wa.gov/api/views/4fmy-f43r.json",
+   "landing_url": "https://data.wa.gov/d/4fmy-f43r",
+   "licence": "Open Data Commons Open Database License, http://opendatacommons.org/licenses/odbl/1.0/ (portal licence field)",
+   "refresh": "monthly (dataset 'Posting Frequency')"
+  },
+  {
+   "url": "https://data.mo.gov/api/views/kf27-upwz/rows.csv?accessType=DOWNLOAD",
+   "file": "kf27-upwz.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 92996,
+   "sha256": "b64ed969609cd24217a96f9c929afc4a3e20b6b7914af66dafee2ca2f0967b39",
+   "source_as_of": "2026-10-22",
+   "source_as_of_note": "portal rowsUpdatedAt",
+   "title": "Motor Fuel Licensee List",
+   "publisher": "Missouri Department of Revenue",
+   "metadata_url": "https://data.mo.gov/api/views/kf27-upwz.json",
+   "landing_url": "https://data.mo.gov/d/kf27-upwz",
+   "licence": "no licence stated in the portal metadata",
+   "refresh": "irregular; the Department of Revenue page and the portal both say last updated 2026-10-22"
+  }
+ ],
+ "licence": "TX 3fc3-wv7y: Public Domain (portal licence field). WA hkzi-c5cu and 4fmy-f43r: Open Data Commons Open Database License 1.0 (http://opendatacommons.org/licenses/odbl/1.0/), attribution and share-alike on derived databases that are redistributed. MO kf27-upwz: no licence stated in the portal metadata or on the Department of Revenue licensee page; reuse terms unconfirmed.",
+ "refresh": "3fc3-wv7y portal rowsUpdatedAt moves daily to weekly; no posting frequency stated on the dataset; hkzi-c5cu monthly (dataset 'Posting Frequency'); status as of the end of the prior month, no status history; 4fmy-f43r monthly (dataset 'Posting Frequency'); kf27-upwz irregular; the Department of Revenue page and the portal both say last updated 2026-10-22",
+ "filters": "All four files are read whole. Kept as licences: every row with a published licence type (all TX rows with a License Type, all WA licence rows of every status, all WA certified aircraft fuel users, all MO licensees of every status), because every one is a fuel licence holder (the fueling sector). TX rows with a blank License Type are kept only when the name (or the part after DBA) matches a company the layer already resolved (entity_keys.json.gz built 2026-12-09): resolve.nm(name)|zip5, else resolve.nm(name)|state_est. Exact duplicate source rows are kept once. Dropped before staging: blank or redacted names, and rows that read as a person (person_rule). The Texas Taxpayer ID is read only to detect duplicate rows and is never staged. Aviation flag: TX License Type contains the word AVIATION (AVIATION FUEL DEALER, DIESEL FUEL DISTRIBUTOR-AVIATION DEALER, GASOLINE DISTRIBUTOR-AVIATION DEALER); WA License Type 'Aircraft Fuel Distributor' and every row of the WA Aircraft Fuel Users file (certified to use aviation or jet fuel); MO never (activity codes S Supplier, P Permissive Supplier, D Distributor, C Transporter, T Terminal Operator are motor-fuel classes and none names aviation fuel).",
+ "person_rule": "A row is treated as a person and not staged when sam_fpds_entities.person_name_basis(name, given, surnames) returns a reason (no business word and the shape of an individual's name: middle initial, common given names/surnames counted from the FAA registry's individual registrants, or a common given name first), or when the local 'initials' rule fires (2 to 4 alphabetic words, no business word, two or more one-letter words, e.g. 'F M LAST'). None of the sources marks rows as individuals or sole proprietors, so the name test is the only screen. Counts only; no names kept.",
+ "person_rows_dropped": 181916,
+ "person_rows_dropped_detail": {
+  "total": 181916,
+  "rows_with_published_licence_type": 1023,
+  "tx_rows_with_blank_licence_type": 180893,
+  "by_source": {
+   "tx": {
+    "person_dropped": 181910,
+    "person_dropped_typed": 1017,
+    "person_basis_et_al": 428,
+    "person_dropped_untyped": 180893,
+    "person_basis_given_name": 38999,
+    "person_basis_ends_in_name": 12705,
+    "person_basis_given_first": 22198,
+    "person_basis_initial": 95604,
+    "person_basis_given_first_broad": 3579,
+    "person_basis_initials": 4893,
+    "person_basis_strict_no_company_word": 2184,
+    "person_basis_uncommon_words": 1301,
+    "person_basis_dba_person": 10,
+    "person_basis_surname_only": 9
+   },
+   "wa_lic": {
+    "person_dropped": 1,
+    "person_dropped_typed": 1,
+    "person_basis_initial": 1
+   },
+   "wa_users": {
+    "person_dropped": 5,
+    "person_dropped_typed": 5,
+    "person_basis_initial": 2,
+    "person_basis_given_first": 1,
+    "person_basis_given_name": 1,
+    "person_basis_strict_no_company_word": 1
+   },
+   "mo": {}
+  }
+ },
+ "tables": {
+  "licences": {
+   "rows_source": 236685,
+   "rows_kept": 8158,
+   "rows_source_note": "rows_source = data rows across the four CSVs; by_source gives each file's counts (rows_typed = rows with a published licence type).",
+   "by_source": {
+    "tx": {
+     "rows_source": 235199,
+     "rows_typed": 6568,
+     "rows_kept": 6678,
+     "untyped_unmatched_not_kept": 46544,
+     "person_dropped": 181910,
+     "person_dropped_typed": 1017,
+     "person_basis_et_al": 428,
+     "person_dropped_untyped": 180893,
+     "person_basis_given_name": 38999,
+     "person_basis_ends_in_name": 12705,
+     "person_basis_given_first": 22198,
+     "person_basis_initial": 95604,
+     "person_basis_given_first_broad": 3579,
+     "dropped_exact_duplicate": 67,
+     "person_basis_initials": 4893,
+     "person_basis_strict_no_company_word": 2184,
+     "person_basis_uncommon_words": 1301,
+     "person_basis_dba_person": 10,
+     "person_basis_surname_only": 9
+    },
+    "wa_lic": {
+     "rows_source": 494,
+     "rows_typed": 494,
+     "rows_kept": 493,
+     "person_dropped": 1,
+     "person_dropped_typed": 1,
+     "person_basis_initial": 1
+    },
+    "wa_users": {
+     "rows_source": 70,
+     "rows_typed": 70,
+     "rows_kept": 65,
+     "person_dropped": 5,
+     "person_dropped_typed": 5,
+     "person_basis_initial": 2,
+     "person_basis_given_first": 1,
+     "person_basis_given_name": 1,
+     "person_basis_strict_no_company_word": 1
+    },
+    "mo": {
+     "rows_source": 922,
+     "rows_typed": 922,
+     "rows_kept": 922
+    }
+   },
+   "by_type": [
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Distributor",
+     "aviation": false,
+     "rows": 535
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Permissive Supplier",
+     "aviation": false,
+     "rows": 10
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Permissive Supplier; Distributor",
+     "aviation": false,
+     "rows": 2
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Permissive Supplier; Distributor; Transporter",
+     "aviation": false,
+     "rows": 1
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier",
+     "aviation": false,
+     "rows": 66
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier; Distributor",
+     "aviation": false,
+     "rows": 38
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier; Distributor; Terminal Operator",
+     "aviation": false,
+     "rows": 2
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier; Distributor; Transporter",
+     "aviation": false,
+     "rows": 4
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier; Distributor; Transporter; Terminal Operator",
+     "aviation": false,
+     "rows": 1
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier; Permissive Supplier",
+     "aviation": false,
+     "rows": 9
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier; Permissive Supplier; Distributor",
+     "aviation": false,
+     "rows": 28
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier; Permissive Supplier; Distributor; Transporter",
+     "aviation": false,
+     "rows": 1
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier; Terminal Operator",
+     "aviation": false,
+     "rows": 1
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Supplier; Transporter; Terminal Operator",
+     "aviation": false,
+     "rows": 1
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Terminal Operator",
+     "aviation": false,
+     "rows": 16
+    },
+    {
+     "state_of_licence": "MO",
+     "licence_type": "Transporter",
+     "aviation": false,
+     "rows": 207
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "AVIATION FUEL DEALER",
+     "aviation": true,
+     "rows": 1422
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "DIESEL FUEL BLENDER",
+     "aviation": false,
+     "rows": 4
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "DIESEL FUEL DISTRIBUTOR",
+     "aviation": false,
+     "rows": 863
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "DIESEL FUEL DISTRIBUTOR-AVIATION DEALER",
+     "aviation": true,
+     "rows": 13
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "DIESEL FUEL EXPORTER",
+     "aviation": false,
+     "rows": 43
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "DIESEL FUEL IMPORTER",
+     "aviation": false,
+     "rows": 4
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "DIESEL FUEL PERMISSIVE SUPPLIER",
+     "aviation": false,
+     "rows": 22
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "DIESEL FUEL SUPPLIER",
+     "aviation": false,
+     "rows": 280
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "DYED DIESEL FUEL BONDED USER",
+     "aviation": false,
+     "rows": 1919
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "GASOLINE DISTRIBUTOR",
+     "aviation": false,
+     "rows": 656
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "GASOLINE DISTRIBUTOR-AVIATION DEALER",
+     "aviation": true,
+     "rows": 13
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "GASOLINE EXPORTER",
+     "aviation": false,
+     "rows": 43
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "GASOLINE IMPORTER",
+     "aviation": false,
+     "rows": 2
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "GASOLINE PERMISSIVE SUPPLIER",
+     "aviation": false,
+     "rows": 22
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "GASOLINE SUPPLIER",
+     "aviation": false,
+     "rows": 204
+    },
+    {
+     "state_of_licence": "TX",
+     "licence_type": "type not published",
+     "aviation": false,
+     "rows": 1168
+    },
+    {
+     "state_of_licence": "WA",
+     "licence_type": "Aircraft Fuel Distributor",
+     "aviation": true,
+     "rows": 66
+    },
+    {
+     "state_of_licence": "WA",
+     "licence_type": "Aircraft Fuel User (certified)",
+     "aviation": true,
+     "rows": 65
+    },
+    {
+     "state_of_licence": "WA",
+     "licence_type": "Fuel Blender",
+     "aviation": false,
+     "rows": 2
+    },
+    {
+     "state_of_licence": "WA",
+     "licence_type": "Fuel Carrier",
+     "aviation": false,
+     "rows": 12
+    },
+    {
+     "state_of_licence": "WA",
+     "licence_type": "Fuel Distributor",
+     "aviation": false,
+     "rows": 238
+    },
+    {
+     "state_of_licence": "WA",
+     "licence_type": "Fuel Supplier",
+     "aviation": false,
+     "rows": 147
+    },
+    {
+     "state_of_licence": "WA",
+     "licence_type": "Fuel Terminal",
+     "aviation": false,
+     "rows": 28
+    }
+   ],
+   "match": {
+    "none": 6118,
+    "name_zip5": 1295,
+    "name_state": 745
+   },
+   "match_rows_with_published_type": {
+    "none": 6118,
+    "name_zip5": 532,
+    "name_state": 340
+   },
+   "match_aviation_rows": {
+    "none": 1327,
+    "name_zip5": 159,
+    "name_state": 93
+   },
+   "fields": {
+    "state_of_licence": "state that issued the licence or certification (TX, WA, MO)",
+    "source": "Socrata dataset id the row comes from (3fc3-wv7y TX, hkzi-c5cu WA licences, 4fmy-f43r WA aircraft fuel users, kf27-upwz MO)",
+    "licence_type": "licence type as published: TX License Type (null when blank), WA License Type, 'Aircraft Fuel User (certified)' for the WA users file (the file is the certification list itself), MO Activity Type(s) codes as published (e.g. 'S,P,D')",
+    "licence_type_label": "readable type: same as licence_type for TX and WA; MO codes decoded (S Supplier, P Permissive Supplier, D Distributor, C Transporter, T Terminal Operator) and joined with '; '",
+    "aviation": "true when the licence type covers aviation fuel (rule in filters)",
+    "licence_number": "WA License Number or MO License Number as published; null for TX (no licence number published) and WA aircraft fuel users",
+    "name": "licensee name as published (TX Name, WA Business Name, MO 'DBA Company Name')",
+    "dba": "WA Alternate Business Name; otherwise the part of the name after a DBA/FKA/AKA marker; null when none",
+    "name_key": "resolve.nm(name): normalised matching name",
+    "street": "MO Mailing Address only (the only source with a street line); null elsewhere",
+    "city": "TX City, WA users City, MO City; null for WA licences (no city published)",
+    "state": "published address state: WA licence 'State' (licensee's home state), WA users State, MO State; null for TX (not published)",
+    "state_est": "TX only: state derived from the first three digits of the published ZIP (USPS ZIP3 ranges in the script); null elsewhere",
+    "zip5": "first five digits of the published ZIP (TX Zip, MO Zip Code for US addresses; MO values published as 4 digits for CT, MA and NJ addresses get their lost leading zero back); null for WA (not published) and non-US addresses",
+    "country": "'US' when the published state is a US state or territory code; null otherwise (MO lists a few Canadian addresses) and for TX",
+    "lat": "WA aircraft fuel users only: latitude from the Business Location point",
+    "lon": "WA aircraft fuel users only: longitude from the Business Location point",
+    "status": "licence status, lower case: WA License Status (active, cancelled), MO status word (active, cancelled, revoked, reinstated; spelling variants of cancelled folded), 'certified' for WA aircraft fuel users, null for TX (no status published)",
+    "status_published": "status text as published (WA License Status, MO Status incl. its date); null for TX and WA users",
+    "status_date": "MO only: ISO date printed after the status word (date the published status took effect; 2-digit years read as 20YY up to the current year, else 19YY)",
+    "cease_date": "WA Cease Date (ISO); for MO the status_date of CANCELLED or REVOKED rows; null otherwise",
+    "listed_current": "true when the source lists the licence as current: every TX row and WA aircraft fuel user (current-holder files), WA status Active, MO status ACTIVE or REINSTATED",
+    "as_of": "source_as_of of the row's file (ISO date)",
+    "match": "first entity key the row matches in entity_keys.json.gz: 'name_zip5' (name_key or dba key + zip5), else 'name_state' (+ state, or state_est for TX); null when none. uei, dot and cage are not published by these sources",
+    "mo_activity_codes": "MO only: list of activity codes parsed from Activity Type(s)",
+    "mo_eligible_purchaser_status": "MO only: Eligible Purchaser status word (active, cancelled, revoked, reinstated; null when NA); eligible purchaser = distributor authorised to buy motor fuel tax-deferred",
+    "mo_eligible_purchaser_date": "MO only: ISO date printed after the Eligible Purchaser status",
+    "mo_pool_bond": "MO only: Pool Bond YES/NO as boolean (null for other values)",
+    "mo_permissive_supplier": "MO only: Permissive Supplier YES/NO as boolean (null for other values)"
+   }
+  },
+  "holders": {
+   "rows_source": 8158,
+   "rows_kept": 6843,
+   "rows_source_note": "built from the licences table (rows_source = kept licences)",
+   "match": {
+    "none": 5112,
+    "name_zip5": 1094,
+    "name_state": 637
+   },
+   "fields": {
+    "name_key": "resolve.nm(name)",
+    "zip5": "zip5 shared by the grouped licences; null for holders grouped on name_key + state (no ZIP published)",
+    "name": "most frequent published name among the holder's licences",
+    "dba": "most frequent dba, if any",
+    "street": "first non-null street (MO only)",
+    "city": "first non-null city",
+    "state": "first non-null published state",
+    "state_est": "first non-null ZIP-derived state (TX)",
+    "country": "first non-null country",
+    "states_of_licence": "states whose licences the holder appears in",
+    "licence_types": "'<state> <licence_type_label>' for every licence of the holder ('type not published' for TX blank types)",
+    "current_licence_types": "same, for licences with listed_current true",
+    "n_licences": "licence rows grouped into the holder",
+    "n_current": "of which listed_current",
+    "aviation": "any of the holder's licences has aviation true",
+    "aviation_current": "any current licence has aviation true",
+    "match": "first non-null match of the holder's licences",
+    "as_of": "oldest as_of among the holder's licences"
+   },
+   "grouping": "name_key + zip5; licences with no zip5 group on name_key + (state, else state_est, else state_of_licence)"
+  }
+ },
+ "keys": [
+  "name",
+  "dba",
+  "name_key",
+  "city",
+  "state",
+  "state_est (TX, ZIP-derived)",
+  "zip5",
+  "street (MO)",
+  "lat/lon (WA aircraft fuel users)",
+  "licence_number (WA, MO; per state)"
+ ],
+ "gaps": [
+  "The Texas Taxpayer ID is not staged: it is a taxpayer identification number and, for many holders, contains the federal EIN, which this layer never stores. Texas rows therefore join on name + ZIP (or name + ZIP-derived state), not on the taxpayer number the Texas franchise registry uses.",
+  "Texas publishes no street, no state and no licence status or dates; state_est is derived from the ZIP prefix. Most Texas rows (blank License Type) do not say which fuels licence they hold; those rows are kept only when they match a resolved company.",
+  "Washington's fuel-tax licence file has no address, city or ZIP, so it can only match on name + licensee home state. Washington publishes no issue dates; only a Cease Date.",
+  "No source publishes licence issue or expiry dates. Missouri's status date is the date the current status took effect, not necessarily the original issue date.",
+  "Missouri's licence classes are motor-fuel classes; airlines and airport fuel companies appear there as suppliers, but the licence does not name aviation fuel, so aviation is false for every Missouri row. No volumes, gallons or tax amounts are published by any of the three states.",
+  "A licence does not prove the holder sells fuel to third parties: Texas aviation fuel dealers include airlines and operators fuelling their own aircraft as well as FBOs.",
+  "Missouri's terms of reuse are not stated (no licence in the portal metadata); Washington's files are ODbL, which requires share-alike if a derived database is redistributed.",
+  "The person screen is name-based only (no source flags individuals); it can miss individuals with uncommon names and drop a few businesses that read like a person's name."
+ ],
+ "script": "data/public/fetch/state_fuel_licences.py"
+}

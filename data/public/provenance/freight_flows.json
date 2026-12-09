@@ -1,0 +1,121 @@
+{
+ "dataset": "freight_flows",
+ "title": "Freight flows: FAF5 state-to-state tons and value by mode, and BTS inbound border freight crossings",
+ "publisher": "Bureau of Transportation Statistics and Federal Highway Administration (FAF5, hosted by Oak Ridge National Laboratory); Bureau of Transportation Statistics with U.S. Customs and Border Protection counts (border crossings)",
+ "sources": [
+  {
+   "url": "https://faf.ornl.gov/faf5/data/download_files/FAF5.7.1_State.zip",
+   "file": "FAF5.7.1_State.zip",
+   "retrieved": "2026-12-09",
+   "bytes": 145261207,
+   "sha256": "1959b40d1b297b7dec827035dd74c0bda429a70fc5510d688f72d4e1620950b6",
+   "source_as_of": "2025-08-07",
+   "source_as_of_note": "HTTP Last-Modified of the zip (2025-08-07); the CSV member FAF5.7.1_State.csv (528720660 bytes) is dated 2025-08-07. FAF5.7.1 is the current FAF5 version on the ORNL page; data years 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2030, 2035, 2040, 2045, 2050 (base year 2017, annual estimates 2018-2024, forecasts 2030, 2035, 2040, 2045, 2050)."
+  },
+  {
+   "url": "https://data.bts.gov/resource/keg4-3bc2.csv",
+   "file": "border_crossing_keg4-3bc2.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 2209409,
+   "sha256": "3a34e8362f4416ebe1d4b4a0392d281be079c7945d30b33518575514e6ad31fa",
+   "source_as_of": "2026-11-23",
+   "source_as_of_note": "Socrata rowsUpdatedAt 2026-11-23 (HTTP Last-Modified 2026-11-23). Data run through 2026-10 (monthly; 2026 is a partial year). Bytes and sha256 are of the concatenated CSV pages fetched with $where=measure in('Trucks','Trains') AND date >= '2017-01-01T00:00:00', $order=:id, $limit=50000."
+  }
+ ],
+ "licence": "FAF5: U.S. DOT (BTS/FHWA) data product, a U.S. government work in the public domain; the ORNL page offers it for free download without terms (https://faf.ornl.gov/faf5/). Border Crossing Entry Data: Socrata licence field 'Public Domain', attribution 'U.S. Department of Homeland Security, Customs and Border Protection' (https://data.bts.gov/d/keg4-3bc2).",
+ "refresh": "FAF5: one release per year or so adds the latest annual estimate year (5.7.1 added 2024; file dated 2025-08-07); re-run after a new FAF5.x release (the URL carries the version, update FAF_URL). Border crossings: monthly, about two months after the data month (data through 2026-10, updated 2026-11-23).",
+ "filters": "Market context only; no company, person or facility rows, so the sector NAICS and entity-key filters do not apply. FAF5: every row of FAF5.7.1_State.csv is read (streamed from the zip). faf_state_mode keeps the rows whose domestic mode dms_mode is 1 truck, 4 air (include truck-air) or 5 multiple modes and mail, summed over commodity (SCTG2), distance band and foreign region/foreign modes, grouped by origin state (dms_origst) x destination state (dms_destst) x trade type x mode x year, all 13 data years; groups that are zero in every measure are dropped. faf_state_totals sums the same three modes plus an all_modes row (all eight dms_mode codes) per state x year, as outbound (state is dms_origst), inbound (state is dms_destst) and within-state (both). Rail, water, pipeline, other/unknown and no-domestic-mode rows are left out of the lane table by request (they count only in all_modes). Border crossings: server-side filter measure in (Trucks, Trains) and date from 2017-01-01 (the last 10 calendar years up to the latest month published, 2026-10), then summed by port state x border x year x measure. Passenger, pedestrian, bus and personal-vehicle measures are dropped.",
+ "tables": {
+  "faf_state_mode": {
+   "rows_source": 1198666,
+   "rows_kept": 196057,
+   "rows_source_note": "FAF CSV data rows read (all modes); 957648 of them have dms_mode 1, 4 or 5 and feed this table; rows by dms_mode: {\"1\": 398085, \"2\": 188008, \"3\": 36247, \"4\": 311835, \"5\": 247728, \"6\": 1868, \"7\": 14816, \"8\": 79}; 0 rows had non-numeric codes and were skipped",
+   "fields": {
+    "orig_state": "2-letter code of the state where the domestic leg starts (FAF dms_origst; for imports the U.S. entry state)",
+    "orig_state_fips": "FAF/FIPS 2-digit state code (dms_origst)",
+    "orig_state_name": "state name from FAF5_metadata.xlsx, tab State",
+    "dest_state": "2-letter code of the state where the domestic leg ends (FAF dms_destst; for exports the U.S. exit state)",
+    "dest_state_fips": "FAF/FIPS 2-digit state code (dms_destst)",
+    "dest_state_name": "state name from FAF5_metadata.xlsx",
+    "trade_type": "'domestic', 'import' or 'export' (FAF trade_type 1, 2, 3)",
+    "mode_code": "FAF dms_mode code: 1, 4 or 5",
+    "mode": "'truck' (1), 'air' (4, includes truck-air) or 'multiple_modes_mail' (5)",
+    "mode_label": "FAF label for the mode code (FAF5_metadata.xlsx, tab Mode)",
+    "year": "data year (int): 2017 base year, 2018-2024 annual estimates, 2030-2050 forecasts",
+    "year_type": "'base_year', 'annual_estimate' or 'forecast' (mid-range scenario)",
+    "tons_kt": "freight weight, thousand tons (sum of tons_<year>)",
+    "value_musd_2017usd": "freight value, million constant 2017 dollars (sum of value_<year>)",
+    "value_musd_current": "freight value, million current dollars of that year (sum of current_value_<year>); FAF publishes it for 2018-2024 only, null for 2017 and forecasts",
+    "tmiles_m": "ton-miles, million (sum of tmiles_<year>; domestic portion only)",
+    "faf_records": "number of FAF CSV rows (commodity x distance band x foreign region x foreign mode) summed into this row",
+    "faf_version": "FAF release, e.g. FAF5.7.1"
+   }
+  },
+  "faf_state_totals": {
+   "rows_source": 1198666,
+   "rows_kept": 2652,
+   "rows_source_note": "FAF CSV data rows read; this table holds one row per state x mode (truck, air, multiple_modes_mail, all_modes) x year",
+   "fields": {
+    "state": "2-letter state code (50 states and DC)",
+    "state_fips": "FAF/FIPS 2-digit state code",
+    "state_name": "state name from FAF5_metadata.xlsx",
+    "mode_code": "FAF dms_mode code (1, 4, 5); null for all_modes",
+    "mode": "'truck', 'air', 'multiple_modes_mail' or 'all_modes' (all eight FAF domestic mode codes, including rail, water, pipeline, other and no domestic mode)",
+    "mode_label": "FAF label for the mode code",
+    "year": "data year (int)",
+    "year_type": "'base_year', 'annual_estimate' or 'forecast'",
+    "out_tons_kt": "thousand tons whose domestic leg starts in the state (dms_origst = state; includes exports leaving from the state and imports entering through it, and within-state flows)",
+    "in_tons_kt": "thousand tons whose domestic leg ends in the state (dms_destst = state; includes within-state flows)",
+    "within_tons_kt": "thousand tons with origin and destination in the same state (already inside out and in)",
+    "out_value_musd_2017usd": "outbound value, million 2017 dollars",
+    "in_value_musd_2017usd": "inbound value, million 2017 dollars",
+    "within_value_musd_2017usd": "within-state value, million 2017 dollars",
+    "out_value_musd_current": "outbound value, million current dollars (2018-2024 only, else null)",
+    "in_value_musd_current": "inbound value, million current dollars (2018-2024 only, else null)",
+    "within_value_musd_current": "within-state value, million current dollars (2018-2024 only, else null)",
+    "out_tmiles_m": "million ton-miles of flows starting in the state",
+    "in_tmiles_m": "million ton-miles of flows ending in the state",
+    "faf_version": "FAF release"
+   }
+  },
+  "border_crossings": {
+   "rows_source": 277772,
+   "rows_kept": 264,
+   "rows_source_note": "all rows in dataset keg4-3bc2 (every measure, port and month since 1996); 14980 of them match the filter (Trucks or Trains, 2017 onward) and were fetched and summed into this table",
+   "fields": {
+    "state": "2-letter code of the port of entry's state (source state, full name mapped to USPS code)",
+    "state_name": "state name as published",
+    "border": "'US-Canada Border' or 'US-Mexico Border' (source border)",
+    "year": "calendar year (int)",
+    "measure": "'trucks' or 'trains' (source measure, lower case)",
+    "measure_label": "source measure as published: Trucks or Trains",
+    "inbound_crossings": "sum of the monthly inbound counts (source value) over the state's ports and the months reported in the year; trucks = truck crossings, trains = train crossings entering the U.S.",
+    "months_reported": "distinct months with at least one row for this state x measure in the year",
+    "first_month": "first month (1-12) with data in the year",
+    "last_month": "last month (1-12) with data in the year",
+    "ports_reporting": "distinct ports of entry (source port_code) with at least one row in the year",
+    "as_of": "ISO date: last day of last_month in that year"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/freight_flows.json",
+  "rule": "FAF 2024 (latest annual estimate year), 50 states and DC, one row per state with outbound and inbound thousand tons and million current dollars for truck, air and multiple modes and mail, ranked by three_mode_value_musd_calc (out + in - within over the three modes), largest first."
+ },
+ "keys": [
+  "state (2-letter USPS code) and state_fips (FAF/FIPS) on every table; orig_state / dest_state on the lane table",
+  "mode (FAF domestic mode) and year"
+ ],
+ "gaps": [
+  "Border crossings: the current BTS dataset publishes only eight measures (Trucks, Trains, Buses, Bus Passengers, Personal Vehicles, Personal Vehicle Passengers, Pedestrians, Train Passengers); the loaded and empty truck container and rail container measures of the older releases are no longer in it (checked with a $group=measure query on 2026-12-09), so this table has trucks and trains only.",
+  "Border crossings: 2026 is a partial year (data through 2026-10); months_reported says how many months each row covers. Counts are inbound only (CBP does not count outbound crossings).",
+  "FAF5 is a modelled estimate built mainly from the 2017 Commodity Flow Survey and trade data; 2018-2024 are annual estimates and 2030-2050 are forecasts (mid-range scenario; high and low scenarios are in a separate file not loaded here).",
+  "FAF publishes current-dollar values only for 2018-2024; 2017 and forecast years carry constant 2017 dollars only.",
+  "FAF state file is state-level; the FAF-zone (metro) regional file and commodity (SCTG2) detail were not kept, to keep the tables small (commodity detail can be added from the same zip).",
+  "The BTS FAF version page (https://www.bts.gov/faf/versions) answered HTTP 403 to this client, so the release date is taken from the file's Last-Modified header."
+ ],
+ "person_rule": "Not applicable: both sources are aggregates (state, port and lane totals) with no company, person or facility rows.",
+ "person_rows_dropped": 0,
+ "entity_match": "Not applicable: no company rows; tables join on state (and mode/year).",
+ "script": "data/public/fetch/freight_flows.py"
+}

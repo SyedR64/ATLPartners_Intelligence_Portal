@@ -1,0 +1,270 @@
+{
+ "dataset": "dol_form_5500",
+ "title": "DOL EBSA Form 5500 and Form 5500-SF filings: plan sponsors and participant counts",
+ "publisher": "U.S. Department of Labor, Employee Benefits Security Administration (EBSA)",
+ "source_url": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+ "sources": [
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2024/Latest/F_5500_2024_Latest_layout.txt",
+   "file": "F_5500_2024_Latest_layout.txt",
+   "retrieved": "2026-12-09",
+   "bytes": 4748,
+   "sha256": "524c8ee27ba5c04ef0854e982b151f8000cb182b61c07feade5fcf22e46c6634",
+   "source_as_of": "2025-01-26",
+   "source_as_of_note": "HTTP Last-Modified"
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2024/Latest/F_5500_2024_Latest.zip",
+   "file": "F_5500_2024_Latest.zip",
+   "member": "f_5500_2024_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 28768822,
+   "sha256": "dd2e819ea02498b5a24be13496ddd5ff9d20b1466174df6cb4dabc0fb5d69acd",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 227233,
+   "rows_candidate": 23908
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2024/Latest/F_5500_SF_2024_Latest_layout.txt",
+   "file": "F_5500_SF_2024_Latest_layout.txt",
+   "retrieved": "2026-12-09",
+   "bytes": 7008,
+   "sha256": "c04af2f9d66e3a7c171afa890c488c865ce8176a008ce2ee0454c0acb59d6bcb",
+   "source_as_of": "2025-01-26",
+   "source_as_of_note": "HTTP Last-Modified"
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2024/Latest/F_5500_SF_2024_Latest.zip",
+   "file": "F_5500_SF_2024_Latest.zip",
+   "member": "f_5500_sf_2024_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 136758786,
+   "sha256": "e8bfe63972693123a88d71792cba07055407a49d3082b884b7263240d249c048",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 801289,
+   "rows_candidate": 48270
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2023/Latest/F_5500_2023_Latest_layout.txt",
+   "file": "F_5500_2023_Latest_layout.txt",
+   "retrieved": "2026-12-09",
+   "bytes": 4748,
+   "sha256": "524c8ee27ba5c04ef0854e982b151f8000cb182b61c07feade5fcf22e46c6634",
+   "source_as_of": "2024-02-02",
+   "source_as_of_note": "HTTP Last-Modified"
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2023/Latest/F_5500_2023_Latest.zip",
+   "file": "F_5500_2023_Latest.zip",
+   "member": "f_5500_2023_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 29398988,
+   "sha256": "c0f8ddc7910117996c9527693b129f4fa9dab5fa54a82e097e7367401fbd4cee",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 232307,
+   "rows_candidate": 24269
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2023/Latest/F_5500_SF_2023_Latest_layout.txt",
+   "file": "F_5500_SF_2023_Latest_layout.txt",
+   "retrieved": "2026-12-09",
+   "bytes": 7008,
+   "sha256": "c04af2f9d66e3a7c171afa890c488c865ce8176a008ce2ee0454c0acb59d6bcb",
+   "source_as_of": "2024-02-02",
+   "source_as_of_note": "HTTP Last-Modified"
+  },
+  {
+   "url": "https://www.askebsa.dol.gov/FOIA%20Files/2023/Latest/F_5500_SF_2023_Latest.zip",
+   "file": "F_5500_SF_2023_Latest.zip",
+   "member": "f_5500_sf_2023_latest.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 131238115,
+   "sha256": "f9a8f561f9971c6eb7ec6f09cc0e5398e744306432f6325e317a4148a84d1bd2",
+   "source_as_of": "2026-11-25",
+   "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
+   "rows_source": 764885,
+   "rows_candidate": 48335
+  }
+ ],
+ "licence": "U.S. federal government data (a work of the U.S. Government, 17 U.S.C. 105); Form 5500 returns are public disclosure documents that EBSA publishes as FOIA bulk files. The DOL terms page could not be read by an automated client (see gaps); no restriction is stated in the files.",
+ "refresh": "EBSA re-posts the 'Latest' zip for each form year periodically (all six files showed HTTP Last-Modified 2026-12-01 at retrieval; CSV stamps inside the zips are listed per source). A form year keeps filling for about two years as extended and late returns arrive.",
+ "filters": "Read every row of the Form 5500 and 5500-SF 'Latest' CSVs for form years 2024, 2023 (streamed from the zip). Kept: plan year beginning in 2024 or 2023; not a DFE (pooled investment entity, Form 5500 entity code 4 or a DFE type); not an SF one-participant plan (owner-only plan, no employees); sponsor name present and not redacted; and either (a) the business code is in the ATL sector list (prefixes 3364, 4811, 4812, 4881, 484, 4885, 4931, 492, 48832, 48833; exact 336992, 332992-4, 334511, 334220, 333924, 811310, 811219, 424710, 424720, 454310, 447190, 457110, 457120, 457210, 532411, 522220, 532490, 541330, 541715, 541712, 561210) or is a rolled-up IRS code that contains one (non-zero prefix of 4+ digits that starts a sector code, e.g. 532400, 541700, 811210, 334500, 334200, 336990, 488300, 447100, 424700, plus 481000 and 493000; not 332900 or 333900, broad groups where the sector codes are a small part), or (b) the sponsor name (or dba) matches entity_keys.json.gz on resolve.nm(name)|ZIP5 (mailing or location ZIP) or resolve.nm(name)|state. Sponsors whose name reads as a person's name are dropped (person_rule). The same plan and plan year seen twice keeps the latest plan-year start, then the latest received filing. Multiemployer and multiple-employer plans are staged (flagged) in plans but left out of sponsors.",
+ "person_rule": "A sponsor name that reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (no business word; a middle initial, or common US given names/surnames counted from the FAA registry's individual registrants) is not staged at all; a dba that reads as a person's name is set to null. Blank or redacted names are dropped. Form 5500 has no sole-proprietor flag; SF one-participant (owner-only) plans are dropped and counted separately. Never staged: EIN, plan number, phone numbers, care-of names, administrator, signer, preparer, trustee/custodian fields, prior-sponsor fields and plan names.",
+ "person_rows_dropped": 340,
+ "counts": {
+  "rows_source": 2025714,
+  "dropped_other_plan_year": 44852,
+  "dropped_dfe": 18963,
+  "dropped_one_participant_plan": 0,
+  "dropped_blank_or_redacted_name": 0,
+  "dropped_out_of_scope": 1816777,
+  "person_rows_dropped": 340,
+  "person_basis": {
+   "given_first": 77,
+   "given_name": 57,
+   "initial": 206
+  },
+  "dba_person_nulled": 28,
+  "duplicates_dropped": 409,
+  "plans_by_form_and_plan_year": {
+   "5500 2023": 24129,
+   "5500 2024": 23956,
+   "5500sf 2023": 47221,
+   "5500sf 2024": 49067
+  },
+  "plans_by_entity_type": {
+   "multiemployer": 622,
+   "multiple_employer": 904,
+   "single_employer": 142847
+  },
+  "plans_by_sector_basis": {
+   "None": 45902,
+   "naics": 69716,
+   "naics_rollup": 28755
+  },
+  "plans_by_rollup_code": {
+   "541700": 10054,
+   "532400": 2755,
+   "481000": 2675,
+   "424700": 2430,
+   "447100": 2370,
+   "334500": 2170,
+   "811210": 2139,
+   "336990": 1717,
+   "334200": 1443,
+   "488300": 979,
+   "522200": 10,
+   "541300": 7,
+   "457100": 3,
+   "334510": 2,
+   "493000": 1
+  },
+  "sponsors_by_sector_basis": {
+   "None": 18077,
+   "naics": 34727,
+   "naics_rollup": 14263
+  },
+  "plan_match": {
+   "uei": 0,
+   "dot": 0,
+   "cage": 0,
+   "name_zip5": 60658,
+   "name_state": 13524,
+   "none": 70191
+  },
+  "sponsor_match": {
+   "uei": 0,
+   "dot": 0,
+   "cage": 0,
+   "name_zip5": 24421,
+   "name_state": 6333,
+   "none": 36313
+  },
+  "sponsors_with_only_multi_employer_plans_left_out": 560,
+  "entity_keys_built": "2026-12-09"
+ },
+ "tables": {
+  "plans": {
+   "rows_source": 2025714,
+   "rows_kept": 144373,
+   "fields": {
+    "form": "'5500' (Form 5500, generally plans with 100+ participants) or '5500sf' (Form 5500-SF, small plans)",
+    "file_year": "folder/form year of the DOL file the row came from",
+    "plan_year": "year the plan year begins (from FORM_PLAN_YEAR_BEGIN_DATE / SF_PLAN_YEAR_BEGIN_DATE)",
+    "plan_year_begin": "plan year begin date, ISO",
+    "as_of": "plan year end date (FORM_TAX_PRD / SF_TAX_PRD), ISO: the date the end-of-year counts refer to",
+    "date_received": "date EFAST2 received the filing (DATE_RECEIVED), ISO",
+    "entity_type": "single_employer | multiemployer | multiple_employer (Form 5500 TYPE_PLAN_ENTITY_CD 2/1/3; 5500-SF SF_PLAN_ENTITY_CD 1/2); 'foreign' or null if the code is missing or other",
+    "multiemployer": "true for multiemployer (union/Taft-Hartley) plans: many employers, excluded from sponsors",
+    "multiple_employer": "true for multiple-employer plans (PEOs, associations): excluded from sponsors",
+    "plan_kind": "pension | welfare | pension_welfare (from which benefit-code field is filled)",
+    "pension_type": "DB | DC | DB_DC from the pension feature codes (codes starting 1 = defined benefit, 2 = defined contribution)",
+    "pension_feature_codes": "TYPE_PENSION_BNFT_CODE as filed (EBSA characteristic codes, e.g. 2E2J2K)",
+    "welfare_feature_codes": "TYPE_WELFARE_BNFT_CODE as filed (4A health, 4B life, 4D unemployment ...)",
+    "plan_401k": "5500-SF only: SF_401K_PLAN_IND (plan has a 401(k) feature); null for Form 5500",
+    "collectively_bargained": "COLLECTIVE_BARGAIN_IND / COLLECTIVELY_BARGAINED",
+    "final_filing": "FINAL_FILING_IND / SF_FINAL_FILING_IND (plan terminated, last return)",
+    "name": "plan sponsor name as filed (SPONSOR_DFE_NAME / SF_SPONSOR_NAME)",
+    "name_key": "resolve.nm(name)",
+    "dba": "sponsor dba name; null when blank or when it reads as a person's name",
+    "street": "sponsor mailing address lines 1-2 (US)",
+    "city": "sponsor mailing city (US, else foreign city)",
+    "state": "sponsor mailing state, 2-letter",
+    "zip5": "first 5 digits of the sponsor mailing ZIP",
+    "country": "'US' for US mailing addresses, else the foreign country code as filed",
+    "loc_street": "sponsor location address (only when filed; many filers leave it blank)",
+    "loc_city": "sponsor location city",
+    "loc_state": "sponsor location state",
+    "loc_zip5": "location ZIP5",
+    "naics": "sponsor business code (BUSINESS_CODE / SF_BUSINESS_CODE): 6-digit NAICS-based IRS principal business activity code; codes ending in zeros are rollups (e.g. 481000 = all air transportation)",
+    "sector_basis": "'naics' (exact or prefix sector code), 'naics_rollup' (rolled-up IRS code containing a sector code), null (kept only because the name matches the layer)",
+    "active_participants_boy": "active participants at the beginning of the plan year (TOT_ACT_PARTCP_BOY_CNT / SF_TOT_ACT_PARTCP_BOY_CNT); count of people (employees in the plan)",
+    "active_participants_eoy": "active participants at the end of the plan year (TOT_ACTIVE_PARTCP_CNT / SF_TOT_ACT_PARTCP_EOY_CNT): the headcount proxy",
+    "total_participants_boy": "all participants at the beginning of the plan year (TOT_PARTCP_BOY_CNT / SF_TOT_PARTCP_BOY_CNT), includes retired and separated participants",
+    "total_participants_eoy": "active + retired/separated + beneficiaries at end of year (TOT_ACT_RTD_SEP_BENEF_CNT / SF_TOT_ACT_RTD_SEP_BENEF_CNT)",
+    "participants_with_balance_eoy": "participants with account balances at end of year (DC plans)",
+    "contributing_employers": "Form 5500 only: number of contributing employers (multiemployer plans)",
+    "total_assets_eoy": "5500-SF only: total plan assets at end of year, USD (SF_TOT_ASSETS_EOY_AMT)",
+    "net_assets_eoy": "5500-SF only: net plan assets at end of year, USD (SF_NET_ASSETS_EOY_AMT)",
+    "match": "first entity key the row matches: 'name_zip5' (mailing or location ZIP5) or 'name_state'; null when kept on sector only. uei/dot/cage are not in this source",
+    "match_via": "'name' (sponsor name) or 'dba' (dba name) for the match"
+   }
+  },
+  "sponsors": {
+   "rows_source": 144373,
+   "rows_kept": 67067,
+   "fields": {
+    "name": "sponsor name from the plan with the most active participants in the latest plan year",
+    "name_key": "resolve.nm(name); with zip5 the grouping key of this table",
+    "dba": "first non-null dba in the latest plan year",
+    "street": "mailing street of that plan",
+    "city": "mailing city",
+    "state": "mailing state",
+    "zip5": "ZIP5",
+    "country": "'US' or foreign country code",
+    "naics": "most frequent business code in the latest plan year (else any year)",
+    "sector_basis": "as in plans, for this naics (or the best basis over the sponsor's plans)",
+    "plan_year": "latest plan year (begin year) the sponsor filed for, within the years read",
+    "as_of": "latest plan year end date among that year's plans, ISO",
+    "active_participants_eoy": "MAX end-of-year active participants over the latest year's single-employer plans (not a sum: one employee is usually in several plans)",
+    "active_participants_boy": "MAX beginning-of-year active participants, same plans",
+    "total_participants_eoy": "MAX end-of-year total participants, same plans",
+    "n_plans": "single-employer plans filed for the latest plan year",
+    "has_db": "a defined benefit plan in the latest year",
+    "has_dc": "a defined contribution plan",
+    "has_welfare": "a welfare (health, life, disability ...) plan",
+    "forms": "forms filed in the latest year: '5500', '5500sf' or '5500+5500sf'",
+    "prev_plan_year": "latest plan year - 1 when the sponsor also filed for it, else null",
+    "prev_active_participants_eoy": "MAX end-of-year active participants in prev_plan_year",
+    "active_change": "active_participants_eoy - prev_active_participants_eoy (derived)",
+    "n_plans_all_years": "single-employer filings for this sponsor across the years read",
+    "match": "best entity key over the sponsor's plans: 'name_zip5' before 'name_state'; null if none",
+    "match_via": "'name' or 'dba'"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "name_key",
+  "dba",
+  "street",
+  "city",
+  "state",
+  "zip5",
+  "loc_zip5",
+  "naics"
+ ],
+ "gaps": [
+  "No hard identifier for entity matching: the source's sponsor EIN is never stored (contract rule), and the files carry no UEI, CAGE or DOT number. Joins are on normalised name + ZIP5 or name + state only.",
+  "The DOL landing page (www.dol.gov ... form-5500-datasets) answers HTTP 403 'Access Denied' to an automated client, so the publisher's own description and terms text could not be read; the file layouts were read from the *_layout.txt files on askebsa.dol.gov instead.",
+  "Active participants are employees covered by a plan, not total employment: staff not yet eligible, excluded classes and staff of employers without a plan are missing; in pension plans, eligible non-contributing employees count as active. Firms that use a PEO or a parent company's plan file under that sponsor's name, so their own headcount is absent.",
+  "Small companies without a plan, or with a welfare plan under 100 participants that is unfunded or fully insured (exempt from filing), do not appear.",
+  "Form 5500 large-plan financials (Schedule H/I) are separate files and were not read; plan assets are given only for 5500-SF rows.",
+  "Plan year 2025 ('Latest' 2025 files) was not read: still filling while extended returns arrive.",
+  "Rolled-up IRS business codes (e.g. 532400, 541700, 811210, 334500) are broader than the sector NAICS they contain, so sector_basis 'naics_rollup' rows include some off-sector sponsors. Sponsors filing 332900 or 333900 (where ordnance 332992-4 and industrial trucks 333924 sit) are kept only when the name matches the layer, so small ordnance and ground-equipment makers without a layer match are missed."
+ ],
+ "script": "data/public/fetch/dol_form_5500.py"
+}

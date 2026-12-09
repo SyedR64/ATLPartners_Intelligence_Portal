@@ -1,0 +1,449 @@
+{
+ "dataset": "state_registries_ext",
+ "title": "State business registries (Iowa, Pennsylvania, Virginia): aerospace, transport and logistics entity counts",
+ "source_url": "https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv; https://data.pa.gov/resource/xvd7-5r2c.csv; https://data.virginia.gov/dataset/cdb25eb3-b177-42c6-97e9-be2b170fd778/resource/6d55efe1-1784-414a-a38e-ce1f6b4be5fe/download/llc.csv; https://data.virginia.gov/dataset/3c73d9b4-a544-4cd5-a25f-f522d32815f1/resource/9d79f14f-86cd-4ce2-b2da-2df005958e0d/download/corp.xlsx; https://data.virginia.gov/dataset/032a3586-c5b3-4ab2-a473-dac26df96256/resource/77a2ff90-e9f8-401a-8a90-5970d48fdbd2/download/lp.xlsx; https://data.virginia.gov/dataset/173dad49-cd3f-4bc2-9492-1edcaa47c6e3/resource/12e41bcc-f4aa-496e-bfd3-bc2329dad3c8/download/bt.xlsx",
+ "retrieved": "2026-12-09",
+ "source_as_of": "2024-11-14",
+ "note": "Counts of registry entities whose name contains the keyword as a whole word (the same variants as the state_registries table). 'any' = entities matching at least one keyword; an entity matching several keywords is counted under each. 'entity_key_only' = entities kept only because their name matches a company already resolved in the layer (name + ZIP or name + state), with no keyword. 'matched' = entities whose name matches a resolved company. Iowa and Pennsylvania publish active/current lists only; Virginia files include inactive records and 'active' uses the stated basis. source_as_of is the oldest publisher date: IA 2026-12-08, PA 2026-12-03, VA 2024-11-14 (Virginia's files were last modified in late 2024). People-named rows are not counted. No entity rows are published here; the full table is in the stage file. At publish, the name screen left out 0 rows (0 whose name does not read as a business, 0 whose database record is left out for privacy), blanked 0 trade names and 0 other names, and cut 0 streets to the street number (counts since the fetch script wrote this file; see privacy_screen).",
+ "cols": [
+  "state",
+  "keyword",
+  "entities",
+  "active",
+  "matched",
+  "active_basis"
+ ],
+ "rows": [
+  [
+   "IA",
+   "any",
+   8598,
+   8598,
+   926,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "aviation",
+   411,
+   411,
+   198,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "aerospace",
+   30,
+   30,
+   8,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "aero",
+   64,
+   64,
+   22,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "aircraft",
+   37,
+   37,
+   10,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "avionics",
+   3,
+   3,
+   2,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "air",
+   467,
+   467,
+   91,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "jet",
+   73,
+   73,
+   2,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "helicopter",
+   6,
+   6,
+   1,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "logistics",
+   1035,
+   1035,
+   182,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "freight",
+   189,
+   189,
+   32,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "trucking",
+   3885,
+   3885,
+   173,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "transport",
+   2200,
+   2200,
+   202,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "cargo",
+   55,
+   55,
+   2,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "defense",
+   74,
+   74,
+   15,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "fuel",
+   144,
+   144,
+   7,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "IA",
+   "entity_key_only",
+   3885,
+   3885,
+   3885,
+   "dataset lists active entities only (per its title and description); no per-row status"
+  ],
+  [
+   "PA",
+   "any",
+   58330,
+   58330,
+   2099,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "aviation",
+   1780,
+   1780,
+   281,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "aerospace",
+   126,
+   126,
+   12,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "aero",
+   467,
+   467,
+   38,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "aircraft",
+   375,
+   375,
+   31,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "avionics",
+   43,
+   43,
+   8,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "air",
+   4764,
+   4764,
+   116,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "jet",
+   465,
+   465,
+   10,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "helicopter",
+   154,
+   154,
+   14,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "logistics",
+   10504,
+   10504,
+   391,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "freight",
+   2033,
+   2033,
+   115,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "trucking",
+   14244,
+   14244,
+   455,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "transport",
+   21077,
+   21077,
+   602,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "cargo",
+   1200,
+   1200,
+   43,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "defense",
+   545,
+   545,
+   12,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "fuel",
+   1712,
+   1712,
+   5,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "PA",
+   "entity_key_only",
+   4209,
+   4209,
+   4209,
+   "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
+  ],
+  [
+   "VA",
+   "any",
+   36766,
+   12080,
+   1503,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "aviation",
+   1375,
+   599,
+   252,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "aerospace",
+   218,
+   103,
+   44,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "aero",
+   251,
+   105,
+   43,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "aircraft",
+   187,
+   80,
+   35,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "avionics",
+   33,
+   20,
+   9,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "air",
+   3253,
+   1507,
+   145,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "jet",
+   229,
+   94,
+   5,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "helicopter",
+   52,
+   27,
+   13,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "logistics",
+   6144,
+   1890,
+   283,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "freight",
+   902,
+   287,
+   57,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "trucking",
+   9511,
+   3161,
+   231,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "transport",
+   13756,
+   3839,
+   344,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "cargo",
+   295,
+   95,
+   10,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "defense",
+   914,
+   334,
+   57,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "fuel",
+   442,
+   183,
+   14,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ],
+  [
+   "VA",
+   "entity_key_only",
+   10392,
+   8427,
+   10392,
+   "Status is ACTIVE or PENDINACT (pending inactivation)"
+  ]
+ ],
+ "privacy_screen": {
+  "built": "2026-12-09",
+  "rule": "build_db.py publish screens this file like the database: a row is dropped when its name does not read as a business (the allow-list in index.json privacy.published) or when the database row with its key (faa_cert, dot_number, uei or lei; the entity id for acquisition targets) was left out for privacy; a trade name (dba) is blanked unless it passes the industry-word and dictionary rule, other names (parent names) unless they read as a business; streets keep only the part from the street number on; HTML entities in names (&amp;, &#39;) are decoded. counts_since_fetch adds up every publish since the fetch script last wrote the file.",
+  "rows_listed": 0,
+  "counts_this_publish": {
+   "rows_dropped_name_not_a_business": 0,
+   "rows_dropped_record_left_out_of_the_database": 0,
+   "trade_names_blanked": 0,
+   "other_names_blanked": 0,
+   "streets_cut_to_the_number": 0,
+   "streets_blanked": 0,
+   "html_entities_decoded": 0
+  },
+  "counts_since_fetch": {
+   "rows_dropped_name_not_a_business": 0,
+   "rows_dropped_record_left_out_of_the_database": 0,
+   "trade_names_blanked": 0,
+   "other_names_blanked": 0,
+   "streets_cut_to_the_number": 0,
+   "streets_blanked": 0,
+   "html_entities_decoded": 0
+  }
+ }
+}

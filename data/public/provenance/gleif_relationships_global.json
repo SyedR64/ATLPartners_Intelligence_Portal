@@ -1,0 +1,223 @@
+{
+ "dataset": "gleif_relationships_global",
+ "title": "GLEIF Level 2 relationship records: accounting-consolidation parents worldwide, sized, joined to US LEIs",
+ "publisher": "Global Legal Entity Identifier Foundation (GLEIF)",
+ "sources": [
+  {
+   "url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/09/1311095/20261209-0800-gleif-goldencopy-rr-golden-copy.csv.zip",
+   "file": "20261209-0800-gleif-goldencopy-rr-golden-copy.csv.zip",
+   "retrieved": "2026-12-09",
+   "bytes": 24613866,
+   "sha256": "da21f045af723fdb88d9a7aaadab29cdb5eff130260bd2e74e42724346970001",
+   "source_as_of": "2026-12-09",
+   "source_as_of_note": "GLEIF golden copy published 2026-12-09 08:00:00 UTC.",
+   "what": "Level 2 relationship records full file, CSV (RR_2.1), 494,962 records per the index",
+   "index_url": "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest"
+  },
+  {
+   "url": "https://api.gleif.org/api/v1/lei-records?filter[lei]=<200 LEIs>&page[size]=200",
+   "file": null,
+   "retrieved": "2026-12-09",
+   "bytes": null,
+   "sha256": null,
+   "source_as_of": "2026-12-09",
+   "source_as_of_note": "API meta.goldenCopy.publishDate 2026-12-09T08:00:00Z",
+   "what": "GLEIF API lei-records, 10 keyless calls naming 1,879 parents of US children that are not in the US stage"
+  },
+  {
+   "url": "https://www.gleif.org/lei-data/code-lists/iso-20275-entity-legal-forms-code-list/2026-02-19-elf-code-list-v1.6.csv",
+   "file": "2026-02-19-elf-code-list-v1.6.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 757673,
+   "sha256": "c55edc421e49ce362457f772d6bfa41f5fc63ecaadea74db5735722625506ef4",
+   "source_as_of": "2026-02-19",
+   "what": "ISO 20275 Entity Legal Forms code list (names legal_form_code)",
+   "page": "https://www.gleif.org/en/about-lei/code-lists/iso-20275-entity-legal-forms-code-list"
+  },
+  {
+   "url": null,
+   "file": "<cache>/stage/gleif_lei/entities.jsonl.gz",
+   "retrieved": null,
+   "bytes": null,
+   "sha256": null,
+   "source_as_of": "2026-12-08",
+   "what": "US LEI set (390,719 LEIs, legal or HQ address in the US) staged by gleif_lei; read, not rebuilt"
+  }
+ ],
+ "licence": "GLEIF: LEI data, including Level 2 relationship data, is free of charge under the Creative Commons CC0 1.0 public domain dedication (https://www.gleif.org/en/about/open-data). The GLEIF API is keyless.",
+ "refresh": "Golden Copy republished three times a day (the file URL changes each publish; read from the index API). Weekly rebuild is enough for the portal; rerun after gleif_lei so the US set matches.",
+ "filters": "RR file: only links of type IS_DIRECTLY_CONSOLIDATED_BY or IS_ULTIMATELY_CONSOLIDATED_BY with Relationship.RelationshipStatus ACTIVE (fund-management, sub-fund, feeder and international-branch links are not ownership consolidation and are left out; INACTIVE/NULL links left out). Relationship records with registration status LAPSED are kept (the yearly renewal is overdue; the link is still reported ACTIVE) and flagged in rr_registration_status. parents: every parent LEI with at least one such child, worldwide. us_children: every such link whose child LEI is in the gleif_lei US stage. parent_names: every parent of a US child that is not itself in the US stage. No sector or entity-key filter: GLEIF carries no NAICS, and the purpose is parent detection for any company the layer resolves; all rows are kept and the entity-key match is reported per row (match). Person rows are dropped (person_rule).",
+ "tables": {
+  "parents": {
+   "rows_source": 54717,
+   "rows_kept": 54714,
+   "level": "parent LEI",
+   "fields": {
+    "parent_lei": "Relationship.EndNode.NodeID (LEI of the consolidating parent)",
+    "n_children_global": "distinct child LEIs worldwide with an ACTIVE direct or ultimate consolidation link to this parent",
+    "n_children_us": "of those, child LEIs in the US stage (legal or HQ address in the US)",
+    "n_children_us_nonfund": "n_children_us excluding GLEIF category FUND",
+    "n_direct": "distinct children whose IS_DIRECTLY_CONSOLIDATED_BY parent is this LEI",
+    "n_ultimate": "distinct children whose IS_ULTIMATELY_CONSOLIDATED_BY parent is this LEI",
+    "n_direct_us": "n_direct restricted to US-stage children",
+    "n_ultimate_us": "n_ultimate restricted to US-stage children",
+    "parent_is_us": "true when the parent LEI is in the US stage",
+    "name": "legal name: from the US stage, or the GLEIF API for parents of US children; null for non-US parents with no US child (not looked up)",
+    "name_key": "resolve.nm(name)",
+    "country": "legal-address country ('US' for US-stage parents); null when not looked up",
+    "state": "US parents: state of the primary address in the US stage",
+    "zip5": "US parents: ZIP of the primary address in the US stage",
+    "entity_status": "GLEIF Entity.EntityStatus (ACTIVE / INACTIVE) where known",
+    "category": "GLEIF Entity.EntityCategory where known (GENERAL, FUND, BRANCH, ...)",
+    "name_source": "gleif_lei_stage, gleif_api or null",
+    "match": "first entity key the parent matches (US parents only): name_zip5, name_state or null",
+    "as_of": "RR golden copy publish date (ISO)"
+   }
+  },
+  "us_children": {
+   "rows_source": 37235,
+   "rows_kept": 37202,
+   "level": "US child LEI x parent link",
+   "fields": {
+    "child_lei": "Relationship.StartNode.NodeID, a US-stage LEI",
+    "name": "child legal name (US stage)",
+    "name_key": "resolve.nm(name)",
+    "city": "child city (US stage primary address)",
+    "state": "child state (2-letter)",
+    "zip5": "child ZIP5",
+    "country": "child primary-address country",
+    "category": "child GLEIF category",
+    "entity_status": "child GLEIF entity status",
+    "relationship_type": "IS_DIRECTLY_CONSOLIDATED_BY or IS_ULTIMATELY_CONSOLIDATED_BY",
+    "relationship_kind": "direct or ultimate",
+    "parent_lei": "Relationship.EndNode.NodeID",
+    "parent_name": "parent legal name (US stage or GLEIF API)",
+    "parent_country": "parent legal-address country ('US' when the parent is in the US stage)",
+    "parent_is_us": "parent LEI is in the US stage",
+    "parent_state": "US parent's state",
+    "parent_entity_status": "parent GLEIF entity status",
+    "parent_name_source": "gleif_lei_stage or gleif_api",
+    "parent_n_children_global": "parents.n_children_global of the parent",
+    "parent_n_children_us": "parents.n_children_us of the parent",
+    "period_start": "start of the first RELATIONSHIP_PERIOD (ISO date) or null",
+    "accounting_standard": "Qualifier ACCOUNTING_STANDARD category (IFRS, US_GAAP, ...) or null",
+    "ownership_pct": "QuantifierAmount where units are PERCENTAGE (ACCOUNTING_CONSOLIDATION), else null",
+    "rr_registration_status": "relationship record's Registration.RegistrationStatus (PUBLISHED, LAPSED, ...)",
+    "validation_sources": "Registration.ValidationSources of the relationship record",
+    "match": "first entity key the child matches: name_zip5 (name_key|zip5, primary then legal address) or name_state; null when none",
+    "as_of": "RR golden copy publish date (ISO)"
+   }
+  },
+  "parent_names": {
+   "rows_source": 1879,
+   "rows_kept": 1879,
+   "level": "parent LEI (non-US)",
+   "fields": {
+    "parent_lei": "LEI",
+    "name": "entity.legalName.name (API)",
+    "name_ascii": "GLEIF auto ASCII transliteration of the legal name, where published",
+    "country": "legal-address country",
+    "city": "legal-address city",
+    "hq_country": "headquarters-address country",
+    "hq_city": "headquarters-address city",
+    "jurisdiction": "entity.jurisdiction",
+    "entity_status": "entity.status",
+    "category": "entity.category",
+    "legal_form_code": "entity.legalForm.id (ISO 20275 ELF code)",
+    "legal_form_name": "ELF code-list name (English where available)",
+    "legal_form_other": "entity.legalForm.other",
+    "registration_status": "registration.status",
+    "name_key": "resolve.nm(name_ascii or name)",
+    "n_children_global": "as parents.n_children_global",
+    "n_children_us": "as parents.n_children_us",
+    "match": "always null: these parents have no US address, so no US entity key applies",
+    "as_of": "API golden-copy publish date (ISO)"
+   }
+  }
+ },
+ "rr_link_counts": {
+  "IS_DIRECTLY_CONSOLIDATED_BY|ACTIVE": 127912,
+  "IS_DIRECTLY_CONSOLIDATED_BY|INACTIVE": 21,
+  "IS_DIRECTLY_CONSOLIDATED_BY|NULL": 2,
+  "IS_FEEDER_TO|ACTIVE": 1409,
+  "IS_FUND-MANAGED_BY|ACTIVE": 153778,
+  "IS_FUND-MANAGED_BY|INACTIVE": 1,
+  "IS_FUND-MANAGED_BY|NULL": 197,
+  "IS_INTERNATIONAL_BRANCH_OF|ACTIVE": 2020,
+  "IS_INTERNATIONAL_BRANCH_OF|INACTIVE": 1,
+  "IS_SUBFUND_OF|ACTIVE": 75319,
+  "IS_SUBFUND_OF|NULL": 172,
+  "IS_ULTIMATELY_CONSOLIDATED_BY|ACTIVE": 134090,
+  "IS_ULTIMATELY_CONSOLIDATED_BY|INACTIVE": 36,
+  "IS_ULTIMATELY_CONSOLIDATED_BY|NULL": 4
+ },
+ "counts": {
+  "rr_rows": 494962,
+  "active_consolidation_links": 262002,
+  "distinct_parents": 54717,
+  "us_stage_leis": 390719,
+  "us_leis_with_active_parent_link": 20619,
+  "us_leis_with_foreign_ultimate_parent": 4423,
+  "parents_of_us_children_outside_us_stage": 1879,
+  "api_calls": 10,
+  "api_records": 1879,
+  "api_not_returned": 0,
+  "parent_groups_with_us_nonfund_child": 8288,
+  "rows_dropped": {
+   "parents_person": 3,
+   "children_parent_person": 28,
+   "children_person": 5
+  }
+ },
+ "match_counts": {
+  "parents": {
+   "None": 54371,
+   "name_zip5": 262,
+   "name_state": 81
+  },
+  "us_children_rows": {
+   "None": 36636,
+   "name_zip5": 436,
+   "name_state": 130
+  },
+  "us_children_distinct_children": {
+   "None": 20307,
+   "name_zip5": 239,
+   "name_state": 73
+  },
+  "parent_names": {
+   "None": 1879
+  }
+ },
+ "entity_keys_built": "2026-12-09",
+ "keys": [
+  "parent_lei",
+  "child_lei",
+  "name",
+  "name_key",
+  "state",
+  "zip5",
+  "country"
+ ],
+ "person_rule": "A row is not staged when the entity it describes has GLEIF category SOLE_PROPRIETOR (natural person trading) or its name reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (US names only; letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants). A name-screen hit is overridden (kept) only when GLEIF records a registered ISO 20275 legal form (not 8888/9999) whose name is a company form (Corporation, LLC, partnership, trust, bank, credit union, ...): a natural person cannot hold one, e.g. a group named after its founders registered as a Delaware Corporation (counts in person_screen_overrides). Screened parents are dropped from parents and parent_names, and us_children rows pointing at them are dropped too. Non-US parents with no US child are not named and so not screened by name (GLEIF Level 2 only records parents that prepare consolidated accounts, i.e. legal entities). Only counts are kept.",
+ "person_rows_dropped": 36,
+ "person_reasons": {
+  "parent_sole_proprietor_category": 2,
+  "parent_initial": 1,
+  "child_sole_proprietor_category": 2,
+  "child_initial": 3
+ },
+ "person_screen_overrides": {
+  "given_name": 1,
+  "initial": 3,
+  "given_first": 3
+ },
+ "gaps": [
+  "Level 2 covers only LEI holders that report a parent; many US private companies hold no LEI, so a missing parent link does not prove independence. The reporting-exceptions file (repex, about 63 MB zip, reasons a parent is not reported) is not staged.",
+  "Non-US parents that have no US-stage child are counted but not named (no API lookup); their country and category are null.",
+  "The US set is the gleif_lei stage (golden copy of 2026-12-08); the RR file is from 2026-12-09. LEIs registered in between are treated as non-US.",
+  "Entity keys hold no LEI, so matching to the layer is by name + ZIP / name + state of the child (or US parent) only; the US-stage entities themselves are already resolved by gleif_lei.",
+  "All parents of US children outside the US stage were returned by the GLEIF API."
+ ],
+ "script": "data/public/fetch/gleif_relationships_global.py"
+}

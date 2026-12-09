@@ -1,0 +1,312 @@
+{
+ "dataset": "bts_carrier_stats",
+ "title": "BTS Form 41 carrier statistics: employees, operating revenue, fleet count and age",
+ "publisher": "Bureau of Transportation Statistics, US Department of Transportation",
+ "sources": [
+  {
+   "url": "https://data.bts.gov/api/views/em9t-xx9j/rows.csv?accessType=DOWNLOAD",
+   "file": "em9t-xx9j.csv",
+   "table": "employees",
+   "landing_url": "https://data.bts.gov/d/em9t-xx9j",
+   "metadata_url": "https://data.bts.gov/api/views/em9t-xx9j.json",
+   "title": "AFF - P1a Employees Summary",
+   "retrieved": "2026-12-09",
+   "bytes": 37702,
+   "sha256": "7d38f3d9a307b35b2510edf597bd58342243e7a972dd420b87fd6b523409dea0",
+   "source_as_of": "2026-10-27",
+   "source_as_of_note": "data.bts.gov rowsUpdatedAt (view last modified 2026-10-27)",
+   "columns": [
+    "YEAR",
+    "UNIQUE_CARRIER_NAME",
+    "Full Time Employees",
+    "Part Time Employees",
+    "Total Employees",
+    "Full-Time Equivalent Employees"
+   ]
+  },
+  {
+   "url": "https://data.bts.gov/api/views/9tn7-rkk2/rows.csv?accessType=DOWNLOAD",
+   "file": "9tn7-rkk2.csv",
+   "table": "operating_revenue",
+   "landing_url": "https://data.bts.gov/d/9tn7-rkk2",
+   "metadata_url": "https://data.bts.gov/api/views/9tn7-rkk2.json",
+   "title": "AFF - P12 Operating Revenues by Carrier",
+   "retrieved": "2026-12-09",
+   "bytes": 46859,
+   "sha256": "f90517ad9d4a91e0119854bcc6012bc6f3a0311626da7407d2a4de63828a4b92",
+   "source_as_of": "2026-10-27",
+   "source_as_of_note": "data.bts.gov rowsUpdatedAt (view last modified 2026-10-27)",
+   "columns": [
+    "YEAR",
+    "UNIQUE_CARRIER",
+    "Total",
+    "Atlantic (Scheduled)",
+    "Domestic (Scheduled)",
+    "International (Charter)",
+    "Latin America (Scheduled)",
+    "Pacific (Scheduled)",
+    "Domestic (Charter)",
+    "CARRIER_NAME"
+   ]
+  },
+  {
+   "url": "https://data.bts.gov/api/views/hinw-eisy/rows.csv?accessType=DOWNLOAD",
+   "file": "hinw-eisy.csv",
+   "table": "fleet_age",
+   "landing_url": "https://data.bts.gov/d/hinw-eisy",
+   "metadata_url": "https://data.bts.gov/api/views/hinw-eisy.json",
+   "title": "AFF - Aircraft Fleet Age by Carrier",
+   "retrieved": "2026-12-09",
+   "bytes": 75941,
+   "sha256": "bdcb2d080e3b05d694c6e1b3cddcc348412578d41e3d874e78ece43453a1da22",
+   "source_as_of": "2024-12-12",
+   "source_as_of_note": "data.bts.gov rowsUpdatedAt (view last modified 2026-09-29)",
+   "columns": [
+    "UNIQUE_CARRIER_NAME",
+    "YEAR",
+    "Number Of Aircraft",
+    "Average Year of Manufacture",
+    "Oldest Year of Manufacture",
+    "Youngest Year of Manufacture",
+    "Average Age",
+    "Oldest Age",
+    "Youngest Age"
+   ]
+  }
+ ],
+ "licence": "Public Domain U.S. Government (data.bts.gov licence field; terms https://www.usa.gov/government-works). Attribution: U.S. DOT/Bureau of Transportation Statistics.",
+ "refresh": "Employees and operating revenue: updated as BTS releases Form 41 data (rows last updated 2026-10-27, data through 2026M1-8 and 2026Q1-2). Fleet age: annual, but last updated 2024-12-12 with data through 2023.",
+ "filters": "All three files are read whole. Every Form 41 filer is an air carrier (NAICS 481xxx, one of the five sectors), so every row is kept except: rows with a blank or redacted carrier name, and rows whose name reads as a person's name (person_rule). No NAICS is published, so naics is not staged. Partial years are kept and flagged (partial_year). Web file: carriers with revenue or employee rows for 2024 or later.",
+ "person_rule": "A row is dropped, not staged, when the carrier name reads as a person's name by the shared screen sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry stage). The sources mark no row as an individual. Counted per table in person_rows_dropped.",
+ "person_rows_dropped": {
+  "employees": 0,
+  "operating_revenue": 0,
+  "fleet_age": 0
+ },
+ "tables": {
+  "employees": {
+   "rows_source": 799,
+   "rows_kept": 796,
+   "dropped": {
+    "blank_or_redacted_name": 3,
+    "person_name": 0,
+    "bad_period": 0
+   },
+   "carriers": 87,
+   "periods": [
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026M1-8"
+   ],
+   "match": {
+    "uei": 0,
+    "dot": 0,
+    "cage": 0,
+    "name_zip5": 0,
+    "name_state": 0
+   },
+   "name_key_hit_rows": 338,
+   "name_key_hit_carriers": 29,
+   "code_linked_rows": 751,
+   "t100_linked_rows": 641,
+   "carrier_link": {
+    "name_exact_p12_same_year": 637,
+    "name_exact_t100": 13,
+    "name_exact_p12": 95,
+    "None": 45,
+    "legal_key_p12_same_year": 6
+   },
+   "stage": "<cache>/stage/bts_carrier_stats/employees.jsonl.gz",
+   "fields": {
+    "name": "name as published (UNIQUE_CARRIER_NAME, or CARRIER_NAME in the revenue table)",
+    "dba": "the part of name after 'd/b/a' or 'dba', when the published name has one; else null",
+    "name_key": "resolve.nm(name): normalised matching name",
+    "match": "first entity key matched (uei, dot, cage, name_zip5, name_state); always null: the source publishes no identifier, ZIP or state",
+    "name_key_hit": "derived: name_key appears in the layer's name_state keys for at least one state (name-only signal, not an entity match)",
+    "unique_carrier": "DOT UNIQUE_CARRIER code (source column in operating_revenue; bridged by name otherwise)",
+    "carrier_link": "how unique_carrier was found: source_code; name_exact_p12_same_year / name_exact_p12 (exact CARRIER_NAME in the revenue table); name_exact_t100 (exact T-100 UNIQUE_CARRIER_NAME); name_key_p12 / name_key_t100 (same name_key, one code only); null",
+    "t100_airline_id": "AIRLINE_ID of the bts_t100 carrier_year stage row with this UNIQUE_CARRIER code (latest T-100 window); null if the code is not in the T-100 stage",
+    "t100_name": "UNIQUE_CARRIER_NAME of that T-100 row (check against name: codes can be reused over years)",
+    "period": "YEAR as published: 'YYYY' full year, 'YYYYMa-b' months a..b, 'YYYYQa-b' quarters a..b",
+    "year": "calendar year of the period (int)",
+    "months": "months covered by the period",
+    "partial_year": "true when the period covers less than 12 months",
+    "as_of": "ISO date, last day of the period",
+    "full_time_employees": "Full Time Employees (average annual employment, Form 41 P-1(a))",
+    "part_time_employees": "Part Time Employees",
+    "total_employees": "Total Employees",
+    "fte_employees": "Full-Time Equivalent Employees"
+   }
+  },
+  "operating_revenue": {
+   "rows_source": 697,
+   "rows_kept": 697,
+   "dropped": {
+    "blank_or_redacted_name": 0,
+    "person_name": 0,
+    "bad_period": 0
+   },
+   "carriers": 74,
+   "periods": [
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026Q1-2"
+   ],
+   "match": {
+    "uei": 0,
+    "dot": 0,
+    "cage": 0,
+    "name_zip5": 0,
+    "name_state": 0
+   },
+   "name_key_hit_rows": 291,
+   "name_key_hit_carriers": 26,
+   "code_linked_rows": 697,
+   "t100_linked_rows": 611,
+   "carrier_link": {
+    "source_code": 697
+   },
+   "stage": "<cache>/stage/bts_carrier_stats/operating_revenue.jsonl.gz",
+   "fields": {
+    "name": "name as published (UNIQUE_CARRIER_NAME, or CARRIER_NAME in the revenue table)",
+    "dba": "the part of name after 'd/b/a' or 'dba', when the published name has one; else null",
+    "name_key": "resolve.nm(name): normalised matching name",
+    "match": "first entity key matched (uei, dot, cage, name_zip5, name_state); always null: the source publishes no identifier, ZIP or state",
+    "name_key_hit": "derived: name_key appears in the layer's name_state keys for at least one state (name-only signal, not an entity match)",
+    "unique_carrier": "DOT UNIQUE_CARRIER code (source column in operating_revenue; bridged by name otherwise)",
+    "carrier_link": "how unique_carrier was found: source_code; name_exact_p12_same_year / name_exact_p12 (exact CARRIER_NAME in the revenue table); name_exact_t100 (exact T-100 UNIQUE_CARRIER_NAME); name_key_p12 / name_key_t100 (same name_key, one code only); null",
+    "t100_airline_id": "AIRLINE_ID of the bts_t100 carrier_year stage row with this UNIQUE_CARRIER code (latest T-100 window); null if the code is not in the T-100 stage",
+    "t100_name": "UNIQUE_CARRIER_NAME of that T-100 row (check against name: codes can be reused over years)",
+    "period": "YEAR as published: 'YYYY' full year, 'YYYYMa-b' months a..b, 'YYYYQa-b' quarters a..b",
+    "year": "calendar year of the period (int)",
+    "months": "months covered by the period",
+    "partial_year": "true when the period covers less than 12 months",
+    "as_of": "ISO date, last day of the period",
+    "op_revenue_total_usd": "Total operating revenue, US dollars (column Total); units checked against a large carrier's published annual revenue: dollars, not thousands",
+    "op_revenue_domestic_scheduled_usd": "Domestic (Scheduled), USD",
+    "op_revenue_atlantic_scheduled_usd": "Atlantic (Scheduled), USD",
+    "op_revenue_latin_america_scheduled_usd": "Latin America (Scheduled), USD",
+    "op_revenue_pacific_scheduled_usd": "Pacific (Scheduled), USD",
+    "op_revenue_domestic_charter_usd": "Domestic (Charter), USD",
+    "op_revenue_international_charter_usd": "International (Charter), USD",
+    "components_sum_matches_total": "derived check: the published entity columns add up to Total (within $1)"
+   }
+  },
+  "fleet_age": {
+   "rows_source": 1155,
+   "rows_kept": 1153,
+   "dropped": {
+    "blank_or_redacted_name": 2,
+    "person_name": 0,
+    "bad_period": 0
+   },
+   "carriers": 127,
+   "periods": [
+    "2006",
+    "2007",
+    "2008",
+    "2009",
+    "2010",
+    "2011",
+    "2012",
+    "2013",
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023"
+   ],
+   "match": {
+    "uei": 0,
+    "dot": 0,
+    "cage": 0,
+    "name_zip5": 0,
+    "name_state": 0
+   },
+   "name_key_hit_rows": 459,
+   "name_key_hit_carriers": 34,
+   "code_linked_rows": 902,
+   "t100_linked_rows": 734,
+   "carrier_link": {
+    "name_exact_p12": 390,
+    "name_exact_p12_same_year": 479,
+    "name_key_p12": 8,
+    "None": 251,
+    "name_exact_t100": 17,
+    "legal_key_p12_same_year": 8
+   },
+   "stage": "<cache>/stage/bts_carrier_stats/fleet_age.jsonl.gz",
+   "fields": {
+    "name": "name as published (UNIQUE_CARRIER_NAME, or CARRIER_NAME in the revenue table)",
+    "dba": "the part of name after 'd/b/a' or 'dba', when the published name has one; else null",
+    "name_key": "resolve.nm(name): normalised matching name",
+    "match": "first entity key matched (uei, dot, cage, name_zip5, name_state); always null: the source publishes no identifier, ZIP or state",
+    "name_key_hit": "derived: name_key appears in the layer's name_state keys for at least one state (name-only signal, not an entity match)",
+    "unique_carrier": "DOT UNIQUE_CARRIER code (source column in operating_revenue; bridged by name otherwise)",
+    "carrier_link": "how unique_carrier was found: source_code; name_exact_p12_same_year / name_exact_p12 (exact CARRIER_NAME in the revenue table); name_exact_t100 (exact T-100 UNIQUE_CARRIER_NAME); name_key_p12 / name_key_t100 (same name_key, one code only); null",
+    "t100_airline_id": "AIRLINE_ID of the bts_t100 carrier_year stage row with this UNIQUE_CARRIER code (latest T-100 window); null if the code is not in the T-100 stage",
+    "t100_name": "UNIQUE_CARRIER_NAME of that T-100 row (check against name: codes can be reused over years)",
+    "period": "YEAR as published: 'YYYY' full year, 'YYYYMa-b' months a..b, 'YYYYQa-b' quarters a..b",
+    "year": "calendar year of the period (int)",
+    "months": "months covered by the period",
+    "partial_year": "true when the period covers less than 12 months",
+    "as_of": "ISO date, last day of the period",
+    "aircraft_count": "Number Of Aircraft",
+    "avg_year_of_manufacture": "Average Year of Manufacture (2 dp)",
+    "oldest_year_of_manufacture": "Oldest Year of Manufacture",
+    "youngest_year_of_manufacture": "Youngest Year of Manufacture",
+    "avg_age_years": "Average Age, years (2 dp)",
+    "oldest_age_years": "Oldest Age, years",
+    "youngest_age_years": "Youngest Age, years"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "name_key",
+  "unique_carrier (DOT carrier code; source in operating_revenue, bridged by name for employees and fleet_age)",
+  "t100_airline_id (join to bts_t100 carrier_year.airline_id)"
+ ],
+ "gaps": [
+  "No UEI, USDOT number, CAGE, address, ZIP or state in any of the three files, so match against the layer's entity keys is null for every row; name_key_hit is a name-only signal for the resolver.",
+  "employees and fleet_age publish carrier names only (no carrier code); unique_carrier is bridged by name and is null where no unambiguous bridge exists (see carrier_link counts).",
+  "Fleet age (hinw-eisy) is stale: rowsUpdatedAt 2024-12-12, newest year 2023.",
+  "The per-aircraft B-43 inventory is not on data.bts.gov as a keyless bulk file; only this summary is used.",
+  "Only carriers that file Form 41 appear (large certificated carriers); Part 135 charter operators are absent.",
+  "Latest periods are partial years (2026M1-8, 2026Q1-2); do not compare them with full years."
+ ],
+ "notes": {
+  "revenue_components_mismatch_rows": 0,
+  "duplicate_rows": {
+   "employees": 0,
+   "operating_revenue": 0,
+   "fleet_age": 0
+  }
+ },
+ "script": "data/public/fetch/bts_carrier_stats.py"
+}

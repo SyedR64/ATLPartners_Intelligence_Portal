@@ -1,0 +1,266 @@
+{
+ "dataset": "state_registries_ext",
+ "title": "State business-entity registries (IA, PA, VA), aerospace/transport/logistics names and resolved-company matches",
+ "publisher": "IA: Iowa Secretary of State (Iowa Data Hub); PA: Pennsylvania Department of State (data.pa.gov); VA: Virginia State Corporation Commission (data.virginia.gov)",
+ "sources": [
+  {
+   "url": "https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv",
+   "file": "active_iowa_business_entities_554_rows.zip (active_iowa_business_entities_554_rows.csv)",
+   "retrieved": "2026-12-09",
+   "bytes": 106214968,
+   "sha256": "c36608e2ef475946ce64735a78b588567705a57ae9c0a8e15d1e68cc77b2f93c",
+   "source_as_of": "2026-12-08",
+   "state": "IA",
+   "title": "Active Iowa Business Entities",
+   "publisher": "Iowa Secretary of State, published on the Iowa Data Hub",
+   "metadata_url": "https://idh-be.iowa.gov/api/v1/datasets/554/",
+   "licence": "CC BY 4.0 (dataset metadata field: [CC BY](https://creativecommons.org/licenses/by/4.0/))",
+   "refresh": "Monthly",
+   "gleif_ra": "RA000606"
+  },
+  {
+   "url": "https://data.pa.gov/resource/xvd7-5r2c.csv",
+   "file": "85 SODA CSV pages, $select=business_name_source_,filing_number,address_line1,address_line2,city,state,zip,typeofbusinessregistration,creationdate,shortcountyname,georeferenced_latitude__longitude, $order=:id, $limit=50000 (streamed, not saved)",
+   "retrieved": "2026-12-09",
+   "bytes": 806340284,
+   "sha256": "8c00ae5ee18e7a0caab301b3dd717880ae83743c48d3136386763c65793b8fac",
+   "source_as_of": "2026-12-03",
+   "state": "PA",
+   "sha256_note": "sha256 of the page bodies concatenated in request order",
+   "title": "Registered Businesses in PA Current by County Department of State",
+   "publisher": "Pennsylvania Department of State, Bureau of Corporations and Charitable Organizations",
+   "metadata_url": "https://data.pa.gov/api/views/xvd7-5r2c.json",
+   "licence": "Public Domain U.S. Government (portal licence field; terms https://www.usa.gov/government-works)",
+   "refresh": "Monthly (dataset Update Frequency field)",
+   "gleif_ra": "RA000632"
+  },
+  {
+   "url": "https://data.virginia.gov/dataset/cdb25eb3-b177-42c6-97e9-be2b170fd778/resource/6d55efe1-1784-414a-a38e-ce1f6b4be5fe/download/llc.csv",
+   "file": "llc.csv (streamed, not saved)",
+   "retrieved": "2026-12-09",
+   "bytes": 420668445,
+   "sha256": "dcf14ad33067515a7a1f9a92bf65223e15ed93de88b3c79571f54e04038630c3",
+   "source_as_of": "2024-12-02",
+   "source_as_of_note": "HTTP Last-Modified of the file (the SCC states no extract date)",
+   "state": "VA",
+   "title": "SCC Limited Liability Company file",
+   "publisher": "Virginia State Corporation Commission, Clerk's Office (data.virginia.gov)",
+   "metadata_url": "https://data.virginia.gov/api/3/action/package_show?id=llc-limited-liability-company",
+   "ckan_metadata_modified": "2026-03-25",
+   "licence": "CKAN license_id 'notspecified' (no licence named)",
+   "refresh": "not stated; static snapshots",
+   "gleif_ra": "RA000639"
+  },
+  {
+   "url": "https://data.virginia.gov/dataset/3c73d9b4-a544-4cd5-a25f-f522d32815f1/resource/9d79f14f-86cd-4ce2-b2da-2df005958e0d/download/corp.xlsx",
+   "file": "corp.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 90239379,
+   "sha256": "2b7edd4e8ca9d5c3c3af96ed267e67b717a9cd432eb6722a4fc7dba7e194d97a",
+   "source_as_of": "2024-11-14",
+   "source_as_of_note": "HTTP Last-Modified of the file (the SCC states no extract date)",
+   "state": "VA",
+   "title": "SCC Corporation file",
+   "publisher": "Virginia State Corporation Commission, Clerk's Office (data.virginia.gov)",
+   "metadata_url": "https://data.virginia.gov/api/3/action/package_show?id=corporation",
+   "ckan_metadata_modified": "2026-03-24",
+   "licence": "CKAN license_id 'notspecified' (no licence named)",
+   "refresh": "not stated; static snapshots",
+   "gleif_ra": "RA000639"
+  },
+  {
+   "url": "https://data.virginia.gov/dataset/032a3586-c5b3-4ab2-a473-dac26df96256/resource/77a2ff90-e9f8-401a-8a90-5970d48fdbd2/download/lp.xlsx",
+   "file": "lp.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 2263176,
+   "sha256": "d60287cd4fa1fc522b669b8a5371707e52441960de9ae2ad640beb025fe6565b",
+   "source_as_of": "2024-11-14",
+   "source_as_of_note": "HTTP Last-Modified of the file (the SCC states no extract date)",
+   "state": "VA",
+   "title": "SCC Limited Partnership file",
+   "publisher": "Virginia State Corporation Commission, Clerk's Office (data.virginia.gov)",
+   "metadata_url": "https://data.virginia.gov/api/3/action/package_show?id=limited-partnership",
+   "ckan_metadata_modified": "2026-03-23",
+   "licence": "CKAN license_id 'notspecified' (no licence named)",
+   "refresh": "not stated; static snapshots",
+   "gleif_ra": "RA000639"
+  },
+  {
+   "url": "https://data.virginia.gov/dataset/173dad49-cd3f-4bc2-9492-1edcaa47c6e3/resource/12e41bcc-f4aa-496e-bfd3-bc2329dad3c8/download/bt.xlsx",
+   "file": "bt.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 299921,
+   "sha256": "2d4c49dddf894057ce494cbe1e27748f4bab215ecbb4e1736e0e1714c013bce3",
+   "source_as_of": "2024-11-14",
+   "source_as_of_note": "HTTP Last-Modified of the file (the SCC states no extract date)",
+   "state": "VA",
+   "title": "SCC Business Trust file",
+   "publisher": "Virginia State Corporation Commission, Clerk's Office (data.virginia.gov)",
+   "metadata_url": "https://data.virginia.gov/api/3/action/package_show?id=business-trusts",
+   "ckan_metadata_modified": "2026-03-24",
+   "licence": "CKAN license_id 'notspecified' (no licence named)",
+   "refresh": "not stated; static snapshots",
+   "gleif_ra": "RA000639"
+  }
+ ],
+ "licence": "IA: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), attribution to the Iowa Secretary of State / Iowa Data Hub required | PA: Public Domain U.S. Government (portal licence field, https://www.usa.gov/government-works) | VA: CKAN license_id 'notspecified'; no terms published with the files, so redistribution terms are unconfirmed",
+ "refresh": "IA monthly (Data Hub updateFrequency); PA monthly (dataset Update Frequency field); VA not stated (files last modified 2024-11/2024-12)",
+ "filters": "An entity is kept when (a) a name token (split on any character other than A-Z/0-9) is a listed variant of one of the 15 keywords of state_registries.py: aviation = AVIATION, AVIATIONS; aerospace = AEROSPACE; aero = AERO, AEROS, AERONAUTIC, AERONAUTICS, AERONAUTICAL, AEROMOTIVE, AEROSTRUCTURE, AEROSTRUCTURES, AEROSYSTEMS; aircraft = AIRCRAFT, AIRCRAFTS; avionics = AVIONICS, AVIONIC; air = AIR, AIRLINE, AIRLINES, AIRWAY, AIRWAYS, AIRPORT, AIRPORTS, AIRFIELD, AIRFIELDS, AIRFRAME, AIRFRAMES, AIRCARGO, AIRFREIGHT, AIRMOTIVE, AIRPARK, AIRSTRIP, AIRLIFT, AIRSHIP, AIRSHIPS; jet = JET, JETS; helicopter = HELICOPTER, HELICOPTERS; logistics = LOGISTICS, LOGISTIC, LOGISTICAL; freight = FREIGHT, FREIGHTS, FREIGHTWAY, FREIGHTWAYS, FREIGHTLINE, FREIGHTLINES; trucking = TRUCKING, TRUCKINGS; transport = TRANSPORT, TRANSPORTS, TRANSPORTATION, TRANSPORTATIONS, TRANSPORTER, TRANSPORTERS, TRANSPORTING; cargo = CARGO, CARGOS, CARGOES; defense = DEFENSE; fuel = FUEL, FUELS, FUELING, FUELLING, FUELER, FUELERS; or (b) its name matches a company the layer already resolved (entity_keys.json.gz built 2026-12-09): resolve.nm(name)|zip5 in name_zip5, else resolve.nm(name)|address state, else resolve.nm(name)|registry state (IA, PA or VA) in name_state. All statuses are kept (IA and PA are active/current-only lists; VA keeps ACTIVE, PENDINACT and INACTIVE records) except VA rows whose StatusReason is 'Rejected' (filings the SCC rejected; never entities). PA has one row per officer: rows are grouped per filing_number and the first row's address is used (a later row fills an empty address). VA files are read LLC, Corporation, Limited Partnership, Business Trust; an EntityID already seen is skipped. Rows with a blank or redacted name and rows whose name reads as a person's name are not staged. Registered-agent columns (IA registered_agent/ra_*, VA RA-*), the IA home_office care-of name column and the PA officer columns are never read or stored; the PA officer columns are never requested. Street lines lose a leading care-of/attention prefix or a prefix that reads as a person's name (same name screen) before the house number or PO box; a line that is only such a name is dropped (by_state.*.street_lines_scrubbed, counted over all entities read).",
+ "person_rule": "A kept candidate is treated as a person and not staged when sam_fpds_entities.person_name_basis(name, given, surnames) returns a reason ('initial', 'given_name' or 'given_first'); given names and surnames are counted in memory from the FAA registry stage table's individual registrants. None of these sources marks sole proprietors or individuals (Iowa says sole proprietorships are not registered), so the name screen is the only person test. Only candidates (keyword or entity-key hits) are screened and counted.",
+ "person_rows_dropped": 1,
+ "gleif_registration_authorities": {
+  "IA": {
+   "ra": "RA000606",
+   "org": "Business Services Division (Secretary of State), Iowa",
+   "joins": "entity_id = Iowa corp_number (GLEIF reg_entity_id published without leading zeros, e.g. '173851')"
+  },
+  "PA": {
+   "ra": "RA000632",
+   "org": "Pennsylvania Department of State (Business Search)",
+   "joins": "entity_id = PA filing_number; the registry pads to 10 digits ('0000368327'), GLEIF publishes without leading zeros ('368327'), so compare with leading zeros stripped"
+  },
+  "VA": {
+   "ra": "RA000639",
+   "org": "State Corporation Commission, Virginia",
+   "joins": "entity_id = SCC EntityID (e.g. '05548722', 'L0181216', 'S8483689'), same form as GLEIF reg_entity_id"
+  }
+ },
+ "tables": {
+  "entities": {
+   "rows_source": 6104201,
+   "rows_kept": 122180,
+   "rows_source_note": "rows_source sums IA numRows (Data Hub metadata), PA count(*) (one row per officer; entities_read is the distinct filing_number count) and the rows read from the four VA files. by_state gives rows read, distinct ids, keep reasons, person and blank-name drops, match counts and gleif_reg_id_in_registry (registry ids that are also a GLEIF reg_entity_id under the state's registration authority, leading zeros stripped).",
+   "by_state": {
+    "IA": {
+     "rows_source": 354368,
+     "rows_read": 354368,
+     "entities_read": 354368,
+     "entities_without_address": 12247,
+     "kept": 12483,
+     "person_rows_dropped": 0,
+     "dropped_blank_or_redacted_name": 0,
+     "match_name_zip5": 4166,
+     "match_name_state": 645,
+     "entities_seen": 354368,
+     "kept_by_keyword": 7672,
+     "gleif_reg_id_in_registry": 1068,
+     "kept_by_entity_key": 3885,
+     "kept_by_keyword+entity_key": 926,
+     "name_key_plus_registry_state_hit": 2240,
+     "street_lines_scrubbed": 2758
+    },
+    "PA": {
+     "rows_source": 4221176,
+     "rows_read": 4221176,
+     "entities_read": 2395094,
+     "kept": 62539,
+     "person_rows_dropped": 1,
+     "dropped_blank_or_redacted_name": 0,
+     "match_name_zip5": 4362,
+     "match_name_state": 1946,
+     "entities_seen": 2395094,
+     "gleif_reg_id_in_registry": 6170,
+     "kept_by_keyword": 56231,
+     "kept_by_keyword+entity_key": 2099,
+     "name_key_plus_registry_state_hit": 6300,
+     "kept_by_entity_key": 4209,
+     "person_initial": 1,
+     "street_lines_scrubbed": 50116
+    },
+    "VA": {
+     "rows_source": 1528657,
+     "rows_read": 1528657,
+     "rows_by_file": {
+      "llc": 1048575,
+      "corp": 465855,
+      "lp": 12627,
+      "bt": 1600
+     },
+     "entities_read": 1506229,
+     "kept": 47158,
+     "person_rows_dropped": 0,
+     "dropped_blank_or_redacted_name": 0,
+     "match_name_zip5": 8941,
+     "match_name_state": 2954,
+     "entities_seen": 1506113,
+     "gleif_reg_id_in_registry": 3167,
+     "kept_by_entity_key": 10392,
+     "name_key_plus_registry_state_hit": 6492,
+     "kept_by_keyword": 35263,
+     "kept_by_keyword+entity_key": 1503,
+     "rejected_filings_dropped": 116,
+     "duplicate_ids": 22428,
+     "street_lines_scrubbed": 10780
+    }
+   },
+   "match": {
+    "name_state": 5545,
+    "name_zip5": 17469,
+    "none": 99166
+   },
+   "match_by_state": {
+    "IA": {
+     "name_state": 645,
+     "name_zip5": 4166,
+     "none": 7672
+    },
+    "PA": {
+     "none": 56231,
+     "name_zip5": 4362,
+     "name_state": 1946
+    },
+    "VA": {
+     "name_state": 2954,
+     "none": 35263,
+     "name_zip5": 8941
+    }
+   },
+   "fields": {
+    "registry_state": "state whose registry issued the record (IA, PA, VA): the state of registry",
+    "entity_id": "registry id: IA corp_number, PA filing_number (10 digits, zero-padded as published), VA SCC EntityID (tab and padding stripped)",
+    "name": "entity name as published (whitespace trimmed): IA legal_name, PA 'Business Name (Source)', VA Name",
+    "name_key": "resolve.nm(name): normalised matching name",
+    "type": "entity type as published: IA corporation_type (code - label), PA Type of Business Registration; VA has no type column, so the file the row came from: Limited Liability Company, Corporation, Limited Partnership or Business Trust",
+    "status": "VA Status as published (ACTIVE, PENDINACT, INACTIVE); null for IA and PA (active/current-only lists without a status column)",
+    "status_reason": "VA StatusReason as published (e.g. Active, Merged, Automatically Canceled - ...); null for IA and PA",
+    "status_date": "VA Status Date, ISO; null for IA and PA",
+    "formed": "ISO date: IA effective_date, PA creationdate, VA IncorpDate (Excel serials converted)",
+    "street": "street line(s) of the address named in addr_kind, with care-of and person-name prefixes removed",
+    "city": "city of that address",
+    "state": "2-letter state of that address (VA full state names converted); null when not a US state",
+    "zip5": "first five digits of the published ZIP",
+    "country": "IA ho_country as published (USA, CAN ...); null for PA and VA",
+    "addr_kind": "which address street/city/state/zip5 come from: home_office (IA principal office), published_address (PA: the dataset's single address, not labelled further by the publisher), principal_office (VA)",
+    "jurisdiction": "IA and PA: Domestic or Foreign from the entity type; VA: IncorpState (2-letter state of incorporation)",
+    "kw": "list of the 15 keywords matched as whole words in the name (empty when kept only by entity-key match)",
+    "kept_by": "keyword, entity_key or keyword+entity_key",
+    "match": "first entity key matched in entity_keys.json.gz: name_zip5, else name_state (address state, then registry state); null when none. uei, dot and cage are not published by these registries",
+    "county": "PA only: County Name as published",
+    "va_industry_code": "VA only: SCC IndustryCode as published (SCC's own code list, e.g. '0 - General'; not NAICS)",
+    "lat": "IA ho_latitude (geocoded by the Iowa Data Hub) or PA georeferenced point latitude (geocoded by the portal from the address); null for VA",
+    "lon": "longitude, same basis as lat"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "name_key",
+  "street",
+  "city",
+  "state",
+  "zip5",
+  "entity_id (per registry_state; GLEIF reg_entity_id under the RA codes in gleif_registration_authorities)"
+ ],
+ "gaps": [
+  "Virginia: the data.virginia.gov files are static snapshots last modified 2024-11-14 (corp, LP, BT xlsx) and 2024-12-02 (llc.csv); no newer bulk file was found on the portal, and the SCC's own data-sales download was not used. Licence is 'notspecified' on CKAN.",
+  "Virginia llc.csv holds exactly 1,048,575 data rows (1,048,576 lines with the header), which is Excel's row limit: the publisher's export looks truncated, so Virginia LLCs past that row are missing. The script reads the whole file (all 420,668,445 bytes); nothing is cut on our side.",
+  "Iowa effective_date is kept as published; a few are future dates (delayed-effective filings, e.g. 2027-01-01).",
+  "Virginia General Partnership file (gp.xlsx) was not loaded: general partnerships are mostly unnamed or person-named partnerships. The Officer, Name History, Amendment, Merger and Reserved Name files were not loaded (Officer is people).",
+  "Pennsylvania has no status column and the publisher notes the list overstates businesses still operating; the address is the dataset's single unlabelled address (often the registered office) and may not be the operating site.",
+  "Iowa lists active entities only, so dissolved Iowa entities cannot be matched; 12247 Iowa entities publish no home-office address (by_state.IA.entities_without_address).",
+  "None of the three registries publishes NAICS, UEI, CAGE or DOT numbers, so the sector filter is the name keyword rule only and matching is by name + ZIP/state.",
+  "Whole-word keyword matching misses fused brand names and includes off-sector names ('air' in HVAC names, 'defense' in legal or self-defense names, 'fuel' in nutrition names), as in state_registries.",
+  "The bulk files carry registered-agent (IA, VA) and care-of (IA home_office) columns; they are skipped while reading and never stored. The Iowa and Virginia downloads cannot exclude them server-side."
+ ],
+ "script": "data/public/fetch/state_registries_ext.py"
+}
