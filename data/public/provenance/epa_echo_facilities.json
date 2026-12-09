@@ -1,0 +1,315 @@
+{
+ "dataset": "epa_echo_facilities",
+ "title": "EPA ECHO facility register (ECHO Exporter): metal-finishing, machining, aerospace and metals NAICS",
+ "publisher": "US Environmental Protection Agency, Enforcement and Compliance History Online (ECHO)",
+ "source_url": "https://echo.epa.gov/tools/data-downloads",
+ "sources": [
+  {
+   "url": "https://echo.epa.gov/files/echodownloads/echo_exporter.zip",
+   "file": "echo_exporter.zip",
+   "member": "ECHO_EXPORTER.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 448811657,
+   "sha256": "48dc68a7ab1d55c522856781bdde833ba7fb8dedf9e1ee8f6f88a03e25832f4d",
+   "member_bytes": 2165278162,
+   "last_modified": "2026-12-06",
+   "rows": 3246314,
+   "source_as_of": "2026-12-04"
+  }
+ ],
+ "data_dictionary": "https://echo.epa.gov/tools/data-downloads/echo-exporter-summary",
+ "source_as_of": "2026-12-04",
+ "source_as_of_note": "Newest inspection/action/penalty date among the kept facilities (2026-12-04), not later than the export's own date (2026-12-06, HTTP Last-Modified; zip member dated 2026-12-06). ECHO refreshes the export weekly.",
+ "licence": "US Government work, not subject to copyright in the US (17 U.S.C. 105); ECHO downloads are public with no key or registration (https://echo.epa.gov/tools/data-downloads).",
+ "refresh": "Weekly (ECHO rebuilds the exporter each weekend). Re-running the script downloads the zip (about 450 MB, one request plus a HEAD), streams the CSV and rewrites all outputs; a scheduled weekly run after Monday picks up the new file.",
+ "filters": "Kept: facilities with at least one NAICS code (FAC_NAICS_CODES plus the CAA, CWA and RCRA program NAICS lists) in the target list (prefixes 3327, 33281, 3329, 3364, 336992, 3345, 3344, 331, 3399, 488190, 481; also the coarse codes 3328, 48819). 59604 of 3246314 rows matched; 523 were not staged because the name was blank or read as a person's name; for 22 'OWNER DBA TRADE NAME' rows only the trade name was kept; 13 names that read as a person but recur at 3 or more facilities or in 2 or more states were kept as company names. Street address, county FIPS, census block, demographic fields, the ECHO report URL and federal case ids are never staged.",
+ "tables": {
+  "facilities": {
+   "rows_source": 3246314,
+   "rows_kept": 59081,
+   "gz_bytes": 4680114,
+   "level": "one row per ECHO facility (REGISTRY_ID) in the target NAICS list; no compliance data",
+   "fields": {
+    "registry_id": "EPA Facility Registry Service id (REGISTRY_ID); joins TRI 'FRS ID'",
+    "name": "facility name as published (trade name only when the owner part read as a person)",
+    "name_key": "resolve.nm(name)",
+    "city": "FAC_CITY",
+    "county": "FAC_COUNTY",
+    "state": "FAC_STATE (2-letter)",
+    "zip5": "first 5 digits of FAC_ZIP",
+    "lat": "FAC_LAT, decimal degrees (5 dp)",
+    "lon": "FAC_LONG, decimal degrees (5 dp)",
+    "naics": "first listed NAICS when it is a target code, else the first target code in listed order (ECHO does not mark a primary code; 4-5 digit codes are kept as published)",
+    "naics_list": "all NAICS codes, FAC_NAICS_CODES first then CAA/CWA/RCRA program codes, de-duplicated",
+    "naics_group": "plain-English group of naics",
+    "sic": "first listed SIC (FAC_SIC_CODES)",
+    "sic_list": "all SIC codes",
+    "active": "FAC_ACTIVE_FLAG = Y",
+    "federal_facility": "FAC_FEDERAL_FLG = Y",
+    "major_flag": "FAC_MAJOR_FLAG = Y (major permitted source in any program)",
+    "air_program": "AIR_FLAG",
+    "water_program": "NPDES_FLAG",
+    "rcra_program": "RCRA_FLAG",
+    "tri_reporter": "TRI_FLAG",
+    "ghg_reporter": "GHG_FLAG",
+    "rcra_ids": "RCRAInfo handler ids (join epa_rcra_generators.handlers.handler_id)",
+    "tri_ids": "TRI facility ids (join epa_tri_facilities.facilities.trifd)",
+    "name_trade_only": "true when the published name was 'OWNER DBA TRADE NAME' and only the trade name was kept",
+    "name_restored_recurring": "true when the name reads as a person's but recurs at 3+ facilities or in 2+ states, so it is kept as a company name",
+    "source_as_of": "dataset as-of date"
+   }
+  },
+  "facilities_diligence": {
+   "rows_kept": 59081,
+   "gz_bytes": 3304318,
+   "flagged": "diligence",
+   "sensitive": true,
+   "level": "one row per facility in 'facilities': EPA inspection, informal/formal action, penalty and compliance-status counts and dates, all programs and per program (CAA air, CWA water, RCRA waste, SDWA drinking water) plus federal case counts; no narrative, no case ids. Never used in web files, titles or notes.",
+   "fields": {
+    "registry_id": "REGISTRY_ID",
+    "name": "as in facilities",
+    "state": "FAC_STATE",
+    "inspection_count": "FAC_INSPECTION_COUNT (count)",
+    "last_inspection_date": "FAC_DATE_LAST_INSPECTION (ISO date)",
+    "last_inspection_epa_date": "FAC_DATE_LAST_INSPECTION_EPA (ISO date)",
+    "last_inspection_state_date": "FAC_DATE_LAST_INSPECTION_STATE (ISO date)",
+    "informal_action_count": "FAC_INFORMAL_COUNT (count)",
+    "last_informal_action_date": "FAC_DATE_LAST_INFORMAL_ACTION (ISO date)",
+    "formal_action_count": "FAC_FORMAL_ACTION_COUNT (count)",
+    "last_formal_action_date": "FAC_DATE_LAST_FORMAL_ACTION (ISO date)",
+    "penalty_count": "FAC_PENALTY_COUNT (count)",
+    "total_penalties_usd": "FAC_TOTAL_PENALTIES (US dollars)",
+    "last_penalty_date": "FAC_DATE_LAST_PENALTY (ISO date)",
+    "last_penalty_usd": "FAC_LAST_PENALTY_AMT (US dollars)",
+    "quarters_with_noncompliance": "FAC_QTRS_WITH_NC (count)",
+    "programs_with_snc": "FAC_PROGRAMS_WITH_SNC (count)",
+    "compliance_status": "FAC_COMPLIANCE_STATUS (code/status as published)",
+    "snc_flag": "FAC_SNC_FLG (code/status as published)",
+    "compliance_history_12q": "FAC_3YR_COMPLIANCE_HISTORY (code/status as published)",
+    "caa_evaluation_count": "CAA_EVALUATION_COUNT (count)",
+    "caa_informal_action_count": "CAA_INFORMAL_COUNT (count)",
+    "caa_formal_action_count": "CAA_FORMAL_ACTION_COUNT (count)",
+    "caa_last_formal_action_date": "CAA_DATE_LAST_FORMAL_ACTION (ISO date)",
+    "caa_penalties_usd": "CAA_PENALTIES (US dollars)",
+    "caa_last_penalty_date": "CAA_LAST_PENALTY_DATE (ISO date)",
+    "caa_last_penalty_usd": "CAA_LAST_PENALTY_AMT (US dollars)",
+    "caa_quarters_with_noncompliance": "CAA_QTRS_WITH_NC (count)",
+    "caa_compliance_status": "CAA_COMPLIANCE_STATUS (code/status as published)",
+    "caa_hpv_flag": "CAA_HPV_FLAG (code/status as published)",
+    "cwa_inspection_count": "CWA_INSPECTION_COUNT (count)",
+    "cwa_informal_action_count": "CWA_INFORMAL_COUNT (count)",
+    "cwa_formal_action_count": "CWA_FORMAL_ACTION_COUNT (count)",
+    "cwa_last_formal_action_date": "CWA_DATE_LAST_FORMAL_ACTION (ISO date)",
+    "cwa_penalties_usd": "CWA_PENALTIES (US dollars)",
+    "cwa_last_penalty_date": "CWA_LAST_PENALTY_DATE (ISO date)",
+    "cwa_last_penalty_usd": "CWA_LAST_PENALTY_AMT (US dollars)",
+    "cwa_quarters_with_noncompliance": "CWA_QTRS_WITH_NC (count)",
+    "cwa_compliance_status": "CWA_COMPLIANCE_STATUS (code/status as published)",
+    "cwa_snc_flag": "CWA_SNC_FLAG (code/status as published)",
+    "rcra_inspection_count": "RCRA_INSPECTION_COUNT (count)",
+    "rcra_informal_action_count": "RCRA_INFORMAL_COUNT (count)",
+    "rcra_formal_action_count": "RCRA_FORMAL_ACTION_COUNT (count)",
+    "rcra_last_formal_action_date": "RCRA_DATE_LAST_FORMAL_ACTION (ISO date)",
+    "rcra_penalties_usd": "RCRA_PENALTIES (US dollars)",
+    "rcra_last_penalty_date": "RCRA_LAST_PENALTY_DATE (ISO date)",
+    "rcra_last_penalty_usd": "RCRA_LAST_PENALTY_AMT (US dollars)",
+    "rcra_quarters_with_noncompliance": "RCRA_QTRS_WITH_NC (count)",
+    "rcra_compliance_status": "RCRA_COMPLIANCE_STATUS (code/status as published)",
+    "rcra_snc_flag": "RCRA_SNC_FLAG (code/status as published)",
+    "sdwa_informal_action_count": "SDWA_INFORMAL_COUNT (count)",
+    "sdwa_formal_action_count": "SDWA_FORMAL_ACTION_COUNT (count)",
+    "sdwa_compliance_status": "SDWA_COMPLIANCE_STATUS (code/status as published)",
+    "sdwa_snc_flag": "SDWA_SNC_FLAG (code/status as published)",
+    "federal_case_count": "FEC_NUMBER_OF_CASES (count)",
+    "federal_case_last_date": "FEC_LAST_CASE_DATE (ISO date)",
+    "federal_case_penalties_usd": "FEC_TOTAL_PENALTIES (US dollars)",
+    "source_as_of": "dataset as-of date"
+   }
+  },
+  "portfolio_sites": {
+   "rows_kept": 18,
+   "gz_bytes": 1274,
+   "level": "portfolio companies' own plants found by name in the whole ECHO register (any NAICS); the centre list for 'within driving distance'",
+   "fields": {
+    "company": "portfolio company",
+    "name": "facility name as published",
+    "city": "FAC_CITY",
+    "state": "FAC_STATE",
+    "zip5": "FAC_ZIP first 5",
+    "lat": "FAC_LAT",
+    "lon": "FAC_LONG",
+    "registry_id": "REGISTRY_ID",
+    "naics_list": "FAC_NAICS_CODES",
+    "active": "FAC_ACTIVE_FLAG = Y",
+    "match_basis": "which name rule matched"
+   },
+   "rules": [
+    {
+     "company": "Valence Surface Technologies",
+     "name_regex": "\\bVAL[AE]NCE SURFACE\\b",
+     "state": null,
+     "basis": "name contains VALENCE SURFACE"
+    },
+    {
+     "company": "Valence Surface Technologies",
+     "name_regex": "\\bDBA VALENCE\\b",
+     "state": null,
+     "basis": "name 'DBA VALENCE'"
+    },
+    {
+     "company": "Valence Surface Technologies",
+     "name_regex": "^VALENCE EVERETT\\b",
+     "state": "WA",
+     "basis": "name 'VALENCE EVERETT' (Valence Everett site)"
+    },
+    {
+     "company": "Valence Surface Technologies",
+     "name_regex": "\\bCAMETOID\\b",
+     "state": null,
+     "basis": "name contains CAMETOID (add-on 2026)"
+    },
+    {
+     "company": "Valence Surface Technologies",
+     "name_regex": "\\bFOUNTAIN PLATING\\b",
+     "state": "MA",
+     "basis": "add-on Fountain Plating (2020), Massachusetts"
+    },
+    {
+     "company": "Valence Surface Technologies",
+     "name_regex": "\\bH ?& ?W GLOBAL\\b",
+     "state": "PA",
+     "basis": "add-on H&W Global Industries (2021), Pennsylvania"
+    },
+    {
+     "company": "Valence Surface Technologies",
+     "name_regex": "\\bB ?& ?M PAINTING CO\\b",
+     "state": "AR",
+     "basis": "add-on B&M Painting (2022), Camden AR"
+    },
+    {
+     "company": "Valence Surface Technologies",
+     "name_regex": "\\bC\\.?I\\.?L\\.? (METAL FINISHING|ELECTROPLATING)\\b",
+     "state": null,
+     "basis": "add-on C.I.L. Metal Finishing / Electroplating (2025)"
+    },
+    {
+     "company": "Valence Surface Technologies",
+     "name_regex": "\\bFORESIGHT FINISHING\\b",
+     "state": "AZ",
+     "basis": "add-on Foresight Finishing (2025), Arizona"
+    },
+    {
+     "company": "Precise Aerospace & Defense",
+     "name_regex": "\\bPRECISE METAL PRODUCTS\\b",
+     "state": "AZ",
+     "basis": "platform acquisition Precise Metal Products (2026), Phoenix AZ"
+    }
+   ],
+   "precise_brief_term_hits": [
+    {
+     "name": "PRECISE MACHINING & MANUFACTURING LLC",
+     "city": "TULSA",
+     "state": "OK",
+     "naics": [
+      "332813",
+      "333512",
+      "333998",
+      "333999",
+      "336411",
+      "336413"
+     ]
+    },
+    {
+     "name": "PRECISE AEROSPACE MANUFACTURING",
+     "city": "YORBA LINDA",
+     "state": "CA",
+     "naics": [
+      "336413"
+     ]
+    },
+    {
+     "name": "PRECISE AEROSPACE MFG DBA PRECISE PLASTIC",
+     "city": "CORONA",
+     "state": "CA",
+     "naics": [
+      "326199"
+     ]
+    },
+    {
+     "name": "PRECISE AEROSPACE MFG DBA PRECISE PLASTIC",
+     "city": "YORBA LINDA",
+     "state": "CA",
+     "naics": [
+      "339992"
+     ]
+    },
+    {
+     "name": "PRECISE MACHINING & ETCHING",
+     "city": "CEDAR PARK",
+     "state": "TX",
+     "naics": [
+      "333319"
+     ]
+    }
+   ],
+   "precise_note": "The search terms PRECISE AEROSPACE and PRECISE MACHINING match only other companies (listed in precise_brief_term_hits: aerospace plastics in Yorba Linda/Corona CA, an aerospace machine shop in Tulsa OK, an etching shop in Cedar Park TX); ATL's announcement links none of them to Precise Aerospace & Defense, so none is staged. The platform was formed by acquiring Precise Metal Products (Phoenix AZ), which ECHO lists by that name; those rows are staged."
+  }
+ },
+ "naics_groups_kept": {
+  "Other miscellaneous manufacturing": 14136,
+  "Coating, engraving, heat treating, plating": 9715,
+  "Primary metals (mills, foundries)": 8399,
+  "Other fabricated metal products": 6166,
+  "Electronic components": 5989,
+  "Machine shops, turned products, screws": 5156,
+  "Instruments": 3300,
+  "Aerospace products and parts": 3088,
+  "Air transportation": 1627,
+  "Aircraft support and MRO (488190)": 1195,
+  "Military armored vehicles": 310
+ },
+ "keys": [
+  "registry_id",
+  "name",
+  "name_key",
+  "city",
+  "state",
+  "zip5",
+  "lat",
+  "lon",
+  "naics",
+  "rcra_ids",
+  "tri_ids"
+ ],
+ "summary": {
+  "facilities": 59081,
+  "active": 39343,
+  "with_coordinates": 59081,
+  "web_rows": 3000,
+  "portfolio_sites": 18
+ },
+ "person_rule": "Organisation names only. A name is screened with the shared person-name screen (sam_fpds_entities.person_name_basis, given names and surnames counted from the FAA registry's individual registrants, plus the two-word supplement in exim_authorizations.person_basis). The screen is skipped for names holding an industrial or trade word (EXTRA_BUSINESS in epa_echo_facilities: plating, foundry, machinery, mfg ...), a legal form written with spaces at the end ('L P') or a single hyphenated token ('CURTISS-WRIGHT'). 'C/O' and 'ATTN' tails are cut. A name that reads as a person's name is not staged; for 'OWNER DBA TRADE NAME' whose owner reads as a person only the trade name is kept. A name that reads as a person but recurs at 3+ sites or in 2+ states is kept as a company name (e.g. a two-surname company). No contacts, emails, phones or street addresses are stored.",
+ "person_rows_dropped": 523,
+ "person_reasons": {
+  "dba_owner_given_name": 12,
+  "dba_owner_given_first": 5,
+  "dba_owner_two_name_words": 1,
+  "dba_owner_initial": 2,
+  "dba_trade_given_first": 1,
+  "dba_trade_initial": 1,
+  "given_name": 197,
+  "given_first": 174,
+  "initial": 94,
+  "two_name_words": 53,
+  "surname_comma_given": 5
+ },
+ "gaps": [
+  "ECHO lists regulated facilities, so plants outside every EPA program are missing; NAICS codes are self-reported or program-assigned, often missing (many facilities carry SIC only) and sometimes stale.",
+  "ECHO does not mark a primary NAICS code; 'naics' is the first listed code when it is a target, else the first target code (see fields).",
+  "Facility names often differ from the legal entity and there is no parent-company field (TRI has one); matching is by name + city/state or by registry_id.",
+  "Inactive facilities are kept (active = false) because ECHO's flag lags closures and openings.",
+  "3399xx (other miscellaneous manufacturing) is broad: it includes jewelry, signs, sporting goods and medical supplies, not only aerospace suppliers.",
+  "Compliance, inspection and penalty fields are only in facilities_diligence (flagged), never in the web file; they describe EPA records, not findings about a company."
+ ],
+ "script": "data/public/fetch/epa_echo_facilities.py"
+}

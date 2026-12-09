@@ -1,0 +1,138 @@
+{
+ "dataset": "epa_rcra_generators",
+ "title": "EPA RCRAInfo handler sites (ECHO RCRA download): metal-finishing, machining, aerospace and metals NAICS",
+ "publisher": "US Environmental Protection Agency (RCRAInfo, via ECHO data downloads)",
+ "source_url": "https://echo.epa.gov/tools/data-downloads",
+ "sources": [
+  {
+   "url": "https://echo.epa.gov/files/echodownloads/rcra_downloads.zip",
+   "file": "rcra_downloads.zip",
+   "retrieved": "2026-12-09",
+   "bytes": 118976970,
+   "sha256": "c795fb299d481409d9d052bfba3ade82b4d1ff1e932edd06937aaa0a4e65dc45",
+   "last_modified": "2026-12-06",
+   "members": {
+    "RCRA_ENFORCEMENTS.csv": 31460238,
+    "RCRA_EVALUATIONS.csv": 105376595,
+    "RCRA_FACILITIES.csv": 275887716,
+    "RCRA_NAICS.csv": 14179829,
+    "RCRA_VIOLATIONS.csv": 103290334,
+    "RCRA_VIOSNC_HISTORY.csv": 99644875
+   },
+   "rows": 1640818,
+   "source_as_of": "2026-12-04"
+  }
+ ],
+ "data_dictionary": "https://echo.epa.gov/tools/data-downloads/rcrainfo-download-summary",
+ "source_as_of": "2026-12-04",
+ "source_as_of_note": "Newest violation, enforcement or evaluation date in the download (2026-12-04), not later than the file's own date (2026-12-06, HTTP Last-Modified; members dated 2026-12-06). Refreshed weekly.",
+ "licence": "US Government work, not subject to copyright in the US (17 U.S.C. 105); ECHO downloads are public with no key or registration (https://echo.epa.gov/tools/data-downloads).",
+ "refresh": "Weekly. Re-running the script downloads the zip (about 120 MB, one request plus a HEAD), streams the tables and rewrites all outputs.",
+ "filters": "Kept: handlers with at least one RCRA_NAICS code in the target list (prefixes 3327, 33281, 3329, 3364, 336992, 3345, 3344, 331, 3399, 488190, 481; coarse codes 3328, 48819). 27483 of 1640818 handler rows matched; 106 were not staged because the name was blank or read as a person's name; 4 kept only their trade name; 4 person-like names recurring at 3+ sites or in 2+ states were kept as company names. Street addresses are never staged; violation and enforcement data appear only as counts and last dates in handlers_diligence.",
+ "tables": {
+  "handlers": {
+   "rows_source": 1640818,
+   "rows_kept": 27377,
+   "gz_bytes": 1519952,
+   "level": "one row per RCRAInfo handler id in the target NAICS list; no compliance data",
+   "fields": {
+    "handler_id": "RCRAInfo handler id (ID_NUMBER); ECHO facilities.rcra_ids lists these",
+    "name": "FACILITY_NAME as published (trade name only when the owner part read as a person)",
+    "name_key": "resolve.nm(name)",
+    "city": "CITY_NAME",
+    "state": "STATE_CODE",
+    "zip5": "first 5 digits of ZIP_CODE",
+    "lat": "LATITUDE83 (NAD83, 5 dp), null when absent",
+    "lon": "LONGITUDE83",
+    "naics": "first listed RCRA_NAICS code when it is a target, else the first target code (RCRAInfo marks no primary code)",
+    "naics_list": "all RCRA_NAICS codes for the id, in file order",
+    "naics_group": "plain-English group of naics",
+    "generator_size": "FED_WASTE_GENERATOR: 1 = LQG, 2 = SQG, 3 = VSQG; null for N (not a generator) or blank",
+    "generator_code": "FED_WASTE_GENERATOR as published",
+    "biennial_report_universe": "HREPORT_UNIVERSE_RECORD as published (e.g. LQG, SQG, Other)",
+    "transporter": "TRANSPORTER = Y",
+    "operating_tsdf": "OPERATING_TSDF has any flag set",
+    "active": "first character of ACTIVE_SITE is 'H' (active handler activity); EPA does not document the flag string, so this is an interpretation",
+    "active_site_flags": "ACTIVE_SITE as published (5 positional flags)",
+    "name_trade_only": "only the trade name of 'OWNER DBA TRADE NAME' was kept",
+    "name_restored_recurring": "person-like name kept because it recurs at 3+ sites or in 2+ states",
+    "source_as_of": "dataset as-of date"
+   }
+  },
+  "handlers_diligence": {
+   "rows_kept": 27377,
+   "gz_bytes": 766313,
+   "flagged": "diligence",
+   "sensitive": true,
+   "level": "one row per handler in 'handlers': violation and enforcement counts and last dates only; no descriptions, citations or amounts. Never used in web files, titles or notes.",
+   "fields": {
+    "handler_id": "ID_NUMBER",
+    "name": "as in handlers",
+    "state": "STATE_CODE",
+    "violation_count": "rows in RCRA_VIOLATIONS for the id",
+    "violation_last_date": "latest DATE_VIOLATION_DETERMINED (ISO)",
+    "violations_without_return_to_compliance_date": "violation rows with no ACTUAL_RTC_DATE",
+    "enforcement_count": "rows in RCRA_ENFORCEMENTS for the id (informal and formal)",
+    "enforcement_last_date": "latest ENFORCEMENT_ACTION_DATE (ISO)",
+    "source_as_of": "dataset as-of date"
+   },
+   "handlers_with_violations": 12920,
+   "handlers_with_enforcement": 12299
+  }
+ },
+ "generator_size_counts": {
+  "not a generator / unknown": 12931,
+  "VSQG": 5874,
+  "SQG": 4883,
+  "LQG": 3689
+ },
+ "naics_groups_kept": {
+  "Coating, engraving, heat treating, plating": 5296,
+  "Other miscellaneous manufacturing": 5172,
+  "Electronic components": 3295,
+  "Primary metals (mills, foundries)": 3170,
+  "Other fabricated metal products": 3158,
+  "Machine shops, turned products, screws": 2355,
+  "Aerospace products and parts": 1887,
+  "Instruments": 1479,
+  "Air transportation": 872,
+  "Aircraft support and MRO (488190)": 592,
+  "Military armored vehicles": 101
+ },
+ "keys": [
+  "handler_id",
+  "name",
+  "name_key",
+  "city",
+  "state",
+  "zip5",
+  "lat",
+  "lon",
+  "naics"
+ ],
+ "summary": {
+  "handlers": 27377,
+  "active": 14694,
+  "with_coordinates": 26679,
+  "web_rows": 3000
+ },
+ "person_rule": "Organisation names only. A name is screened with the shared person-name screen (sam_fpds_entities.person_name_basis, given names and surnames counted from the FAA registry's individual registrants, plus the two-word supplement in exim_authorizations.person_basis). The screen is skipped for names holding an industrial or trade word (EXTRA_BUSINESS in epa_echo_facilities: plating, foundry, machinery, mfg ...), a legal form written with spaces at the end ('L P') or a single hyphenated token ('CURTISS-WRIGHT'). 'C/O' and 'ATTN' tails are cut. A name that reads as a person's name is not staged; for 'OWNER DBA TRADE NAME' whose owner reads as a person only the trade name is kept. A name that reads as a person but recurs at 3+ sites or in 2+ states is kept as a company name (e.g. a two-surname company). No contacts, emails, phones or street addresses are stored.",
+ "person_rows_dropped": 106,
+ "person_reasons": {
+  "dba_owner_given_name": 3,
+  "dba_owner_initial": 1,
+  "initial": 37,
+  "given_name": 30,
+  "two_name_words": 15,
+  "given_first": 22,
+  "surname_comma_given": 2
+ },
+ "gaps": [
+  "NAICS sits in a separate self-reported table; many handlers have none and are missed, and codes can be stale. Several codes per id, none marked primary.",
+  "No registration or notification date is in the facility table, so this is an account list, not a trigger.",
+  "The ACTIVE_SITE flag string is undocumented in the download summary; 'active' reads its first position ('H' = active handler) and the raw string is kept.",
+  "Many sites lack coordinates (lat/lon null); they stay in the stage table but not in the web map.",
+  "Generator class is the latest notification, a rough size proxy only; competing platers (33281x) appear alongside buyers."
+ ],
+ "script": "data/public/fetch/epa_rcra_generators.py"
+}

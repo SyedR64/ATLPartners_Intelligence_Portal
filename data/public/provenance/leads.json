@@ -1,0 +1,171 @@
+{
+ "dataset": "leads",
+ "title": "Buyer leads for the portfolio companies (built from the public records listed)",
+ "publisher": "ATL public-data layer (derived)",
+ "source_url": "",
+ "licence": "Derived from public records; see each source.",
+ "refresh": "Rebuilt by build_leads.py after the source fetchers run.",
+ "source_as_of": "2026-12-09",
+ "sources": [
+  {
+   "url": "",
+   "source_as_of": "2026-12-09"
+  }
+ ],
+ "tables": {
+  "accounts": {
+   "rows_kept": 5584,
+   "fields": {
+    "portco": "portco",
+    "kind": "kind",
+    "name": "name",
+    "individual": "individual",
+    "why": "why",
+    "size": "size",
+    "size_value": "size_value",
+    "trigger_date": "trigger_date",
+    "trigger": "trigger",
+    "city": "city",
+    "state": "state",
+    "source": "source",
+    "source_dataset": "source_dataset",
+    "as_of": "as_of"
+   }
+  },
+  "triggers": {
+   "rows_kept": 5926,
+   "fields": {
+    "portco": "portco",
+    "kind": "kind",
+    "name": "name",
+    "individual": "individual",
+    "why": "why",
+    "size": "size",
+    "size_value": "size_value",
+    "trigger_date": "trigger_date",
+    "trigger": "trigger",
+    "city": "city",
+    "state": "state",
+    "source": "source",
+    "source_dataset": "source_dataset",
+    "as_of": "as_of"
+   }
+  }
+ },
+ "gaps": [
+  "Derived: each row's own source and as-of date are in the row. Accounts are public records of organisations that could buy; they are not customers and no relationship is implied.",
+  "No contact people. Enrich organisation names in a contact tool.",
+  "Portfolio companies and their known add-ons are excluded from every list.",
+  "Includes sole proprietors and individual registrants as published, flagged individual=1."
+ ],
+ "person_rule": "No row is dropped for its name. Names that read as a person (sole proprietors trading under their own name) are kept as published and flagged individual=1; lead rows carry no street, phone or contact person.",
+ "dropped": {
+  "portfolio_sibling": 1
+ },
+ "flagged_individual": 51,
+ "report": {
+  "aa": {
+   "accounts": 1500,
+   "triggers": 1500,
+   "dated_triggers": 1500,
+   "examples": [
+    "TERRAPLEX AG LLC",
+    "UNITED AIRLINES INC",
+    "DELTA AIR LINES INC"
+   ],
+   "sources": [
+    "faa_registry_changes",
+    "fedreg_airworthiness_directives",
+    "sam_opps_notice_types"
+   ]
+  },
+  "pv": {
+   "accounts": 0,
+   "triggers": 1500,
+   "dated_triggers": 1500,
+   "examples": [],
+   "sources": [
+    "sam_opps_notice_types",
+    "usaspending_contract_end_dates"
+   ]
+  },
+  "vl": {
+   "accounts": 1500,
+   "triggers": 3,
+   "dated_triggers": 3,
+   "examples": [
+    "MORGAN AERO PRODUCTS",
+    "SMITH & SMITH AIRCRAFT INTERNATIONAL, LTD.",
+    "UNISON ENGINE COMPONENTS"
+   ],
+   "sources": [
+    "epa_echo_facilities",
+    "epa_rcra_generators",
+    "epa_tri_facilities",
+    "sam_opps_notice_types"
+   ]
+  },
+  "tr": {
+   "accounts": 240,
+   "triggers": 1500,
+   "dated_triggers": 1500,
+   "examples": [
+    "SpaceX (Seattle)",
+    "Kuiper Systems LLC",
+    "National Reconnaissance Office"
+   ],
+   "sources": [
+    "gcat_satcat",
+    "sam_opps_notice_types",
+    "usaspending_contract_end_dates"
+   ]
+  },
+  "sk": {
+   "accounts": 325,
+   "triggers": 460,
+   "dated_triggers": 460,
+   "examples": [
+    "ATLANTIC AVIATION",
+    "PORT CITY AIR",
+    "BOHLKE INTERNATIONAL AIRW"
+   ],
+   "sources": [
+    "dla_into_plane",
+    "faa_aip_grants_fy2026",
+    "sam_opps_notice_types",
+    "usaspending_refueler_awards"
+   ]
+  },
+  "ar": {
+   "accounts": 1500,
+   "triggers": 882,
+   "dated_triggers": 882,
+   "examples": [
+    "Brakebush Irving, LLC",
+    "Campbell Soup Supply Company L.L.C.",
+    "Cargill Meat Solutions Corporation"
+   ],
+   "sources": [
+    "fedreg_ftz_notices",
+    "fmcsa_authority_history",
+    "texas_jeti_agreements",
+    "usda_fsis_establishments"
+   ]
+  },
+  "rk": {
+   "accounts": 519,
+   "triggers": 81,
+   "dated_triggers": 81,
+   "examples": [
+    "SMITHSONIAN INSTITUTE",
+    "THE METROPOLITAN MUSEUM OF ART",
+    "JOHN F KENNEDY CENTER FOR THE PERFORMING ARTS"
+   ],
+   "sources": [
+    "fedreg_cso_exhibitions",
+    "irs_eo_museums"
+   ]
+  }
+ },
+ "script": "data/public/fetch/build_leads.py"
+}

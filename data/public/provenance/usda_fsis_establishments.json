@@ -1,0 +1,91 @@
+{
+ "dataset": "usda_fsis_establishments",
+ "title": "USDA FSIS Meat, Poultry and Egg Product Inspection Directory: inspected establishments",
+ "publisher": "U.S. Department of Agriculture, Food Safety and Inspection Service (FSIS)",
+ "source_url": "https://www.fsis.usda.gov/inspection/establishment/meat-poultry-and-egg-product-inspection-directory",
+ "sources": [
+  {
+   "url": "https://www.fsis.usda.gov/sites/default/files/media_file/documents/MPI_Directory_by_Establishment_Name.csv",
+   "file": "MPI_Directory_by_Establishment_Name.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 1780678,
+   "sha256": "bc521b9cb1150b25816799346e9c1aa79b3251dfd4b171bb54e09e3f87d3415b",
+   "last_modified": "2026-12-07",
+   "rows": 7259,
+   "source_as_of": "2026-12-04"
+  }
+ ],
+ "source_as_of": "2026-12-04",
+ "source_as_of_note": "Newest grant_date in the file (2026-12-04). The file itself is dated 2026-12-07 (HTTP Last-Modified); FSIS publishes no other as-of date.",
+ "licence": "U.S. Government work, public domain (17 U.S.C. 105); published by FSIS for public download. No key, login or registration was used.",
+ "refresh": "FSIS replaces the file as establishments are granted, withdrawn or changed (in practice weekly). Re-running the script downloads the one CSV again (1 request, about 1.8 MB).",
+ "filters": "All establishments kept except 15 whose establishment name reads as a person's name and 0 with a blank name. 81 dba entries that read as a person's name were removed from dba lists. 1 email address(es) found in text fields (e.g. appended to a street) were removed. Phone, district and circuit are never staged.",
+ "tables": {
+  "establishments": {
+   "rows_source": 7259,
+   "rows_kept": 7244,
+   "gz_bytes": 527871,
+   "level": "one row per establishment (establishment_id)",
+   "fields": {
+    "establishment_id": "FSIS establishment id (establishment_id)",
+    "establishment_number": "FSIS establishment number as published, e.g. 'M669+P669' (M meat, P poultry, V voluntary, G egg products)",
+    "name": "establishment (plant legal) name as published (establishment_name)",
+    "dba": "brand / doing-business-as names, '; '-separated (dbas); person-like entries removed",
+    "duns": "DUNS number when published (mostly blank)",
+    "street": "plant street address",
+    "city": "city",
+    "state": "2-letter state",
+    "zip5": "first 5 digits of zip",
+    "county": "county name",
+    "fips_code": "5-digit county FIPS",
+    "lat": "latitude as published",
+    "lon": "longitude as published",
+    "size": "FSIS size class: Large, Small, Very Small, N/A or null",
+    "activities": "inspection activities, '; '-separated (e.g. Meat Slaughter; Poultry Processing; Certification - Export)",
+    "slaughter": "true when any activity is a slaughter activity",
+    "processing": "true when any activity is a processing activity",
+    "export_certification": "true when activities include Certification - Export",
+    "egg_products": "true when any activity concerns egg products",
+    "grant_date": "ISO date of the current grant of inspection (resets on change of ownership)"
+   }
+  }
+ },
+ "keys": [
+  "establishment_number",
+  "name",
+  "dba",
+  "street",
+  "city",
+  "state",
+  "zip5",
+  "lat",
+  "lon",
+  "duns"
+ ],
+ "counts": {
+  "size": {
+   "Large": 516,
+   "Small": 2917,
+   "Very Small": 3001,
+   "N/A": 716,
+   "blank": 94
+  },
+  "border_states": 1358
+ },
+ "person_rule": "An establishment name or dba entry is treated as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants) plus the narrow two-word supplement used by exim_authorizations. Names holding a food-trade word (FOOD_WORDS in the script: meats, foods, provisions, poultry, sausage, locker, kitchen, brothers ...) or a standalone 'N' ('Buck N Bull') are never treated as people; without this the shared screen dropped plants such as 'Jennie-O Turkey Store' and 'Bar-S Foods'. Such establishments are not staged; such dba entries are removed. Phone numbers are never staged; email addresses are removed from every text field.",
+ "person_rows_dropped": 15,
+ "person_reasons": {
+  "initial": 12,
+  "given_first": 2,
+  "given_name": 1
+ },
+ "gaps": [
+  "grant_date is not an opening date: FSIS issues a new grant on a change of ownership or re-grant, so many long-established plants carry recent dates.",
+  "Size is FSIS's HACCP size class (by employees and sales), not shipment volume; 810 rows give N/A or no size.",
+  "Only federally inspected plants (and some Talmadge-Aiken / cooperative plants listed by FSIS); state-inspected and custom-exempt plants are not in this file.",
+  "The establishment name is the plant's legal name and often differs from the brand; dba carries brands.",
+  "DUNS is blank for most rows; there is no UEI or EIN, so plants join other tables by name, city and state.",
+  "The FSIS file path has changed before; if it moves the script stops and names the landing page."
+ ],
+ "script": "data/public/fetch/usda_fsis_establishments.py"
+}

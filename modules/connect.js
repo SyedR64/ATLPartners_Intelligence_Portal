@@ -4,9 +4,9 @@
      Not connected  a slot for a company system. None is connected, and which system each company runs is not on file.
    No switch here: nothing can be connected from this screen, and nothing is shown as connected that is not.
    A company role sees its own company and the public feeds; the firm levels see everything. */
-import { Session } from '../assets/session.js?v=20261209i';
+import { Session } from '../assets/session.js?v=20261209j';
 
-const V = new URL(import.meta.url).search || '?v=20261209i';
+const V = new URL(import.meta.url).search || '?v=20261209j';
 const TOOLS_AS_OF = 'Apr 2026';
 const STATES = { live: ['Live', 'sys-chip sys-chip--good'], portal: ['In the portal', 'sys-chip sys-chip--info'], off: ['Not connected', 'sys-chip cx-off'] };
 const NOF = 'System not on file';

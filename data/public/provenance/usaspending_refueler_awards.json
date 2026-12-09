@@ -1,0 +1,156 @@
+{
+ "dataset": "usaspending_refueler_awards",
+ "title": "USAspending federal contract awards for aircraft refuelers and fuel dispensing equipment (FY2024 to date)",
+ "publisher": "U.S. Department of the Treasury, Bureau of the Fiscal Service (USAspending.gov); contract data from FPDS-NG",
+ "source_url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+ "sources": [
+  {
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+   "retrieved": "2026-12-09",
+   "method": "POST, paged 100 rows, one query per filter below; count checked on spending_by_award_count",
+   "source_as_of": "2026-12-03"
+  },
+  {
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_transaction/",
+   "retrieved": "2026-12-09",
+   "method": "POST, same filters, sorted by Action Date descending, 1 row: newest action date",
+   "source_as_of": "2026-12-03"
+  },
+  {
+   "url": "https://api.usaspending.gov/api/v2/awards/last_updated/",
+   "retrieved": "2026-12-09",
+   "method": "GET: the publisher's last load date",
+   "source_as_of": "2026-12-09"
+  }
+ ],
+ "requests": {
+  "requests": 55,
+  "bytes": 4863272,
+  "retries": 0
+ },
+ "source_as_of": "2026-12-03",
+ "source_as_of_note": "Newest transaction action date (on or before the retrieval date) among awards in these filters, from spending_by_transaction. Newest award Last Modified Date: 2026-12-07; newest period-of-performance start: 2026-12-03; USAspending's own last load date: 2026-12-09. DoD contract actions are published with a 90-day delay.",
+ "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api). No key, login or registration was used.",
+ "refresh": "USAspending loads FPDS contract data daily (DoD with a 90-day publication delay). A scheduled refresh re-runs this script (about 55 requests, under a minute of API time).",
+ "filters": "Award types A, B, C, D (BPA call, purchase order, delivery order, definitive contract; IDV master vehicles excluded); USAspending award-search time_period 2023-10-01 to the retrieval date (an award is in when it has a transaction on or after the start and was signed on or before the end). Kept: every award under PSC 4930, plus awards under PSC 2320 or 3805 found by the API keyword search (each of 'refuel', 'refueler', 'refuelers', 'fuel truck', 'fuel trucks' run separately and unioned; the API matches the keyword in the description and other text fields, so keyword_in_description says whether the description itself mentions it). Dropped: 3 awards whose recipient name reads as a private person's name, 12 placeholder recipient names.",
+ "query_counts": {
+  "psc_4930": 3693,
+  "kw_refuel": 99,
+  "kw_refueler": 97,
+  "kw_refuelers": 97,
+  "kw_fuel_truck": 21,
+  "kw_fuel_trucks": 21
+ },
+ "tables": {
+  "awards": {
+   "rows_source": 3807,
+   "rows_kept": 3792,
+   "gz_bytes": 257949,
+   "level": "one row per prime award (generated_internal_id)",
+   "by_match_basis": {
+    "psc_4930": 3678,
+    "psc_2320_3805_keyword": 114
+   },
+   "fields": {
+    "award_key": "USAspending generated_internal_id (CONT_AWD_<piid>_<agency>_<parent piid>_<parent agency>); primary key",
+    "award_id": "PIID: contract or order number (Award ID)",
+    "name": "recipient name as published (Recipient Name)",
+    "recipient_uei": "recipient SAM Unique Entity ID",
+    "recipient_hash": "USAspending recipient id (hash)",
+    "city": "recipient city",
+    "state": "recipient state (2-letter)",
+    "zip5": "recipient ZIP5",
+    "country": "recipient country code as published (e.g. USA)",
+    "agency": "awarding toptier agency",
+    "sub_agency": "awarding sub-tier agency (the buyer, e.g. Federal Acquisition Service)",
+    "naics": "NAICS code (6-digit)",
+    "naics_desc": "NAICS description",
+    "psc": "product/service code",
+    "psc_desc": "PSC description",
+    "vehicle_type": "Contract Award Type (DELIVERY ORDER, PURCHASE ORDER, DEFINITIVE CONTRACT, BPA CALL)",
+    "amount_usd": "Award Amount: total dollars obligated to date (USD), not the ceiling",
+    "start_date": "period of performance start (Start Date)",
+    "pop_end_date": "current period of performance end (End Date), exercised options only",
+    "base_obligation_date": "date of the base award obligation",
+    "last_modified_date": "USAspending Last Modified Date (date part)",
+    "description": "award description as published, trimmed to 160 characters",
+    "match_basis": "psc_4930, or psc_2320_3805_keyword (PSC 2320/3805 found by keyword)",
+    "keywords_matched": "the keywords whose API search returned the award (null for PSC 4930 only)",
+    "keyword_in_description": "true when the description itself mentions refuel or fuel truck"
+   }
+  }
+ },
+ "keys": [
+  "recipient_uei",
+  "name",
+  "city",
+  "state",
+  "zip5",
+  "award_id",
+  "award_key"
+ ],
+ "summary": {
+  "awards": 3792,
+  "psc_4930": 3678,
+  "keyword_awards": 114,
+  "keyword_awards_with_description_match": 56,
+  "distinct_recipient_names": 383,
+  "web_rows": 3792,
+  "top_recipients_by_awards": [
+   [
+    "ATLANTIC DIVING SUPPLY, INC.",
+    1067
+   ],
+   [
+    "EPIC AVIATION, LLC",
+    223
+   ],
+   [
+    "CITY OF ENID",
+    222
+   ],
+   [
+    "KAMPI COMPONENTS CO INC",
+    132
+   ],
+   [
+    "SIGNATURE FLIGHT SUPPORT LLC",
+    126
+   ],
+   [
+    "JA MOODY LLC",
+    77
+   ],
+   [
+    "SKYMARK REFUELERS LLC",
+    68
+   ],
+   [
+    "EATON CORPORATION",
+    66
+   ],
+   [
+    "FILTER PRODUCTS CORPORATION",
+    64
+   ],
+   [
+    "ATAP INC",
+    57
+   ]
+  ]
+ },
+ "person_rule": "A recipient name is treated as a private person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants) plus the exim_authorizations two-word supplement, tested on US or blank-country recipients; USAspending's placeholders 'REDACTED DUE TO PII' and 'PRIVATE INDIVIDUAL' count too. Such awards are not staged. No contact names, emails or phone numbers are requested from the API.",
+ "person_rows_dropped": 3,
+ "person_reasons": {
+  "given_first": 3
+ },
+ "gaps": [
+  "PSC 4930 is fuel dispensing and lubrication equipment of every kind (pumps, nozzles, hose reels, fuel dispensers, some refueling trucks); it is not limited to aircraft refuelers. Use match_basis and the description to separate refuelers.",
+  "The API keyword search also matches recipient names, so every PSC 2320/3805 award to SkyMark Refuelers LLC is returned (including e.g. septic pump trucks); keyword_in_description separates awards whose description mentions refuel or fuel truck.",
+  "The keyword leg depends on the API's text search; refueler orders coded under other PSCs (e.g. 2330 trailers or 4930 itself) or described without the word 'refuel' or 'fuel truck' are missed.",
+  "amount_usd is obligations to date; unit counts appear only in some descriptions (e.g. '100EA 6000GALLON REFUELERS') and are not parsed.",
+  "DoD publishes contract actions with a 90-day delay, so DoD orders of the last quarter are incomplete.",
+  "Bulk download files (files.usaspending.gov) answered HTTP 403 to this client, so the paged search API is used; it is throttled at the edge, so the script waits at least 1.0 s between calls."
+ ],
+ "script": "data/public/fetch/usaspending_refueler_awards.py"
+}

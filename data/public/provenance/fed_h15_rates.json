@@ -1,0 +1,76 @@
+{
+ "dataset": "fed_h15_rates",
+ "title": "Federal Reserve H.15 selected interest rates, daily (Treasury 3-month, 2-year, 10-year; effective fed funds)",
+ "publisher": "Board of Governors of the Federal Reserve System",
+ "source_url": "https://www.federalreserve.gov/releases/h15/",
+ "source_as_of": "2026-12-07",
+ "source_as_of_note": "newest business day with a value in the kept series",
+ "sources": [
+  {
+   "url": "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&filetype=zip",
+   "file": "FRB_H15.zip",
+   "member": "H15_data.xml",
+   "retrieved": "2026-12-09",
+   "bytes": 4292351,
+   "sha256": "cb6c27947256bac8b5cb2eb4d403ba76b6ed065c423d2a5bd9e9307c06bf1c7a",
+   "source_as_of": "2026-12-07",
+   "source_as_of_note": "file prepared 2026-12-08; member stamp 2026-12-08; 263 series in the release"
+  },
+  {
+   "url": "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&series=bf17364827e38702b42a58cf8eaa3f78&lastobs=10&from=&to=&filetype=csv&label=include&layout=seriescolumn",
+   "file": "FRB_H15.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 2641,
+   "sha256": "2dadc8792e1f916aeb31c04af71c62b7563ac88b98b7329781f36c4a6fe4ebdb",
+   "source_as_of": "2026-12-07",
+   "note": "DDP CSV package (Treasury constant maturities, last 10 obs) used only as a cross-check: 27 values matched the zip"
+  }
+ ],
+ "licence": "Federal Reserve Board public data; the Board's data are free to use with attribution (https://www.federalreserve.gov/disclaimer.htm). No key or login.",
+ "refresh": "Daily (business days); H.15 is posted each business afternoon.",
+ "filters": "Series RIFLGFCM03_N.B, RIFLGFCY02_N.B, RIFLGFCY10_N.B, RIFSPFF_N.B, observations with status 'A' dated on or after 2023-12-09 (last 3 years).",
+ "tables": {
+  "rates": {
+   "rows_kept": 2987,
+   "gz_bytes": 12515,
+   "rows_by_series": {
+    "treasury_3m": 746,
+    "treasury_2y": 746,
+    "treasury_10y": 746,
+    "fed_funds_effective": 749
+   },
+   "fields": {
+    "date": "business day, ISO",
+    "series": "short key (treasury_3m, treasury_2y, treasury_10y, fed_funds_effective)",
+    "series_id": "H.15 SERIES_NAME",
+    "value": "percent per year (OBS_VALUE)",
+    "unit": "'percent per year'"
+   },
+   "series_labels": {
+    "treasury_3m": "Market yield on U.S. Treasury securities at 3-month constant maturity, quoted on investment basis",
+    "treasury_2y": "Market yield on U.S. Treasury securities at 2-year constant maturity, quoted on investment basis",
+    "treasury_10y": "Market yield on U.S. Treasury securities at 10-year constant maturity, quoted on investment basis",
+    "fed_funds_effective": "Federal funds effective rate"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/fed_h15_rates.json",
+  "rule": "one row per series: latest and a year earlier",
+  "rows": 4
+ },
+ "keys": [
+  "date",
+  "series"
+ ],
+ "gaps": [
+  "Baa: Moody's Baa corporate yield is not in H.15 after 2016-10-07 (the Board stopped publishing Moody's series), so it is not shown.",
+  "The Board will retire DDP preformatted packages on 2027-03-31 and remove the DDP pages on 2027-07-01 (notice in the file header). After that this script needs a new source: the H.15 release page's data files, or FRED (fredgraph.csv failed from a plain client in the research check and the FRED API needs a key).",
+  "No credit spreads or leveraged-loan rates; Treasuries and fed funds only.",
+  "H.15 can revise recent days; re-run to refresh."
+ ],
+ "person_rule": "Not applicable: market rates, no organisation or person rows.",
+ "person_rows_dropped": 0,
+ "runtime_s": 1.9,
+ "script": "data/public/fetch/fed_h15_rates.py"
+}

@@ -1,0 +1,134 @@
+{
+ "dataset": "sam_opps_notice_types",
+ "title": "SAM.gov Contract Opportunities by notice type: aviation, parts, processing, fuel, ground support and freight (last 18 months)",
+ "publisher": "U.S. General Services Administration (GSA), SAM.gov Data Services",
+ "source_url": "https://s3.amazonaws.com/falextracts/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv",
+ "sources": [
+  {
+   "url": "https://s3.amazonaws.com/falextracts/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv",
+   "file": "ContractOpportunitiesFullCSV.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 227543706,
+   "sha256": "cb83cbcedc273fa9ede7058b3dc7405928cf46c542ab12a27225a6814544180d",
+   "source_as_of": "2026-12-08",
+   "object_lastmodifieddate": "2026-12-08"
+  }
+ ],
+ "source_as_of": "2026-12-08",
+ "source_as_of_note": "newest PostedDate among all rows of the file read; the S3 object metadata lastmodifieddate is also given",
+ "landing_url": "https://sam.gov/data-services/Contract%20Opportunities/datagov?privacy=Public",
+ "licence": "Public federal data on SAM.gov Data Services (object metadata privacy=Public); U.S. Government work, not subject to U.S. copyright (17 U.S.C. 105). SAM.gov terms of use: https://sam.gov/about/terms-of-use",
+ "refresh": "the full extract is rewritten nightly; rerun the script (daily or weekly) to refresh",
+ "filters": "Streamed the whole current extract. Kept a notice when Type is Sources Sought, Special Notice, Presolicitation, Solicitation, Combined Synopsis/Solicitation or Award Notice; PostedDate is on or after 2025-06-09 (retrieval date minus 18 months); and NaicsCode starts with 3364, 3329 or 3345 or equals 336992 332710 332811 332812 332813 488190 488119 424720 324110 336212 333924 541330 541715, or the PSC starts with 15, 16, 28, V1 or R4 or equals J015 J016 J028 1680 4930 3805 2320 9130 9140 6685 4210. Award notices whose awardee reads as a person's name are dropped.",
+ "tables": {
+  "notices": {
+   "rows_source": 73040,
+   "rows_kept": 15639,
+   "fields": {
+    "notice_id": "SAM.gov notice id (NoticeId); unique per row",
+    "notice_type": "notice type (Type) as published: one of Sources Sought, Special Notice, Presolicitation, Solicitation, Combined Synopsis/Solicitation, Award Notice",
+    "base_type": "type of the original notice (BaseType)",
+    "posted_date": "date posted (PostedDate), ISO date",
+    "response_deadline_date": "response due date (ResponseDeadLine), ISO date; time of day and UTC offset dropped",
+    "title": "notice title (Title), cut at 200 characters",
+    "sol_number": "solicitation number (Sol#)",
+    "department": "department or independent agency (Department/Ind.Agency)",
+    "sub_tier": "sub-tier agency (Sub-Tier)",
+    "office": "contracting office name (Office)",
+    "aac_code": "activity address code of the office (AAC Code)",
+    "naics": "NAICS code as published (NaicsCode)",
+    "psc": "product/service code (ClassificationCode), upper case",
+    "set_aside_code": "set-aside code (SetASideCode)",
+    "set_aside": "set-aside description (SetASide)",
+    "pop_city": "place of performance city (PopCity)",
+    "pop_state": "place of performance state (PopState)",
+    "pop_zip5": "place of performance ZIP, first 5 digits (PopZip)",
+    "pop_country": "place of performance country code (PopCountry)",
+    "active": "Active flag as published (the full extract holds active notices)",
+    "segment_hint": "rule on NAICS/PSC: aero_parts (PSC 16xx/J016, NAICS 3364xx/3329xx), processing (NAICS 332811-332813), fuel (PSC 4930/9130/9140/3805/2320, NAICS 324110/424720), freight (PSC V1xx, NAICS 488xxx), electronics (NAICS 3345xx without a 65xx medical PSC, PSC 58xx/59xx), other; first match in that order",
+    "kept_by": "which sector filter kept the row: naics, psc or naics+psc",
+    "r4_only": "true when the only qualifying code is an R4xx PSC (professional support services)",
+    "award_number": "award / contract number (AwardNumber), award notices only",
+    "award_date": "award date (AwardDate), ISO date, award notices only",
+    "award_amount_usd": "award amount in US dollars (Award$) when a plain number, else null (fill value 999999999999 is null); includes IDIQ ceilings, do not sum blindly",
+    "name": "awardee company name parsed from the free-text Awardee (award notices only); null when blank or a placeholder",
+    "city": "awardee city parsed from Awardee, when separable",
+    "state": "awardee state (2-letter) from Awardee",
+    "zip5": "awardee ZIP5 from Awardee",
+    "country": "awardee country code from Awardee",
+    "awardee_parse": "how Awardee was split (sam_opportunities.parse_awardee): name_only, name_city, name_street, name_street_city, unsplit",
+    "link": "public sam.gov page for the notice (Link)"
+   },
+   "notice_type_counts": {
+    "Award Notice": 1097,
+    "Combined Synopsis/Solicitation": 5753,
+    "Special Notice": 921,
+    "Solicitation": 4742,
+    "Sources Sought": 1733,
+    "Presolicitation": 1393
+   },
+   "segment_hint_counts": {
+    "other": 4020,
+    "aero_parts": 9020,
+    "electronics": 1819,
+    "fuel": 380,
+    "freight": 381,
+    "processing": 19
+   },
+   "kept_by_counts": {
+    "naics": 9852,
+    "psc": 1834,
+    "naics+psc": 3953
+   },
+   "award_notices_with_named_awardee": 1096,
+   "r4_only_rows": 768
+  }
+ },
+ "keys": [
+  "notice_id",
+  "award_number (USAspending PIID)",
+  "name + zip5 / state (awardee)",
+  "naics",
+  "psc",
+  "aac_code"
+ ],
+ "person_rule": "Award notices whose parsed awardee name reads as an individual's name (sam_fpds_entities.person_name_basis with given names and surnames counted from the FAA registry stage table), or that is two or three plain words with no business word and no entity-key match (sam_opportunities.plain_name, basis plain_name_unmatched), are not staged; only counts are kept. Contact columns (names, e-mails, phones, faxes), the office address and Description are never read into the stage.",
+ "person_rows_dropped": 5,
+ "person_basis_counts": {
+  "initial": 2,
+  "plain_name_unmatched": 2,
+  "given_first": 1
+ },
+ "source_counts": {
+  "rows_source": 73040,
+  "sector_candidates": 15644,
+  "type_other": 1248,
+  "person_rows_dropped": 5,
+  "awardee_blank_or_placeholder": 1,
+  "posted_before_cutoff_or_blank": 13963
+ },
+ "web": {
+  "rows": 600,
+  "open_candidates": 3922,
+  "r4_only_excluded": 244,
+  "title_excluded": 15,
+  "segment_hint_counts": {
+   "aero_parts": 455,
+   "electronics": 48,
+   "other": 69,
+   "fuel": 3,
+   "freight": 25
+  },
+  "rule": "non-award notices with deadline >= retrieved or (no deadline and posted within 60 days); newest posted first; max 600"
+ },
+ "gaps": [
+  "The full extract holds only active notices; notices archived in the last 18 months are in the yearly archive files (about 1.1 GB each) that sam_opportunities.py reads, not here.",
+  "No awardee UEI or CAGE in the extract; awardee matching is by parsed name + ZIP5 / state only.",
+  "Awardee is free text; city/state/ZIP are parsed when the text carries them (see awardee_parse).",
+  "PSC R4xx (named in the brief as freight) is professional support services; R4xx-only rows are staged with segment_hint 'other' and left out of the web file.",
+  "NAICS 3345xx includes many VA medical-equipment buys; those with a 65xx PSC get segment_hint 'other'.",
+  "segment_hint is a code rule, not a reading of the notice text.",
+  "The SAM.gov Get Opportunities API (more fields) needs an API key and was not used."
+ ],
+ "script": "data/public/fetch/sam_opps_notice_types.py"
+}

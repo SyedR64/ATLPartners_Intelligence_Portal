@@ -24,6 +24,7 @@
   // one entry per tab: file, label, columns [key | fn, label, format, numeric]
   const VIEWS = {
     aa: [
+      { file: 'leads_aa.json', label: 'Buyer leads', cols: [['name', 'Organisation'], [r => r.individual ? 'Individual' : '', 'Registrant'], ['why', 'Why it is listed'], ['size', 'Size signal'], ['trigger_date', 'Trigger date'], ['trigger', 'Trigger'], ['state', 'State'], ['source', 'Source'], ['as_of', 'As of']] },
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'mro' },
       { file: 'faa_repair_stations.json', label: 'FAA repair stations', cols: [['name', 'Repair station'], ['dba', 'Also known as'], ['city', 'City'], ['state', 'State'], [ratings, 'Ratings']] },
       { file: 'sba_loans.json', label: 'SBA loans', cols: [['name', 'Borrower'], ['city', 'City'], ['state', 'State'], ['program', 'Program'], ['approval_date', 'Approved'], ['gross_approval', 'Amount', usd, 1], ['jobs_supported', 'Jobs', int, 1], ['lender_name', 'Lender']] },
@@ -37,6 +38,7 @@
       { file: 'treasury_psp.json', label: 'Payroll support (Treasury)', cols: [['name', 'Company'], ['city', 'City'], ['state', 'State'], ['recipient_type', 'Type'], ['total_usd', 'Total support', usd, 1], ['first_agreement_date', 'First agreement']] },
     ],
     ar: [
+      { file: 'leads_ar.json', label: 'Buyer leads', cols: [['name', 'Organisation'], [r => r.individual ? 'Individual' : '', 'Registrant'], ['why', 'Why it is listed'], ['size', 'Size signal'], ['trigger_date', 'Trigger date'], ['trigger', 'Trigger'], ['state', 'State'], ['source', 'Source'], ['as_of', 'As of']] },
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'logistics' },
       { file: 'fmcsa_census.json', label: 'FMCSA carriers', cols: [['name', 'Carrier'], ['city', 'City'], ['state', 'State'], ['power_units', 'Trucks', int, 1], ['drivers', 'Drivers', int, 1], ['mcs150_miles', 'Miles (MCS-150)', int, 1], ['mcs150_year', 'Mileage year'], ['safety_rating', 'Safety rating']] },
       { file: 'sba_loans.json', label: 'SBA loans', cols: [['name', 'Borrower'], ['city', 'City'], ['state', 'State'], ['program', 'Program'], ['approval_date', 'Approved'], ['gross_approval', 'Amount', usd, 1], ['jobs_supported', 'Jobs', int, 1]] },
@@ -55,6 +57,7 @@
       { file: 'census_business_patterns.json', label: 'Industry employment', cols: [['industry', 'Industry'], ['year', 'Year'], ['establishments', 'Establishments', int, 1], ['employment', 'Employment', int, 1], ['avg_annual_pay_usd', 'Average pay', usd, 1], ['employment_yoy_pct', 'vs year before', pct, 1], ['firms_lt20_pct', 'Firms under 20 staff', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
     ],
     tr: [
+      { file: 'leads_tr.json', label: 'Buyer leads', cols: [['name', 'Organisation'], [r => r.individual ? 'Individual' : '', 'Registrant'], ['why', 'Why it is listed'], ['size', 'Size signal'], ['trigger_date', 'Trigger date'], ['trigger', 'Trigger'], ['state', 'State'], ['source', 'Source'], ['as_of', 'As of']] },
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'defense' },
       { file: 'usaspending_awards.json', label: 'Expiring awards', cols: [['name', 'Recipient'], ['parent_name', 'Parent'], ['state', 'State'], ['sub_agency', 'Agency'], ['psc_desc', 'What'], ['obligated', 'Obligated', usd, 1], ['base_and_all_options', 'With options', usd, 1], ['pop_end', 'Ends'], ['set_aside', 'Set-aside']] },
       { file: 'sam_opportunities.json', label: 'Open bids (SAM.gov)', cols: [['title', 'Notice'], ['type', 'Type'], ['agency', 'Agency'], ['naics', 'NAICS'], ['set_aside', 'Set-aside'], ['state', 'State'], ['posted', 'Posted'], ['deadline', 'Respond by']] },
@@ -65,6 +68,7 @@
       { file: 'usaspending_awards.json', label: 'Top recipients', table: 'recipients', cols: [['name', 'Recipient'], ['parent_name', 'Parent'], ['city', 'City'], ['state', 'State'], ['obligated_fy2025', 'FY2025', usd, 1], ['obligated_fy2026', 'FY2026', usd, 1], ['obligated_fy_total', 'FY2024 to date', usd, 1], ['award_count', 'Awards', int, 1]] },
     ],
     sk: [
+      { file: 'leads_sk.json', label: 'Buyer leads', cols: [['name', 'Organisation'], [r => r.individual ? 'Individual' : '', 'Registrant'], ['why', 'Why it is listed'], ['size', 'Size signal'], ['trigger_date', 'Trigger date'], ['trigger', 'Trigger'], ['state', 'State'], ['source', 'Source'], ['as_of', 'As of']] },
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'fueling' },
       { file: 'faa_airports_fuel.json', label: 'Jet-fuel airports', cols: [['name', 'Airport'], ['icao', 'Code'], ['city', 'City'], ['state', 'State'], ['jet_grades', 'Jet fuel'], ['ops_total', 'Operations a year', int, 1], ['ops_air_carrier', 'Air carrier ops', int, 1], ['based_jet', 'Based jets', int, 1]] },
       { file: 'eia_company_level_imports.json', label: 'Jet fuel importers (EIA)', cols: [['name', 'Company'], ['role', 'Role'], ['jet_fuel_kbbl_12m', 'Jet fuel, 12 mo (k bbl)', int, 1], ['all_products_kbbl_12m', 'All products, 12 mo (k bbl)', int, 1], ['ports', 'Ports'], ['origin_countries', 'From'], ['latest_month', 'Latest']] },
@@ -94,7 +98,7 @@
 #pub-dr .x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--sys-mute,#525a66)}
 #pub-dr nav{display:flex;gap:4px;padding:8px 18px 0;flex-wrap:wrap} #pub-dr nav button{border:1px solid var(--sys-line,#e2e5e9);background:var(--sys-surface-2,#fafbfc);color:var(--sys-ink-2,#343b46);padding:6px 10px;border-radius:var(--sys-r-sm,5px);font:inherit;cursor:pointer}
 #pub-dr nav button[aria-selected=true]{background:var(--sys-ink,#0b0e13);color:var(--sys-on-ink,#fff);border-color:var(--sys-ink,#0b0e13)}
-#pub-dr .bar{display:flex;gap:10px;align-items:center;padding:10px 18px;flex-wrap:wrap} #pub-dr input{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--sys-line-2,#cfd4da);border-radius:var(--sys-r-sm,5px);background:var(--sys-surface,#fff);color:inherit;font:inherit}
+#pub-dr .bar{display:flex;gap:10px;align-items:center;padding:10px 18px;flex-wrap:wrap} #pub-dr .csv{padding:6px 10px;border:1px solid var(--sys-line-2,#cfd4da);border-radius:var(--sys-r-sm,5px);background:var(--sys-surface,#fff);color:inherit;font:inherit;font-size:12px;cursor:pointer} #pub-dr input{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--sys-line-2,#cfd4da);border-radius:var(--sys-r-sm,5px);background:var(--sys-surface,#fff);color:inherit;font:inherit}
 #pub-dr .chip{display:inline-block;padding:2px 7px;border-radius:var(--sys-r-xs,3px);font-size:11px;font-weight:600;background:color-mix(in srgb,var(--sys-good,#15803d) 14%,transparent);color:var(--sys-good-ink,var(--sys-good,#15803d))}
 #pub-dr .chip.est{background:color-mix(in srgb,var(--sys-warn,#b45309) 14%,transparent);color:var(--sys-warn-ink,var(--sys-warn,#b45309))}
 #pub-dr .meta{color:var(--sys-mute,#525a66);font-size:12px} #pub-dr .meta a{color:var(--sys-brand,#2b5ea7)}
@@ -109,7 +113,7 @@
   const dr = document.createElement('div');
   dr.id = 'pub-dr'; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', 'Public records');
   dr.innerHTML = `<div class="p"><header><h2>Public records</h2><span class="chip">Real data</span><button class="x" type="button" aria-label="Close">×</button></header>
-    <nav role="tablist"></nav><div class="bar"><input type="search" placeholder="Filter by name, city or state"><span class="meta cnt"></span></div>
+    <nav role="tablist"></nav><div class="bar"><input type="search" placeholder="Filter by name, city or state"><span class="meta cnt"></span><button class="csv" type="button">CSV</button></div>
     <div class="note"></div><div class="tw"><table><thead></thead><tbody></tbody></table></div></div>`;
   document.body.append(btn, dr);
   const $ = s => dr.querySelector(s);
@@ -150,7 +154,7 @@
     const q = $('input').value.trim().toLowerCase();
     const cell = (r, c) => (typeof c[0] === 'function' ? c[0](r) : r[c[0]]);
     let rows = model.rows;
-    if (q) rows = rows.filter(r => ['name', 'dba', 'city', 'state', 'city_name', 'parent_name', 'airport_code', 'icao', 'carrier', 'title', 'agency', 'industry', 'state_name', 'port', 'crossing', 'port_name', 'crossing_name', 'airport_name', 'railroad', 'indicator', 'town', 'province', 'products'].some(k => r[k] && String(r[k]).toLowerCase().includes(q)));
+    if (q) rows = rows.filter(r => ['name', 'dba', 'city', 'state', 'city_name', 'parent_name', 'airport_code', 'icao', 'carrier', 'title', 'agency', 'industry', 'state_name', 'port', 'crossing', 'port_name', 'crossing_name', 'airport_name', 'railroad', 'indicator', 'town', 'province', 'products', 'why', 'trigger'].some(k => r[k] && String(r[k]).toLowerCase().includes(q)));
     if (sortI >= 0) { const c = model.cols[sortI]; rows = rows.slice().sort((a, b) => { const x = cell(a, c), y = cell(b, c);
       return (x == null || x === '') - (y == null || y === '') || (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * sortDir; }); }
     const shown = rows.slice(0, 500);
@@ -164,6 +168,18 @@
     $('.note').innerHTML = `<div class="meta">${model.est ? '<span class="chip est">est.</span> ' : ''}Source: ${srcs}</div>`
       + (model.note ? `<details><summary>${esc(first)}</summary>${esc(model.note)}</details>` : '');
     $('.cnt').textContent = `${rows.length.toLocaleString('en-US')} records${rows.length > shown.length ? `, first ${shown.length} shown` : ''}`;
+    visible = { rows, cell };
+  }
+  let visible = null;
+  // CSV of the rows the filter shows (every one, not only the first 500 drawn), with the columns on screen.
+  function csv() {
+    if (!model || !visible) return;
+    const q = x => { const t = x == null ? '' : String(x); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const lines = [model.cols.map(c => q(c[1])).join(',')].concat(visible.rows.map(r => model.cols.map(c => q(visible.cell(r, c))).join(',')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    a.download = `${(views[cur].file || 'records').replace(/\.json$/, '')}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   // Border waits: fetched from CBP at view time (the feed allows browser requests); the dated snapshot file is the fallback.
@@ -204,6 +220,7 @@
   dr.addEventListener('click', e => {
     if (e.target === dr || e.target.closest('.x')) dr.classList.remove('on');
     const t = e.target.closest('nav button'); if (t) open(+t.dataset.j);
+    if (e.target.closest('.csv')) csv();
     const h = e.target.closest('th'); if (h) { const i = +h.dataset.i; sortDir = sortI === i ? -sortDir : (model.cols[i][3] ? -1 : 1); sortI = i; draw(); }
   });
   $('input').addEventListener('input', draw);

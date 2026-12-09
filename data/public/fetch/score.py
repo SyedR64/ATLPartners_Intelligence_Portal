@@ -92,10 +92,20 @@ SIGNALS = [
      "source": "fmcsa_safety_activity, fmcsa_all_carriers", "est": False},
     {"key": "employees_est", "label": "Employees (est.; not scored, used for size)",
      "source": "bts_carrier_stats, dol_form_5500, sbir_awards, sba_ppp", "est": True},
+    {"key": "subcontracts", "label": "Federal subcontracts received: paying primes, by year, top-prime share (not scored)",
+     "source": "usaspending_subawards", "est": False},
+    {"key": "contract_ends", "label": "Federal prime contracts reaching their end date: count, value, soonest (not scored)",
+     "source": "usaspending_contract_end_dates", "est": False},
+    {"key": "headcount_trend", "label": "Benefit-plan headcount trend and ESOP (Form 5500, not scored, not used for size)",
+     "source": "dol_form5500_multiyear", "est": False},
+    {"key": "revenue_est", "label": "Revenue range (est.: employees x Census receipts per employee; not scored)",
+     "source": "census_susb_receipts", "est": True},
 ]
 SIGNAL_EST_NOTE = {
     "fleet": "n and jets_turboprops are counts of registry records; avg_age_yrs_calc is calculated from build years",
     "airport": "miles is a great-circle calculation from a point or ZIP centroid, not a published distance",
+    "revenue_est": "employees_est x Census SUSB receipts per employee for the NAICS, the size class and the classes "
+                   "either side; a range, not a reported figure",
     "employees_est": "one figure per company from the highest-ranked source on file (BTS P-1(a), Form 5500 active "
                      "participants, SBIR stated employees, PPP jobs reported); see size_rule P10",
 }
@@ -1853,6 +1863,119 @@ def fmcsa_signals(conn, ents):
     return {e: d for e, d in out.items() if d}
 
 
+def buyside_facts(conn, ents, views_all, emp):
+    """Facts for the diligence view, shown and never scored, never used for size bands:
+      subcontracts     USAspending subawards the company received: paying primes, totals by year, top-prime share
+      contract_ends    its federal prime contracts whose period of performance ends ahead: count, value, soonest date
+      headcount_trend  Form 5500 active participants, first and last plan year on file, change %, ESOP flags
+      revenue_est      a revenue range (est.) = employees_est x Census SUSB receipts per employee for its NAICS and size
+    Company rows join by normalised name and state to a unique entity (UEI first where the row has one)."""
+    ns, by_uei = collections.defaultdict(set), collections.defaultdict(set)
+    for eid, e in ents.items():
+        if e["uei"]:
+            by_uei[e["uei"]].add(eid)
+        for n_ in (e["name"], e["dba"]):
+            k = resolve.nm(n_)
+            if k and e["state"]:
+                ns["%s|%s" % (k, e["state"])].add(eid)
+
+    def one(name, state, uei=None):
+        for s_ in (by_uei.get(uei) if uei else None, ns.get("%s|%s" % (resolve.nm(name), state)) if name and state else None):
+            if s_ and len(s_) == 1:
+                return next(iter(s_))
+        return None
+    counts = collections.Counter()
+
+    def put(eid, key, val):
+        if eid in views_all:
+            views_all[eid]["_facts"][key] = val
+            counts[key] += 1
+
+    def rows(t, want):
+        if not has_table(conn, t):
+            return []
+        have = set(table_cols(conn, t))
+        cols = [c for c in want if c in have]
+        return [dict(zip(cols, r)) for r in conn.execute('SELECT %s FROM "%s"' % (", ".join('"%s"' % c for c in cols), t))]
+
+    # subcontracts received (the company is the subawardee)
+    agg = collections.defaultdict(lambda: {"by_year": collections.Counter(), "primes": collections.Counter(), "n": 0})
+    for r in rows("usaspending_subawards__subawards", ["name", "state", "uei", "prime_name", "amount_usd", "action_date"]):
+        e = one(r.get("name"), r.get("state"), r.get("uei"))
+        if not e:
+            continue
+        a = agg[e]
+        usd = num(r.get("amount_usd")) or 0
+        a["by_year"][str(r.get("action_date") or "")[:4]] += usd
+        a["primes"][r.get("prime_name") or "unknown"] += usd
+        a["n"] += 1
+    for e, a in agg.items():
+        tot = sum(a["primes"].values())
+        top = a["primes"].most_common(3)
+        put(e, "subcontracts", {"n": a["n"], "total_usd": round(tot), "by_year": {y: round(v) for y, v in sorted(a["by_year"].items()) if y},
+                                "top_primes": [{"name": p, "usd": round(v)} for p, v in top],
+                                "top_prime_share_calc": round(top[0][1] / tot, 3) if tot > 0 and top else None})
+    # prime contracts reaching their end date (revenue at risk)
+    end = collections.defaultdict(lambda: {"n": 0, "usd": 0.0, "soonest": None})
+    for r in rows("usaspending_contract_end_dates__contracts", ["name", "state", "uei", "recipient_uei", "amount_usd",
+                                                                "pop_end_date"]):
+        e = one(r.get("name"), r.get("state"), r.get("uei") or r.get("recipient_uei"))
+        if not e:
+            continue
+        a = end[e]
+        a["n"] += 1
+        a["usd"] += num(r.get("amount_usd")) or 0
+        d = str(r.get("pop_end_date") or "")[:10]
+        if d and (not a["soonest"] or d < a["soonest"]):
+            a["soonest"] = d
+    for e, a in end.items():
+        put(e, "contract_ends", {"n": a["n"], "obligated_usd": round(a["usd"]), "soonest": a["soonest"]})
+    # Form 5500 headcount trend and ESOP
+    for r in rows("dol_form5500_multiyear__trend", ["name", "state", "first_year", "last_year", "active_participants_first",
+                                                    "active_participants_last", "change_pct_calc", "years_present",
+                                                    "esop_any", "esop_last", "esop_standalone_any"]):
+        e = one(r.get("name"), r.get("state"))
+        if not e:
+            continue
+        put(e, "headcount_trend", {"first_year": r.get("first_year"), "last_year": r.get("last_year"),
+                                   "first": r.get("active_participants_first"), "last": r.get("active_participants_last"),
+                                   "change_pct_calc": r.get("change_pct_calc"), "years": r.get("years_present"),
+                                   "esop": truthy(r.get("esop_any")), "esop_standalone": truthy(r.get("esop_standalone_any"))})
+    # revenue range (est.) from Census SUSB receipts per employee, national, by NAICS (6 to 2 digits) and size class
+    rpe = collections.defaultdict(dict)       # naics -> [(min_emp, max_emp, rpe)]
+    for r in rows("census_susb_receipts__receipts", ["geo", "naics", "size_min_employees", "size_max_employees",
+                                                      "size_cumulative", "receipts_per_employee_calc", "year"]):
+        if r.get("geo") != "US" or not r.get("naics") or truthy(r.get("size_cumulative")) or not num(r.get("receipts_per_employee_calc")):
+            continue
+        lo, hi = r.get("size_min_employees"), r.get("size_max_employees")
+        if lo is None:
+            continue
+        rpe[str(r["naics"])][(int(lo), int(hi) if hi is not None else 10 ** 9)] = (num(r["receipts_per_employee_calc"]), r.get("year"))
+    for eid, em in emp.items():
+        v = views_all.get(eid)
+        if not v or not em.get("n"):
+            continue
+        n = em["n"]
+        hit = None
+        for code, _w in primary_naics(v):
+            for k in (str(code)[:6], str(code)[:5], str(code)[:4], str(code)[:3]):
+                cls = sorted(rpe.get(k, {}).items())
+                i = next((j for j, ((lo, hi), _x) in enumerate(cls) if lo <= n <= hi), None)
+                if i is not None:
+                    hit = (k, cls, i)
+                    break
+            if hit:
+                break
+        if not hit:
+            continue
+        # the range is the receipts per employee of the company's size class and the classes either side of it
+        k, cls, i = hit
+        vals = [cls[j][1][0] for j in (i - 1, i, i + 1) if 0 <= j < len(cls)]
+        put(eid, "revenue_est", {"low_usd": round(n * min(vals), -4), "high_usd": round(n * max(vals), -4), "est": True,
+                                 "naics": k, "susb_year": cls[i][1][1]})
+    return counts
+
+
 def trade_facts(conn, ents):
     """{entity_id: {key: fact}} from the trade datasets whose rows name companies: EIA company-level imports
     (eia_imports: jet fuel and all-product barrels imported or received over the last 12 months) and EXIM-financed
@@ -2652,6 +2775,8 @@ def main():
     for eid, em in emp.items():
         views_all[eid]["_facts"]["employees_est"] = {"n": em["n"], "est": True, "source": em["source"],
                                                      "year": em["year"]}
+    bs_counts = buyside_facts(conn, ents, views_all, emp)
+    log("buy-side facts:", dict(bs_counts))
     sizer = Sizer(conn, ents, views_all, people, words, screen, segs_by, pub_ok, emp)
 
     # pass 2: segments, size, scores

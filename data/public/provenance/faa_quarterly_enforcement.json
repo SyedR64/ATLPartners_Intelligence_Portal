@@ -1,0 +1,147 @@
+{
+ "dataset": "faa_quarterly_enforcement",
+ "title": "FAA quarterly case report (organisations), diligence table",
+ "publisher": "Federal Aviation Administration, Office of the Chief Counsel",
+ "source_url": "https://www.faa.gov/about/office_org/headquarters_offices/agc/practice_areas/enforcement/reports",
+ "sources": [
+  {
+   "url": "https://www.faa.gov/about/office_org/headquarters_offices/agc/practice_areas/enforcement/reports/Quarterly_Enforcement_Report_Q1_2026-Final.xlsx",
+   "file": "Quarterly_Enforcement_Report_Q1_2026-Final.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 12146,
+   "sha256": "01d106f5aea292df5c370551da5ccce203386015ad586db89546352f4f480030",
+   "rows": 30,
+   "rows_kept": 30,
+   "columns": [
+    "CASE NUMBER",
+    "NAME",
+    "ENTITY TYPE",
+    "DATE KNOWN",
+    "ACTION",
+    "SANCTION AMOUNT",
+    "SANCTION"
+   ],
+   "source_as_of": "2026-03-31"
+  },
+  {
+   "url": "https://www.faa.gov/about/office_org/headquarters_offices/agc/practice_areas/enforcement/reports/Quarterly_Enforcement_Report_Q2_2026-Final.xlsx",
+   "file": "Quarterly_Enforcement_Report_Q2_2026-Final.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 12552,
+   "sha256": "314d5f5f8558a0fde1ae298e61554a477aca9091c167a743fdd47aa940d3564e",
+   "rows": 38,
+   "rows_kept": 38,
+   "columns": [
+    "CASE NUMBER",
+    "NAME",
+    "ENTITY TYPE",
+    "DATE KNOWN",
+    "ACTION",
+    "SANCTION AMOUNT",
+    "SANCTION"
+   ],
+   "source_as_of": "2026-06-30"
+  },
+  {
+   "url": "https://www.faa.gov/about/office_org/headquarters_offices/agc/practice_areas/enforcement/reports/Quarterly_Enforcement_Report_Q3_2025-FINAL.xlsx",
+   "file": "Quarterly_Enforcement_Report_Q3_2025-FINAL.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 14094,
+   "sha256": "63e2eef66e9c3ecdedc217cd9d230cf62536ce17752b4647a3848e6510bfc54e",
+   "rows": 27,
+   "rows_kept": 27,
+   "columns": [
+    "CASE NUMBER",
+    "NAME",
+    "ENTITY TYPE",
+    "DATE KNOWN",
+    "ACTION",
+    "SANCTION AMOUNT",
+    "SANCTION"
+   ],
+   "source_as_of": "2025-09-30"
+  },
+  {
+   "url": "https://www.faa.gov/about/office_org/headquarters_offices/agc/practice_areas/enforcement/reports/Quarterly_Enforcement_Report_Q4_2025-FINAL.xlsx",
+   "file": "Quarterly_Enforcement_Report_Q4_2025-FINAL.xlsx",
+   "retrieved": "2026-12-09",
+   "bytes": 12403,
+   "sha256": "86ae653ae29c6efe6351a6c56d2652f6562538ab1fa7d2a6653faf08672ef40e",
+   "rows": 15,
+   "rows_kept": 15,
+   "columns": [
+    "INITIAL ACTION",
+    "CASE NUMBER",
+    "NAME",
+    "ENTITY TYPE",
+    "DATE KNOWN",
+    "ACTION",
+    "SANCTION AMOUNT"
+   ],
+   "source_as_of": "2025-12-31"
+  }
+ ],
+ "page_last_updated": "2026-07-17",
+ "source_as_of": "2026-06-30",
+ "source_as_of_note": "End of the newest quarter published (2026-06-30). DATE KNOWN is when the FAA learned of the matter, not when the case closed; the newest DATE KNOWN in the rows is 2026-02-27.",
+ "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105). Public download, no key or login.",
+ "refresh": "Quarterly. The FAA adds one xlsx per quarter, usually a few weeks after it ends (the page was last updated 2026-07-17). Re-running reads every xlsx linked from the page, rebuilds the table and deletes the downloads.",
+ "filters": "All xlsx quarters linked on the page (Quarterly_Enforcement_Report_Q1_2026-Final.xlsx, Quarterly_Enforcement_Report_Q2_2026-Final.xlsx, Quarterly_Enforcement_Report_Q3_2025-FINAL.xlsx, Quarterly_Enforcement_Report_Q4_2025-FINAL.xlsx). Organisation rows only: rows with an individual entity type (0) or a name that reads as a person (0) dropped. Older quarters are PDFs and are not read.",
+ "use": "Diligence look-up only. Not used in any web file, title, note or score.",
+ "tables": {
+  "cases_diligence": {
+   "rows_source": 110,
+   "rows_kept": 110,
+   "gz_bytes": 3848,
+   "level": "one row per closed case listed in a quarterly report",
+   "fields": {
+    "case_number": "FAA case number as published (year, region office, sequence)",
+    "name": "organisation named in the case",
+    "name_key": "resolve.nm(name)",
+    "entity_type": "ENTITY TYPE as published",
+    "entity_type_label": "plain reading of entity_type",
+    "known_date": "DATE KNOWN converted from the Excel day serial to ISO",
+    "action": "ACTION as published (e.g. ORD ASSESS CIVIL PENALTY, CERTIFICATE REVOCATION)",
+    "sanction_amount_usd": "SANCTION AMOUNT in US dollars, null when not a money sanction",
+    "sanction": "SANCTION as published (DOLLARS, REVOCATION); derived from ACTION for Q4 2025, whose file has no SANCTION column",
+    "initial_action_note": "INITIAL ACTION text (Q4 2025 file only)",
+    "report_quarter": "quarter of the report the row appears in",
+    "quarter_start_date": "first day of that quarter",
+    "quarter_end_date": "last day of that quarter",
+    "source_file": "xlsx file name"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "name_key"
+ ],
+ "summary": {
+  "rows": 110,
+  "by_entity_type": {
+   "air carrier or commercial operator": 77,
+   "repair station": 30,
+   "certificated school": 2,
+   "organization designation authorization holder": 1
+  },
+  "by_sanction": {
+   "DOLLARS": 99,
+   "REVOCATION": 11
+  },
+  "quarters": [
+   "Quarterly_Enforcement_Report_Q1_2026-Final.xlsx",
+   "Quarterly_Enforcement_Report_Q2_2026-Final.xlsx",
+   "Quarterly_Enforcement_Report_Q3_2025-FINAL.xlsx",
+   "Quarterly_Enforcement_Report_Q4_2025-FINAL.xlsx"
+  ]
+ },
+ "person_rule": "Rows with an individual entity type are dropped entirely (0), and sam_fpds_entities.person_name_basis is run on every NAME (0 dropped). No individual is staged.",
+ "person_rows_dropped": 0,
+ "gaps": [
+  "Only four quarters are published as xlsx (Q3 2025 to Q2 2026). Quarters from 2006 to Q1 2021 are PDFs and are not read; Q2 2021 to Q2 2025 are not on the page.",
+  "The files carry no violation category or regulation cited; only the action and sanction.",
+  "The report lists closed cases above the FAA's reporting threshold; a missing name is weak evidence of a clean record.",
+  "The Q3 2025 file's title row reads 07/01/2025 - 9/30/2024 (a typo in the source); the quarter is taken from the file name."
+ ],
+ "script": "data/public/fetch/faa_quarterly_enforcement.py"
+}

@@ -1,7 +1,7 @@
 /* Private equity: ATL Partners as a fund manager. Regulatory AUM (SEC Form ADV, with its as-of date), the funds, the
    portfolio and the exits, all from data/firm.json, every line with its source. No fund marks, returns or company financials
    are on file for ATL, so none are shown. #/pe/overview?co=<company name> opens that company's panel. */
-const injectCss = () => { if (!document.getElementById('css-deal')) { const l = document.createElement('link'); l.id = 'css-deal'; l.rel = 'stylesheet'; l.href = 'modules/deal.css?v=20261209i'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-deal')) { const l = document.createElement('link'); l.id = 'css-deal'; l.rel = 'stylesheet'; l.href = 'modules/deal.css?v=20261209j'; document.head.appendChild(l); } };
 
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

@@ -168,3 +168,28 @@ def test_trade_file_unavailable_says_so(db, monkeypatch):
     assert err and 'trade records are unavailable' in text
     text, err = public_data.run_tool({'sql': 'SELECT COUNT(*) FROM entities'})
     assert not err
+
+
+def test_leads_file_attaches_beside_trade(db, tmp_path, monkeypatch):
+    lp = tmp_path / 'l.sqlite'
+    c = sqlite3.connect(lp)
+    c.execute('CREATE TABLE leads__accounts (company TEXT, name TEXT)')
+    c.execute("INSERT INTO leads__accounts VALUES ('sk', 'Example Fuel Services LLC')")
+    c.commit()
+    c.close()
+    ix = dict(INDEX)
+    ix['trade_db'] = {'bytes': 1, 'sha256': 'y'}
+    ix['leads_db'] = {'bytes': 1, 'sha256': 'z'}
+    ix['tables'] = INDEX['tables'] + [
+        {'name': 'census_port_hs6_exports_monthly__port_mode', 'rows': 2, 'db': 'trade', 'columns': ['port']},
+        {'name': 'leads__accounts', 'rows': 1, 'db': 'leads', 'columns': ['company', 'name']}]
+    public_data._state['index'] = ix
+    monkeypatch.setenv('PUBLIC_TRADE_PATH', str(_trade_db(tmp_path)))
+    monkeypatch.setenv('PUBLIC_LEADS_PATH', str(lp))
+    text, err = public_data.run_tool({'sql': "SELECT name FROM leads__accounts WHERE company = 'sk'"})
+    assert not err and 'Example Fuel' in text
+    st = public_data.status()
+    assert st['leads_loaded'] and not st['trade_loaded']
+    text, err = public_data.run_tool({'sql': 'SELECT COUNT(*) FROM census_port_hs6_exports_monthly__port_mode'})
+    assert not err and public_data.status()['trade_loaded']
+    assert 'leads file, loaded on first use' in public_data.schema_text()

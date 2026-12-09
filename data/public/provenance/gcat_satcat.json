@@ -1,0 +1,148 @@
+{
+ "dataset": "gcat_satcat",
+ "title": "GCAT (J. McDowell): US-owned payloads of the last 5 years and active US payloads, with owners and makers",
+ "publisher": "Jonathan C. McDowell (Harvard-Smithsonian Center for Astrophysics), GCAT at planet4589.org",
+ "source_url": "https://planet4589.org/space/gcat/",
+ "citation": "data from GCAT (J. McDowell, planet4589.org/space/gcat)",
+ "full_citation": "McDowell, Jonathan C., 2020. General Catalog of Artificial Space Objects, https://planet4589.org/space/gcat",
+ "sources": [
+  {
+   "url": "https://planet4589.org/space/gcat/tsv/cat/satcat.tsv",
+   "file": "satcat.tsv",
+   "retrieved": "2026-12-09",
+   "bytes": 19300444,
+   "sha256": "c069c8c9bfa0e0219790f46a8bae25a0776f6199a24e5545c57c0b5c15a50095",
+   "source_as_of": "2026-12-05"
+  },
+  {
+   "url": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv",
+   "file": "satcat100k.tsv",
+   "retrieved": "2026-12-09",
+   "bytes": 466466,
+   "sha256": "a29b6dfd6cf418b57a4b06f116dfedfeae58d7d2b2337ede41ffc4366f4765ba",
+   "source_as_of": "2026-12-05"
+  },
+  {
+   "url": "https://planet4589.org/space/gcat/tsv/cat/tmpcat.tsv",
+   "file": "tmpcat.tsv",
+   "retrieved": "2026-12-09",
+   "bytes": 8882,
+   "sha256": "c2e8c5973acc1a8260a7004b051071d546bd11ae86f7791021e8c57a16eb6bac",
+   "source_as_of": "2026-12-05"
+  },
+  {
+   "url": "https://planet4589.org/space/gcat/tsv/derived/active.tsv",
+   "file": "active.tsv",
+   "retrieved": "2026-12-09",
+   "bytes": 2638427,
+   "sha256": "c8fe7a83aab2b0fca28ed6ea5ebf7b18e4d846eac5a1af4d00cbda3b42225770",
+   "source_as_of": "2026-12-08"
+  },
+  {
+   "url": "https://planet4589.org/space/gcat/tsv/tables/orgs.tsv",
+   "file": "orgs.tsv",
+   "retrieved": "2026-12-09",
+   "bytes": 712602,
+   "sha256": "2aecba0da952133006f2c7ec491d7a846ec8b4721038024456e57d9e9a76690f",
+   "source_as_of": "2026-12-08"
+  }
+ ],
+ "catalog_updated": {
+  "satcat": "Updated 2026 Dec  8 0124:43",
+  "satcat100k": "Updated 2026 Dec  8 0124:48",
+  "tmpcat": "Updated 2026 Dec  8 0124:44"
+ },
+ "source_as_of": "2026-12-05",
+ "source_as_of_note": "Newest launch date among kept objects (2026-12-05). GCAT stamps the catalog files 'Updated' 2026-12-08 (UTC); GCAT is updated several times a week.",
+ "licence": "CC-BY 4.0: 'GCAT is released under the Creative Commons CC-BY licence. You are free to use the data in GCAT as long as you include a citation to it.' Cite as: data from GCAT (J. McDowell, planet4589.org/space/gcat) (https://planet4589.org/space/gcat/).",
+ "refresh": "Several times a week. Re-running downloads 5 files (about 23 MB) at 1 request per second and rewrites every output.",
+ "filters": "Payloads (Type starting 'P') with owner state US in satcat, satcat100k and tmpcat, launched on or after 2021-12-09 (13256 of 18637 US payload rows) or listed in GCAT's active list. Not staged: 1 rows whose owner name reads as a person's name; 0 manufacturer names blanked for the same reason.",
+ "tables": {
+  "objects": {
+   "rows_source": 71686,
+   "rows_kept": 14409,
+   "gz_bytes": 283921,
+   "level": "one row per catalogued payload (JCAT)",
+   "fields": {
+    "jcat": "GCAT catalog id (JCAT)",
+    "satcat": "US Space Force satcat number, null if none",
+    "launch_tag": "launch id (COSPAR style)",
+    "object_name": "object name (Name)",
+    "payload_name": "payload name (PLName)",
+    "launch_date": "ISO launch date when GCAT gives the day",
+    "launch_month": "YYYY-MM of launch",
+    "launch_date_exact": "false when GCAT gives only month or year",
+    "name": "owner organisation name from orgs.tsv (English name if given); 'A / B' for joint codes",
+    "owner_code": "GCAT owner code as published (Owner)",
+    "owner_code_known": "false when a code is not in orgs.tsv (the code is then shown as the name)",
+    "manufacturer_code": "GCAT manufacturer code as published ('?' marks uncertain attribution)",
+    "manufacturer_name": "manufacturer organisation name from orgs.tsv",
+    "manufacturer_uncertain": "true when GCAT marks the manufacturer with '?'",
+    "manufacturer_country": "state code of the (first) manufacturer in orgs.tsv",
+    "bus": "satellite bus as published",
+    "country": "owner state code (State), always US here",
+    "orbit_class": "operational orbit class (OpOrbit, e.g. LLEO/I, GEO/S)",
+    "mass_kg": "launch mass, kg (Mass)",
+    "mass_uncertain": "true when MassFlag is '?'",
+    "status": "GCAT status code (O, R, D, L, AO ...)",
+    "status_desc": "plain-English status",
+    "in_orbit": "true when status says the object is (attached) in orbit",
+    "active": "true when the object is in GCAT's derived active-payload list",
+    "active_category": "mission category from the active list (COM, IMG, NAV, SIG, TECH ...)",
+    "launched_in_window": "true when launched within the 5-year window",
+    "catalog": "GCAT catalog the row came from (satcat, satcat100k, tmpcat)"
+   }
+  },
+  "operators": {
+   "rows_source": 316,
+   "rows_kept": 316,
+   "gz_bytes": 12189,
+   "level": "one row per owner organisation code among kept objects",
+   "fields": {
+    "name": "owner organisation name",
+    "owner_code": "GCAT owner code",
+    "objects_5y": "payloads launched in the 5-year window",
+    "active_objects": "kept payloads in GCAT's active list (any launch year)",
+    "objects_kept": "all kept payloads (window or active)",
+    "latest_launch_date": "newest launch date (or month) in the window",
+    "first_launch_date_5y": "oldest launch date (or month) in the window",
+    "mass_kg_5y": "sum of launch mass of window payloads, kg (unknown masses count 0)",
+    "top_manufacturers": "up to 3 most frequent manufacturer names in the window",
+    "top_buses": "up to 3 most frequent buses in the window",
+    "top_orbits": "up to 3 most frequent orbit classes in the window",
+    "country": "US"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "owner_code",
+  "manufacturer_code",
+  "manufacturer_name",
+  "jcat",
+  "satcat"
+ ],
+ "counts": {
+  "us_payload_rows": 18637,
+  "kept_launched_in_window": 13256,
+  "kept_active_only": 1153,
+  "by_catalog": {
+   "satcat100k": 1020,
+   "tmpcat": 7,
+   "satcat": 13382
+  }
+ },
+ "person_rule": "GCAT codes organisations, not people. Owner and manufacturer names are screened with the shared sam_fpds_entities.person_name_basis plus the narrow two-word supplement used by exim_authorizations: rows with a person-like owner are dropped, person-like manufacturer names are blanked.",
+ "person_rows_dropped": 1,
+ "person_reasons": {
+  "owner_given_first": 1
+ },
+ "gaps": [
+  "No planned (not yet launched) objects: GCAT's public catalogs hold launched objects only.",
+  "The 5-year count is dominated by SpaceX Starlink and Amazon Kuiper, which build their own satellites; for buyer lists exclude vertically integrated makers.",
+  "Classified payloads carry thin descriptions and 'unknown US manufacturer' codes.",
+  "Owner and manufacturer codes resolve through orgs.tsv; joint codes ('A/B') list both names, unknown codes are kept as the code.",
+  "Only US-owned (State US) payloads; US makers building for foreign owners are not counted here."
+ ],
+ "script": "data/public/fetch/gcat_satcat.py"
+}

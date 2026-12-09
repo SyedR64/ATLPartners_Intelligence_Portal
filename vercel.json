@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "github": { "silent": true },
   "redirects": [
     { "source": "/:path*", "has": [{ "type": "host", "value": "atlpartners-desk\\.vercel\\.app" }], "destination": "https://atlpartners-agent.vercel.app/:path*", "permanent": true }
   ],
