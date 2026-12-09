@@ -1413,6 +1413,15 @@ PUBLISH_RULES = {
         "local database (one row per holder is published in state_fuel_licences__holders)."),
     "state_registries_ext__entities": dict(omit=True, text="state_registries_ext__entities: the IA, PA and VA "
         "keyword-filtered files stay in the local database until they are linked to entities."),
+    "screening_list__entities": dict(omit=True, text="screening_list__entities: used only to leave matching "
+        "companies unscored; never published."),
+    "fmcsa_safety_activity__insurance": dict(omit=True, text="fmcsa_safety_activity__insurance: filing rows stay in "
+        "the local database; each carrier's largest liability cover and broker bond are in acq_targets facts and "
+        "fmcsa_safety_activity__activity."),
+    "fmcsa_safety_activity__activity": dict(omit=True, text="fmcsa_safety_activity__activity: stays in the local "
+        "database; each target carrier's recent vehicle miles are in acq_targets facts (fmcsa_activity)."),
+    "fmcsa_all_carriers__carriers": dict(omit=True, text="fmcsa_all_carriers__carriers: stays in the local database; "
+        "each target carrier's first authority grant and active authority are in acq_targets facts (fmcsa_activity)."),
     "treasury_psp__recipients": dict(omit=True, text="treasury_psp__recipients: agreement rows stay in the local "
         "database (one row per company is published in treasury_psp__companies)."),
 }
@@ -2420,6 +2429,32 @@ LICENCE_SHORT = {
 }
 ABBREV = re.compile(r"(?:\b(?:U\.S|e\.g|i\.e|No|Inc|Co|Corp|Ltd|St|vs|etc|approx)|\b[A-Z])\.$")
 TABLE_ABOUT = {
+    "acq_targets": "scored targets, one row per company per segment: score (est.), size_band, size_basis, facts JSON "
+                   "(fleet, awards, employees_est; fmcsa_activity: recent_vmt, liability_cover_usd, broker_bond, "
+                   "authority_since, authority_active)",
+    "size_estimates": "one employee estimate (est.) per company in acq_targets: employees_est, source (bts_carrier_stats, "
+                      "dol_form_5500, sbir_awards or sba_ppp), source_year, other_sources; join on entity_id",
+    "bts_carrier_stats__employees": "BTS Form 41 P-1(a): airline employees (full-time, part-time, FTE) per carrier and year",
+    "bts_carrier_stats__operating_revenue": "BTS Form 41 P-1.2: airline operating revenue per carrier and year (USD)",
+    "bts_carrier_stats__fleet_age": "BTS Form 41 B-43: airline fleet count and average aircraft age per carrier",
+    "census_business_patterns__qcew": "BLS QCEW: establishments, employment and average pay by NAICS, state and year",
+    "eia_jet_fuel__prime_supplier_jet": "EIA prime supplier jet fuel sales by state, annual (thousand bbl/day)",
+    "eia_jet_fuel__seds_jet": "EIA SEDS jet fuel consumption and expenditure by state and year",
+    "faa_airport_5010__airports": "FAA 5010 public-use airports: fuel grades, repair, storage, services, NPIAS role, ATCT",
+    "faa_part135_operators__operators": "FAA Part 121/135 certificate holders: aircraft counts by type (jets, turboprops, "
+                                        "helicopters), top types, registry-owned aircraft",
+    "fmc_oti__oti_applicants": "FMC licensed ocean transportation intermediaries (freight forwarders, NVOCCs) from "
+                               "Federal Register notices; match joins to entities by name",
+    "freight_flows__faf_state_totals": "FAF5 freight tons and value in, out and within each state by mode and year",
+    "freight_flows__border_crossings": "BTS border crossings: inbound trucks and containers per border state and year",
+    "gleif_relationships_global__parent_names": "GLEIF parent companies of US subsidiaries: country, US and worldwide "
+                                                "child counts",
+    "sam_opportunities__notices": "SAM.gov open contract opportunities (response deadline not passed): title, agency, "
+                                  "NAICS, PSC, set-aside, place of performance, link",
+    "state_fuel_licences__holders": "TX, WA and MO motor and aviation fuel licence holders, one row per company: states "
+                                    "and licence types, aviation flag",
+    "treasury_psp__companies": "Treasury Payroll Support Program recipients (airlines and airline contractors): "
+                               "PSP1-3 awards in USD",
     "entities": "one row per business after entity resolution: best name and address from the highest-priority "
                 "source record, its hard identifiers (uei, cage, dot_number, mc_number, faa_cert, lei, state_ids; "
                 "ids holds DUNS and any second MC number or CAGE code), legal_form_class, parent_entity_id (from SAM, USAspending or GLEIF parent data; "

@@ -1,0 +1,170 @@
+{
+ "dataset": "screening_list",
+ "title": "Consolidated Screening List (organisations only) - exclusion flag",
+ "publisher": "International Trade Administration, U.S. Department of Commerce (trade.gov)",
+ "purpose": "Trade screening list used only to leave listed companies out of target lists. Never shown in the portal and never published; no web file is written for this dataset.",
+ "summary": "26307 list rows read; 14121 organisation rows staged (10480 typed Entity, 3641 blank-type with an organisation marker); 10261 person rows not staged; 1906 vessel/aircraft rows not staged; 1 staged row(s) match an entity key (name_zip5 0, name_state 1).",
+ "sources": [
+  {
+   "url": "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.json",
+   "file": "consolidated.json",
+   "retrieved": "2026-12-09",
+   "bytes": 34267380,
+   "sha256": "52e13c4a5786288cf2ae863056a5920285caa30b6e447140e356b5e736627ff0",
+   "source_as_of": "2026-12-09",
+   "source_as_of_note": "Date the publisher compiled the file (search_performed_at; HTTP Last-Modified 2026-12-09). The file combines constituent lists, each with its own last-updated date: ACN 2026-12-01; CAP 2026-12-08; CMIC 2026-12-08; DPL 2026-12-02; DTC 2026-07-24; EL 2026-11-30; FSE 2026-12-08; MEU 2026-02-20; NS-MBS 2026-12-08; PLC 2026-12-08; SDN 2026-12-08; SSI 2026-12-08; UVL 2026-02-10.",
+   "landing_url": "https://www.trade.gov/consolidated-screening-list",
+   "alternate_formats": [
+    "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.csv"
+   ]
+  }
+ ],
+ "licence": "U.S. Government work published by the International Trade Administration; the downloadable files are offered openly with no key or login on https://www.trade.gov/consolidated-screening-list. The page notes the files are an aid for electronic screening and that the official lists are the reference.",
+ "refresh": "Publisher re-imports the constituent lists hourly and rebuilds the file (Last-Modified changes daily or more often). Re-run this script before each target-list build.",
+ "filters": "Organisation entries only. Kept: type 'Entity' entries, and blank-type entries (the Commerce and State lists do not fill type) whose name carries an organisation marker (a company form or organisation word such as CO, LTD, LLC, OOO, GMBH, COMPANY, INSTITUTE, a transliterated company form, an organisation stem such as TECHNO- or -TECH, or a digit). Not staged: type Individual, Vessel and Aircraft entries; any entry with a date of birth, place of birth, citizenship or nationality; any entry whose name reads as a person's name by the shared screen; blank-type entries without an organisation marker; blank or redacted names. Alternate names that read as a person's name are left out of alt_names (74 left out). No sector filter: every organisation is kept because the table is an exclusion screen; entity-key matches are reported, not used to filter. Kept rows per list: ACN 58, CAP 1, CMIC 68, DPL 454, DTC 49, EL 2813, MEU 70, NS-MBS 16, SDN 10109, SSI 286, UVL 197.",
+ "person_rule": "Rows that are people are not staged at all: every type 'Individual' entry; every entry with a date of birth, place of birth, citizenship or nationality; every entry whose name reads as a person's name by sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry stage, tested for all countries); and every blank-type entry without an organisation marker (those lists mix people and organisations, so an unmarked name is treated as a possible person). Counted in person_rows_dropped; names are never written.",
+ "person_rows_dropped": 10261,
+ "person_rows_dropped_detail": {
+  "type_individual": 7676,
+  "person_columns_filled": 0,
+  "person_name_screen": 765,
+  "blank_type_no_org_marker": 1820
+ },
+ "rows_not_staged_other": {
+  "vessel_or_aircraft": 1906,
+  "blank_or_redacted_name": 19,
+  "other_type": 0
+ },
+ "lists": {
+  "ACN": {
+   "title": "Nonproliferation Sanctions (ACN) - State Department",
+   "source_last_updated": "2026-12-01",
+   "rows_source": 100,
+   "rows_kept": 58
+  },
+  "CAP": {
+   "title": "Capta List (CAP) - Treasury Department",
+   "source_last_updated": "2026-12-08",
+   "rows_source": 1,
+   "rows_kept": 1
+  },
+  "CMIC": {
+   "title": "Non-SDN Chinese Military-Industrial Complex Companies List (CMIC) - Treasury Department",
+   "source_last_updated": "2026-12-08",
+   "rows_source": 68,
+   "rows_kept": 68
+  },
+  "DPL": {
+   "title": "Denied Persons List (DPL) - Bureau of Industry and Security",
+   "source_last_updated": "2026-12-02",
+   "rows_source": 1599,
+   "rows_kept": 454
+  },
+  "DTC": {
+   "title": "ITAR Debarred (DTC) - State Department",
+   "source_last_updated": "2026-07-24",
+   "rows_source": 801,
+   "rows_kept": 49
+  },
+  "EL": {
+   "title": "Entity List (EL) - Bureau of Industry and Security",
+   "source_last_updated": "2026-11-30",
+   "rows_source": 3426,
+   "rows_kept": 2813
+  },
+  "FSE": {
+   "title": "Foreign Sanctions Evaders (FSE) - Treasury Department",
+   "source_last_updated": "2026-12-08",
+   "rows_source": 0,
+   "rows_kept": 0
+  },
+  "MEU": {
+   "title": "Military End User (MEU) List - Bureau of Industry and Security",
+   "source_last_updated": "2026-02-20",
+   "rows_source": 70,
+   "rows_kept": 70
+  },
+  "NS-MBS": {
+   "title": "Non-SDN Menu-Based Sanctions List (NS-MBS List) - Treasury Department",
+   "source_last_updated": "2026-12-08",
+   "rows_source": 56,
+   "rows_kept": 16
+  },
+  "PLC": {
+   "title": "Palestinian Legislative Council List (PLC) - Treasury Department",
+   "source_last_updated": "2026-12-08",
+   "rows_source": 78,
+   "rows_kept": 0
+  },
+  "SDN": {
+   "title": "Specially Designated Nationals (SDN) - Treasury Department",
+   "source_last_updated": "2026-12-08",
+   "rows_source": 19600,
+   "rows_kept": 10109
+  },
+  "SSI": {
+   "title": "Sectoral Sanctions Identifications List (SSI) - Treasury Department",
+   "source_last_updated": "2026-12-08",
+   "rows_source": 286,
+   "rows_kept": 286
+  },
+  "UVL": {
+   "title": "Unverified List (UVL) - Bureau of Industry and Security",
+   "source_last_updated": "2026-02-10",
+   "rows_source": 222,
+   "rows_kept": 197
+  }
+ },
+ "tables": {
+  "entities": {
+   "rows_source": 26307,
+   "rows_kept": 14121,
+   "level": "list entry (an organisation may appear once per list it is on)",
+   "fields": {
+    "name": "Entry name as published (source field name).",
+    "alt_names": "List of alternate names as published (source field alt_names), de-duplicated; alternate names that read as a person's name are left out.",
+    "street": "Street of the primary address: the first US address if the entry has one, else the first address (addresses[].address).",
+    "city": "City of the primary address (addresses[].city).",
+    "state": "2-letter US state of the primary address; null outside the US (addresses[].state).",
+    "zip5": "5-digit ZIP of the primary address, US only (addresses[].postal_code; 4-digit codes zero-padded).",
+    "country": "ISO 3166 alpha-2 country of the primary address (addresses[].country).",
+    "addresses": "Every published address as {street, city, state (US 2-letter), region (non-US state or province text), zip5 (US), postal_code (non-US), country}.",
+    "list_code": "Short code of the constituent list the entry comes from (e.g. EL, SDN, MEU, UVL, SSI, CMIC, DPL, DTC, ACN, NS-MBS, CAP), taken from the list title in the source field.",
+    "entry_id": "The file's row id for the entry (source field id); a list-entry reference, not a company identifier.",
+    "kept_basis": "'type_entity' (source type Entity) or 'blank_type_org_marker' (source type blank, name carries an organisation marker).",
+    "name_key": "resolve.nm(name): the layer's normalised matching name.",
+    "alt_name_keys": "resolve.nm() of each alternate name, de-duplicated, excluding name_key.",
+    "match": "First entity key the entry matches, testing name_key and alt_name_keys with every US address: 'name_zip5' then 'name_state'; null when none. The source carries no UEI, DOT or CAGE.",
+    "name_key_hit": "True when name_key or an alternate name key equals the normalised name of a company the layer resolved, in any place (name-only; needs review before use).",
+    "as_of": "ISO date the constituent list was last updated (sources_used.source_last_updated)."
+   }
+  }
+ },
+ "keys": [
+  "name_key",
+  "alt_name_keys",
+  "zip5",
+  "state",
+  "country",
+  "street",
+  "city"
+ ],
+ "match_rate": {
+  "rows_kept": 14121,
+  "name_zip5": 0,
+  "name_state": 1,
+  "uei": 0,
+  "dot": 0,
+  "cage": 0,
+  "name_key_hit_any_place": 199,
+  "entity_keys_built": "2026-12-09"
+ },
+ "gaps": [
+  "The Commerce and State lists in the file leave the entry type blank and mix people with organisations; blank-type entries without an organisation marker in the name (1820) are not staged, so some organisations with brand-only names are missing from the flag.",
+  "The source publishes no UEI, CAGE, DUNS or DOT number; matching is by normalised name plus US ZIP or state only. Most entries have only non-US addresses, so place-based matches are rare; name-only hits are flagged separately (name_key_hit) and can be false positives.",
+  "The trade.gov search API needs a subscription key, so it is not used; the keyless downloadable file carries the same rows.",
+  "ID documents and registration numbers in the source (ids) are not staged.",
+  "Used only to leave a matching company unscored; the list itself is not published, shown or searchable in Ask."
+ ],
+ "script": "data/public/fetch/screening_list.py"
+}

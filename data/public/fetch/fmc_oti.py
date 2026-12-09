@@ -762,7 +762,7 @@ def main():
             "Grouping is by name_key + zip5: a company that moved ZIP between notices appears twice; a renamed "
             "company appears under both names (renamed_to links the old row to the new name when quoted).",
             "The FMC's monthly licence revocation and surrender lists and the non-compliant NVOCC list were not "
-            "used (enforcement content is out of scope for this layer).",
+            "used; this layer lists current licensees only.",
         ],
         "script": "data/public/fetch/%s.py" % DATASET,
     }

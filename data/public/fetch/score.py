@@ -85,6 +85,8 @@ SIGNALS = [
     {"key": "airport", "label": "Nearest jet-fuel airport (distance calculated; traffic)",
      "source": "faa_airports_fuel, bts_t100", "est": True},
     {"key": "corroboration", "label": "Public sources that agree", "source": ", ".join(LINK_DATASETS), "est": False},
+    {"key": "fmcsa_activity", "label": "Carrier miles, liability cover, broker bond and authority (not scored)",
+     "source": "fmcsa_safety_activity, fmcsa_all_carriers", "est": False},
     {"key": "employees_est", "label": "Employees (est.; not scored, used for size)",
      "source": "bts_carrier_stats, dol_form_5500, sbir_awards, sba_ppp", "est": True},
 ]
@@ -371,7 +373,9 @@ EXCLUSIONS = {
             "(TRANSPORTATION, "
             "TRANSIT, PORT, AIRPORT, TURNPIKE, HOUSING, COUNTY, CITY, STATE, REGIONAL ... AUTHORITY, AUTHORITY OF, "
             "AIRPORT COMMISSION or DISTRICT); or a public-body name (STATE OF, CITY OF, COUNTY OF, COUNTY AIRPORT, "
-            "MUNICIPAL AIRPORT...) with no business legal form." % (
+            "MUNICIPAL AIRPORT...) with no business legal form. Also not scored: a company whose normalised name "
+            "with ZIP or state matches an organisation with a US address on the U.S. government's Consolidated "
+            "Screening List (a screening flag only; the list itself is not published or shown)." % (
                 ", ".join(sorted(SAM_NONTARGET_CODES)), ", ".join(sorted(SAM_TRIBAL_CODES)),
                 ", ".join(sorted(USA_NONTARGET))),
     "persons": "Never scored: an entity with any linked record that a source flags as a person or a sole "
@@ -1770,6 +1774,82 @@ def employee_estimates(conn, ents, views_all):
     return out
 
 
+def screening_keys(conn):
+    """Name+state and name+ZIP5 keys of organisations on the Consolidated Screening List (US addresses only). Used only
+    to leave a company unscored; the list is never published."""
+    keys = set()
+    if not has_table(conn, "screening_list__entities"):
+        log("screening flag: screening_list__entities not loaded")
+        return keys
+    for name, alts, state, zip5, country in conn.execute(
+            "SELECT name, alt_names, state, zip5, country FROM screening_list__entities"):
+        if country and str(country).upper() not in ("US", "USA", "UNITED STATES"):
+            continue
+        for n_ in [name] + [a for a in (jl(alts) or []) if isinstance(a, str)]:
+            k = resolve.nm(n_)
+            if k and len(k) >= 4:
+                if zip5:
+                    keys.add("%s|%s" % (k, zip5))
+                if state:
+                    keys.add("%s|%s" % (k, state))
+    log("screening flag keys:", len(keys))
+    return keys
+
+
+def screening_hit(ent, keys):
+    if not keys:
+        return False
+    for n_ in (ent["name"], ent["dba"]):
+        k = resolve.nm(n_)
+        if k and (("%s|%s" % (k, ent["zip5"]) in keys) or ("%s|%s" % (k, ent["state"]) in keys)):
+            return True
+    return False
+
+
+def fmcsa_signals(conn, ents):
+    """{entity_id: {...}} company-level FMCSA facts by USDOT number: recent vehicle miles, the largest liability cover
+    on file, an active broker bond, and the first operating-authority grant date. Shown, not scored."""
+    dot2e = collections.defaultdict(set)
+    for eid, e in ents.items():
+        if e["dot_number"]:
+            dot2e[str(e["dot_number"])].add(eid)
+    dot2e = {d: next(iter(s)) for d, s in dot2e.items() if len(s) == 1}
+    out = collections.defaultdict(dict)
+    if has_table(conn, "fmcsa_safety_activity__activity"):
+        for dot, vmt, yr in conn.execute("SELECT dot_number, recent_vmt, recent_vmt_year FROM "
+                                         "fmcsa_safety_activity__activity"):
+            e = dot2e.get(str(dot))
+            if e and num(vmt) and num(vmt) > 0:
+                out[e]["recent_vmt"] = int(num(vmt))
+                out[e]["recent_vmt_year"] = yr
+    if has_table(conn, "fmcsa_safety_activity__insurance"):
+        for dot, typ, cov, st in conn.execute("SELECT dot_number, type, coverage_usd, status FROM "
+                                              "fmcsa_safety_activity__insurance"):
+            e = dot2e.get(str(dot))
+            if not e or st not in ("active", "pending", "active_or_pending_as_of_freeze"):
+                continue
+            if typ == "BIPD" and num(cov):
+                out[e]["liability_cover_usd"] = max(out[e].get("liability_cover_usd", 0), int(num(cov)))
+            elif typ in ("surety_bond", "trust_fund"):
+                out[e]["broker_bond"] = True
+    if has_table(conn, "fmcsa_all_carriers__carriers"):
+        have = table_cols(conn, "fmcsa_all_carriers__carriers")
+        cols = [c for c in ("first_authority_granted", "motus_active_authority", "auth_carrier_active") if c in have]
+        if cols:
+            for row in conn.execute("SELECT dot_number, %s FROM fmcsa_all_carriers__carriers" % ", ".join(cols)):
+                e = dot2e.get(str(row[0]))
+                if not e:
+                    continue
+                d = dict(zip(cols, row[1:]))
+                if d.get("first_authority_granted"):
+                    out[e]["authority_since"] = str(d["first_authority_granted"])[:10]
+                act = jl(d.get("motus_active_authority")) or []
+                if act or truthy(d.get("auth_carrier_active")):
+                    out[e]["authority_active"] = True
+    log("FMCSA company signals:", len(out))
+    return {e: d for e, d in out.items() if d}
+
+
 class Sizer:
     """Size band per entity. Base: own size (P1-P3), group parent (P4g), other-than-small manufacturer (P6). Then
     large parents (P4). Then name families (P5) of every base or P4 platform entity."""
@@ -2426,6 +2506,8 @@ def main():
         sys.exit("entities/links (with merged) not found: run resolve.py first")
     screen = PersonScreen(conn)
     ents, lk, data = gather(conn)
+    scr_keys = screening_keys(conn)
+    fm_sig = fmcsa_signals(conn, ents)
     cent, zmeta = zcta_centroids()
     grid = AirportGrid(load_airports(conn))
     near = {}
@@ -2452,6 +2534,8 @@ def main():
             if near[k][0] is not None:
                 airport = near[k]
         facts, frac, src = facts_for(v, today, airport)
+        if eid in fm_sig:
+            facts["fmcsa_activity"] = fm_sig[eid]
         v["_facts"] = facts
         views_all[eid] = v
         pb = source_person_flag(v)
@@ -2461,6 +2545,8 @@ def main():
             person_n[pb] += 1
             continue
         why = exclusion(v, names)
+        if not why and screening_hit(ent, scr_keys):
+            why = ["screening flag"]
         if why:
             excl_n[why[0].split(" ")[0] if not why[0].startswith("name") else why[0]] += 1
             continue

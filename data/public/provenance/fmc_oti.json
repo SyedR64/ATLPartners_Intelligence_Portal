@@ -125,7 +125,7 @@
   "No phone, bond amount, surety or renewal date in the notices (those are in the OTI list workbook).",
   "Addresses are parsed from free text: 37 of 3049 rows have no zip5 (26 outside the US, 7 US lines without a readable ZIP, 4 with no recognisable locality), and a foreign city whose region looks like a US state code (one Panama City address ends ', PA') is read as US.",
   "Grouping is by name_key + zip5: a company that moved ZIP between notices appears twice; a renamed company appears under both names (renamed_to links the old row to the new name when quoted).",
-  "The FMC's monthly licence revocation and surrender lists and the non-compliant NVOCC list were not used (enforcement content is out of scope for this layer)."
+  "The FMC's monthly licence revocation and surrender lists and the non-compliant NVOCC list were not used; this layer lists current licensees only."
  ],
  "script": "data/public/fetch/fmc_oti.py"
 }

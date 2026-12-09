@@ -149,6 +149,10 @@ Generic names in different states (ADVANCED AIR LLC in CA and NC) stay separate 
   stated on the latest SBIR award, then PPP jobs reported. Always an estimate: show "about N employees" with an est.
   chip and the source. A shown estimate of 1,000 or more makes the company platform-size (rule P10). The same figures
   are in the size_estimates table of the database.
+- `fmcsa_activity` (optional, logistics carriers joined by USDOT number): `recent_vmt` and `recent_vmt_year` (SMS
+  census), `liability_cover_usd` (largest active BIPD limit on file), `broker_bond` (an active BMC-84/85 on file),
+  `authority_since` (first operating-authority grant, legacy history frozen 2026-05-14) and `authority_active`.
+  Shown, not scored.
 - `fleet.avg_age_yrs_calc` is calculated (build year minus the mean year of manufacture); it is given only when at least
   60% of the aircraft have a year. Show it with an est. chip. The page reads this key (not `avg_age_yrs`).
 - `awards`: `usd`, `n` and `by_agency` share one basis: linked contract awards whose base obligation is dated
