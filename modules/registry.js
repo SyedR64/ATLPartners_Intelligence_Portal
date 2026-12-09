@@ -2,23 +2,23 @@
    The order of the exported array is the load, search and tour order (home stays first: it is the default screen). The side
    menu and the tab rows are drawn from the flags set at the bottom of this file, sorted and filtered in assets/core.js.
    Which levels see a module or screen is the LEVELS table below; the shell reads it, nothing is deleted. */
-import home from './home.js?v=20261209j';
-import aa from './aa.js?v=20261209j';
-import ar from './ar.js?v=20261209j';
-import tr from './tr.js?v=20261209j';
-import sk from './sk.js?v=20261209j';
-import sl from './sl.js?v=20261209j';
-import ma from './ma.js?v=20261209j';
-import deal from './deal.js?v=20261209j';
-import pe from './pe.js?v=20261209j';
-import model from './model.js?v=20261209j';
-import signals from './signals.js?v=20261209j';
-import fin from './fin.js?v=20261209j';
-import techos from './techos.js?v=20261209j';
-import mkt from './mkt.js?v=20261209j';
-import connect from './connect.js?v=20261209j';
-import globe from './globe.js?v=20261209j';
-import leads from './leads.js?v=20261209j';
+import home from './home.js?v=20261209k';
+import aa from './aa.js?v=20261209k';
+import ar from './ar.js?v=20261209k';
+import tr from './tr.js?v=20261209k';
+import sk from './sk.js?v=20261209k';
+import sl from './sl.js?v=20261209k';
+import ma from './ma.js?v=20261209k';
+import deal from './deal.js?v=20261209k';
+import pe from './pe.js?v=20261209k';
+import model from './model.js?v=20261209k';
+import signals from './signals.js?v=20261209k';
+import fin from './fin.js?v=20261209k';
+import techos from './techos.js?v=20261209k';
+import mkt from './mkt.js?v=20261209k';
+import connect from './connect.js?v=20261209k';
+import globe from './globe.js?v=20261209k';
+import leads from './leads.js?v=20261209k';
 
 export const modules = [home, aa, ar, tr, sk, sl, ma, deal, pe, model, leads, signals, fin, techos, mkt, connect, globe];
 

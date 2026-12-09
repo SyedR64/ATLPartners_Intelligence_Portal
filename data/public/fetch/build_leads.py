@@ -113,13 +113,14 @@ class Leads:
         self.rows = collections.defaultdict(list)     # co -> rows
         self.dropped = collections.Counter()
         self.flagged = collections.Counter()
+        self.count_fit = collections.Counter()
         # the portfolio's own plants (EPA fetcher's portfolio_sites) are never leads either
         self.own = {re.sub(r"[^A-Z0-9]", "", str(r.get("name") or "").upper())
                     for r in stage("epa_echo_facilities", "portfolio_sites")} - {""}
         self.sc = build_db.name_screen()
 
     def add(self, co, kind, ds, name, why, size=None, size_value=None, trigger_date=None, trigger=None, city=None,
-            state=None, key=None, org=False, individual=None):
+            state=None, key=None, org=False, individual=None, sort=None):
         name = (name or "").strip()
         if not name:
             return
@@ -135,7 +136,8 @@ class Leads:
         self.rows[co].append({"portco": co, "kind": kind, "name": name, "individual": individual, "why": why, "size": size,
                               "size_value": size_value, "trigger_date": iso(trigger_date), "trigger": trigger,
                               "city": city, "state": state, "source": title(ds), "source_dataset": ds,
-                              "as_of": as_of(ds), "key": key or name.upper()})
+                              "as_of": as_of(ds), "key": key or name.upper(),
+                              "_sort": sort if sort is not None else (size_value or 0,)})
 
 
     FILLER = {"CO", "AND", "THE", "OF", "DBA", "JR", "SR", "II", "III", "IV", "ESQ"}
@@ -155,23 +157,74 @@ class Leads:
 # Each recipe reads stage tables and adds rows. Column names follow the round-6 brief (name, city, state, *_date,
 # amount_usd ...); g() tolerates the few that differ.
 
-def subaward_primes(L, co, sub_naics_prefixes, why):
-    """Primes that pay subcontractors in the given industries: the prime is the account, sized by those payments."""
-    agg = collections.defaultdict(lambda: {"usd": 0.0, "subs": set(), "last": "", "city": None, "state": None})
+def subaward_primes(L, co, prime_naics, why, psc=None):
+    """Primes (and tier-1s that report subawards) paying suppliers on federal awards in the given NAICS (the award's
+    NAICS; subawards carry no NAICS of their own). The prime is the account, sized by what it paid suppliers."""
+    agg = collections.defaultdict(lambda: {"usd": 0.0, "subs": set(), "last": ""})
     for r in stage("usaspending_subawards", "subawards"):
-        sn = str(g(r, "sub_naics", "naics") or "")
-        if sub_naics_prefixes and not sn.startswith(sub_naics_prefixes):
+        if not str(r.get("prime_naics") or "").startswith(prime_naics):
             continue
-        p = g(r, "prime_name")
+        if psc and not str(r.get("prime_psc") or "").startswith(psc):
+            continue
+        p = r.get("prime_parent_name") or r.get("prime_name")
         if not p:
             continue
         a = agg[p]
-        a["usd"] += num(g(r, "amount_usd")) or 0
-        a["subs"].add(g(r, "name") or "")
-        a["last"] = max(a["last"], iso(g(r, "action_date")) or "")
-    for p, a in sorted(agg.items(), key=lambda kv: -kv[1]["usd"]):
-        L.add(co, "account", "usaspending_subawards", p, why, "%s to %d subcontractors" % (money(a["usd"]), len(a["subs"])),
-              a["usd"], None, None)
+        a["usd"] += num(r.get("amount_usd")) or 0
+        a["subs"].add(r.get("sub_uei") or r.get("name") or "")
+        a["last"] = max(a["last"], iso(r.get("action_date")) or "")
+    for p, a in agg.items():
+        L.add(co, "account", "usaspending_subawards", p, why,
+              "%s paid to %d supplier%s" % (money(a["usd"]), len(a["subs"]), "" if len(a["subs"]) == 1 else "s"),
+              round(a["usd"]), a["last"] or None, "Latest subaward reported")
+
+
+PLATER = re.compile(r"PLATING|PLATERS?\b|ANODIZ|METAL FINISH|FINISHING|COATINGS?\b|METAL TREAT|PASSIVAT|ELECTROPOLISH|"
+                    r"POWDER COAT", re.I)
+
+
+def subaward_platers(L):
+    """Valence: who pays a competing plating or finishing shop on federal aerospace work (account), and each such
+    subaward in the last 12 months (trigger)."""
+    year_ago = (dt.date.fromisoformat(L.today) - dt.timedelta(days=365)).isoformat()
+    agg = collections.defaultdict(lambda: {"usd": 0.0, "shops": set(), "last": ""})
+    for r in stage("usaspending_subawards", "subawards"):
+        if not PLATER.search(str(r.get("name") or "")) or re.search(r"OPTIC|THIN FILM", str(r.get("name") or ""), re.I):
+            continue
+        p = r.get("prime_parent_name") or r.get("prime_name")
+        if not p:
+            continue
+        a = agg[p]
+        a["usd"] += num(r.get("amount_usd")) or 0
+        a["shops"].add(r.get("name"))
+        d = iso(r.get("action_date")) or ""
+        a["last"] = max(a["last"], d)
+        if d >= year_ago:
+            L.add("vl", "trigger", "usaspending_subawards", p, "Paid a plating or finishing shop on a federal contract",
+                  money(r.get("amount_usd")), num(r.get("amount_usd")), d, "Subaward to %s" % r.get("name"),
+                  r.get("city"), r.get("state"), key="%s|%s|%s" % (p, r.get("name"), d))
+    for p, a in agg.items():
+        L.add("vl", "account", "usaspending_subawards", p, "Pays plating or finishing shops on federal aerospace work",
+              "%s to %d finishing shop%s" % (money(a["usd"]), len(a["shops"]), "" if len(a["shops"]) == 1 else "s"),
+              round(a["usd"]), a["last"] or None, "Latest subaward to a finishing shop", sort=(5, a["usd"]))
+
+
+def new_production(L):
+    """Valence triggers: federal aerospace production contracts that started in the last 90 days (the holder will
+    need finishing capacity)."""
+    cut = (dt.date.fromisoformat(L.today) - dt.timedelta(days=90)).isoformat()
+    for r in stage("usaspending_contract_end_dates", "contracts"):
+        if not str(r.get("naics") or "").startswith(("336411", "336412", "336413", "336414", "336415")):
+            continue
+        st = iso(r.get("start_date")) or ""
+        if st < cut or st > L.today or (num(r.get("amount_usd")) or 0) < 1e6:
+            continue
+        if str(r.get("psc") or "").startswith(("J", "K", "R", "U", "69")):  # repair, services, training: not production
+            continue
+        L.add("vl", "trigger", "usaspending_contract_end_dates", r.get("name"),
+              "New federal aerospace production contract", money(r.get("amount_usd")), num(r.get("amount_usd")), st,
+              "Contract started: %s" % (r.get("psc_desc") or r.get("naics_desc") or "").capitalize(),
+              r.get("city"), r.get("state"), key=r.get("award_key"))
 
 
 def end_dates(L, co, naics_prefixes, why_fmt):
@@ -188,10 +241,44 @@ def end_dates(L, co, naics_prefixes, why_fmt):
               g(r, "city"), g(r, "state"), key=g(r, "award_key"), org=True)
 
 
-def sam_notices(L, co, hints, why):
+# Which company a federal notice fits, by product/service code (PSC) and NAICS. Disjoint by design, so the same notice
+# shows for two companies only when its codes truly fit both (e.g. a plating repair of an aircraft accessory).
+AA_PSC = ("16", "29", "48", "6610", "6615", "6620", "J015", "J016", "J028", "J029", "J048", "J066")   # accessories, engine
+PV_PSC = ("1560", "2840", "47", "53", "3020", "3040")                       # structures, machined parts, fittings, hardware
+TR_PSC = ("A", "R4", "R7", "D3", "58", "59", "70", "7")                     # R&D, engineering/IT services, electronics
+SK_PSC = ("49", "23")                                                       # fuel servicing equipment, refuel trucks
+# finishing work only: "PLATE" alone is a part (nut plate, retaining plate), so it does not count
+PLATING = re.compile(r"\bPLATING\b|\bPLATED\b|ANODIZ|PASSIVAT|CADMIUM|CHROME PLAT|ELECTROLESS|CONVERSION COAT|"
+                     r"PAINT(ING)? STRIP|METAL FINISH|SURFACE (TREAT|FINISH)", re.I)
+REFUEL = re.compile(r"REFUEL|INTO.?PLANE|HYDRANT|FUEL(ING)? (TRUCK|SERVIC|SYSTEM)|R-?11\b|TANK TRUCK", re.I)
+
+
+def notice_fit(r):
+    psc, naics, title = str(r.get("psc") or ""), str(r.get("naics") or ""), str(r.get("title") or "")
+    fit = set()
+    if psc.startswith(AA_PSC):
+        fit.add("aa")
+    if psc.startswith(PV_PSC) or (naics.startswith(("332710", "332721", "332722")) and not psc.startswith("J")):
+        fit.add("pv")
+    if (psc.startswith(TR_PSC) or naics.startswith(("5413", "5415", "5417"))) and not fit:
+        fit.add("tr")
+    if naics.startswith("33281") or PLATING.search(title):
+        fit.add("vl")
+    if REFUEL.search(title) or (psc.startswith(SK_PSC) and r.get("segment_hint") == "fuel"):
+        fit.add("sk")
+    return fit
+
+
+SAM_WHY = {"aa": "Federal buyer of aircraft accessories, engine accessories or their repair",
+           "pv": "Federal buyer of machined or structural aircraft parts and hardware",
+           "tr": "Federal buyer of engineering, R&D, IT or electronics",
+           "vl": "Federal buyer of plating, coating or finishing work",
+           "sk": "Federal buyer of refuelers, fuel servicing equipment or fueling services"}
+
+
+def sam_notices(L):
+    """Open SAM.gov notices, each routed to the companies whose products its codes fit (notice_fit)."""
     for r in stage("sam_opps_notice_types", "notices"):
-        if hints and g(r, "segment_hint") not in hints:
-            continue
         nt = g(r, "notice_type") or "Notice"
         if nt == "Award Notice" or r.get("active") is False:
             continue
@@ -202,69 +289,102 @@ def sam_notices(L, co, hints, why):
         if not dl and posted < (dt.date.fromisoformat(L.today) - dt.timedelta(days=90)).isoformat():
             continue
         buyer = " · ".join(x for x in (g(r, "sub_tier", "department"), g(r, "office")) if x)
-        L.add(co, "trigger", "sam_opps_notice_types", buyer, why, None, None,  # buyer is a federal office
-              dl or posted, "%s%s: %s" % (nt, " (responses due)" if dl else " (posted)", (g(r, "title") or "")[:120]),
-              g(r, "place_city", "pop_city"), g(r, "place_state", "pop_state"), key="%s|%s" % (buyer, g(r, "title")), org=True)
+        for co in sorted(notice_fit(r)):
+            L.count_fit[co] += 1
+            L.add(co, "trigger", "sam_opps_notice_types", buyer, SAM_WHY[co], None, None,  # buyer is a federal office
+                  dl or posted, "%s%s: %s" % (nt, " (responses due)" if dl else " (posted)", (g(r, "title") or "")[:120]),
+                  g(r, "place_city", "pop_city"), g(r, "place_state", "pop_state"),
+                  key="%s|%s" % (buyer, g(r, "title")), org=True)
 
 
-def epa_near(L, co, naics_prefixes, why, centres, ds="epa_echo_facilities", tbl="facilities"):
-    for r in stage(ds, tbl):
-        codes = [str(c) for c in (r.get("naics_list") or [g(r, "naics")]) if c]
-        if not any(c.startswith(naics_prefixes) for c in codes):
+GEN_SIZE = {"LQG": (3, "Large-quantity hazardous-waste generator"), "SQG": (2, "Small-quantity hazardous-waste generator"),
+            "VSQG": (1, "Very-small-quantity hazardous-waste generator")}
+
+
+def plants(company_re):
+    """Active portfolio plants from the EPA portfolio_sites table: [(lat, lon, label)] one per city."""
+    out, seen = [], set()
+    for r in stage("epa_echo_facilities", "portfolio_sites"):
+        if not re.search(company_re, str(r.get("company") or ""), re.I) or r.get("active") is False:
             continue
         la, lo = num(r.get("lat")), num(r.get("lon"))
-        if centres:
-            if la is None or lo is None:
-                continue
-            d = min(miles((la, lo), c) for c in centres)
-            if d > DRIVE_MILES:
-                continue
-            size = "%d miles from a plant" % round(d)
-            sv = -d
-        else:
-            size, sv = None, None
-        gs = g(r, "generator_size")
-        L.add(co, "account", ds, r.get("name"), why + (" (%s hazardous-waste generator)" % gs if gs else ""),
-              size, sv, None, None, r.get("city"), r.get("state"))
+        city = "%s, %s" % (str(r.get("city") or "").title(), r.get("state") or "")
+        if la is None or lo is None or city in seen:
+            continue
+        seen.add(city)
+        out.append((la, lo, city))
+    return out
+
+
+def near_plants(L, co, company_label, naics_prefixes, why, centres):
+    """Facilities in EPA ECHO whose NAICS list fits, within DRIVE_MILES of a plant. The size signal is what EPA records
+    show about the plant's scale (RCRA generator class, TRI reporting, major-source status); distance goes in why."""
+    gens = {r["handler_id"]: r.get("generator_size") for r in stage("epa_rcra_generators", "handlers") if r.get("handler_id")}
+    for r in stage("epa_echo_facilities", "facilities"):
+        codes = [str(c) for c in (r.get("naics_list") or [r.get("naics")]) if c]
+        if not any(c.startswith(naics_prefixes) for c in codes) or r.get("active") is False:
+            continue
+        la, lo = num(r.get("lat")), num(r.get("lon"))
+        if la is None or lo is None or not centres:
+            continue
+        d, plant = min((miles((la, lo), (c[0], c[1])), c[2]) for c in centres)
+        if d > DRIVE_MILES:
+            continue
+        rank, bits = 0, []
+        g_ = max((gens.get(h) for h in (r.get("rcra_ids") or []) if gens.get(h) in GEN_SIZE),
+                 key=lambda x: GEN_SIZE[x][0], default=None)
+        if g_:
+            rank += GEN_SIZE[g_][0]
+            bits.append(GEN_SIZE[g_][1])
+        if r.get("tri_ids") or r.get("tri_reporter"):
+            rank += 1
+            bits.append("reports to TRI")
+        if r.get("major_flag"):
+            rank += 1
+            bits.append("major air or water source")
+        dist = "under 1 mile" if d < 1 else "%d mile%s" % (round(d), "" if round(d) == 1 else "s")
+        L.add(co, "account", "epa_echo_facilities", r.get("name"), "%s, %s from %s (%s)" % (why, dist, company_label, plant),
+              ("; ".join(bits)[:1].upper() + "; ".join(bits)[1:]) if bits else None, None, None, None, r.get("city"), r.get("state"),
+              key=r.get("registry_id"), sort=(rank, -d))
 
 
 def recipes(L):
+    sam_notices(L)
     # Aero Accessories: operators adding aircraft (accounts); ADs, repair/parts notices, SDR part makers (triggers)
+    # Operators adding crewed turbine aircraft (jets, turboprops, turbine helicopters): Aero Accessories repairs their
+    # accessories. The registry files drones under rotorcraft, so helicopters count only when the model is a crewed
+    # turbine type; trust and bank registrants hold title for others and are left out.
+    heli = re.compile(r"\bBELL\b|AIRBUS HELICOPTERS|EUROCOPTER|SIKORSKY|AGUSTA|LEONARDO|\bMD HELICOPTERS|\bHUGHES 369|"
+                      r"KAMAN|BOEING .*(CH-47|AH-64)", re.I)
     for r in stage("faa_registry_changes", "adds"):
-        # operators adding turbine aircraft (jets, turboprops, rotorcraft); trust registrants hold title, not operate
-        turb = sum(int(num(r.get(k)) or 0) for k in ("jets_added_12m", "turboprops_added_12m", "rotorcraft_added_12m"))
-        # unmanned aircraft register as rotorcraft or other classes; they are not accessory-repair customers
-        if re.search(r"ZIPLINE|HYLIO|\bMK ?30\b|\bAGRAS\b|\bDJI\b|\bXAG\b|\bWING\b|DRONE|\bUAS\b|\bUAV\b",
-                     "%s %s" % (r.get("name"), r.get("models_added")), re.I):
+        if re.search(r"\bTRUSTEE|\bTRUST\b|\bBANK\b", str(r.get("name")), re.I):
             continue
-        if not turb or re.search(r"\bTRUSTEE|\bTRUST\b|\bBANK\b", str(r.get("name")), re.I):
+        fixed = int(num(r.get("jets_added_12m")) or 0) + int(num(r.get("turboprops_added_12m")) or 0)
+        rotor = sum(int(n) for model, n in re.findall(r"([^;]+?)\s*\((\d+)\)", str(r.get("models_added") or ""))
+                    if heli.search(model))
+        turb = fixed + min(rotor, int(num(r.get("rotorcraft_added_12m")) or 0))
+        if not turb:
             continue
-        L.add("aa", "account", "faa_registry_changes", r.get("name"), "Added turbine aircraft in the last 12 months",
+        L.add("aa", "account", "faa_registry_changes", r.get("name"),
+              "Added crewed turbine aircraft in the last 12 months (certificates include 7-year renewals)",
               "%d turbine aircraft added, %s on the registry" % (turb, r.get("fleet_now") or "?"), turb,
               r.get("latest_added_date"), "Latest aircraft certificate", r.get("city"), r.get("state"))
     for r in stage("fedreg_airworthiness_directives", "ads"):
         L.add("aa", "trigger", "fedreg_airworthiness_directives", r.get("name"),
               "New airworthiness directive on its %s: inspection and repair work for operators" % (r.get("product") or "products").lower(), None, None,
               g(r, "effective_date", "publication_date"), "AD effective", key=r.get("document_number"), org=True)
-    sam_notices(L, "aa", ("aero_parts",), "Federal buyer of aircraft parts or repair")
     # Precise: primes paying machine shops; aerospace makers; recompetes; parts notices
-    subaward_primes(L, "pv", ("3327", "3329", "3364"), "Prime that pays aerospace machine shops")
+    subaward_primes(L, "pv", ("336411", "336412", "336413", "336414", "336415", "332710", "3329"),
+                    "Buys machined and sheet-metal aerospace parts from suppliers on federal work")
     end_dates(L, "pv", ("3364", "3329", "3327"), "Prime contract held by {holder} reaches its end date")
-    sam_notices(L, "pv", ("aero_parts",), "Federal buyer of machined aerospace parts")
-    # Valence: aerospace makers and machine shops near its plants; primes paying processing subs; processing notices
-    centres = [(num(r.get("lat")), num(r.get("lon"))) for r in stage("epa_echo_facilities", "portfolio_sites")
-               if re.search(r"VALENCE|CAMETOID", str(r.get("company") or r.get("name")), re.I)
-               and num(r.get("lat")) is not None and num(r.get("lon")) is not None]
-    epa_near(L, "vl", ("3364", "332710", "3327"), "Aerospace maker or machine shop near a Valence plant", centres)
-    epa_near(L, "vl", ("3364",), "Aerospace manufacturer near a Valence plant", centres, "epa_tri_facilities", "facilities")
-    epa_near(L, "vl", ("3364", "332710"), "Aerospace maker or machine shop near a Valence plant", centres,
-             "epa_rcra_generators", "handlers")
-    subaward_primes(L, "vl", ("33281",), "Prime that pays plating and finishing subcontractors")
-    sam_notices(L, "vl", ("processing",), "Federal buyer of plating or finishing work")
+    # Valence: aerospace makers and machine shops near its plants (platers left out: they compete)
+    near_plants(L, "vl", "Valence", ("3364", "332710"), "Aerospace maker or machine shop", plants(r"VALENCE"))
+    subaward_platers(L)
+    new_production(L)
     # Trident: prime teams, recompetes, sources sought/RFI, SBIR topics
-    subaward_primes(L, "tr", (), "Prime with defense and aerospace subcontract teams")
+    subaward_primes(L, "tr", ("5413", "5415", "5417", "3345", "3364"),
+                    "Runs defense or aerospace subcontract teams on federal work")
     end_dates(L, "tr", ("5413", "5417", "3364", "3345"), "Prime contract held by {holder} reaches its end date")
-    sam_notices(L, "tr", ("aero_parts", "electronics", "other"), "Federal buyer with an open notice")
     for r in stage("dod_sbir_topics", "topics"):
         L.add("tr", "trigger", "dod_sbir_topics", "DoD %s" % (r.get("component") or ""),
               "SBIR/STTR topic: %s" % (r.get("title") or "")[:100], None, None, g(r, "close_date"), "Topic closes")
@@ -285,7 +405,6 @@ def recipes(L):
         L.add("sk", "trigger", "usaspending_refueler_awards", g(r, "agency", "sub_agency"),
               "Federal buyer of refuelers or fuel equipment", money(r.get("amount_usd")), num(r.get("amount_usd")),
               g(r, "pop_end_date", "start_date"), "Refueler or fuel-equipment contract", r.get("city"), r.get("state"))
-    sam_notices(L, "sk", ("fuel",), "Federal buyer of fuel, refuelers or fueling services")
     # Arrive: shippers (meat/poultry plants, manufacturing plants weighted to Texas and border states); FTZ and JETI
     border = {"TX", "NM", "AZ", "CA"}
     for r in stage("usda_fsis_establishments", "establishments"):
@@ -333,20 +452,20 @@ def recipes(L):
 
 
 # ---------------------------------------------------------------------------------------------------- output
-WEB_COLS = ["name", "individual", "kind", "why", "size", "size_value", "trigger_date", "trigger", "city", "state", "source", "as_of"]
+WEB_COLS = ["name", "individual", "kind", "why", "size", "trigger_date", "trigger", "city", "state", "source", "as_of"]
 
 
 def dedupe(rows):
     best = {}
     for r in rows:
         k = (r["kind"], r["key"], r["trigger_date"] or "")
-        if k not in best or (r["size_value"] or 0) > (best[k]["size_value"] or 0):
+        if k not in best or r["_sort"] > best[k]["_sort"]:
             best[k] = r
     return list(best.values())
 
 
 def order(rows, today):
-    acc = sorted((r for r in rows if r["kind"] == "account"), key=lambda r: -(r["size_value"] or 0))[:MAX_ROWS]
+    acc = sorted((r for r in rows if r["kind"] == "account"), key=lambda r: r["_sort"], reverse=True)[:MAX_ROWS]
     up = sorted((r for r in rows if r["kind"] == "trigger" and (r["trigger_date"] or "") >= today), key=lambda r: r["trigger_date"])
     year_ago = (dt.date.fromisoformat(today) - dt.timedelta(days=365)).isoformat()
     past = sorted((r for r in rows if r["kind"] == "trigger" and year_ago <= (r["trigger_date"] or "") < today),
@@ -489,7 +608,7 @@ def main():
     for tbl, rows in (("accounts", out_acc), ("triggers", out_trg)):
         with gzip.open(os.path.join(STAGE, "leads", tbl + ".jsonl.gz"), "wt", encoding="utf-8") as f:
             for r in rows:
-                f.write(json.dumps({k: v for k, v in r.items() if k != "key"}, ensure_ascii=False) + "\n")
+                f.write(json.dumps({k: v for k, v in r.items() if k not in ("key", "_sort")}, ensure_ascii=False) + "\n")
     fields = {c: c for c in ["portco", "kind", "name", "individual", "why", "size", "size_value", "trigger_date", "trigger", "city",
                              "state", "source", "source_dataset", "as_of"]}
     pv = {"dataset": "leads", "title": "Buyer leads for the portfolio companies (built from the public records listed)",

@@ -67,7 +67,7 @@ in `note` in the web file). If sources differ, use the oldest date and list the 
   proprietors and individual registrants (name, registered address, phone), on the open site. A dataset that follows
   this keeps every row and carries an `individual` column (1 = the registrant reads as a person) so lists can be
   narrowed to organisations; its provenance gaps say "includes sole proprietors and individual registrants as
-  published". So far: `fmcsa_authority_history` and the lead files (`leads`); the other datasets move over in their
+  published". So far: `fmcsa_authority_history`, `usaspending_subawards` and the lead files (`leads`); the other datasets move over in their
   own change. Data files (stage, web, databases) are exempt from the no-names rule above for such rows; code,
   comments and research notes still use placeholders. Email addresses are still never stored. Compliance and
   enforcement tables (`*_diligence`) still leave individuals out.

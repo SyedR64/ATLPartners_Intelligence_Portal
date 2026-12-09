@@ -919,7 +919,7 @@
   "source_as_of": "2026-12-09",
   "refresh": "Rebuilt by build_leads.py after the source fetchers run.",
   "licence_short": "Derived from public records; see each source.",
-  "rows_kept": 14182,
+  "rows_kept": 11587,
   "provenance": "data/public/provenance/leads.json",
   "gaps": [
    "Derived: each row's own source and as-of date are in the row. Accounts are public records of organisations that could buy; they are not customers and no relationship is implied.",
@@ -1285,6 +1285,26 @@
    "amount_usd is obligations to date; unit counts appear only in some descriptions (e.g. '100EA 6000GALLON REFUELERS') and are not parsed.",
    "DoD publishes contract actions with a 90-day delay, so DoD orders of the last quarter are incomplete.",
    "Bulk download files (files.usaspending.gov) answered HTTP 403 to this client, so the paged search API is used; it is throttled at the edge, so the script waits at least 1.0 s between calls."
+  ]
+ },
+ {
+  "dataset": "usaspending_subawards",
+  "title": "USAspending subawards: prime-to-subcontractor payments under aerospace, defense, electronics, metal and engineering prime contracts (FY2022 to date)",
+  "publisher": "U.S. Department of the Treasury, Bureau of the Fiscal Service (USAspending.gov); subaward data are primes' FFATA reports (FSRS / SAM.gov)",
+  "source_url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-07",
+  "refresh": "USAspending loads subaward reports daily to monthly as primes file them. A scheduled refresh re-runs this script (this run: 0 subaward pages and 37 recipient profiles, about 38 requests in all at <= 1.25 requests/s). A cheaper incremental refresh would re-read only the last two fiscal quarters, since late reports keep arriving for months.",
+  "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api).",
+  "rows_kept": 317186,
+  "provenance": "data/public/provenance/usaspending_subawards.json",
+  "gaps": [
+   "This run is narrowed to prime NAICS 3364, 336992, 3329, 332710, 332811, 332812, 332813, 3345, 3344, 3341; 39 slices (161946 subaward rows by the count endpoint) for 541330, 541715 were left for the next pull: the paged API answered about one slice per thread per minute and they are engineering-services and R&D primes, not the aerospace, defense, electronics and processing core.",
+   "The brief asked also to keep rows whose sub-awardee NAICS is 332710, 332811-332813, 3329xx, 3364xx. USAspending publishes no NAICS for sub-awardees (only the prime award's), so that leg could not be applied: a machine shop or plater subcontracting under a prime outside the NAICS list is missed. Join sub_uei to sam_fpds_entities for the sub-awardee's own NAICS.",
+   "Prime names are often division names. They are rolled up to a parent only where USAspending's recipient profile gives one (usaspending_awards stage, or fetched here for primes with >= 1,000,000 USD in subawards); other primes keep their name as published and prime_parent_* is null.",
+   "541330 (engineering services) and 541715 (R&D) primes include civil and non-defense agencies; filter on agency or prime_naics for defense-only views.",
+   "amount_usd is the reported subaward amount, not a payment; a prime may report one subcontract several times (modifications), so sums can overstate.",
+   "Bulk download files (files.usaspending.gov) answered HTTP 403 to this client, so the paged search API is used; it is throttled at the edge."
   ]
  },
  {

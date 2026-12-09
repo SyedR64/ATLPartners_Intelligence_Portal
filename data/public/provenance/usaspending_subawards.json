@@ -1,0 +1,172 @@
+{
+ "dataset": "usaspending_subawards",
+ "title": "USAspending subawards: prime-to-subcontractor payments under aerospace, defense, electronics, metal and engineering prime contracts (FY2022 to date)",
+ "publisher": "U.S. Department of the Treasury, Bureau of the Fiscal Service (USAspending.gov); subaward data are primes' FFATA reports (FSRS / SAM.gov)",
+ "source_url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+ "sources": [
+  {
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+   "retrieved": "2026-12-09",
+   "method": "POST with subawards: true, paged 100 rows, one query per prime NAICS x date slice",
+   "source_as_of": "2026-12-07"
+  },
+  {
+   "url": "https://api.usaspending.gov/api/v2/recipient/<recipient_hash>/",
+   "retrieved": "2026-12-09",
+   "method": "GET for primes with >= 1,000,000 USD in subawards here and no parent from usaspending_awards",
+   "source_as_of": null
+  },
+  {
+   "url": "https://api.usaspending.gov/api/v2/awards/last_updated/",
+   "retrieved": "2026-12-09",
+   "method": "GET: the publisher's last load date",
+   "source_as_of": "2026-12-09"
+  }
+ ],
+ "requests": {
+  "awards/last_updated/ requests": 1,
+  "awards/last_updated/ bytes": 29,
+  "recipient/{hash}/ requests": 37,
+  "recipient/{hash}/ bytes": 51198
+ },
+ "source_as_of": "2026-12-07",
+ "source_as_of_note": "Newest Sub-Award Date on or before the retrieval date among kept rows (0 rows carry a later date). USAspending's last load date: 2026-12-09. Primes report subawards by the end of the month after the award and often later, so the last two to three months are thin: rows per month, last six: {\"2026-07\": 3326, \"2026-08\": 2279, \"2026-09\": 1794, \"2026-10\": 1067, \"2026-11\": 65, \"2026-12\": 11}.",
+ "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api). No key, login or registration was used.",
+ "refresh": "USAspending loads subaward reports daily to monthly as primes file them. A scheduled refresh re-runs this script (this run: 0 subaward pages and 37 recipient profiles, about 38 requests in all at <= 1.25 requests/s). A cheaper incremental refresh would re-read only the last two fiscal quarters, since late reports keep arriving for months.",
+ "filters": "Prime award: any contract type (A-D and IDV types), any agency, prime award NAICS in 3364, 336992, 3329, 332710, 332811, 332812, 332813, 3345, 3344, 3341 (4-digit codes include every code under them). Sub-Award Date 2021-10-01 to 2026-12-09. Of 301821 subaward rows read: 18657 exact duplicate reports kept once, 0 rows with no or a placeholder sub-awardee name dropped, 127 rows whose sub-awardee name reads as a person's name kept and flagged individual=1, 0 prime names that read as a person kept and flagged prime_individual=1, 0 impossible dates (year < 2000 or > 2027) blanked. The duplicates are in the source, not a paging artefact: a two-day test slice returned the same 250 rows (176 distinct) under three different sort orders, matching the count endpoint.",
+ "slice_plan": {
+  "slices": 99,
+  "count_endpoint_total": 301821,
+  "slices_paged_count_mismatch": {}
+ },
+ "tables": {
+  "subawards": {
+   "rows_source": 301821,
+   "rows_kept": 283164,
+   "gz_bytes": 11791648,
+   "level": "one row per distinct subaward report (FSRS) under a prime award; sorted by prime UEI, prime award, date",
+   "by_fiscal_year": {
+    "2022": 57686,
+    "2023": 60331,
+    "2024": 59733,
+    "2025": 62478,
+    "2026": 41793,
+    "2027": 1143
+   },
+   "fields": {
+    "prime_award_key": "prime award generated_internal_id (joins usaspending_awards.awards.award_key)",
+    "prime_award_id": "prime PIID (Prime Award ID)",
+    "prime_name": "prime recipient name as published (often a division name)",
+    "prime_uei": "prime recipient UEI",
+    "prime_parent_name": "prime's parent per USAspending's recipient profile; null where none is given or not fetched (see gaps)",
+    "prime_parent_uei": "parent UEI, same source",
+    "prime_parent_source": "usaspending_awards_stage_recipient_profile (parent fetched by usaspending_awards) or usaspending_recipient_profile (fetched here); null when no parent",
+    "prime_naics": "prime award NAICS (6-digit)",
+    "prime_psc": "prime award PSC",
+    "agency": "awarding toptier agency of the prime award",
+    "sub_agency": "awarding sub-tier agency of the prime award (e.g. Department of the Army)",
+    "sub_award_number": "the prime's subaward number (Sub-Award ID); not unique",
+    "name": "sub-awardee name as published (Sub-Awardee Name)",
+    "individual": "1 when the sub-awardee name reads as a person's name (sole proprietor or individual), else 0",
+    "prime_individual": "1 when the prime name reads as a person's name, else 0",
+    "sub_uei": "sub-awardee UEI (Sub-Recipient UEI)",
+    "city": "sub-awardee city",
+    "state": "sub-awardee state (2-letter)",
+    "zip5": "sub-awardee ZIP5",
+    "country": "sub-awardee country code (e.g. USA)",
+    "sub_naics": "always null: USAspending publishes no NAICS for sub-awardees",
+    "amount_usd": "Sub-Award Amount (USD) as reported by the prime",
+    "action_date": "Sub-Award Date (ISO); null when the year is before 2000 or after the retrieval year + 1",
+    "fiscal_year": "federal fiscal year of action_date (Oct-Sep)",
+    "description": "Sub-Award Description, trimmed to 160 characters (often generic text)"
+   }
+  },
+  "pairs": {
+   "rows_kept": 34022,
+   "gz_bytes": 3010267,
+   "level": "one row per prime (UEI, else name) x sub-awardee (UEI, else name + state)",
+   "fields": {
+    "prime_key": "prime UEI, else 'name:'+prime_name",
+    "sub_key": "sub-awardee UEI, else 'name:'+name+'|'+state",
+    "prime_name": "prime name on the latest subaward",
+    "prime_uei": "prime UEI",
+    "prime_parent_name": "prime parent where USAspending gives one",
+    "prime_parent_uei": "parent UEI",
+    "name": "sub-awardee name on the latest subaward",
+    "sub_uei": "sub-awardee UEI",
+    "city": "sub-awardee city",
+    "state": "sub-awardee state",
+    "zip5": "sub-awardee ZIP5",
+    "n": "subaward reports",
+    "total_usd": "sum of amount_usd",
+    "first_date": "earliest action_date",
+    "last_date": "latest action_date",
+    "prime_awards": "distinct prime awards",
+    "prime_naics_top": "up to 3 most frequent prime NAICS",
+    "agencies": "up to 3 most frequent awarding agencies",
+    "usd_fy2022": "sum of amount_usd with action_date in federal fiscal year 2022 (Oct-Sep)",
+    "usd_fy2023": "sum of amount_usd with action_date in federal fiscal year 2023 (Oct-Sep)",
+    "usd_fy2024": "sum of amount_usd with action_date in federal fiscal year 2024 (Oct-Sep)",
+    "usd_fy2025": "sum of amount_usd with action_date in federal fiscal year 2025 (Oct-Sep)",
+    "usd_fy2026": "sum of amount_usd with action_date in federal fiscal year 2026 (Oct-Sep)",
+    "usd_fy2027": "sum of amount_usd with action_date in federal fiscal year 2027 (Oct-Sep) to date"
+   }
+  }
+ },
+ "keys": [
+  "sub_uei",
+  "name",
+  "city",
+  "state",
+  "zip5",
+  "prime_uei",
+  "prime_parent_uei",
+  "prime_award_key"
+ ],
+ "prime_parent_coverage": {
+  "primes": 536,
+  "primes_with_parent": 503,
+  "profiles_fetched_here": 37,
+  "subaward_usd_share_with_parent": 0.9999
+ },
+ "summary": {
+  "subawards": 283164,
+  "pairs": 34022,
+  "distinct_sub_names": 11900,
+  "distinct_sub_ueis": 12572,
+  "distinct_prime_names": 416,
+  "aero_defense_sub_awardees": 12397,
+  "web_rows": 500,
+  "subaward_usd_total": 245309677023
+ },
+ "person_rule": "A name is treated as a private person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants) plus the exim_authorizations two-word supplement, tested on US or blank-country names; USAspending's placeholders 'REDACTED DUE TO PII' and 'PRIVATE INDIVIDUAL' count too. Includes sole proprietors and individual registrants as published: matching rows are kept and flagged (individual=1 for the sub-awardee, prime_individual=1 for the prime), never dropped or blanked (owner decision 2026-12-09). No contact names, emails, phone numbers or executive-compensation fields are requested from the API.",
+ "person_rows_dropped": 0,
+ "individual_rows": 127,
+ "prime_individual_rows": 0,
+ "narrowed": {
+  "naics": [
+   "541330",
+   "541715"
+  ],
+  "slices": 39,
+  "rows": 161946
+ },
+ "person_reasons": {
+  "given_first": 38,
+  "given_name": 65,
+  "initial": 21,
+  "surname_comma_given": 3
+ },
+ "prime_person_blanked": 0,
+ "gaps": [
+  "Includes sole proprietors and individual registrants as published (flagged individual=1 / prime_individual=1).",
+  "This run is narrowed to prime NAICS 3364, 336992, 3329, 332710, 332811, 332812, 332813, 3345, 3344, 3341; 39 slices (161946 subaward rows by the count endpoint) for 541330, 541715 were left for the next pull: the paged API answered about one slice per thread per minute and they are engineering-services and R&D primes, not the aerospace, defense, electronics and processing core.",
+  "The brief asked also to keep rows whose sub-awardee NAICS is 332710, 332811-332813, 3329xx, 3364xx. USAspending publishes no NAICS for sub-awardees (only the prime award's), so that leg could not be applied: a machine shop or plater subcontracting under a prime outside the NAICS list is missed. Join sub_uei to sam_fpds_entities for the sub-awardee's own NAICS.",
+  "Primes must report only subawards of 30,000 USD and more, self-report, and often report late; coverage is partial and the latest months are thin.",
+  "Prime names are often division names. They are rolled up to a parent only where USAspending's recipient profile gives one (usaspending_awards stage, or fetched here for primes with >= 1,000,000 USD in subawards); other primes keep their name as published and prime_parent_* is null.",
+  "541330 (engineering services) and 541715 (R&D) primes include civil and non-defense agencies; filter on agency or prime_naics for defense-only views.",
+  "amount_usd is the reported subaward amount, not a payment; a prime may report one subcontract several times (modifications), so sums can overstate.",
+  "Bulk download files (files.usaspending.gov) answered HTTP 403 to this client, so the paged search API is used; it is throttled at the edge."
+ ],
+ "script": "data/public/fetch/usaspending_subawards.py"
+}
