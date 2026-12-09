@@ -20,11 +20,11 @@ def short_url(u):
 out = {
     'built': ix.get('built'),
     'db': {k: ix['db'][k] for k in ('file', 'bytes', 'sha256') if k in ix.get('db', {})},
-    **{f'{x}_db': {k: ix[f'{x}_db'][k] for k in ('file', 'bytes', 'sha256') if k in ix[f'{x}_db']} for x in ('trade', 'leads', 'carriers', 'subawards') if ix.get(f'{x}_db')},
+    **{f'{x}_db': {k: ix[f'{x}_db'][k] for k in ('file', 'bytes', 'sha256') if k in ix[f'{x}_db']} for x in ('trade', 'leads', 'carriers', 'subawards', 'registry') if ix.get(f'{x}_db')},
     'datasets': [{k: (short_url(d.get(k)) if k == 'url' else d.get(k)) for k in ('key', 'title', 'publisher', 'url', 'retrieved', 'source_as_of')}
                  for d in ix.get('datasets', [])],
     'tables': [{'name': t['name'], 'rows': t.get('rows'), 'about': (t.get('about') or '')[:240], 'columns': t.get('columns', [])[:40],
-                **({'db': t['db']} if t.get('db') in ('trade', 'leads', 'carriers', 'subawards') else {})} for t in ix.get('tables', [])],
+                **({'db': t['db']} if t.get('db') in ('trade', 'leads', 'carriers', 'subawards', 'registry') else {})} for t in ix.get('tables', [])],
 }
 path = os.path.join(ROOT, 'backend', 'public_index.json')
 with open(path, 'w', encoding='utf-8') as f:

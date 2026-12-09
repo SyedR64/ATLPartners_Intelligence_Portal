@@ -8,7 +8,7 @@
    "file": "3fc3-wv7y.csv",
    "retrieved": "2026-12-09",
    "bytes": 12244010,
-   "sha256": "e06837c4e8b120dbac5d94752814afabd24ee429b7f9544f93ad52cf53d2f707",
+   "sha256": "61b9db472aef869ad16945af53d6b1f8808ecdc3b61cf05c185bba2815420729",
    "source_as_of": "2026-12-09",
    "source_as_of_note": "portal rowsUpdatedAt",
    "title": "Licensed Fuels Taxpayers",
@@ -66,42 +66,44 @@
  ],
  "licence": "TX 3fc3-wv7y: Public Domain (portal licence field). WA hkzi-c5cu and 4fmy-f43r: Open Data Commons Open Database License 1.0 (http://opendatacommons.org/licenses/odbl/1.0/), attribution and share-alike on derived databases that are redistributed. MO kf27-upwz: no licence stated in the portal metadata or on the Department of Revenue licensee page; reuse terms unconfirmed.",
  "refresh": "3fc3-wv7y portal rowsUpdatedAt moves daily to weekly; no posting frequency stated on the dataset; hkzi-c5cu monthly (dataset 'Posting Frequency'); status as of the end of the prior month, no status history; 4fmy-f43r monthly (dataset 'Posting Frequency'); kf27-upwz irregular; the Department of Revenue page and the portal both say last updated 2026-10-22",
- "filters": "All four files are read whole. Kept as licences: every row with a published licence type (all TX rows with a License Type, all WA licence rows of every status, all WA certified aircraft fuel users, all MO licensees of every status), because every one is a fuel licence holder (the fueling sector). TX rows with a blank License Type are kept only when the name (or the part after DBA) matches a company the layer already resolved (entity_keys.json.gz built 2026-12-09): resolve.nm(name)|zip5, else resolve.nm(name)|state_est. Exact duplicate source rows are kept once. Dropped before staging: blank or redacted names, and rows that read as a person (person_rule). The Texas Taxpayer ID is read only to detect duplicate rows and is never staged. Aviation flag: TX License Type contains the word AVIATION (AVIATION FUEL DEALER, DIESEL FUEL DISTRIBUTOR-AVIATION DEALER, GASOLINE DISTRIBUTOR-AVIATION DEALER); WA License Type 'Aircraft Fuel Distributor' and every row of the WA Aircraft Fuel Users file (certified to use aviation or jet fuel); MO never (activity codes S Supplier, P Permissive Supplier, D Distributor, C Transporter, T Terminal Operator are motor-fuel classes and none names aviation fuel).",
- "person_rule": "A row is treated as a person and not staged when sam_fpds_entities.person_name_basis(name, given, surnames) returns a reason (no business word and the shape of an individual's name: middle initial, common given names/surnames counted from the FAA registry's individual registrants, or a common given name first), or when the local 'initials' rule fires (2 to 4 alphabetic words, no business word, two or more one-letter words, e.g. 'F M LAST'). None of the sources marks rows as individuals or sole proprietors, so the name test is the only screen. Counts only; no names kept.",
- "person_rows_dropped": 181916,
- "person_rows_dropped_detail": {
-  "total": 181916,
-  "rows_with_published_licence_type": 1023,
-  "tx_rows_with_blank_licence_type": 180893,
+ "filters": "All four files are read whole. Kept as licences: every row with a published licence type (all TX rows with a License Type, all WA licence rows of every status, all WA certified aircraft fuel users, all MO licensees of every status), because every one is a fuel licence holder (the fueling sector). TX rows with a blank License Type are kept only when the name (or the part after DBA) matches a company the layer already resolved (entity_keys.json.gz built 2026-12-09): resolve.nm(name)|zip5, else resolve.nm(name)|state_est. Exact duplicate source rows are kept once. Dropped before staging: blank or redacted names only; rows that read as a person are kept and flagged (person_rule) and pass through the same scope rule as every other row. The Texas Taxpayer ID is read only to detect duplicate rows and is never staged. Aviation flag: TX License Type contains the word AVIATION (AVIATION FUEL DEALER, DIESEL FUEL DISTRIBUTOR-AVIATION DEALER, GASOLINE DISTRIBUTOR-AVIATION DEALER); WA License Type 'Aircraft Fuel Distributor' and every row of the WA Aircraft Fuel Users file (certified to use aviation or jet fuel); MO never (activity codes S Supplier, P Permissive Supplier, D Distributor, C Transporter, T Terminal Operator are motor-fuel classes and none names aviation fuel).",
+ "person_rule": "Rows are kept as published and flagged, never dropped, blanked or masked for reading as a person. individual = 1 when sam_fpds_entities.person_name_basis(name, given, surnames) returns a reason (no business word and the shape of an individual's name: middle initial, common given names/surnames counted from the FAA registry's individual registrants, or a common given name first), or when one of the local rules in person_basis fires ('initials': 2 to 4 alphabetic words, no business word, two or more one-letter words, e.g. 'F M LAST'; also dba_person, et_al, ends_in_name, given_first_broad, uncommon_words, surname_only, strict_no_company_word); the reason is in individual_basis. None of the sources marks rows as individuals or sole proprietors, so the flag is name-based. Flagged rows meet the same scope rule as all rows: Texas rows with a blank License Type are kept only when they match a resolved company.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "licences": 1043,
+  "holders": 1029,
+  "web": 901
+ },
+ "individual_rows_detail": {
+  "tx_blank_type_individual_rows_out_of_scope": 180873,
   "by_source": {
    "tx": {
-    "person_dropped": 181910,
-    "person_dropped_typed": 1017,
-    "person_basis_et_al": 428,
-    "person_dropped_untyped": 180893,
-    "person_basis_given_name": 38999,
-    "person_basis_ends_in_name": 12705,
-    "person_basis_given_first": 22198,
-    "person_basis_initial": 95604,
-    "person_basis_given_first_broad": 3579,
-    "person_basis_initials": 4893,
-    "person_basis_strict_no_company_word": 2184,
-    "person_basis_uncommon_words": 1301,
-    "person_basis_dba_person": 10,
-    "person_basis_surname_only": 9
+    "individual_rows": 1037,
+    "individual_rows_typed": 1017,
+    "individual_basis_strict_no_company_word": 9,
+    "individual_untyped_unmatched_not_kept": 180873,
+    "individual_basis_et_al": 19,
+    "individual_basis_initial": 618,
+    "individual_basis_initials": 31,
+    "individual_basis_given_first": 85,
+    "individual_basis_ends_in_name": 44,
+    "individual_basis_given_name": 218,
+    "individual_rows_untyped_matched": 20,
+    "individual_basis_given_first_broad": 10,
+    "individual_basis_uncommon_words": 3
    },
    "wa_lic": {
-    "person_dropped": 1,
-    "person_dropped_typed": 1,
-    "person_basis_initial": 1
+    "individual_rows": 1,
+    "individual_rows_typed": 1,
+    "individual_basis_initial": 1
    },
    "wa_users": {
-    "person_dropped": 5,
-    "person_dropped_typed": 5,
-    "person_basis_initial": 2,
-    "person_basis_given_first": 1,
-    "person_basis_given_name": 1,
-    "person_basis_strict_no_company_word": 1
+    "individual_rows": 5,
+    "individual_rows_typed": 5,
+    "individual_basis_initial": 2,
+    "individual_basis_given_first": 1,
+    "individual_basis_given_name": 1,
+    "individual_basis_strict_no_company_word": 1
    },
    "mo": {}
   }
@@ -109,48 +111,48 @@
  "tables": {
   "licences": {
    "rows_source": 236685,
-   "rows_kept": 8158,
+   "rows_kept": 9201,
+   "individual_rows": 1043,
    "rows_source_note": "rows_source = data rows across the four CSVs; by_source gives each file's counts (rows_typed = rows with a published licence type).",
    "by_source": {
     "tx": {
      "rows_source": 235199,
      "rows_typed": 6568,
-     "rows_kept": 6678,
-     "untyped_unmatched_not_kept": 46544,
-     "person_dropped": 181910,
-     "person_dropped_typed": 1017,
-     "person_basis_et_al": 428,
-     "person_dropped_untyped": 180893,
-     "person_basis_given_name": 38999,
-     "person_basis_ends_in_name": 12705,
-     "person_basis_given_first": 22198,
-     "person_basis_initial": 95604,
-     "person_basis_given_first_broad": 3579,
+     "rows_kept": 7715,
+     "untyped_unmatched_not_kept": 227417,
+     "individual_rows": 1037,
+     "individual_rows_typed": 1017,
+     "individual_basis_strict_no_company_word": 9,
+     "individual_untyped_unmatched_not_kept": 180873,
+     "individual_basis_et_al": 19,
+     "individual_basis_initial": 618,
+     "individual_basis_initials": 31,
+     "individual_basis_given_first": 85,
+     "individual_basis_ends_in_name": 44,
      "dropped_exact_duplicate": 67,
-     "person_basis_initials": 4893,
-     "person_basis_strict_no_company_word": 2184,
-     "person_basis_uncommon_words": 1301,
-     "person_basis_dba_person": 10,
-     "person_basis_surname_only": 9
+     "individual_basis_given_name": 218,
+     "individual_rows_untyped_matched": 20,
+     "individual_basis_given_first_broad": 10,
+     "individual_basis_uncommon_words": 3
     },
     "wa_lic": {
      "rows_source": 494,
      "rows_typed": 494,
-     "rows_kept": 493,
-     "person_dropped": 1,
-     "person_dropped_typed": 1,
-     "person_basis_initial": 1
+     "rows_kept": 494,
+     "individual_rows": 1,
+     "individual_rows_typed": 1,
+     "individual_basis_initial": 1
     },
     "wa_users": {
      "rows_source": 70,
      "rows_typed": 70,
-     "rows_kept": 65,
-     "person_dropped": 5,
-     "person_dropped_typed": 5,
-     "person_basis_initial": 2,
-     "person_basis_given_first": 1,
-     "person_basis_given_name": 1,
-     "person_basis_strict_no_company_word": 1
+     "rows_kept": 70,
+     "individual_rows": 5,
+     "individual_rows_typed": 5,
+     "individual_basis_initial": 2,
+     "individual_basis_given_first": 1,
+     "individual_basis_given_name": 1,
+     "individual_basis_strict_no_company_word": 1
     },
     "mo": {
      "rows_source": 922,
@@ -259,7 +261,7 @@
      "state_of_licence": "TX",
      "licence_type": "AVIATION FUEL DEALER",
      "aviation": true,
-     "rows": 1422
+     "rows": 2298
     },
     {
      "state_of_licence": "TX",
@@ -271,7 +273,7 @@
      "state_of_licence": "TX",
      "licence_type": "DIESEL FUEL DISTRIBUTOR",
      "aviation": false,
-     "rows": 863
+     "rows": 892
     },
     {
      "state_of_licence": "TX",
@@ -307,13 +309,13 @@
      "state_of_licence": "TX",
      "licence_type": "DYED DIESEL FUEL BONDED USER",
      "aviation": false,
-     "rows": 1919
+     "rows": 2018
     },
     {
      "state_of_licence": "TX",
      "licence_type": "GASOLINE DISTRIBUTOR",
      "aviation": false,
-     "rows": 656
+     "rows": 669
     },
     {
      "state_of_licence": "TX",
@@ -349,7 +351,7 @@
      "state_of_licence": "TX",
      "licence_type": "type not published",
      "aviation": false,
-     "rows": 1168
+     "rows": 1188
     },
     {
      "state_of_licence": "WA",
@@ -361,7 +363,7 @@
      "state_of_licence": "WA",
      "licence_type": "Aircraft Fuel User (certified)",
      "aviation": true,
-     "rows": 65
+     "rows": 70
     },
     {
      "state_of_licence": "WA",
@@ -379,7 +381,7 @@
      "state_of_licence": "WA",
      "licence_type": "Fuel Distributor",
      "aviation": false,
-     "rows": 238
+     "rows": 239
     },
     {
      "state_of_licence": "WA",
@@ -395,18 +397,18 @@
     }
    ],
    "match": {
-    "none": 6118,
-    "name_zip5": 1295,
-    "name_state": 745
+    "none": 7141,
+    "name_zip5": 1300,
+    "name_state": 760
    },
    "match_rows_with_published_type": {
-    "none": 6118,
+    "none": 7141,
     "name_zip5": 532,
     "name_state": 340
    },
    "match_aviation_rows": {
-    "none": 1327,
     "name_zip5": 159,
+    "none": 2208,
     "name_state": 93
    },
    "fields": {
@@ -419,6 +421,8 @@
     "name": "licensee name as published (TX Name, WA Business Name, MO 'DBA Company Name')",
     "dba": "WA Alternate Business Name; otherwise the part of the name after a DBA/FKA/AKA marker; null when none",
     "name_key": "resolve.nm(name): normalised matching name",
+    "individual": "1 when the name reads as a person or sole proprietor (person_rule), else 0",
+    "individual_basis": "which person rule fired (e.g. initial, given_name, given_first, initials, et_al, dba_person, strict_no_company_word); null when individual = 0",
     "street": "MO Mailing Address only (the only source with a street line); null elsewhere",
     "city": "TX City, WA users City, MO City; null for WA licences (no city published)",
     "state": "published address state: WA licence 'State' (licensee's home state), WA users State, MO State; null for TX (not published)",
@@ -442,13 +446,14 @@
    }
   },
   "holders": {
-   "rows_source": 8158,
-   "rows_kept": 6843,
+   "rows_source": 9201,
+   "rows_kept": 7872,
+   "individual_rows": 1029,
    "rows_source_note": "built from the licences table (rows_source = kept licences)",
    "match": {
-    "none": 5112,
-    "name_zip5": 1094,
-    "name_state": 637
+    "none": 6121,
+    "name_zip5": 1099,
+    "name_state": 652
    },
    "fields": {
     "name_key": "resolve.nm(name)",
@@ -468,7 +473,9 @@
     "aviation": "any of the holder's licences has aviation true",
     "aviation_current": "any current licence has aviation true",
     "match": "first non-null match of the holder's licences",
-    "as_of": "oldest as_of among the holder's licences"
+    "as_of": "oldest as_of among the holder's licences",
+    "individual": "1 when any of the holder's licences has individual = 1 (same name, so in practice all or none)",
+    "individual_basis": "first non-null individual_basis among the holder's licences"
    },
    "grouping": "name_key + zip5; licences with no zip5 group on name_key + (state, else state_est, else state_of_licence)"
   }
@@ -493,7 +500,7 @@
   "Missouri's licence classes are motor-fuel classes; airlines and airport fuel companies appear there as suppliers, but the licence does not name aviation fuel, so aviation is false for every Missouri row. No volumes, gallons or tax amounts are published by any of the three states.",
   "A licence does not prove the holder sells fuel to third parties: Texas aviation fuel dealers include airlines and operators fuelling their own aircraft as well as FBOs.",
   "Missouri's terms of reuse are not stated (no licence in the portal metadata); Washington's files are ODbL, which requires share-alike if a derived database is redistributed.",
-  "The person screen is name-based only (no source flags individuals); it can miss individuals with uncommon names and drop a few businesses that read like a person's name."
+  "Includes sole proprietors and individual registrants as published (name, city, ZIP and, for Missouri, the mailing address). individual = 1 marks rows whose name reads as a person; the test is name-based only (no source flags individuals), so it can miss individuals with uncommon names and flag a few businesses that read like a person's name. Filter on individual = 0 for organisations only."
  ],
  "script": "data/public/fetch/state_fuel_licences.py"
 }

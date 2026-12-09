@@ -13,8 +13,9 @@ match_stats.
 
   1. Facts per entity from its linked records (a value the source does not give stays null and a signal with no data is
      left out; nothing is set to 0 in place of a missing value).
-  2. Not scored: records a source flags as a person or sole proprietorship, names that read as a person's name, and
-     non-profits and public bodies (EXCLUSIONS).
+  2. Not scored: non-profits and public bodies (EXCLUSIONS). Persons and sole proprietors (a linked record a source
+     flags as one, or a name that reads as a person's name) are scored like any other company and carry individual = 1
+     (owner decision, 2026-12-09), so lists can be narrowed to organisations.
   3. Segments from PRIMARY activity only (SEGMENT_RULES): a secondary SAM NAICS code never puts an entity in a segment.
   4. Size band (SIZE_RULE): "platform" (too large to be an add-on, or owned by a large parent) or "add_on". Platform
      rows stay in acq_targets but are left out of the web file's lists.
@@ -203,8 +204,7 @@ FBO_NAME = re.compile(r"\b(FBO|FBOS|JET CENTER|JET CENTERS|JET CENTRE|JETCENTER|
 FUEL_WORD = re.compile(r"\b(FUEL|FUELS|FUELING|FUELLING|FUELER|FUELERS|REFUEL\w*|PETROLEUM|AVGAS)\b")
 LEASE_WORD = re.compile(r"\b(LEASING|LEASE|LEASES|LESSOR|CAPITAL|AVIATION|AIR|JET|JETS|AIRCRAFT|AERO|CHARTER|CHARTERS|"
                         r"FLIGHT|AIRWAYS|AIRLINE|AIRLINES|HELICOPTER\w*)\b")
-# a leasing signal (required for the leasing segment): LEASE_FLEET_MIN or more valid registered aircraft owned (not by a
-# person), or a SAM/USAspending primary NAICS 532411 (aircraft leasing), or 522220/532490 (sales financing, other
+# a leasing signal (required for the leasing segment): LEASE_FLEET_MIN or more valid registered aircraft owned, or a SAM/USAspending primary NAICS 532411 (aircraft leasing), or 522220/532490 (sales financing, other
 # equipment leasing) with an aviation word in the name. A leasing word in the name alone, or a NAICS the filer reports to
 # a state registry, is not a signal.
 LEASE_NAICS = {"532411"}
@@ -391,12 +391,14 @@ EXCLUSIONS = {
             "Screening List (a screening flag only; the list itself is not published or shown)." % (
                 ", ".join(sorted(SAM_NONTARGET_CODES)), ", ".join(sorted(SAM_TRIBAL_CODES)),
                 ", ".join(sorted(USA_NONTARGET))),
-    "persons": "Never scored: an entity with any linked record that a source flags as a person or a sole "
-               "proprietorship (FAA aircraft is_person or individual registrant, repair-station is_person_calc, "
-               "FMCSA individual_flag or business organisation INDIVIDUAL, SAM sole_proprietor or structure 2J, "
-               "USAspending sole_proprietorship, SBA business type INDIVIDUAL or is_person_name, GLEIF sole "
-               "proprietor legal form), or whose name or trade name reads as a person's name (comma name, two joined "
-               "person names, the shared given-name/surname screen, a trustee or family trust with no business word).",
+    "persons": "Not an exclusion: persons and sole proprietors are scored and listed like any other company, and "
+               "their rows carry individual = 1 (individual_basis in acq_targets says why): an entity with a linked "
+               "record that a source flags as a person or a sole proprietorship (FAA aircraft is_person or individual "
+               "registrant, repair-station is_person_calc, FMCSA individual_flag or business organisation INDIVIDUAL, "
+               "SAM sole_proprietor or structure 2J, USAspending sole_proprietorship, SBA business type INDIVIDUAL or "
+               "is_person_name, GLEIF sole proprietor legal form), or whose name or trade name reads as a person's "
+               "name (comma name, two joined person names, the shared given-name/surname screen, a trustee or family "
+               "trust with no business word). Filter on individual = 0 for organisations only.",
     "public_body_parent": "Not scored: an entity whose named parent (USAspending recipient parent, SAM parent, GLEIF "
                           "parent or resolve.py's parent_entity_id) is a tribal, state, county or city authority or "
                           "development corporation (TRIBAL/TRIBE/RANCHERIA/PUEBLO OF/BAND OF ... INDIANS, a TRIBAL, "
@@ -1116,7 +1118,7 @@ def facts_for(v, today, airport):
         frac["faa_ratings"] = band_ratings(ratings, acc)
         src["faa_ratings"].add("faa_repair_stations")
     # fleet from linked valid aircraft
-    ac = [a for a in recs(v, ("faa_registry", "aircraft")) if a["status_code"] == "V" and not truthy(a["is_person"])]
+    ac = [a for a in recs(v, ("faa_registry", "aircraft")) if a["status_code"] == "V"]
     if ac:
         n = len(ac)
         jt = sum(1 for a in ac if str(a["type_engine"] or "") in ("2", "4", "5"))
@@ -1321,7 +1323,7 @@ def segments_for(v, name_u):
     if b and not NOT_FUELING.search(name_u):
         segs["fueling"] = sorted(set(b))[:4]
     owners = recs(v, ("faa_registry", "owners"))
-    ac = [a for a in recs(v, ("faa_registry", "aircraft")) if a["status_code"] == "V" and not truthy(a["is_person"])]
+    ac = [a for a in recs(v, ("faa_registry", "aircraft")) if a["status_code"] == "V"]
     jt = sum(1 for a in ac if str(a["type_engine"] or "") in ("2", "4", "5"))
     trustee = any(TRUST_OWNER.search(up(o["name"])) for o in owners)
     fed = [(c, w) for c, w in pn if w in FED_PRIMARY]
@@ -2211,7 +2213,7 @@ class Sizer:
         if pid and pid != eid and pid in self.ents and not any(x[4] == pid for x in out):
             out.append((self.ents[pid]["name"], "entities (%s)" % (self.ents[eid]["parent_basis"] or "resolve.py"),
                         None, None, pid))
-        return [p for p in out if not (p[0] and self.screen.basis(p[0]))]     # a person is not a corporate parent
+        return out          # a parent whose name reads as a person's is kept (owner decision, 2026-12-09)
 
     def weak_p6(self, eid):
         """No base reason, or platform by P6 alone without the pre-round-5 P6 shape (a manufacturer that USAspending
@@ -2351,13 +2353,71 @@ def dataset_meta():
     return out
 
 
+# Owner decision 2026-12-09: registrant records are published as released, individuals flagged. Datasets move over
+# as each is re-fetched; until then sources.json says plainly that its fetch still screens them, so the site never
+# claims the screen is gone where it is not.
+INDIVIDUALS_BY_DESIGN = {"screening_list": "Exclusion list: individual entries are left out by design.",
+                         "faa_quarterly_enforcement": "Enforcement cases: individuals are left out by design."}
+INDIVIDUALS_MASKED = {
+    "faa_registry": "Individual registrants are included and flagged, but their street, street2 and other names are "
+                    "still masked from the last fetch: the FAA registry download refused this client, so it is not yet "
+                    "re-fetched.",
+    "sam_fpds_entities": "Sole proprietors are included and flagged; their street, dba and web address are still "
+                         "blanked at fetch until the re-fetch.",
+    "usaspending_awards": "Sole-proprietor recipients are included and flagged; their street is still blanked at "
+                          "fetch until the re-fetch.",
+    "faa_repair_stations": "Individual certificate holders are included and flagged; their agency phone is still "
+                           "blanked at fetch until the re-fetch.",
+    "state_registries_ext": "Care-of and person prefixes are still cut from street values at fetch until the re-fetch.",
+}
+
+
+INDIVIDUALS_INCLUDED = {"fmcsa_authority_history", "usaspending_subawards", "leads", "sba_ppp", "sba_loans",
+                        "dol_form_5500", "dol_form5500_multiyear", "fmcsa_all_carriers", "faa_registry_changes",
+                        "state_fuel_licences", "fmcsa_census", "gleif_lei"}
+NO_REGISTRANTS = {"bts_carrier_stats", "bts_supply_chain_freight_indicators", "bts_t100", "bts_tsi_freight",
+                  "ca_cbsa_border_wait_times", "cbp_border_wait_times", "census_business_patterns",
+                  "census_port_hs6_exports_monthly", "census_port_hs6_imports_monthly", "census_susb_receipts",
+                  "eia_jet_fuel", "fed_h15_rates", "freight_flows", "imf_portwatch_daily_ports", "stb_ep724_rail_service",
+                  "faa_cy_all_cargo_airports", "faa_airports_fuel"}
+
+
+def individuals_status(k):
+    """(status, text) for one dataset: included / masked / screened / by_design / none."""
+    if k in INDIVIDUALS_BY_DESIGN:
+        return "by_design", INDIVIDUALS_BY_DESIGN[k]
+    if k in INDIVIDUALS_INCLUDED:
+        return "included", "Includes sole proprietors and individual registrants as published, flagged individual=1."
+    if k in INDIVIDUALS_MASKED:
+        return "masked", INDIVIDUALS_MASKED[k]
+    if k in NO_REGISTRANTS:
+        return "none", "Statistics, airports or airlines: no registrant screen applies."
+    if k == "state_registries":
+        return "none", "No person screen at fetch: entity records as published (agent and officer names are not requested)."
+    try:
+        with open(os.path.join(PROV_DIR, k + ".json")) as fh:
+            prov = json.load(fh)
+    except (OSError, ValueError):
+        prov = {}
+    dropped = prov.get("person_rows_dropped") or 0
+    if isinstance(dropped, dict):
+        dropped = sum(v for v in dropped.values() if isinstance(v, (int, float)))
+    return "screened", ("Its fetch still applies the person screen (%s rows left out on the last run); individuals come "
+                        "back, flagged, when it is re-fetched." % format(int(dropped), ","))
+
+
 def sources_json(meta):
     """web/sources.json in the shape agreed with the page (one object per dataset)."""
-    return [{"dataset": k, "title": meta[k]["title"], "publisher": meta[k]["publisher"],
-             "source_url": meta[k]["url"], "retrieved": meta[k]["retrieved"],
-             "source_as_of": meta[k]["source_as_of"], "refresh": meta[k].get("refresh"),
-             "licence_short": meta[k].get("licence_short"), "rows_kept": meta[k].get("rows_kept"),
-             "provenance": meta[k]["provenance"], "gaps": meta[k]["gaps"]} for k in sorted(meta)]
+    out = []
+    for k in sorted(meta):
+        st, txt = individuals_status(k)
+        out.append({"dataset": k, "title": meta[k]["title"], "publisher": meta[k]["publisher"],
+                    "source_url": meta[k]["url"], "retrieved": meta[k]["retrieved"],
+                    "source_as_of": meta[k]["source_as_of"], "refresh": meta[k].get("refresh"),
+                    "licence_short": meta[k].get("licence_short"), "rows_kept": meta[k].get("rows_kept"),
+                    "individuals": st, "individuals_note": txt,
+                    "provenance": meta[k]["provenance"], "gaps": meta[k]["gaps"]})
+    return out
 
 
 def web_sources(meta):
@@ -2414,8 +2474,10 @@ def run_checks(conn, targets, web_rows, web_bytes, screen, top_n, people=frozens
     zero_for_missing = sum(1 for t in targets for k in ("power_units", "drivers") if t["facts"].get(k) == 0)
     by_ag_over = sum(1 for t in targets if (t["facts"].get("awards") or {}).get("by_agency") and
                      sum(t["facts"]["awards"]["by_agency"].values()) > t["facts"]["awards"]["usd"])
-    persons_web = sum(1 for r in web_rows if screen.basis(r["name"]) or (
-        r.get("parent") and r["parent"].get("name") and screen.basis(r["parent"]["name"])))
+    # a count, not a failure: persons and sole proprietors are listed with individual = 1 (owner decision, 2026-12-09)
+    individual_web = sum(1 for r in web_rows if r.get("individual"))
+    person_parent_web = sum(1 for r in web_rows if r.get("parent") and r["parent"].get("name") and
+                            screen.basis(r["parent"]["name"]))
     platform_web = sum(1 for r in web_rows if r.get("size_band") == "platform")
     row_keys = {"id", "name", "city", "state", "zip5", "segment", "score", "score_parts", "sources", "facts", "ids",
                 "links", "min_conf"}
@@ -2456,7 +2518,8 @@ def run_checks(conn, targets, web_rows, web_bytes, screen, top_n, people=frozens
            "facts_with_empty_list_or_object": empties, "zero_used_for_missing_count": zero_for_missing,
            "awards_by_agency_over_usd": by_ag_over,
            "airport_facts_with_miles_est_key": sum(1 for t in targets if "miles_est" in (t["facts"].get("airport") or {})),
-           "web_rows_failing_person_name_screen": persons_web, "platform_rows_in_web_file": platform_web,
+           "web_individual_rows": individual_web, "web_parent_names_reading_as_a_person": person_parent_web,
+           "platform_rows_in_web_file": platform_web,
            "web_rows_missing_contract_keys": missing_keys, "web_rows_per_segment": dict(per_seg),
            "web_rows_per_segment_target": top_n, "web_duplicate_entity_rows": dup_web,
            "web_same_name_same_state_extra_rows": sum(n - 1 for n in same_name.values() if n > 1),
@@ -2705,9 +2768,10 @@ def main():
     grid = AirportGrid(load_airports(conn))
     near = {}
 
-    # pass 1: facts for every entity; persons and non-targets are not scored
+    # pass 1: facts for every entity; non-targets are not scored; persons are scored and flagged individual
     views_all, views = {}, {}
     excl_n, person_n = collections.Counter(), collections.Counter()
+    indiv = {}                        # entity id -> why it reads as a person (scored, flagged individual = 1)
     for eid, ent in ents.items():
         v = build_view(ent, lk.get(eid, {}), data)
         names = [x for x in (ent["name"], ent["dba"]) if x]
@@ -2738,7 +2802,7 @@ def main():
             pb = pb or screen.basis(x)
         if pb:
             person_n[pb] += 1
-            continue
+            indiv[eid] = pb
         why = exclusion(v, names)
         if not why and screening_hit(ent, scr_keys):
             why = ["screening flag"]
@@ -2746,7 +2810,7 @@ def main():
             excl_n[why[0].split(" ")[0] if not why[0].startswith("name") else why[0]] += 1
             continue
         views[eid] = (v, facts, frac, src)
-    log("persons not scored:", dict(person_n), "excluded:", sum(excl_n.values()))
+    log("persons scored and flagged individual:", dict(person_n), "excluded:", sum(excl_n.values()))
 
     people = frozenset(screen.rd.given) | frozenset(screen.rd.surnames)
     words = load_words()
@@ -2771,14 +2835,14 @@ def main():
                 del segs_by[eid]
     log("leasing dropped: aircraft-only fleet of a registration whose same-name, same-state twin holds a repair "
         "station:", n_mro)
-    pub_ok = publish_name_test()
+    pub_ok = publish_name_test()      # counts only (checks); nothing is left out or renamed by it
     emp = employee_estimates(conn, ents, views_all)
     for eid, em in emp.items():
         views_all[eid]["_facts"]["employees_est"] = {"n": em["n"], "est": True, "source": em["source"],
                                                      "year": em["year"]}
     bs_counts = buyside_facts(conn, ents, views_all, emp)
     log("buy-side facts:", dict(bs_counts))
-    sizer = Sizer(conn, ents, views_all, people, words, screen, segs_by, pub_ok, emp)
+    sizer = Sizer(conn, ents, views_all, people, words, screen, segs_by, None, emp)
 
     # pass 2: segments, size, scores
     targets = []
@@ -2840,7 +2904,8 @@ def main():
             size_key = {"defense": (aw, fl, pu_), "leasing": (fl, aw, pu_), "logistics": (pu_, aw, fl)}.get(
                 seg, (aw, fl, pu_))
             t = {"id": eid, "name": DANGLING_DBA.sub("", ent["name"] or "") or ent["name"], "city": ent["city"], "state": ent["state"], "zip5": ent["zip5"],
-                 "segment": seg, "score": score, "score_parts": parts, "sources": sorted(sources), "facts": facts,
+                 "segment": seg, "score": score, "individual": 1 if eid in indiv else 0,
+                 "_individual_basis": indiv.get(eid), "score_parts": parts, "sources": sorted(sources), "facts": facts,
                  "ids": ids, "links": links_out, "min_conf": min_conf, "size_band": size_band, "size_basis": size_why,
                  "basis": basis, "_datasets": v["datasets"], "_parents": par_out,
                  "_tie": (-score, -len(v["datasets"]), -min_conf,
@@ -2888,18 +2953,20 @@ def main():
     conn.execute("CREATE TABLE acq_targets (entity_id TEXT, segment TEXT, score REAL, score_est INTEGER, "
                  "rank_in_segment INTEGER, size_band TEXT, size_basis TEXT, name TEXT, city TEXT, state TEXT, "
                  "zip5 TEXT, score_parts TEXT, facts TEXT, basis TEXT, min_conf REAL, n_datasets INTEGER, sources TEXT, "
-                 "ids TEXT, links TEXT, parent TEXT, same_company_ids TEXT, dup_of TEXT)")
-    conn.executemany("INSERT INTO acq_targets VALUES (?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [
+                 "ids TEXT, links TEXT, parent TEXT, same_company_ids TEXT, dup_of TEXT, individual INTEGER, "
+                 "individual_basis TEXT)")
+    conn.executemany("INSERT INTO acq_targets VALUES (?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [
         (t["id"], t["segment"], t["score"], t["_rank"], t["size_band"], json.dumps(t["size_basis"]) if t["size_basis"]
          else None, t["name"], t["city"], t["state"], t["zip5"], json.dumps(t["score_parts"], separators=(",", ":")),
          json.dumps(t["facts"], ensure_ascii=False, separators=(",", ":")), json.dumps(t["basis"]), t["min_conf"],
          len(t["_datasets"]), json.dumps(t["sources"]), json.dumps(t["ids"]), json.dumps(t["links"]),
          json.dumps(t["parent"], ensure_ascii=False) if t.get("parent") else None,
-         json.dumps(t["same_company_ids"]) if t.get("same_company_ids") else None, t.get("_dup_of"))
+         json.dumps(t["same_company_ids"]) if t.get("same_company_ids") else None, t.get("_dup_of"),
+         t["individual"], t["_individual_basis"])
         for t in targets])
     conn.execute("CREATE INDEX IF NOT EXISTS ix_acq_seg ON acq_targets(segment, score)")
     conn.execute("CREATE INDEX IF NOT EXISTS ix_acq_entity ON acq_targets(entity_id)")
-    # one employee estimate per scored company (persons and excluded entities are not scored, so never listed)
+    # one employee estimate per scored company (excluded entities are not scored, so never listed)
     conn.execute("DROP TABLE IF EXISTS size_estimates")
     conn.execute("CREATE TABLE size_estimates (entity_id TEXT PRIMARY KEY, employees_est INTEGER, est INTEGER, "
                  "source TEXT, source_year INTEGER, basis TEXT, platform_by_employees INTEGER, other_sources TEXT)")
@@ -2918,45 +2985,21 @@ def main():
                          "same_company_registrations": dup_n.get(s["key"], 0)}
               for s in SEGMENTS}
     top_n = args.top
-    # the publish name screen before the top rows are chosen: a row whose name does not pass, or whose entity publish
-    # leaves out of the database (the name of the record it is anchored on does not pass), is not listed, so each
-    # segment keeps up to top_n listed rows; a parent name that does not pass is shown as WEB_PARENT_NOT_NAMED
-    cand = {t["id"] for seg in SEGMENTS for t in [t for t in by_seg.get(seg["key"], []) if t["_rank"] and
-                                                   t["score"] > 0][:args.top * 3]}
-    anchors = anchor_names(conn, views, cand)
-    listable, unlisted = {}, collections.Counter()
-
-    def can_list(t):
-        if t["id"] not in listable:
-            listable[t["id"]] = pub_ok(t["name"]) and (t["id"] not in anchors or pub_ok(anchors[t["id"]]))
-        return listable[t["id"]]
-
+    # every ranked add-on row with a score is listable (owner decision, 2026-12-09: rows whose name reads as a person's
+    # are listed with individual = 1, and parent names are shown as published)
     def web_row(t):
-        r = {k: x for k, x in t.items() if not k.startswith("_") and k != "size_basis"}
-        if r.get("parent") and r["parent"].get("name") and not pub_ok(r["parent"]["name"]):
-            r["parent"] = dict(r["parent"], name=WEB_PARENT_NOT_NAMED)
-        return r
+        return {k: x for k, x in t.items() if not k.startswith("_") and k != "size_basis"}
 
     while True:
         rows_out, cut = [], {}
-        unlisted.clear()
         for seg in SEGMENTS:
             adds = []
             for t in by_seg.get(seg["key"], []):
                 if not (t["_rank"] and t["score"] > 0):
                     continue
-                if len(adds) <= top_n and t["id"] not in cand:
-                    cand.add(t["id"])
-                    anchors.update(anchor_names(conn, views, [t["id"]]))
-                if len(adds) > top_n:
-                    if t["score"] < adds[top_n - 1]["score"]:
-                        break
-                    if pub_ok(t["name"]):   # past the cut only ties are counted; the name test is enough there
-                        adds.append(t)
-                elif can_list(t):
-                    adds.append(t)
-                else:
-                    unlisted[seg["key"]] += 1
+                if len(adds) > top_n and t["score"] < adds[top_n - 1]["score"]:
+                    break
+                adds.append(t)
             for t in adds[:top_n]:
                 rows_out.append(web_row(t))
             if len(adds) > top_n:
@@ -2990,11 +3033,12 @@ def main():
     shippers = {eid for eid, (v, _f, _fr, _s) in views.items() if eid in segs_by and is_shipper(v)}
     otsb_ids = {eid for eid, (v, _f, _fr, _s) in views.items() if eid in segs_by and otsb(v)}
     checks = run_checks(conn, targets, rows_out, len(txt.encode()), screen, top_n, people, words, shippers, otsb_ids)
-    checks["web_rows_failing_publish_name_screen"] = sum(1 for r in rows_out if not pub_ok(r["name"]))
-    checks["web_parent_names_failing_publish_name_screen"] = sum(
+    # counts, not failures (owner decision, 2026-12-09): names the publish allow-list does not read as a business
+    checks["web_rows_name_not_read_as_a_business"] = sum(1 for r in rows_out if not pub_ok(r["name"]))
+    checks["web_parent_names_not_read_as_a_business"] = sum(
         1 for r in rows_out if r.get("parent") and r["parent"].get("name") not in (None, WEB_PARENT_NOT_NAMED) and
         not pub_ok(r["parent"]["name"]))
-    checks["rows_skipped_before_the_cut_by_publish_screen"] = dict(unlisted)
+    checks["acq_targets_individual_rows"] = sum(1 for t in targets if t["individual"])
     checks["web_rows_with_bts_t100_carrier_name"] = sum(
         1 for r in rows_out if (bts_keys(r["name"])[0] in sizer.bts or bts_keys(r["name"])[1] in sizer.bts))
     checks["web_rows_with_named_parent_marked_large"] = sum(1 for r in rows_out if (r.get("parent") or {}).get("large"))
@@ -3017,7 +3061,11 @@ def main():
             ("score_note", SCORE_NOTE), ("weights", WEIGHTS), ("bands", BANDS_NOTE), ("fact_notes", FACT_NOTES),
             ("row_notes", ROW_NOTES), ("segment_rules", SEGMENT_RULES), ("size_rule", SIZE_RULE),
             ("exclusions", EXCLUSIONS), ("rank_rule", TIE_RULE % top_n),
-            ("not_scored", {"persons_by_basis": dict(person_n), "excluded_by_first_reason": dict(excl_n)}),
+            ("not_scored", {"excluded_by_first_reason": dict(excl_n)}),
+            ("individual", {"rule": "persons and sole proprietors are scored; their rows carry individual = 1",
+                            "entities_by_basis": dict(person_n),
+                            "acq_targets_rows": sum(1 for t in targets if t["individual"]),
+                            "web_rows": sum(1 for r in rows_out if r.get("individual"))}),
             ("counts", counts), ("web_file", {"file": "data/public/web/acquisition_targets.json", "top_n": top_n,
                                               "rows": len(rows_out), "bytes": len(txt.encode()), "cut": cut}),
             ("helper_sources", [zmeta]), ("checks", checks), ("acq_targets_fingerprint", fp)])
@@ -3026,8 +3074,8 @@ def main():
             f.write("\n")
         os.replace(args.index + ".tmp", args.index)
     print(json.dumps({"targets": len(targets), "web_rows": len(rows_out), "web_bytes": len(txt.encode()),
-                      "counts": counts, "checks": checks, "not_scored": {"persons": dict(person_n),
-                                                                          "excluded": sum(excl_n.values())}},
+                      "counts": counts, "checks": checks, "individual_entities": dict(person_n),
+                      "not_scored": {"excluded": sum(excl_n.values())}},
                      indent=1))
 
 

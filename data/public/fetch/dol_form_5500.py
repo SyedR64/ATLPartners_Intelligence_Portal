@@ -22,11 +22,15 @@ What is kept
     latest received filing; the plan identifiers used for this are held in memory only and never written.
 
 People
-    A sponsor whose name reads as a person's name (shared screen sam_fpds_entities.person_name_basis, with given
-    names and surnames counted from the FAA registry's individual registrants) is not staged at all; neither is a
-    blank or redacted sponsor name. A dba that reads as a person's name is set to null. Counts only, no names.
-    Never read into the stage: EIN, plan number, phone numbers, care-of names, administrator, signer, preparer and
-    trustee/custodian fields, prior-sponsor fields, plan names, and the SF compliance questions.
+    Sponsors are staged as the publisher releases them, sole proprietors and individuals included: no row, name, dba
+    or street is dropped or blanked because it reads as a person. Every plan and sponsor row carries individual (0/1):
+    1 when the sponsor name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis
+    (given names and surnames counted from the FAA registry's individual registrants), with the reason in
+    individual_basis. Lists can be narrowed to organisations with individual = 0. A blank or redacted sponsor name
+    is still not staged (no name to show).
+    Not read into the stage (column selection, not a person rule): EIN, plan number, phone numbers, care-of names,
+    administrator, signer, preparer and trustee/custodian fields, prior-sponsor fields, plan names, and the SF
+    compliance questions.
 
 Outputs
     stage  <cache>/stage/dol_form_5500/plans.jsonl.gz     one row per kept filing
@@ -35,10 +39,11 @@ Outputs
                                                           participants over that year's single-employer plans ...
     web    data/public/web/dol_form_5500.json             in-sector sponsors, top 1,500 by active participants
     prov   data/public/provenance/dol_form_5500.json
-    Raw zips are streamed to <cache>/raw/dol_form_5500/, hashed, read as a CSV stream from the zip and deleted.
+    Raw zips are streamed to <cache>/raw/dol_form_5500/, hashed and read as a CSV stream from the zip; they (and the
+    layout files) are kept there with --keep-raw, else deleted. --reuse-raw reads zips already in that folder.
 
 Usage
-    python3 data/public/fetch/dol_form_5500.py [--years 2024,2023] [--keep-raw] [--retrieved YYYY-MM-DD]
+    python3 data/public/fetch/dol_form_5500.py [--years 2024,2023] [--keep-raw] [--reuse-raw] [--retrieved YYYY-MM-DD]
 """
 import argparse
 import collections
@@ -300,19 +305,12 @@ def read_file(form, zpath, member, years, keys, given, surnames, counts, kept):
                 if not basis and not m:
                     counts["dropped_out_of_scope"] += 1
                     continue
+                # people are kept as published and flagged (owner decision 2026-12-09), never dropped or blanked
                 pb = spe.person_name_basis(name, given, surnames)
                 if pb:
-                    counts["person_rows_dropped"] += 1
                     counts["person_basis_" + pb] += 1
-                    continue
                 if dba and spe.person_name_basis(dba, given, surnames):
-                    counts["dba_person_nulled"] += 1
-                    dba, dk = None, None
-                    if via == "dba":
-                        m, via = None, None
-                        if not basis:
-                            counts["dropped_out_of_scope"] += 1
-                            continue
+                    counts["dba_reads_as_person"] += 1
                 kind, ptype, pcodes, wcodes = plan_kind(g(row, c["pen"]), g(row, c["wel"]))
                 fcntry = s(g(row, c["fcntry"]))
                 rec = {
@@ -356,6 +354,8 @@ def read_file(form, zpath, member, years, keys, given, surnames, counts, kept):
                     "net_assets_eoy": num(g(row, c["net_assets_eoy"])) if c["net_assets_eoy"] else None,
                     "match": m,
                     "match_via": via,
+                    "individual": 1 if pb else 0,
+                    "individual_basis": pb,
                 }
                 # in-memory duplicate key only (plan identity); never written
                 dkey = hashlib.sha1(("%s|%s|%s" % (s(g(row, c["ein"])), s(g(row, c["pn"])), py)).encode()).hexdigest()
@@ -402,6 +402,7 @@ def build_sponsors(plans):
         mrank = {"name_zip5": 0, "name_state": 1}
         mrow = min(matches, key=lambda p: (mrank[p["match"]], 0 if p["match_via"] == "name" else 1)) if matches else None
         act_cur, act_prev = mx(cur, "active_participants_eoy"), mx(prev, "active_participants_eoy")
+        ind = next((p for p in [lead] + ps if p["individual"]), None)
         out.append({
             "name": lead["name"],
             "name_key": nk,
@@ -429,6 +430,8 @@ def build_sponsors(plans):
             "n_plans_all_years": len(ps),
             "match": mrow["match"] if mrow else None,
             "match_via": mrow["match_via"] if mrow else None,
+            "individual": 1 if ind else 0,
+            "individual_basis": ind["individual_basis"] if ind else None,
         })
     return out
 
@@ -478,7 +481,8 @@ def main():
             lb, lsha, llm = download(lurl, ldest)
             sources.append({"url": lurl, "file": fname + "_layout.txt", "retrieved": a.retrieved, "bytes": lb,
                             "sha256": lsha, "source_as_of": llm, "source_as_of_note": "HTTP Last-Modified"})
-            os.remove(ldest)
+            if not a.keep_raw:
+                os.remove(ldest)
             url = BASE.format(year=y, file=fname + ".zip")
             dest = os.path.join(RAW, fname + ".zip")
             if a.reuse_raw and os.path.exists(dest):
@@ -551,7 +555,7 @@ def main():
     web_rows = web_rows[:WEB_TOP_N]
     cols = ["name", "dba", "city", "state", "zip5", "naics", "sector_basis", "plan_year", "as_of",
             "active_participants_eoy", "prev_active_participants_eoy", "active_change", "total_participants_eoy",
-            "n_plans", "plan_types", "forms", "in_layer"]
+            "n_plans", "plan_types", "forms", "in_layer", "individual"]
     web = {
         "dataset": DATASET,
         "title": "Employee benefit plan headcount proxy (DOL Form 5500 and 5500-SF)",
@@ -565,12 +569,15 @@ def main():
                  "single-employer plans (a headcount proxy: employees covered by the plan, not total staff). "
                  "Multiemployer and multiple-employer plans are left out. Top %d sponsors by "
                  "active_participants_eoy, ties by name. in_layer = the sponsor name matches a company the "
-                 "layer already resolved (name + ZIP5 or name + state). Source dates are the CSV stamps inside "
+                 "layer already resolved (name + ZIP5 or name + state). individual = 1 when the sponsor name "
+                 "reads as a person's name (sole proprietor or individual sponsor, kept as published); filter "
+                 "individual = 0 for organisations only. Source dates are the CSV stamps inside "
                  "the DOL zips (oldest shown)." % ("/".join(str(y) for y in sorted(years)), WEB_TOP_N)),
         "cols": cols,
         "rows": [[r["name"], r["dba"], r["city"], r["state"], r["zip5"], r["naics"], r["sector_basis"], r["plan_year"],
                   r["as_of"], r["active_participants_eoy"], r["prev_active_participants_eoy"], r["active_change"],
-                  r["total_participants_eoy"], r["n_plans"], plan_types_label(r), r["forms"], bool(r["match"])]
+                  r["total_participants_eoy"], r["n_plans"], plan_types_label(r), r["forms"], bool(r["match"]),
+                  r["individual"]]
                  for r in web_rows],
     }
     with open(WEB_PATH, "w") as f:
@@ -600,7 +607,7 @@ def main():
         "final_filing": "FINAL_FILING_IND / SF_FINAL_FILING_IND (plan terminated, last return)",
         "name": "plan sponsor name as filed (SPONSOR_DFE_NAME / SF_SPONSOR_NAME)",
         "name_key": "resolve.nm(name)",
-        "dba": "sponsor dba name; null when blank or when it reads as a person's name",
+        "dba": "sponsor dba name as filed; null when blank",
         "street": "sponsor mailing address lines 1-2 (US)",
         "city": "sponsor mailing city (US, else foreign city)",
         "state": "sponsor mailing state, 2-letter",
@@ -627,6 +634,9 @@ def main():
         "match": "first entity key the row matches: 'name_zip5' (mailing or location ZIP5) or 'name_state'; "
                  "null when kept on sector only. uei/dot/cage are not in this source",
         "match_via": "'name' (sponsor name) or 'dba' (dba name) for the match",
+        "individual": "1 when the sponsor name reads as a person's name (sole proprietor or individual sponsor) "
+                      "under sam_fpds_entities.person_name_basis, else 0; the row is kept as published",
+        "individual_basis": "reason for individual = 1: 'initial', 'given_name' or 'given_first'; null when 0",
     }
     sponsor_fields = {
         "name": "sponsor name from the plan with the most active participants in the latest plan year",
@@ -652,7 +662,12 @@ def main():
         "n_plans_all_years": "single-employer filings for this sponsor across the years read",
         "match": "best entity key over the sponsor's plans: 'name_zip5' before 'name_state'; null if none",
         "match_via": "'name' or 'dba'",
+        "individual": "1 when the sponsor name (of any of its plans) reads as a person's name, else 0",
+        "individual_basis": "reason for individual = 1, as in plans; null when 0",
     }
+    n_ind_plans = sum(p["individual"] for p in plans)
+    n_ind_sponsors = sum(r["individual"] for r in sponsors)
+    n_ind_web = sum(r["individual"] for r in web_rows)
     prov = {
         "dataset": DATASET,
         "title": "DOL EBSA Form 5500 and Form 5500-SF filings: plan sponsors and participant counts",
@@ -676,18 +691,22 @@ def main():
             "code, e.g. 532400, 541700, 811210, 334500, 334200, 336990, 488300, 447100, 424700, plus 481000 and "
             "493000; not 332900 or 333900, broad groups where the sector codes are a small part), or (b) the sponsor name (or dba) matches entity_keys.json.gz on resolve.nm(name)|ZIP5 "
             "(mailing or location ZIP) or resolve.nm(name)|state. Sponsors whose name reads as a person's name are "
-            "dropped (person_rule). The same plan and plan year seen twice keeps the latest plan-year start, then the "
+            "kept and flagged individual = 1 (person_rule). The same plan and plan year seen twice keeps the latest plan-year start, then the "
             "latest received filing. Multiemployer and multiple-employer plans are staged (flagged) in plans but "
             "left out of sponsors." % (", ".join(str(y) for y in years), " or ".join(str(y) for y in years))),
-        "person_rule": ("A sponsor name that reads as a person's name under the shared screen "
-                        "sam_fpds_entities.person_name_basis (no business word; a middle initial, or common US given "
-                        "names/surnames counted from the FAA registry's individual registrants) is not staged at "
-                        "all; a dba that reads as a person's name is set to null. Blank or redacted names are "
-                        "dropped. Form 5500 has no sole-proprietor flag; SF one-participant (owner-only) plans are "
-                        "dropped and counted separately. Never staged: EIN, plan number, phone numbers, care-of "
-                        "names, administrator, signer, preparer, trustee/custodian fields, prior-sponsor fields and "
-                        "plan names."),
-        "person_rows_dropped": total["person_rows_dropped"],
+        "person_rule": ("Rows are kept and flagged, not dropped (owner decision 2026-12-09): sponsors are staged as "
+                        "published, sole proprietors and individual sponsors included, with name, dba and street as "
+                        "filed. individual = 1 when the sponsor name reads as a person's name under the shared "
+                        "screen sam_fpds_entities.person_name_basis (no business word; a middle initial, or common US "
+                        "given names/surnames counted from the FAA registry's individual registrants); the reason is "
+                        "in individual_basis. A dba that reads as a person's name is kept as filed (counted in "
+                        "dba_reads_as_person). Blank or redacted sponsor names are still dropped (nothing to show). "
+                        "Form 5500 has no sole-proprietor flag; SF one-participant (owner-only) plans are left out "
+                        "as out of scope (no employees). Not staged (column selection): EIN, plan number, phone "
+                        "numbers, care-of names, administrator, signer, preparer, trustee/custodian fields, "
+                        "prior-sponsor fields and plan names."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"plans": n_ind_plans, "sponsors": n_ind_sponsors, "web": n_ind_web},
         "counts": {
             "rows_source": rows_source,
             "dropped_other_plan_year": total["dropped_other_plan_year"],
@@ -695,10 +714,12 @@ def main():
             "dropped_one_participant_plan": total["dropped_one_participant_plan"],
             "dropped_blank_or_redacted_name": total["dropped_blank_or_redacted_name"],
             "dropped_out_of_scope": total["dropped_out_of_scope"],
-            "person_rows_dropped": total["person_rows_dropped"],
-            "person_basis": {k[len("person_basis_"):]: v for k, v in sorted(total.items())
-                             if k.startswith("person_basis_")},
-            "dba_person_nulled": total["dba_person_nulled"],
+            "person_rows_dropped": 0,
+            "individual_rows_plans": n_ind_plans,
+            "individual_rows_sponsors": n_ind_sponsors,
+            "individual_basis_plans_before_dedupe": {k[len("person_basis_"):]: v for k, v in sorted(total.items())
+                                                     if k.startswith("person_basis_")},
+            "dba_reads_as_person": total["dba_reads_as_person"],
             "duplicates_dropped": total["duplicates_dropped"],
             "plans_by_form_and_plan_year": dict(sorted(by_year_form.items())),
             "plans_by_entity_type": {str(k): v for k, v in sorted(ent.items(), key=lambda kv: str(kv[0]))},
@@ -711,11 +732,18 @@ def main():
             "entity_keys_built": keys.built,
         },
         "tables": {
-            "plans": {"rows_source": rows_source, "rows_kept": len(plans), "fields": plan_fields},
-            "sponsors": {"rows_source": len(plans), "rows_kept": len(sponsors), "fields": sponsor_fields},
+            "plans": {"rows_source": rows_source, "rows_kept": len(plans), "individual_rows": n_ind_plans,
+                      "fields": plan_fields},
+            "sponsors": {"rows_source": len(plans), "rows_kept": len(sponsors), "individual_rows": n_ind_sponsors,
+                         "fields": sponsor_fields},
         },
         "keys": ["name", "name_key", "dba", "street", "city", "state", "zip5", "loc_zip5", "naics"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: sponsors whose name reads as a "
+            "person's name are kept with their name, dba and mailing street and flagged individual = 1 (%d plans, "
+            "%d sponsors, %d web rows). The flag is a name-shape test, so some individuals are missed and a few "
+            "firms named after a person are flagged; filter individual = 0 for organisations."
+            % (n_ind_plans, n_ind_sponsors, n_ind_web),
             "No hard identifier for entity matching: the source's sponsor EIN is never stored (contract rule), and "
             "the files carry no UEI, CAGE or DOT number. Joins are on normalised name + ZIP5 or name + state only.",
             "The DOL landing page (www.dol.gov ... form-5500-datasets) answers HTTP 403 'Access Denied' to an "

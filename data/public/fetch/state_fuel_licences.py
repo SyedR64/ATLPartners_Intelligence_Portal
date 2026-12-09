@@ -25,9 +25,11 @@ Rows kept (table licences, one row per licence as published)
       licence) only when the name matches a company the layer already resolved (entity_keys.json.gz, on
       resolve.nm(name)|zip5, else resolve.nm(name)|state_est);
     * exact duplicate source rows (same values in every column) are kept once.
-    Dropped before anything is staged: rows whose name is blank or redacted, and rows that read as a person
-    (shared screen sam_fpds_entities.person_name_basis, plus a local 'initials' rule for names such as
-    'F M LAST' with two or more single-letter words and no business word). People are counted, never stored.
+    Dropped before anything is staged: rows whose name is blank or redacted. Sole proprietors and individual
+    licence holders are kept as published and flagged: individual = 1 when the name reads as a person (shared screen
+    sam_fpds_entities.person_name_basis, plus the local rules in person_basis, e.g. 'initials' for names such as
+    'F M LAST'), with the reason in individual_basis. The scope rule above (blank-type TX rows need a match) applies
+    to them exactly as to every other row.
     The Texas Taxpayer ID is never staged: it is a taxpayer identification number (for many holders it embeds the
     federal EIN), so it is used in memory only to spot duplicate rows.
 
@@ -43,7 +45,8 @@ Outputs
     stage  <cache>/stage/state_fuel_licences/licences.jsonl.gz   one row per kept licence
            <cache>/stage/state_fuel_licences/holders.jsonl.gz    one row per name_key + zip5 (zip5 null: + state)
     web    data/public/web/state_fuel_licences.json               current aviation-fuel holders, plus current holders
-                                                                    matched to a resolved company
+                                                                    matched to a resolved company (with an individual
+                                                                    column)
     prov   data/public/provenance/state_fuel_licences.json
     Raw CSVs go to <cache>/raw/state_fuel_licences/ and are deleted after staging unless --keep-raw is given.
 
@@ -458,7 +461,8 @@ def rows_mo(text):
 PARSERS = {"tx": rows_tx, "wa_lic": rows_wa_lic, "wa_users": rows_wa_users, "mo": rows_mo}
 
 LIC_FIELDS = ["state_of_licence", "source", "licence_type", "licence_type_label", "aviation", "licence_number",
-              "name", "dba", "name_key", "street", "city", "state", "state_est", "zip5", "country", "lat", "lon",
+              "name", "dba", "name_key", "individual", "individual_basis", "street", "city", "state", "state_est",
+              "zip5", "country", "lat", "lon",
               "status", "status_published", "status_date", "cease_date", "listed_current", "as_of", "match",
               "mo_activity_codes", "mo_eligible_purchaser_status", "mo_eligible_purchaser_date", "mo_pool_bond",
               "mo_permissive_supplier"]
@@ -541,12 +545,10 @@ def main():
                 st["dropped_blank_or_redacted_name"] += 1
                 continue
             r["dba"] = split_dba(r["name"], clean_name(r["dba"]))
+            # person test: flags the row (individual = 1, reason in individual_basis); it never drops the row
             basis = person_basis(r["name"], given, surnames, given_broad, surnames_all, strict=src["key"] in ("tx", "wa_users"))
-            if basis:
-                st["person_dropped"] += 1
-                st["person_dropped_" + ("typed" if r["typed"] else "untyped")] += 1
-                st["person_basis_" + basis] += 1
-                continue
+            r["individual"] = 1 if basis else 0
+            r["individual_basis"] = basis
             r["name_key"] = resolve.nm(r["name"])
             if not r["name_key"]:
                 st["dropped_blank_or_redacted_name"] += 1
@@ -555,7 +557,13 @@ def main():
             r["match"] = keys.match(nks, r["zip5"], r["state"] or r["state_est"])
             if not r["typed"] and not r["match"]:
                 st["untyped_unmatched_not_kept"] += 1
+                if basis:
+                    st["individual_untyped_unmatched_not_kept"] += 1
                 continue
+            if basis:
+                st["individual_rows"] += 1
+                st["individual_rows_" + ("typed" if r["typed"] else "untyped_matched")] += 1
+                st["individual_basis_" + basis] += 1
             r.pop("typed")
             r["state_of_licence"] = src["state"]
             r["source"] = src["id"]
@@ -599,6 +607,8 @@ def main():
             "n_licences": len(rs), "n_current": len(cur),
             "aviation": any(r["aviation"] for r in rs), "aviation_current": any(r["aviation"] for r in cur),
             "match": next((r["match"] for r in rs if r["match"]), None),
+            "individual": 1 if any(r["individual"] for r in rs) else 0,
+            "individual_basis": first("individual_basis"),
             "as_of": min(r["as_of"] for r in rs if r["as_of"]),
         })
     hold_fn = os.path.join(STAGE, "holders.jsonl.gz")
@@ -616,8 +626,9 @@ def main():
     match_hold = collections.Counter(h["match"] or "none" for h in holders)
     by_type = collections.Counter((r["state_of_licence"], r["licence_type_label"] or "type not published", r["aviation"])
                                   for r in licences)
-    person_total = sum(v.get("person_dropped", 0) for v in stats.values())
-    person_typed = sum(v.get("person_dropped_typed", 0) for v in stats.values())
+    indiv_lic = sum(1 for r in licences if r["individual"])
+    indiv_hold = sum(1 for h in holders if h["individual"])
+    indiv_out_of_scope = sum(v.get("individual_untyped_unmatched_not_kept", 0) for v in stats.values())
 
     # ---------- web ----------
     web_rows = []
@@ -626,7 +637,7 @@ def main():
             continue
         web_rows.append([h["name"], h["dba"], h["city"], h["state"] or h["state_est"], h["zip5"],
                          ", ".join(h["states_of_licence"]), "; ".join(h["current_licence_types"]),
-                         h["aviation_current"], h["match"] is not None, h["as_of"]])
+                         h["aviation_current"], h["match"] is not None, h["individual"], h["as_of"]])
     web_rows.sort(key=lambda x: (not x[7], x[3] or "~", x[0]))
     srcs_as_of = sorted(set(as_of_by_src.values()))
     web = {
@@ -644,10 +655,11 @@ def main():
                  "REINSTATED in the Missouri file. State is the published address state; for Texas, which publishes only "
                  "city and ZIP, it is derived from the ZIP prefix. Licence types are prefixed by the licensing state. "
                  "Source dates: TX %s (portal update), WA %s (publisher: as of November 2026, month end used), "
-                 "MO %s (publisher's last update). Rows that read as individuals are excluded; licence and taxpayer "
-                 "numbers are not shown." % (as_of_by_src["tx"], as_of_by_src["wa_lic"], as_of_by_src["mo"])),
+                 "MO %s (publisher's last update). Sole proprietors and individual licence holders are listed as "
+                 "published; individual = 1 marks a holder whose name reads as a person, so the list can be narrowed to "
+                 "organisations. Licence and taxpayer numbers are not shown." % (as_of_by_src["tx"], as_of_by_src["wa_lic"], as_of_by_src["mo"])),
         "cols": ["name", "dba", "city", "state", "zip5", "licensed_in", "current_licence_types", "aviation_fuel",
-                 "matched_to_resolved_company", "as_of"],
+                 "matched_to_resolved_company", "individual", "as_of"],
         "rows": web_rows,
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
@@ -672,29 +684,35 @@ def main():
                     "TX rows with a blank License Type are kept only when the name (or the part after DBA) matches a "
                     "company the layer already resolved (entity_keys.json.gz built %s): resolve.nm(name)|zip5, else "
                     "resolve.nm(name)|state_est. Exact duplicate source rows are kept once. Dropped before staging: blank "
-                    "or redacted names, and rows that read as a person (person_rule). The Texas Taxpayer ID is read only "
+                    "or redacted names only; rows that read as a person are kept and flagged (person_rule) and pass "
+                    "through the same scope rule as every other row. The Texas Taxpayer ID is read only "
                     "to detect duplicate rows and is never staged. Aviation flag: TX License Type contains the word "
                     "AVIATION (AVIATION FUEL DEALER, DIESEL FUEL DISTRIBUTOR-AVIATION DEALER, GASOLINE "
                     "DISTRIBUTOR-AVIATION DEALER); WA License Type 'Aircraft Fuel Distributor' and every row of the WA "
                     "Aircraft Fuel Users file (certified to use aviation or jet fuel); MO never (activity codes S "
                     "Supplier, P Permissive Supplier, D Distributor, C Transporter, T Terminal Operator are motor-fuel "
                     "classes and none names aviation fuel)." % keys.built),
-        "person_rule": ("A row is treated as a person and not staged when sam_fpds_entities.person_name_basis(name, given, "
-                        "surnames) returns a reason (no business word and the shape of an individual's name: middle "
-                        "initial, common given names/surnames counted from the FAA registry's individual registrants, or "
-                        "a common given name first), or when the local 'initials' rule fires (2 to 4 alphabetic words, no "
-                        "business word, two or more one-letter words, e.g. 'F M LAST'). None of the sources marks rows as "
-                        "individuals or sole proprietors, so the name test is the only screen. Counts only; no names kept."),
-        "person_rows_dropped": person_total,
-        "person_rows_dropped_detail": {
-            "total": person_total, "rows_with_published_licence_type": person_typed,
-            "tx_rows_with_blank_licence_type": person_total - person_typed,
-            "by_source": {k: {x: v[x] for x in v if x.startswith("person_")} for k, v in stats.items()},
+        "person_rule": ("Rows are kept as published and flagged, never dropped, blanked or masked for reading as a person. "
+                        "individual = 1 when sam_fpds_entities.person_name_basis(name, given, surnames) returns a reason "
+                        "(no business word and the shape of an individual's name: middle initial, common given "
+                        "names/surnames counted from the FAA registry's individual registrants, or a common given name "
+                        "first), or when one of the local rules in person_basis fires ('initials': 2 to 4 alphabetic words, "
+                        "no business word, two or more one-letter words, e.g. 'F M LAST'; also dba_person, et_al, "
+                        "ends_in_name, given_first_broad, uncommon_words, surname_only, strict_no_company_word); the "
+                        "reason is in individual_basis. None of the sources marks rows as individuals or sole proprietors, "
+                        "so the flag is name-based. Flagged rows meet the same scope rule as all rows: Texas rows with a "
+                        "blank License Type are kept only when they match a resolved company."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"licences": indiv_lic, "holders": indiv_hold, "web": sum(1 for x in web_rows if x[9])},
+        "individual_rows_detail": {
+            "tx_blank_type_individual_rows_out_of_scope": indiv_out_of_scope,
+            "by_source": {k: {x: v[x] for x in v if x.startswith("individual_")} for k, v in stats.items()},
         },
         "tables": {
             "licences": {
                 "rows_source": n_src,
                 "rows_kept": len(licences),
+                "individual_rows": indiv_lic,
                 "rows_source_note": "rows_source = data rows across the four CSVs; by_source gives each file's counts "
                                     "(rows_typed = rows with a published licence type).",
                 "by_source": stats,
@@ -713,6 +731,8 @@ def main():
                     "name": "licensee name as published (TX Name, WA Business Name, MO 'DBA Company Name')",
                     "dba": "WA Alternate Business Name; otherwise the part of the name after a DBA/FKA/AKA marker; null when none",
                     "name_key": "resolve.nm(name): normalised matching name",
+                    "individual": "1 when the name reads as a person or sole proprietor (person_rule), else 0",
+                    "individual_basis": "which person rule fired (e.g. initial, given_name, given_first, initials, et_al, dba_person, strict_no_company_word); null when individual = 0",
                     "street": "MO Mailing Address only (the only source with a street line); null elsewhere",
                     "city": "TX City, WA users City, MO City; null for WA licences (no city published)",
                     "state": "published address state: WA licence 'State' (licensee's home state), WA users State, MO State; null for TX (not published)",
@@ -736,6 +756,7 @@ def main():
             "holders": {
                 "rows_source": len(licences),
                 "rows_kept": len(holders),
+                "individual_rows": indiv_hold,
                 "rows_source_note": "built from the licences table (rows_source = kept licences)",
                 "match": dict(match_hold),
                 "fields": {
@@ -749,6 +770,8 @@ def main():
                     "n_licences": "licence rows grouped into the holder", "n_current": "of which listed_current",
                     "aviation": "any of the holder's licences has aviation true", "aviation_current": "any current licence has aviation true",
                     "match": "first non-null match of the holder's licences", "as_of": "oldest as_of among the holder's licences",
+                    "individual": "1 when any of the holder's licences has individual = 1 (same name, so in practice all or none)",
+                    "individual_basis": "first non-null individual_basis among the holder's licences",
                 },
                 "grouping": "name_key + zip5; licences with no zip5 group on name_key + (state, else state_est, else state_of_licence)",
             },
@@ -763,7 +786,7 @@ def main():
             "Missouri's licence classes are motor-fuel classes; airlines and airport fuel companies appear there as suppliers, but the licence does not name aviation fuel, so aviation is false for every Missouri row. No volumes, gallons or tax amounts are published by any of the three states.",
             "A licence does not prove the holder sells fuel to third parties: Texas aviation fuel dealers include airlines and operators fuelling their own aircraft as well as FBOs.",
             "Missouri's terms of reuse are not stated (no licence in the portal metadata); Washington's files are ODbL, which requires share-alike if a derived database is redistributed.",
-            "The person screen is name-based only (no source flags individuals); it can miss individuals with uncommon names and drop a few businesses that read like a person's name.",
+            "Includes sole proprietors and individual registrants as published (name, city, ZIP and, for Missouri, the mailing address). individual = 1 marks rows whose name reads as a person; the test is name-based only (no source flags individuals), so it can miss individuals with uncommon names and flag a few businesses that read like a person's name. Filter on individual = 0 for organisations only.",
         ],
         "script": "data/public/fetch/%s.py" % DS,
     }
@@ -772,7 +795,9 @@ def main():
     log("provenance -> %s" % PROV_PATH)
     summary = {"licences": len(licences), "holders": len(holders), "match_licences": dict(match_lic),
                "match_typed": dict(match_typed), "match_aviation": dict(match_aviation),
-               "match_holders": dict(match_hold), "person_rows_dropped": person_total, "web_rows": len(web_rows)}
+               "match_holders": dict(match_hold), "person_rows_dropped": 0,
+               "individual_rows": {"licences": indiv_lic, "holders": indiv_hold},
+               "individual_out_of_scope_tx_blank_type": indiv_out_of_scope, "web_rows": len(web_rows)}
     print(json.dumps(summary))
 
     if not a.keep_raw:

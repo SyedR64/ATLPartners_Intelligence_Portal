@@ -2,18 +2,18 @@
  "built": "2026-12-09",
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 46774316,
-  "sha256": "3fc62e8d0c8abe3e4a20c00d2cbfdb1d12462d886a68361e091a466bf7139f5e"
+  "bytes": 32989644,
+  "sha256": "f924b6698392243c2ba781b6fe16dfd19a0fbd9ffd8f31fed60f5123372e341e"
  },
  "trade_db": {
   "file": "data/public/atl_trade.sqlite.gz",
-  "bytes": 5525635,
-  "sha256": "6d3f67ca34b905569c9fe435291e7643e0818817b0ccd34642957ac79580f33f"
+  "bytes": 5542345,
+  "sha256": "67900bdb8a6ecdc441e2278d790c8fa2f0eac2cb9d3d47acf44ff85b6024cb1c"
  },
  "leads_db": {
   "file": "data/public/atl_leads.sqlite.gz",
-  "bytes": 25828489,
-  "sha256": "01389b6c7c42a07821b22937de2d250b16aba5855d83adc271e47b6a54b70154"
+  "bytes": 26386230,
+  "sha256": "427912dd21470224526c339db5ac5a8b85ee99b11efff17189a34f7c4566caa3"
  },
  "carriers_db": {
   "file": "data/public/atl_carriers.sqlite.gz",
@@ -24,6 +24,11 @@
   "file": "data/public/atl_subawards.sqlite.gz",
   "bytes": 15880781,
   "sha256": "1f77f0e8cf9819795502729cfe9dbc4065cf6b4681cbcf788465b83af986a7ed"
+ },
+ "registry_db": {
+  "file": "data/public/atl_registry.sqlite.gz",
+  "bytes": 26728189,
+  "sha256": "8e61ce839365f4d8d0178fe73668478a40d5515d2443fd383abcb25d479498ff"
  },
  "datasets": [
   {
@@ -244,7 +249,7 @@
   },
   {
    "key": "faa_registry_changes",
-   "title": "FAA aircraft registry: business registrants adding aircraft in the last 12 months",
+   "title": "FAA aircraft registry: registrants adding aircraft in the last 12 months",
    "publisher": "Federal Aviation Administration, Civil Aviation Registry (AFS-750)",
    "url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
    "retrieved": "2026-12-08",
@@ -423,7 +428,7 @@
    "title": "SBA 7(a) & 504 FOIA loan data (aerospace, MRO and logistics NAICS)",
    "publisher": "U.S. Small Business Administration",
    "url": "https://data.sba.gov/dataset/7a-504-foia",
-   "retrieved": "2026-12-08",
+   "retrieved": "2026-12-09",
    "source_as_of": "2026-09-30"
   },
   {
@@ -550,8 +555,8 @@
  "tables": [
   {
    "name": "acq_targets",
-   "rows": 49069,
-   "about": "scored targets, one row per company per segment: score (est.), size_band, size_basis, facts JSON (fleet, awards, employees_est; fmcsa_activity: recent_vmt, liability_cover_usd, broker_bond, authority_since, authority_active)",
+   "rows": 51762,
+   "about": "scored targets, one row per company per segment: score (est.), size_band, size_basis, facts JSON (fleet, awards, employees_est; fmcsa_activity: recent_vmt, liability_cover_usd, broker_bond, authority_since, authority_active). In the main fi",
    "columns": [
     "entity_id",
     "segment",
@@ -565,7 +570,8 @@
     "basis",
     "min_conf",
     "n_datasets",
-    "dup_of"
+    "dup_of",
+    "individual"
    ]
   },
   {
@@ -802,7 +808,7 @@
   },
   {
    "name": "entities",
-   "rows": 165538,
+   "rows": 183610,
    "about": "one row per business after entity resolution: best name and address from the highest-priority source record, its hard identifiers (uei, cage, dot_number, mc_number, faa_cert, lei, state_ids; ids holds DUNS and any second MC number or CAGE c",
    "columns": [
     "entity_id",
@@ -834,7 +840,9 @@
     "parent_uei_basis",
     "is_hq",
     "gleif_direct_parent_lei",
-    "gleif_ultimate_parent_lei"
+    "gleif_ultimate_parent_lei",
+    "individual",
+    "individual_basis"
    ]
   },
   {
@@ -957,7 +965,7 @@
   },
   {
    "name": "faa_part135_operators__operators",
-   "rows": 1726,
+   "rows": 1774,
    "about": "FAA Part 121/135 certificate holders: aircraft counts by type (jets, turboprops, helicopters), top types, registry-owned aircraft",
    "columns": [
     "designator",
@@ -990,34 +998,6 @@
    ]
   },
   {
-   "name": "faa_registry__aircraft",
-   "rows": 88312,
-   "about": "FAA Releasable Aircraft Registry: aircraft table",
-   "columns": [
-    "n_number",
-    "mfr",
-    "model",
-    "type_aircraft",
-    "type_engine",
-    "class",
-    "family",
-    "engine_mfr",
-    "engine_model",
-    "engine_hp",
-    "engine_thrust_lbf",
-    "engines",
-    "seats",
-    "weight_class",
-    "year_mfr",
-    "registrant_type",
-    "name",
-    "state",
-    "country",
-    "status_code",
-    "fractional"
-   ]
-  },
-  {
    "name": "faa_registry__models",
    "rows": 44858,
    "about": "FAA Releasable Aircraft Registry: models table",
@@ -1033,32 +1013,8 @@
    ]
   },
   {
-   "name": "faa_registry__owners",
-   "rows": 19505,
-   "about": "FAA Releasable Aircraft Registry: owners table",
-   "columns": [
-    "name",
-    "name_variants",
-    "name_key",
-    "state",
-    "city",
-    "zip5",
-    "country",
-    "registrant_type",
-    "registrant_types",
-    "aircraft",
-    "jets",
-    "turboprops",
-    "pistons",
-    "rotorcraft",
-    "other",
-    "fractional",
-    "top_models"
-   ]
-  },
-  {
    "name": "faa_repair_stations__stations",
-   "rows": 4610,
+   "rows": 5095,
    "about": "FAA Part 145 certificated repair stations (with ratings): stations table",
    "columns": [
     "faa_cert",
@@ -1090,12 +1046,13 @@
     "is_person_calc",
     "cert_date",
     "fsdo",
-    "source_as_of"
+    "source_as_of",
+    "individual"
    ]
   },
   {
    "name": "fmc_oti__oti_applicants",
-   "rows": 3022,
+   "rows": 3049,
    "about": "FMC licensed ocean transportation intermediaries (freight forwarders, NVOCCs) from Federal Register notices; match joins to entities by name",
    "columns": [
     "name",
@@ -1124,89 +1081,6 @@
     "name_key",
     "match",
     "match_on"
-   ]
-  },
-  {
-   "name": "fmcsa_census__brokers",
-   "rows": 26172,
-   "about": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority: brokers table",
-   "columns": [
-    "dot_number",
-    "mc_number",
-    "mc_numbers",
-    "name",
-    "dba",
-    "street",
-    "city",
-    "state",
-    "zip5",
-    "country",
-    "authority_types",
-    "authority_status",
-    "authority_source",
-    "in_motus",
-    "in_legacy",
-    "authority_as_of",
-    "bond_required",
-    "bond_on_file",
-    "bipd_on_file_raw",
-    "cargo_ins_on_file",
-    "carrier_authority_active",
-    "census_found",
-    "census_status",
-    "census_carship",
-    "census_entity_types",
-    "census_power_units",
-    "census_drivers",
-    "census_mcs150_date",
-    "census_business_org",
-    "individual_flag"
-   ]
-  },
-  {
-   "name": "fmcsa_census__carriers",
-   "rows": 42406,
-   "about": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority: carriers table",
-   "columns": [
-    "dot_number",
-    "name",
-    "dba",
-    "street",
-    "city",
-    "state",
-    "zip5",
-    "country",
-    "mc_number",
-    "duns",
-    "status",
-    "carrier_operation",
-    "interstate",
-    "classdef",
-    "for_hire",
-    "exempt_for_hire",
-    "private_property",
-    "carship",
-    "entity_types",
-    "business_org",
-    "hm",
-    "power_units",
-    "truck_units",
-    "bus_units",
-    "drivers",
-    "cdl_drivers",
-    "fleetsize_code",
-    "mcs150_date",
-    "mcs150_miles",
-    "mcs150_miles_filed_zero",
-    "mcs150_year",
-    "add_date",
-    "safety_rating",
-    "safety_rating_date",
-    "cargo",
-    "cargo_other_desc",
-    "passenger_operator",
-    "pu_plausible",
-    "individual_flag"
    ]
   },
   {
@@ -1257,7 +1131,7 @@
   },
   {
    "name": "gleif_lei__entities",
-   "rows": 6561,
+   "rows": 6849,
    "about": "GLEIF Legal Entity Identifier (LEI) Golden Copy: US-registered and US-headquartered entities: entities table",
    "columns": [
     "lei",
@@ -1304,7 +1178,7 @@
   },
   {
    "name": "gleif_lei__keyword_hits",
-   "rows": 3011,
+   "rows": 3131,
    "about": "GLEIF Legal Entity Identifier (LEI) Golden Copy: US-registered and US-headquartered entities: keyword_hits table",
    "columns": [
     "lei",
@@ -1333,12 +1207,13 @@
     "initial_registration_date",
     "entity_creation_date",
     "direct_parent_lei",
-    "ultimate_parent_lei"
+    "ultimate_parent_lei",
+    "individual"
    ]
   },
   {
    "name": "gleif_lei__relationships",
-   "rows": 952,
+   "rows": 1086,
    "about": "GLEIF Legal Entity Identifier (LEI) Golden Copy: US-registered and US-headquartered entities: relationships table",
    "columns": [
     "child_lei",
@@ -1362,7 +1237,7 @@
   },
   {
    "name": "gleif_relationships_global__parent_names",
-   "rows": 1424,
+   "rows": 1879,
    "about": "GLEIF parent companies of US subsidiaries: country, US and worldwide child counts",
    "columns": [
     "parent_lei",
@@ -1388,7 +1263,7 @@
   },
   {
    "name": "links",
-   "rows": 217667,
+   "rows": 239088,
    "about": "every source record that is part of an entity (merged=1, confidence >= 0.9) and every candidate that is NOT (merged=0, confidence < 0.9, evidence 'review' or 'conflict: ...'); candidates never feed facts or scores. record_entity_id is the e",
    "columns": [
     "entity_id",
@@ -1404,7 +1279,7 @@
   },
   {
    "name": "match_stats",
-   "rows": 244,
+   "rows": 247,
    "about": "link counts per pair of source tables, method, confidence band and merged (1) or candidate (0)",
    "columns": [
     "dataset_a",
@@ -1422,42 +1297,6 @@
    "columns": [
     "key",
     "value"
-   ]
-  },
-  {
-   "name": "sam_fpds_entities__entities",
-   "rows": 59339,
-   "about": "Federal contractor entity identifiers: SAM.gov public entity registrations, FPDS cross-check, USAspending recipients: entities table",
-   "columns": [
-    "uei",
-    "cage",
-    "cages",
-    "name",
-    "dba",
-    "parent_uei",
-    "parent_name",
-    "city",
-    "state",
-    "zip5",
-    "country",
-    "entity_structure",
-    "sole_proprietor",
-    "purpose_of_registration",
-    "sam_status",
-    "registered_initial",
-    "registered_expires",
-    "entity_start_date",
-    "business_types",
-    "sba_certifications",
-    "primary_naics",
-    "primary_naics_small",
-    "evs_source",
-    "in_usaspending",
-    "obligated_fy_total",
-    "business_types_usaspending",
-    "source",
-    "industry_match",
-    "cage_source"
    ]
   },
   {
@@ -1513,69 +1352,8 @@
    ]
   },
   {
-   "name": "sba_loans__borrowers",
-   "rows": 30517,
-   "about": "SBA 7(a) & 504 FOIA loan data (aerospace, MRO and logistics NAICS): borrowers table",
-   "columns": [
-    "borrower_id",
-    "name",
-    "street",
-    "city",
-    "state",
-    "zip5",
-    "business_type",
-    "is_person_name",
-    "loans",
-    "gross_approval_sum",
-    "first_approval",
-    "last_approval",
-    "naics",
-    "programs",
-    "business_types",
-    "name_variants",
-    "street_variants",
-    "chargeoffs"
-   ]
-  },
-  {
-   "name": "sba_loans__loans",
-   "rows": 39018,
-   "about": "SBA 7(a) & 504 FOIA loan data (aerospace, MRO and logistics NAICS): loans table",
-   "columns": [
-    "program",
-    "state",
-    "naics",
-    "naics_desc",
-    "approval_date",
-    "approval_fy",
-    "gross_approval",
-    "sba_guaranteed",
-    "third_party_dollars",
-    "jobs_supported",
-    "loan_status",
-    "chargeoff_amount",
-    "chargeoff_date",
-    "paid_in_full_date",
-    "first_disbursement_date",
-    "franchise",
-    "franchise_code",
-    "business_type",
-    "business_age",
-    "lender_name",
-    "lender_state",
-    "third_party_lender",
-    "term_months",
-    "processing_method",
-    "project_county",
-    "project_state",
-    "source_as_of",
-    "borrower_id",
-    "is_person_name"
-   ]
-  },
-  {
    "name": "size_estimates",
-   "rows": 36518,
+   "rows": 38418,
    "about": "one employee estimate (est.) per company in acq_targets: employees_est, source (bts_carrier_stats, dol_form_5500, sbir_awards or sba_ppp), source_year, other_sources; join on entity_id",
    "columns": [
     "entity_id",
@@ -1589,7 +1367,7 @@
   },
   {
    "name": "state_fuel_licences__holders",
-   "rows": 6297,
+   "rows": 7872,
    "about": "TX, WA and MO motor and aviation fuel licence holders, one row per company: states and licence types, aviation flag",
    "columns": [
     "name_key",
@@ -1609,12 +1387,14 @@
     "aviation",
     "aviation_current",
     "match",
+    "individual",
+    "individual_basis",
     "as_of"
    ]
   },
   {
    "name": "state_registries__entities",
-   "rows": 12895,
+   "rows": 13301,
    "about": "State business-entity registries (NY, CO, OR, CT, TX), aerospace/transport/logistics names: entities table",
    "columns": [
     "registry_state",
@@ -1638,12 +1418,13 @@
     "lat",
     "lon",
     "sos_file_number",
-    "tx_right_to_transact_code"
+    "tx_right_to_transact_code",
+    "individual"
    ]
   },
   {
    "name": "treasury_psp__companies",
-   "rows": 685,
+   "rows": 704,
    "about": "Treasury Payroll Support Program recipients (airlines and airline contractors): PSP1-3 awards in USD",
    "columns": [
     "name",
@@ -1665,7 +1446,7 @@
   },
   {
    "name": "usaspending_awards__awards",
-   "rows": 129345,
+   "rows": 135439,
    "about": "USAspending.gov prime contract awards: DoD, DHS and NASA in aerospace and defense NAICS, FY2024 to date: awards table",
    "columns": [
     "award_key",
@@ -1683,12 +1464,13 @@
     "last_date_to_order",
     "parent_source",
     "parent_status",
-    "recipient_is_person"
+    "recipient_is_person",
+    "individual"
    ]
   },
   {
    "name": "usaspending_awards__expiring_awards",
-   "rows": 57066,
+   "rows": 59988,
    "about": "USAspending.gov prime contract awards: DoD, DHS and NASA in aerospace and defense NAICS, FY2024 to date: expiring_awards table",
    "columns": [
     "award_key",
@@ -1704,7 +1486,8 @@
     "multi_year_contract",
     "dod_acquisition_program",
     "business_categories",
-    "detail_enriched"
+    "detail_enriched",
+    "individual"
    ]
   },
   {
@@ -1727,8 +1510,8 @@
   },
   {
    "name": "usaspending_awards__recipients",
-   "rows": 19256,
-   "about": "USAspending.gov prime contract awards: DoD, DHS and NASA in aerospace and defense NAICS, FY2024 to date: recipients table",
+   "rows": 20659,
+   "about": "USAspending.gov prime contract recipients (DoD, DHS, NASA; aerospace and defense NAICS, FY2024 to date): UEI, name, address, award totals. In the main file, atl_public.sqlite.gz; registrant records as the publisher releases them, individual",
    "columns": [
     "recipient_key",
     "uei",
@@ -1760,8 +1543,261 @@
     "parent_source",
     "parent_status",
     "is_person",
-    "is_person_basis"
+    "is_person_basis",
+    "individual"
    ]
+  },
+  {
+   "name": "fmcsa_census__carriers",
+   "rows": 45435,
+   "about": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units): carriers, with name, dba, address, phone, fleet and authority. Lives in atl_registry.sqlite.gz (the registry file, loaded on first use). Registrant records ",
+   "columns": [
+    "dot_number",
+    "name",
+    "dba",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "mc_number",
+    "duns",
+    "status",
+    "carrier_operation",
+    "interstate",
+    "classdef",
+    "for_hire",
+    "exempt_for_hire",
+    "private_property",
+    "carship",
+    "entity_types",
+    "business_org",
+    "hm",
+    "power_units",
+    "truck_units",
+    "bus_units",
+    "drivers",
+    "cdl_drivers",
+    "fleetsize_code",
+    "mcs150_date",
+    "mcs150_miles",
+    "mcs150_miles_filed_zero",
+    "mcs150_year",
+    "add_date",
+    "safety_rating",
+    "safety_rating_date",
+    "cargo",
+    "cargo_other_desc",
+    "passenger_operator",
+    "pu_plausible",
+    "individual_flag",
+    "individual"
+   ],
+   "db": "registry"
+  },
+  {
+   "name": "fmcsa_census__brokers",
+   "rows": 27259,
+   "about": "FMCSA active broker authority: brokers, with name, dba, address and phone. Lives in atl_registry.sqlite.gz (the registry file, loaded on first use). Registrant records as the publisher releases them; individual = 1 marks a person or sole pr",
+   "columns": [
+    "dot_number",
+    "mc_number",
+    "mc_numbers",
+    "name",
+    "dba",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "authority_types",
+    "authority_status",
+    "authority_source",
+    "in_motus",
+    "in_legacy",
+    "authority_as_of",
+    "bond_required",
+    "bond_on_file",
+    "bipd_on_file_raw",
+    "cargo_ins_on_file",
+    "carrier_authority_active",
+    "census_found",
+    "census_status",
+    "census_carship",
+    "census_entity_types",
+    "census_power_units",
+    "census_drivers",
+    "census_mcs150_date",
+    "census_business_org",
+    "individual_flag",
+    "individual"
+   ],
+   "db": "registry"
+  },
+  {
+   "name": "sba_loans__loans",
+   "rows": 46888,
+   "about": "SBA 7(a) & 504 FOIA loans (aerospace, MRO and logistics NAICS), FY2010 on: amounts, lender, program, status; borrower name and address are in sba_loans__borrowers (join on borrower_id). Lives in atl_registry.sqlite.gz (the registry file, lo",
+   "columns": [
+    "program",
+    "state",
+    "naics",
+    "naics_desc",
+    "approval_date",
+    "approval_fy",
+    "gross_approval",
+    "sba_guaranteed",
+    "third_party_dollars",
+    "jobs_supported",
+    "loan_status",
+    "chargeoff_amount",
+    "chargeoff_date",
+    "paid_in_full_date",
+    "first_disbursement_date",
+    "franchise",
+    "franchise_code",
+    "business_type",
+    "business_age",
+    "lender_name",
+    "lender_state",
+    "third_party_lender",
+    "term_months",
+    "processing_method",
+    "project_county",
+    "project_state",
+    "source_as_of",
+    "borrower_id",
+    "is_person_name",
+    "individual",
+    "individual_basis"
+   ],
+   "db": "registry"
+  },
+  {
+   "name": "sba_loans__borrowers",
+   "rows": 37022,
+   "about": "SBA 7(a) & 504 borrowers, one row per borrower: name, address, loan totals, first and last approval. Lives in atl_registry.sqlite.gz (the registry file, loaded on first use). Registrant records as the publisher releases them; individual = 1",
+   "columns": [
+    "borrower_id",
+    "name",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "business_type",
+    "is_person_name",
+    "loans",
+    "gross_approval_sum",
+    "first_approval",
+    "last_approval",
+    "naics",
+    "programs",
+    "business_types",
+    "name_variants",
+    "street_variants",
+    "chargeoffs",
+    "individual",
+    "individual_basis"
+   ],
+   "db": "registry"
+  },
+  {
+   "name": "sam_fpds_entities__entities",
+   "rows": 69401,
+   "about": "SAM.gov public entity registrations with FPDS and USAspending cross-checks: UEI, CAGE, name, dba, address (D&B-sourced streets left out), NAICS, structure. Lives in atl_registry.sqlite.gz (the registry file, loaded on first use). Registrant",
+   "columns": [
+    "uei",
+    "cage",
+    "cages",
+    "name",
+    "dba",
+    "parent_uei",
+    "parent_name",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "entity_structure",
+    "sole_proprietor",
+    "purpose_of_registration",
+    "sam_status",
+    "registered_initial",
+    "registered_expires",
+    "entity_start_date",
+    "business_types",
+    "sba_certifications",
+    "primary_naics",
+    "primary_naics_small",
+    "evs_source",
+    "in_usaspending",
+    "obligated_fy_total",
+    "business_types_usaspending",
+    "source",
+    "industry_match",
+    "cage_source",
+    "individual"
+   ],
+   "db": "registry"
+  },
+  {
+   "name": "faa_registry__aircraft",
+   "rows": 239185,
+   "about": "FAA Releasable Aircraft Registry: valid registrations (status V) with the registered owner's name and address, model, engine, year. Lives in atl_registry.sqlite.gz (the registry file, loaded on first use). Registrant records as the publishe",
+   "columns": [
+    "n_number",
+    "mfr",
+    "model",
+    "type_aircraft",
+    "type_engine",
+    "class",
+    "family",
+    "engine_mfr",
+    "engine_model",
+    "engine_hp",
+    "engine_thrust_lbf",
+    "engines",
+    "seats",
+    "weight_class",
+    "year_mfr",
+    "registrant_type",
+    "name",
+    "street",
+    "street2",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "status_code",
+    "fractional",
+    "individual"
+   ],
+   "db": "registry"
+  },
+  {
+   "name": "faa_registry__owners",
+   "rows": 20227,
+   "about": "FAA Releasable Aircraft Registry: one row per owner name and state, with aircraft counts by class and top models. Lives in atl_registry.sqlite.gz (the registry file, loaded on first use). Registrant records as the publisher releases them; i",
+   "columns": [
+    "name",
+    "name_variants",
+    "name_key",
+    "state",
+    "city",
+    "zip5",
+    "country",
+    "registrant_type",
+    "registrant_types",
+    "aircraft",
+    "jets",
+    "turboprops",
+    "pistons",
+    "rotorcraft",
+    "other",
+    "fractional",
+    "top_models",
+    "individual"
+   ],
+   "db": "registry"
   },
   {
    "name": "bts_supply_chain_freight_indicators__indicators",
@@ -1801,7 +1837,7 @@
   },
   {
    "name": "ca_importers_database__importers",
-   "rows": 785,
+   "rows": 791,
    "about": "Canadian Importers Database (2024), aerospace codes (HS 88, 8411) only; reference, not US companies: company, city, province, FSA, HS codes, products",
    "columns": [
     "name",
@@ -2125,7 +2161,7 @@
   },
   {
    "name": "eia_company_level_imports__companies",
-   "rows": 256,
+   "rows": 257,
    "about": "EIA-814 importers and receivers, one row per company: jet fuel and all-product thousand barrels over 12 months, ports, products, match_key",
    "columns": [
     "name",
@@ -2185,7 +2221,7 @@
   },
   {
    "name": "exim_authorizations__authorizations",
-   "rows": 51087,
+   "rows": 51249,
    "about": "EXIM Bank authorizations to 2026-06-30: US exporter, city, state, buyer country, program, product, decision, approved and shipped USD, aircraft_related flag",
    "columns": [
     "fiscal_year",
@@ -2213,7 +2249,7 @@
   },
   {
    "name": "exim_authorizations__exporters",
-   "rows": 10069,
+   "rows": 10121,
    "about": "EXIM-financed US exporters, one row per name and state: deals, approved USD, aircraft-related deals and USD, latest decision, match_key",
    "columns": [
     "name",
@@ -2321,7 +2357,7 @@
   },
   {
    "name": "uk_hmrc_traders__traders",
-   "rows": 1792,
+   "rows": 1809,
    "about": "HMRC UK trader lists, aerospace codes (HS 88, 8411) only; reference, not US companies: company, town, postcode district, region, import or export, codes, month",
    "columns": [
     "name",
@@ -2407,7 +2443,7 @@
   },
   {
    "name": "dol_form5500_multiyear__trend",
-   "rows": 62557,
+   "rows": 62961,
    "about": "Form 5500 single-employer plan sponsors, plan years 2019-2024: name, city, state, naics, active participants first and last year, change_pct_calc, ESOP flags (esop_any, esop_standalone_any)",
    "columns": [
     "name",
@@ -2427,7 +2463,9 @@
     "esop_any",
     "esop_last",
     "esop_standalone_any",
-    "esop_plan_name_any"
+    "esop_plan_name_any",
+    "individual",
+    "individual_basis"
    ],
    "db": "leads"
   },
@@ -2693,7 +2731,7 @@
   },
   {
    "name": "faa_registry_changes__adds",
-   "rows": 14991,
+   "rows": 27142,
    "about": "FAA registry, business registrants with aircraft certificates issued or acted on in the 12 months to the as-of date: aircraft_added_12m (includes 7-year renewals), by class (jets, turboprops, pistons, rotorcraft), fleet_now, models_added, l",
    "columns": [
     "name",
@@ -2702,6 +2740,8 @@
     "state",
     "zip5",
     "registrant_type",
+    "individual",
+    "individual_basis",
     "aircraft_added_12m",
     "aircraft_acted_12m",
     "fleet_now",

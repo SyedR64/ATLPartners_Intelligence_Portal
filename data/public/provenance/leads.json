@@ -63,16 +63,16 @@
   "portfolio_sibling": 1,
   "paid_a_valence_plant": 20
  },
- "flagged_individual": 43,
+ "flagged_individual": 165,
  "report": {
   "aa": {
    "accounts": 1500,
    "triggers": 1121,
    "dated_triggers": 1121,
    "examples": [
+    "FLEXJET LLC",
     "UNITED AIRLINES INC",
-    "DELTA AIR LINES INC",
-    "AMERICAN AIRLINES INC"
+    "DELTA AIR LINES INC"
    ],
    "sources": [
     "faa_registry_changes",

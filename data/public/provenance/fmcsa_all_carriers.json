@@ -19,7 +19,7 @@
    "file": "census_entity_key_lookup_p*.csv (77 pages of SODA2 CSV, parsed while streaming)",
    "retrieved": "2026-12-09",
    "bytes": 5491078,
-   "sha256": "4e173ac6fe046d5b923be9222fc6d6c65fe206c4015ad4c1c0c002cdb8a5e0a0",
+   "sha256": "f7e1d3b2e307666c69b9a745c5270c9e0781ea5a97e36226c7760ee82981589b",
    "source_as_of": "2026-12-09",
    "dataset_id": "az4n-8mr2",
    "rows_read": 22880,
@@ -65,40 +65,41 @@
  ],
  "licence": "No licence text published: data.transportation.gov metadata license = None, Common Core Rights = public. US federal government data (17 U.S.C. 105). Pages: https://data.transportation.gov/d/az4n-8mr2 , https://data.transportation.gov/d/6eyk-hxee , https://data.transportation.gov/d/9mw4-x3tu , https://data.transportation.gov/d/inys-ebih",
  "refresh": "census and Motus: daily. 6eyk-hxee and 9mw4-x3tu: frozen by the publisher on 2026-05-14 (no longer updated). Re-run weekly for census changes.",
- "filters": "carriers = census rows with status_code A, carrier_operation A (interstate), classdef containing AUTHORIZED FOR HIRE, EXEMPT FOR HIRE or PRIVATE PROPERTY and power_units >= 3 (server side; 220021 source rows of 4541497 census rows), minus passenger operators (4067), PLUS every USDOT number in the layer's entity keys (63445 keys; 22955 were not in the scope pull and were looked up, 22880 found in the census, any status). Then rows that are people are dropped (13904: census business_org_desc INDIVIDUAL or a legal name that reads as a person's name), 4 blank or redacted names dropped, 1015 person-like DBAs set to null. One row per USDOT. Authority status (6eyk-hxee), first grant date (9mw4-x3tu GRANTED rows) and current Motus authority (inys-ebih Active/Pending rows) are attached by USDOT number. Officer, phone, fax, e-mail and D&B columns are never requested.",
+ "filters": "carriers = census rows with status_code A, carrier_operation A (interstate), classdef containing AUTHORIZED FOR HIRE, EXEMPT FOR HIRE or PRIVATE PROPERTY and power_units >= 3 (server side; 220021 source rows of 4541497 census rows), minus passenger operators (4067), PLUS every USDOT number in the layer's entity keys (63445 keys; 22955 were not in the scope pull and were looked up, 22880 found in the census, any status). Sole proprietors and individual registrants are kept as published and flagged individual = 1 (13904: census business_org_desc INDIVIDUAL or a legal name that reads as a person's name); 4 blank or redacted names dropped, 145 redacted DBAs set to null. One row per USDOT. Authority status (6eyk-hxee), first grant date (9mw4-x3tu GRANTED rows) and current Motus authority (inys-ebih Active/Pending rows) are attached by USDOT number. Officer, phone, fax, e-mail and D&B columns are never requested.",
  "tables": {
   "carriers": {
    "rows_source": 242901,
    "rows_source_note": "census scope-filter rows (220021) + census rows returned by the entity-key lookups (22880); full census 4541497 rows; legacy authority rows read 1701464 (of 1701464 with a USDOT); authority history GRANTED rows read 1566881 (of 4941925 rows in the file); Motus active/pending rows read 191517",
-   "rows_kept": 224926,
-   "rows_kept_in_scope": 200255,
-   "rows_kept_entity_key_only": 24671,
-   "rows_kept_with_entity_key_dot": 63366,
+   "rows_kept": 238830,
+   "individual_rows": 13904,
+   "rows_kept_in_scope": 214156,
+   "rows_kept_entity_key_only": 24674,
+   "rows_kept_with_entity_key_dot": 63370,
    "entity_key_only_rows_by_census_status": {
-    "A": 22677,
-    "I": 1991,
+    "A": 22679,
+    "I": 1992,
     "P": 3
    },
    "match": {
-    "None": 156160,
-    "dot": 63366,
-    "name_zip5": 3952,
-    "name_state": 1448
+    "None": 169785,
+    "dot": 63370,
+    "name_zip5": 4136,
+    "name_state": 1539
    },
    "match_by_kept_because": {
-    "entity_key|dot": 24671,
-    "scope|name_state": 1448,
-    "scope|name_zip5": 3952,
-    "scope|None": 156160,
-    "scope_and_entity_key|dot": 38695
+    "entity_key|dot": 24674,
+    "scope|name_state": 1539,
+    "scope|name_zip5": 4136,
+    "scope|None": 169785,
+    "scope_and_entity_key|dot": 38696
    },
-   "with_legacy_authority": 137783,
-   "with_authority_history": 132119,
-   "with_motus_authority": 60513,
+   "with_legacy_authority": 144673,
+   "with_authority_history": 138835,
+   "with_motus_authority": 62579,
    "fields": {
     "dot_number": "USDOT number, unpadded string (census dot_number)",
     "name": "legal name as published (census legal_name)",
-    "dba": "doing-business-as name (census dba_name); null when blank, 0, redacted or when it reads as a person's name",
+    "dba": "doing-business-as name as published (census dba_name); null when blank, 0 or redacted",
     "street": "physical street (census phy_street)",
     "city": "physical city (census phy_city)",
     "state": "physical state or province code (census phy_state)",
@@ -116,7 +117,9 @@
     "exempt_for_hire": "classdef contains EXEMPT FOR HIRE",
     "private_property": "classdef contains PRIVATE PROPERTY",
     "entity_types": "census carship codes as words (carrier, shipper, broker, registrant, freight_forwarder, intermodal_equipment_provider, cargo_tank)",
-    "business_org": "census business_org_desc (CORPORATION, PARTNERSHIP; mostly blank). INDIVIDUAL rows are not staged",
+    "business_org": "census business_org_desc (CORPORATION, PARTNERSHIP, INDIVIDUAL; mostly blank)",
+    "individual": "1 when the registrant is a sole proprietor or individual (census business_org_desc INDIVIDUAL or sole proprietor, else a legal name that reads as a person's name under sam_fpds_entities.person_name_basis), else 0. Rows are kept as published either way",
+    "individual_basis": "reason for individual = 1: source_business_org_individual, person_name_initial, person_name_given_first or person_name_given_name; null when individual = 0",
     "hazmat": "census hm_ind: true when the carrier reports hazardous materials operation",
     "power_units": "power units as filed (census power_units)",
     "truck_units": "truck units as filed (census truck_units)",
@@ -161,7 +164,8 @@
  "web": {
   "file": "data/public/web/fmcsa_all_carriers.json",
   "rows": 2000,
-  "rule": "top 2000 in-scope, US, fleet-plausible carriers by power units"
+  "individual_rows": 17,
+  "rule": "top 2000 in-scope, US, fleet-plausible carriers by power units; sole proprietors and individual registrants included, column individual marks them"
  },
  "keys": [
   "dot_number",
@@ -175,9 +179,12 @@
   "state",
   "zip5"
  ],
- "person_rule": "A row is a person and is not staged when the census business_org_desc is INDIVIDUAL (or sole proprietor), or when the legal name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry's individual registrants; applied to every row whatever its country). A DBA that reads as a person's name is set to null; the company row stays.",
- "person_rows_dropped": 13904,
- "person_rows_dropped_by_reason": {
+ "person_rule": "Rows are kept and flagged, never dropped or masked, for being a person. individual = 1 when the census business_org_desc is INDIVIDUAL (or sole proprietor), else when the legal name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry's individual registrants; applied to every row whatever its country); individual_basis gives the reason. Name, dba and street stay as published. Filter individual = 0 to narrow a list to organisations.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "carriers": 13904
+ },
+ "individual_rows_by_basis": {
   "source_business_org_individual": 6162,
   "person_name_initial": 2828,
   "person_name_given_first": 2100,
@@ -189,12 +196,13 @@
   "entity_key_dots_found_by_lookup": 22880,
   "entity_key_dots_not_in_census": 75,
   "dropped_out_of_scope": 4067,
-  "dba_nulled_person_or_redacted": 1015,
+  "dba_nulled_redacted": 145,
   "dropped_blank_or_redacted_name": 4
  },
  "gaps": [
-  "6eyk-hxee (common/contract/broker status) and 9mw4-x3tu (authority history) were frozen by the publisher on 2026-05-14; status changes after that date appear only in the Motus file, which holds active/pending rows for 60513 of the kept USDOTs. The Motus authority-history files (yu5v-wbh6, p9yb-q9bt) were not read.",
-  "power_units, drivers and mileage are self-reported on the MCS-150 and can be years old (mcs150_date); fleet_figures_plausible flags inconsistent filings. Census business_org_desc is blank on most rows, so the person screen leans on the name test; person-named carriers outside the US (CA/MX) are screened with US name lists and some may remain.",
+  "Includes sole proprietors and individual registrants as published (name, dba, physical street, city, state, ZIP); 13904 of 238830 rows carry individual = 1. Phone, fax, e-mail and officer columns are not requested for any row.",
+  "6eyk-hxee (common/contract/broker status) and 9mw4-x3tu (authority history) were frozen by the publisher on 2026-05-14; status changes after that date appear only in the Motus file, which holds active/pending rows for 62579 of the kept USDOTs. The Motus authority-history files (yu5v-wbh6, p9yb-q9bt) were not read.",
+  "power_units, drivers and mileage are self-reported on the MCS-150 and can be years old (mcs150_date); fleet_figures_plausible flags inconsistent filings. Census business_org_desc is blank on most rows, so the individual flag leans on the name test; person-named carriers outside the US (CA/MX) are tested with US name lists and some may carry individual = 0.",
   "No revenue, freight spend, lanes, NAICS or shipper relationships are published by FMCSA.",
   "Only fleet, registration, mileage and operating-authority fields are staged; other census and SAFER fields are not read.",
   "Intrastate-only carriers, passenger operators and carriers under 3 power units are outside the scope filter unless their USDOT is already in the layer's entity keys.",
@@ -202,6 +210,6 @@
   "The legacy /api/views/<id>/rows.csv export carries a Sunset header for 2026-12-22; this script uses the /resource/ SODA path instead."
  ],
  "script": "data/public/fetch/fmcsa_all_carriers.py",
- "requests": 233,
- "runtime_s": 4289
+ "requests": 163,
+ "runtime_s": 658
 }

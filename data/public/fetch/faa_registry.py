@@ -14,16 +14,18 @@ What it reads
     DEREG, DEALER, DOCINDEX and RESERVED are not read (DEREG alone is ~278 MB of history the tools do not show).
 
 Filters
-    aircraft  : every MASTER row is kept (all status codes). For private persons (see person_basis(): type 1
-                unless the name has a legal-entity word such as INC/LLC/CORP/AIRLINES; co-owned or partnership
-                names with no business word; persons acting as trustee) the street, street2 and other-names
-                fields are set to null; only name, city, state, zip5 and country stay for matching. Person rows
-                live in the stage file only and must never be published.
-    owners    : status V (valid registration) rows, persons excluded (rule above), blank names excluded,
-                grouped by (normalised name, state) with counts by class and the registrant-type mix.
+    aircraft  : every MASTER row is kept (all status codes) with every published value (name, street, street2,
+                other names) as the FAA releases it. Each row carries individual (0/1): 1 when person_basis()
+                says the registrant is a private person or sole proprietor (type 1 unless the name has a
+                legal-entity word such as INC/LLC/CORP/AIRLINES; co-owned or partnership names with no business
+                word; persons acting as trustee). is_person and person_basis stay for code that reads them.
+    owners    : status V (valid registration) rows with a published name (blank names excluded), people
+                included and flagged individual, grouped by (normalised name, state) with counts by class and
+                the registrant-type mix.
     models    : counts by (mfr, model) over status V rows (and over all rows), with class and family.
-    web file  : top 300 owners ranked by jets + turboprops (status V, no people), plus US-registered status-V
-                counts for commercial jet/turboprop families (A320, 737, E-Jets, CRJ, ATR, Dash 8, A220).
+    web file  : top 300 owners ranked by jets + turboprops (status V, people included, individual column),
+                plus US-registered status-V counts for commercial jet/turboprop families (A320, 737, E-Jets, CRJ,
+                ATR, Dash 8, A220).
 
 Outputs
     <stage-dir>/aircraft.jsonl.gz, owners.jsonl.gz, models.jsonl.gz   (default ~/ATL/public-data-cache/stage/faa_registry)
@@ -60,7 +62,7 @@ LANDING_URL = ("https://www.faa.gov/licenses_certificates/aircraft_certification
 ZIP_URL = "https://registry.faa.gov/database/ReleasableAircraft.zip"
 DICT_URL = "https://registry.faa.gov/database/ardata.pdf"
 ZIP_NAME = "ReleasableAircraft.zip"
-USER_AGENT = "ATL-public-data/1.0"
+USER_AGENT = "public-data-fetch/1.0"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -479,9 +481,10 @@ def main():
                 "registrant_type": blank_to_none(reg_type),
                 "is_person": person,
                 "person_basis": basis,
+                "individual": 1 if person else 0,
                 "name": name,
-                "street": None if person else blank_to_none(r.get("STREET")),
-                "street2": None if person else blank_to_none(r.get("STREET2")),
+                "street": blank_to_none(r.get("STREET")),
+                "street2": blank_to_none(r.get("STREET2")),
                 "city": city,
                 "state": state,
                 "zip5": zip5(r.get("ZIP CODE")),
@@ -495,7 +498,7 @@ def main():
                 "expiration_date": to_iso_date(r.get("EXPIRATION DATE")),
                 "mode_s_hex": blank_to_none(r.get("MODE S CODE HEX")),
                 "fractional": (r.get("FRACT OWNER", "") == "Y"),
-                "other_names": (others or None) if not person else None,
+                "other_names": others or None,
                 "kit_mfr": blank_to_none(r.get("KIT MFR")),
                 "kit_model": blank_to_none(r.get("KIT MODEL")),
             }
@@ -517,17 +520,20 @@ def main():
                 m["aircraft_v"] += 1
                 if fam:
                     fam_models[fam][(mfr, model)] += 1
-                if not person and name:
+                if name:
                     key = (name_key(name), state)
                     o = owners.get(key)
                     if o is None:
                         o = owners[key] = {"names": collections.Counter(), "types": collections.Counter(),
+                                           "bases": collections.Counter(),
                                            "cities": collections.Counter(), "zips": collections.Counter(),
                                            "country": collections.Counter(), "models": collections.Counter(),
                                            "jet": 0, "turboprop": 0, "piston": 0, "rotorcraft": 0, "other": 0,
                                            "aircraft": 0, "fractional": 0}
                     o["names"][name] += 1
                     o["types"][reg_type] += 1
+                    if basis:
+                        o["bases"][basis] += 1
                     if city:
                         o["cities"][city] += 1
                     if row["zip5"]:
@@ -574,24 +580,27 @@ def main():
             "other": o["other"],
             "fractional": o["fractional"],
             "top_models": [[mdl, c] for mdl, c in o["models"].most_common(5)] or None,
+            "individual": 1 if o["bases"] else 0,
+            "person_basis": o["bases"].most_common(1)[0][0] if o["bases"] else None,
         })
     owner_rows.sort(key=lambda x: (-(x["jets"] + x["turboprops"]), -x["aircraft"], x["name"]))
     n_owners = write_jsonl_gz(os.path.join(args.stage_dir, "owners.jsonl.gz"), owner_rows)
-    log("owners staged", n_owners)
+    owners_individual_rows = sum(o["individual"] for o in owner_rows)
+    log("owners staged", n_owners, "individual", owners_individual_rows)
 
     model_rows = sorted(models.values(), key=lambda x: (-x["aircraft_v"], x["mfr"] or "", x["model"] or ""))
     n_models = write_jsonl_gz(os.path.join(args.stage_dir, "models.jsonl.gz"), model_rows)
     log("models staged", n_models)
 
     # --- web file -------------------------------------------------------------------------------
-    cols = ["name", "state", "city", "registrant_types", "aircraft", "jets", "turboprops", "pistons",
-            "rotorcraft", "top_models"]
+    cols = ["name", "state", "city", "registrant_types", "individual", "aircraft", "jets", "turboprops",
+            "pistons", "rotorcraft", "top_models"]
     top = [o for o in owner_rows if (o["jets"] + o["turboprops"]) > 0][:WEB_TOP_N]
     web_rows = []
     for o in top:
         tm = "; ".join("%s x %d" % (m, c) for m, c in (o["top_models"] or [])[:3]) or None
-        web_rows.append([o["name"], o["state"], o["city"], o["registrant_types"], o["aircraft"], o["jets"],
-                         o["turboprops"], o["pistons"], o["rotorcraft"], tm])
+        web_rows.append([o["name"], o["state"], o["city"], o["registrant_types"], o["individual"], o["aircraft"],
+                         o["jets"], o["turboprops"], o["pistons"], o["rotorcraft"], tm])
 
     families = []
     for fam, _, _ in FAMILIES:
@@ -604,7 +613,7 @@ def main():
         if fam == "737 family":
             entry["max"] = sum(c for k, c in mc.items() if MAX_RE.search(k[1] or ""))
         entry["top_registrants"] = [
-            {"name": owner_display[k], "state": k[1], "count": c}
+            {"name": owner_display[k], "state": k[1], "count": c, "individual": 1 if owners[k]["bases"] else 0}
             for k, c in fam_owners.get(fam, collections.Counter()).most_common(10)]
         families.append(entry)
         log("family %-12s %5d  models: %s" % (fam, total, ", ".join(
@@ -613,13 +622,15 @@ def main():
     note = ("Rows: the top %d registrants (published name + state) ranked by jets plus turboprops on the US "
             "N-register with status V (valid). Names are grouped on a normalised key (case, punctuation, "
             "CORP/CORPORATION, INC/INCORPORATED, CO/COMPANY, LLC/L L C) and shown in their most common "
-            "published form. Private persons are excluded, as are rows with no published name. A person is: a "
-            "registrant of type 1 (Individual); a co-owned or partnership registrant whose name carries no "
-            "business word; or a person acting as trustee (a name read as 'LAST FIRST TRUSTEE', or a family, revocable or "
-            "living trust). Corporate trustees (e.g. BANK OF UTAH TRUSTEE, WILMINGTON TRUST CO) are kept. The FAA "
+            "published form. Includes sole proprietors and individual registrants as published; rows with no "
+            "published name are left out. individual is 1 when any of the owner's aircraft reads as a private "
+            "person: a registrant of type 1 (Individual); a co-owned or partnership registrant whose name carries "
+            "no business word; or a person acting as trustee (a name read as 'LAST FIRST TRUSTEE', or a family, "
+            "revocable or living trust). Corporate trustees (e.g. BANK OF UTAH TRUSTEE, WILMINGTON TRUST CO) read "
+            "as organisations (individual 0); filter individual = 0 for organisations only. The FAA "
             "codes some companies as type 1; %s status-V aircraft whose type-1 name carries a legal-entity word "
             "after the first word (INC, LLC, CORP, CO, LTD, LP, AIRLINES ...; e.g. UNITED AIRLINES INC) are "
-            "counted as companies. registrant_types gives the mix of FAA registrant types across each owner's "
+            "counted as companies (individual 0). registrant_types gives the mix of FAA registrant types across each owner's "
             "aircraft (e.g. 'Co-owned 142, LLC 106'). The registrant is the registered owner, not the operator: "
             "trust companies (e.g. Bank of Utah, Wilmington Trust, UMB Bank, TVPX) hold title as trustees for "
             "lessors, financiers and operators they do not name. Owners that opted out under 49 U.S.C. 44114(b) "
@@ -659,22 +670,23 @@ def main():
         problems.append("aircraft rows %d != MASTER rows %d" % (n_aircraft, stats["master_rows"]))
     if web_bytes > WEB_MAX_BYTES:
         problems.append("web file too large: %d bytes" % web_bytes)
-    # Every web name comes from a non-person group by construction. As a second guard, flag any web name
-    # that also appears on a person-coded row AND carries no business word (a person's name).
-    web_names = [r[0] for r in web_rows] + [t["name"] for f in families for t in f["top_registrants"]]
+    # People are published and flagged. Consistency guard: a web name flagged individual 0 that also appears on
+    # a person-coded row (in another state) and carries no business word is logged for review.
+    web_names = ([r[0] for r in web_rows if not r[4]] +
+                 [t["name"] for f in families for t in f["top_registrants"] if not t["individual"]])
     shared = sorted({n for n in web_names if name_key(n) in person_names})
     leaked = [n for n in shared if not BUSINESS_WORDS.search(n.upper())]
     if shared:
-        log("web names also seen on person-coded rows (business names mis-coded as type 1):", shared)
+        log("web names flagged individual 0 also seen on person-coded rows elsewhere:", shared)
     coowned = [(o["name"], o["registrant_types"]) for o in top if o["registrant_type"] in ("4", "9", None)]
     log("co-owned / blank-type registrants in web rows (eyeball):", coowned)
     if leaked:
-        problems.append("web names that also appear as person registrants: %s" % leaked[:10])
-    # Owners are built from non-person rows only. Guard: no owner's published name, read with the group's
-    # most common registrant type, may come out as a person.
-    trustee_like = [o["name"] for o in owner_rows if person_basis(o["registrant_type"] or "", o["name"])]
+        log("web names flagged individual 0 that read as a person's name (review):", leaked[:10])
+    # Guard: an owner flagged individual 0 must not read as a person with the group's most common type.
+    trustee_like = [o["name"] for o in owner_rows
+                    if not o["individual"] and person_basis(o["registrant_type"] or "", o["name"])]
     if trustee_like:
-        problems.append("owner names that read as a person: %s" % trustee_like[:10])
+        problems.append("owners flagged individual 0 whose name reads as a person: %s" % trustee_like[:10])
     log("type-1 (Individual) status-V rows counted as companies:", stats["type1_company_v"],
         type1_company_names.most_common(15))
     log("rows moved vs the first-pass rule:", {k: v for k, v in stats.items() if k.startswith("moved_")},
@@ -715,17 +727,19 @@ def main():
                         "CLASS 2 12,500-19,999 lb, CLASS 3 20,000 lb and over, CLASS 4 UAV up to 55 lb)",
         "year_mfr": "Year manufactured (MASTER YEAR MFR); null when blank",
         "registrant_type": "MASTER TYPE REGISTRANT: " + ", ".join("%s %s" % kv for kv in REGISTRANT_TYPE.items()),
-        "is_person": "Derived: true when person_basis is set (a private person). These rows exist in the stage file only "
-                     "and must never be published",
+        "is_person": "Derived: true when person_basis is set (a private person or sole proprietor); same value as "
+                     "individual, kept for code that reads it",
         "person_basis": "Derived reason a row is treated as a private person: individual (registrant type 1 unless "
                         "the name has a legal-entity word such as INC, LLC, CORP, CO, LTD, LP, AIRLINES after its "
                         "first word; 'X DBA Y' stays a person), trustee (a person acting as trustee or a family, "
                         "revocable or living trust, any type except 5, when the name has no business word, no digits "
                         "and no further TRUST), co-owned (types 4/9/blank with no business word), partnership (type 2 "
                         "with no business word); null for businesses and government",
+        "individual": "1 when the registrant is a private person or sole proprietor (person_basis set), else 0. "
+                      "Rows are kept and published as released; filter individual = 0 for organisations only",
         "name": "Registrant name as published (MASTER NAME)",
-        "street": "Mailing street (MASTER STREET); null for people",
-        "street2": "Mailing street line 2 (MASTER STREET2); null for people",
+        "street": "Mailing street as published (MASTER STREET)",
+        "street2": "Mailing street line 2 as published (MASTER STREET2)",
         "city": "Mailing city (MASTER CITY)",
         "state": "Mailing state, 2-letter (MASTER STATE)",
         "zip5": "First 5 digits of MASTER ZIP CODE",
@@ -739,7 +753,7 @@ def main():
         "expiration_date": "Registration expiration date, ISO (MASTER EXPIRATION DATE)",
         "mode_s_hex": "Mode S transponder code, hex (MASTER MODE S CODE HEX)",
         "fractional": "True when MASTER FRACT OWNER is Y",
-        "other_names": "Co-owner names (MASTER OTHER NAMES 1-5); null for people",
+        "other_names": "Co-owner names as published (MASTER OTHER NAMES 1-5)",
         "kit_mfr": "Kit manufacturer (MASTER KIT MFR)",
         "kit_model": "Kit model (MASTER KIT MODEL)",
     }
@@ -762,6 +776,9 @@ def main():
         "other": "Of which class other (gliders, balloons, turboshaft fixed wing, unknown engine, etc.)",
         "fractional": "Of which flagged fractional ownership",
         "top_models": "Up to 5 [model, count] pairs among the group's jets and turboprops",
+        "individual": "1 when any of the group's aircraft rows reads as a private person or sole proprietor "
+                      "(aircraft.individual), else 0",
+        "person_basis": "Most common aircraft.person_basis among the group's person rows; null when individual is 0",
     }
     model_fields = {
         "mfr": "ACFTREF MFR", "model": "ACFTREF MODEL", "class": "Derived class (see aircraft.class)",
@@ -793,9 +810,9 @@ def main():
                     "Terms: " + LANDING_URL + " ; https://www.faa.gov/web_policies"),
         "refresh": "Daily at 11:30 pm US Central (FAA download page). Weekly or monthly rebuild is enough for the portal.",
         "filters": (
-            "aircraft: all %d MASTER rows kept (all status codes; %d are status V). Private persons (%d rows: "
-            "%d individual, %d trustee, %d co-owned, %d partnership; see person_basis) keep only name, city, "
-            "state, zip5 and country for matching; street, street2 and other_names are null. A person is a "
+            "aircraft: all %d MASTER rows kept (all status codes; %d are status V) with every published value. "
+            "Private persons (%d rows: %d individual, %d trustee, %d co-owned, %d partnership; see person_basis) "
+            "are kept as published and flagged individual = 1. A person is a "
             "registrant of type 1 (Individual), a co-owned (4/9/blank) or partnership (2) registrant whose name "
             "carries no business word, or a person acting as trustee ('LAST FIRST TRUSTEE', 'LAST FIRST "
             "CO-TRUSTEE', a family/revocable/living trust) of any type except 5; corporate trustees (BANK OF UTAH "
@@ -803,8 +820,9 @@ def main():
             "carries a legal-entity word after its first word (INC, LLC, CORP, CO, LTD, LP, AIRLINES, AIR LINES "
             "...) are companies the FAA coded as individuals: %d rows (%d status V). Against the first-pass rule "
             "this moved %d rows to companies (%d status V) and %d rows to persons (%d status V: %s). "
-            "owners: status V rows with a published name, persons excluded, grouped by normalised name + state. "
-            "models: counts by (mfr, model). web: top %d owners by jets + turboprops (status V), plus family "
+            "owners: status V rows with a published name, people included and flagged individual, grouped by "
+            "normalised name + state. models: counts by (mfr, model). web: top %d owners by jets + turboprops "
+            "(status V, people included, individual column), plus family "
             "counts. Family regexes on ACFTREF MODEL, jets/turboprops, status V: A320 family ^A3(18|19|20|21)-; "
             "737 family ^737- with MFR containing BOEING; E-Jets ^(ERJ ?|EMB-?)1(70|75|90|95)- or ^E1(70|75|90|95); "
             "CRJ ^CL-600-2(B19|C10|C11|D15|D24|E25) (CRJ100/200, CRJ700, CRJ550, CRJ705/900, CRJ1000; CL-600-2B16 is the Challenger business jet and is excluded); "
@@ -817,20 +835,29 @@ def main():
                 stats["moved_to_person_v"] + stats["moved_to_person_other"], stats["moved_to_person_v"],
                 ", ".join("%s %d" % kv for kv in sorted(moved_to_person_basis.items())), WEB_TOP_N)),
         "tables": {
-            "aircraft": {"rows_source": stats["master_rows"], "rows_kept": n_aircraft, "fields": aircraft_fields},
+            "aircraft": {"rows_source": stats["master_rows"], "rows_kept": n_aircraft,
+                         "individual_rows": stats["person_rows"], "fields": aircraft_fields},
             "owners": {"rows_source": status_v - stats["v_blank_name"], "rows_kept": n_owners,
-                       "rows_source_basis": "status-V MASTER rows with a published name (people then excluded and grouped)",
+                       "individual_rows": owners_individual_rows,
+                       "rows_source_basis": "status-V MASTER rows with a published name (grouped; people included "
+                                            "and flagged)",
                        "fields": owner_fields},
-            "models": {"rows_source": stats["master_rows"], "rows_kept": n_models,
+            "models": {"rows_source": stats["master_rows"], "rows_kept": n_models, "individual_rows": 0,
                        "rows_source_basis": "MASTER rows aggregated by (mfr, model)", "fields": model_fields},
         },
         "web": {"path": "data/public/web/faa_registry.json", "rows": len(web_rows), "bytes": web_bytes,
-                "rule": "top %d owners by jets + turboprops, status V, persons excluded; plus families block" % WEB_TOP_N},
-        "privacy": ("Rows for private persons (aircraft.is_person true: %d rows) exist only in the stage file "
-                    "~/ATL/public-data-cache/stage/faa_registry/aircraft.jsonl.gz, which is not in git. They must "
-                    "never be published: not in a web file, not in the published database (atl_public.sqlite.gz), "
-                    "not in an answer. Stage keeps only name, city, state, zip5 and country for them, for matching. "
-                    "The owners table and the web file hold no person rows by construction." % stats["person_rows"]),
+                "individual_rows": sum(1 for r in web_rows if r[4]),
+                "rule": "top %d owners by jets + turboprops, status V, people included and flagged individual; "
+                        "plus families block" % WEB_TOP_N},
+        "person_rows_dropped": 0,
+        "person_rule": ("Rows are kept and published as the FAA releases them, people included: no row, name, "
+                        "street, street2 or co-owner name is dropped, blanked or masked because the registrant "
+                        "reads as a person. Every aircraft row carries individual (0/1), set from person_basis "
+                        "(%d aircraft rows flagged); owners carry individual = 1 when any of the group's aircraft "
+                        "is flagged (%d owner rows); the web file carries the same column (%d of %d rows). "
+                        "is_person is kept with the same value as individual." % (
+                            stats["person_rows"], owners_individual_rows, sum(1 for r in web_rows if r[4]),
+                            len(web_rows))),
         "checks": {
             "acftref_join_misses": stats["acftref_miss"],
             "engine_join_misses_nonblank": stats["engine_miss"],
@@ -839,8 +866,8 @@ def main():
             "type_aircraft_master_vs_acftref_mismatches": type_mismatch,
             "status_v_rows_with_blank_name": stats["v_blank_name"],
             "class_counts_all_status": {k[6:]: v for k, v in stats.items() if k.startswith("class_")},
-            "web_person_name_hits": len(leaked),
-            "owner_names_reading_as_person": len(trustee_like),
+            "web_org_names_reading_as_person": len(leaked),
+            "owners_flagged_0_reading_as_person": len(trustee_like),
             "person_rows_by_basis": {b: stats["person_" + b] for b in ("individual", "trustee", "co-owned",
                                                                         "partnership")},
             "type1_rows_counted_as_companies": {"all_status": stats["type1_company"], "status_v": stats["type1_company_v"],
@@ -854,18 +881,19 @@ def main():
         },
         "keys": ["n_number", "serial", "mode_s_hex", "name", "city", "state", "zip5", "country"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published (name, mailing street, city, state, "
+            "ZIP, co-owner names); they are flagged individual = 1, not removed. Filter individual = 0 for "
+            "organisations only.",
             "No repair-station or air-agency certificate numbers (faa_cert) in this dataset; the registry covers aircraft, not Part 145 stations.",
             "Registrants that are trustees (Bank of Utah, Wilmington Trust, UMB Bank, TVPX and others) hide the beneficial lessor or operator; no source here maps trustee to lessor.",
             "Registrant is the registered owner, not the operator; no operator field is published.",
             "Deregistered history (DEREG.txt, ~278 MB) is not staged.",
             "US N-register only, not world fleet; foreign-registered aircraft operated by or leased to US airlines are absent.",
             "Owners that opted out of publication under 49 U.S.C. 44114(b) are absent or redacted.",
-            "No street address or co-owner names are kept for private persons. Their rows exist only in the stage "
-            "aircraft file (not in git) and must never be published in a web file or the published database.",
-            "Person detection reads the published name and registrant type. A personal name registered under a "
+            "The individual flag reads the published name and registrant type. A personal name registered under a "
             "corporation or LLC code (types 3/7/8) with no trustee wording cannot be told apart from a company and "
-            "is kept as a business; a co-owned or partnership name that happens to contain a business word (e.g. a "
-            "surname such as City or State) is kept as a business.",
+            "is flagged individual 0; a co-owned or partnership name that happens to contain a business word (e.g. a "
+            "surname such as City or State) is flagged individual 0.",
             "FAA engine-type codes contain errors that this build does not correct: ACFTREF codes the Cessna T182T "
             "(a turbocharged piston, ~850 valid aircraft) as Turbo-prop, and some ENGINE records code the PT6A turboprop "
             "as Reciprocating. class follows ACFTREF as published, so turboprop counts include those T182T aircraft.",

@@ -15,14 +15,16 @@ Filters (every row of every file is read)
         the exact codes in SECTOR_EXACT), or
       * resolve.nm(BorrowerName) + ZIP5 or + state is a key of an entity the layer already resolved
         (<cache>/entity_keys.json.gz: name_zip5, name_state; PPP has no UEI, CAGE or DOT number).
-    A candidate is NOT staged (counted only) when it is a person:
+    Every candidate with a borrower name is staged as published (name, street, business type). A candidate whose
+    borrower name is blank or redacted is counted and not staged. Each staged row carries individual (0/1) and
+    individual_basis (the reason, else null); individual is 1 when the borrower is a person or sole proprietor:
       * BusinessType is Sole Proprietorship, Self-Employed Individuals, Independent Contractors or
-        Qualified Joint-Venture (spouses);
+        Qualified Joint-Venture (spouses)  (individual_basis 'business_type');
       * or the borrower name (whole, or the part before a 'dba') reads as a person's name under the shared screen
-        sam_fpds_entities.person_name_basis (this is how a Single Member LLC is screened);
+        sam_fpds_entities.person_name_basis (this is how a Single Member LLC is read)  ('name_...');
       * or the name reads as a person's name under a second screen built in the same pass from the 5.1 million
-        PPP borrowers SBA types as individuals (word counts only, see ppp_person_basis);
-      * or the borrower name is blank or redacted.
+        PPP borrowers SBA types as individuals (word counts only, see ppp_person_basis)  ('ppp_...').
+    Lists can be narrowed to organisations with individual = 0.
     Race, Ethnicity, Gender and Veteran columns are never read into the output.
 
 Outputs
@@ -30,13 +32,16 @@ Outputs
     stage  <cache>/stage/sba_ppp/borrowers.jsonl.gz  rollup per name_key + zip5
     stage  <cache>/stage/sba_ppp/fetch_meta.json     per-file bytes, sha256 and counts
     stage  <cache>/stage/sba_ppp/name_words.json     word counts for the second name screen (words only, no names)
-    web    data/public/web/sba_ppp.json              largest kept borrowers by jobs reported (rule in its note)
+    web    data/public/web/sba_ppp.json              largest staged borrowers by jobs reported, with individual
     prov   data/public/provenance/sba_ppp.json
-    Raw CSVs are downloaded one at a time to <cache>/raw/sba_ppp/, hashed, parsed into a per-file part and deleted.
-    --only-merge re-screens loans.jsonl.gz with name_words.json and rebuilds borrowers, web and provenance.
+    Raw CSVs are downloaded one at a time to <cache>/raw/sba_ppp/<file>.csv.gz (gzip of the exact bytes served; the
+    sha256 in fetch_meta.json is of the uncompressed bytes), hashed, parsed into a per-file part and deleted unless
+    --keep-raw. A raw file already on disk whose uncompressed sha256 matches fetch_meta.json is parsed instead of
+    downloaded again.
+    --only-merge re-flags loans.jsonl.gz with name_words.json and rebuilds borrowers, web and provenance.
 
 Usage
-    python3 data/public/fetch/sba_ppp.py [--retrieved YYYY-MM-DD] [--only-merge]   (a full run takes about 5 minutes)
+    python3 data/public/fetch/sba_ppp.py [--retrieved YYYY-MM-DD] [--keep-raw] [--only-merge]
 """
 import argparse
 import collections
@@ -60,7 +65,7 @@ import sam_fpds_entities as person_screen  # noqa: E402
 
 DATASET = "sba_ppp"
 PAGE_URL = "https://data.sba.gov/dataset/ppp-foia"
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 CACHE = os.path.expanduser(os.path.join("~", "ATL", "public-data-cache"))
 RAW = os.path.join(CACHE, "raw", DATASET)
 STAGE = os.path.join(CACHE, "stage", DATASET)
@@ -81,7 +86,8 @@ REDACTED = re.compile(r"^(?:N/?A|NONE|NULL|REDACTED|UNKNOWN|WITHHELD|X+|\*+|-+|\
 DBA_SPLIT = re.compile(r"\s+(?:D\s*/?\s*B\s*/?\s*A|DBA|F\s*/?\s*K\s*/?\s*A|A\s*/?\s*K\s*/?\s*A|T\s*/\s*A)\s+", re.I)
 WEB_TOP_N = 3000
 WEB_COLS = ["name", "city", "state", "zip5", "naics", "business_type", "jobs_reported_max", "loans",
-            "loan_amount_total", "forgiveness_amount_total", "first_approval", "last_approval", "draws", "in_layer"]
+            "loan_amount_total", "forgiveness_amount_total", "first_approval", "last_approval", "draws", "in_layer",
+            "individual"]
 MATCH_ORDER = ("uei", "dot", "cage", "name_zip5", "name_state")
 
 
@@ -116,12 +122,14 @@ def asof_from_name(fname):
 
 
 def download(url, dest, tries=5):
-    """Stream url to dest (resuming with a Range request after a dropped connection). Returns (bytes, sha256, last_modified)."""
+    """Stream url to dest, gzip-compressed when dest ends .gz (resuming with a Range request after a dropped
+    connection). Returns (bytes, sha256, last_modified) of the uncompressed bytes served."""
     h = hashlib.sha256()
     n = 0
     total = None
     last_mod = None
-    with open(dest, "wb") as f:
+    tmp = dest + ".part"
+    with (gzip.open(tmp, "wb", compresslevel=6) if dest.endswith(".gz") else open(tmp, "wb")) as f:
         for attempt in range(1, tries + 1):
             try:
                 hdr = {"Range": "bytes=%d-" % n} if n else {}
@@ -141,12 +149,28 @@ def download(url, dest, tries=5):
                         n += len(chunk)
                 if total is not None and n != total:
                     raise IOError("short read %d of %d bytes" % (n, total))
-                return n, h.hexdigest(), last_mod
+                break
             except Exception as e:  # noqa: BLE001 - retry any network error
                 log("download attempt %d failed at byte %d for %s: %s" % (attempt, n, url, e))
                 if attempt == tries:
                     raise
                 time.sleep(10 * attempt)
+    os.replace(tmp, dest)
+    return n, h.hexdigest(), last_mod
+
+
+def sha_of(path):
+    """(bytes, sha256) of the uncompressed content of a raw file (.gz or plain)."""
+    h = hashlib.sha256()
+    n = 0
+    with (gzip.open(path, "rb") if path.endswith(".gz") else open(path, "rb")) as f:
+        while True:
+            chunk = f.read(1 << 20)
+            if not chunk:
+                break
+            h.update(chunk)
+            n += len(chunk)
+    return n, h.hexdigest()
 
 
 def s(v):
@@ -222,7 +246,7 @@ def load_keys():
 # aircraft owners (a few hundred given names). PPP itself names about 5.1 million individuals (sole proprietors,
 # self-employed, independent contractors), so a second screen counts words from those names in the same pass and
 # drops a kept row whose name is two or three plain words with no business word, a known given name first and a
-# known surname last (or 'SURNAME, GIVEN'). Only word counts are held, never a name.
+# known surname last (or 'SURNAME, GIVEN'); such a row is kept and flagged individual. Only word counts are held.
 WORD_RE = re.compile(r"[A-Z]+")
 PLAIN_NAME = re.compile(r"^[A-Za-z][A-Za-z.'\- ,]*$")
 EXTRA_BUSINESS = set("""
@@ -284,17 +308,18 @@ def ppp_person_basis(name, ctx):
 
 # ------------------------------------------------------------------------------------------------ one file
 def parse_file(path, fname, keys, given, surnames, tok):
-    """Stream one PPP CSV; write kept loans to parts/<fname>.jsonl.gz and return counts (no names). Also adds word
-    counts to tok (see harvest_words): words only, never whole names."""
+    """Stream one PPP CSV (plain or .gz); write staged loans to parts/<fname>.jsonl.gz and return counts. Also adds
+    word counts to tok (see harvest_words): words only, never whole names."""
     c = collections.Counter()
     btype_all = collections.Counter()
-    btype_drop = collections.Counter()
+    btype_ind = collections.Counter()
     person_basis = collections.Counter()
     naics_kept = collections.Counter()
     match_kept = collections.Counter()
     as_of = asof_from_name(fname)
     part_tmp = os.path.join(PARTS, fname + ".jsonl.gz.tmp")
-    with open(path, "r", encoding="latin-1", newline="") as fh, \
+    opener = gzip.open if path.endswith(".gz") else open
+    with opener(path, "rt", encoding="latin-1", newline="") as fh, \
             gzip.open(part_tmp, "wt", encoding="utf-8") as out:
         rd = csv.reader(fh)
         hdr = next(rd)
@@ -335,26 +360,24 @@ def parse_file(path, fname, keys, given, surnames, tok):
                 continue
             c["rows_candidate"] += 1
             c["rows_candidate_sector"] += sector
-            # ---- people and blank names are counted, never staged
+            # ---- blank or redacted names are counted, never staged; people are staged and flagged
             if not name or REDACTED.match(name.upper()) or not name_key:
                 c["dropped_blank_or_redacted_name"] += 1
                 continue
             if (btype or "").upper() in INDIVIDUAL_TYPES:
-                c["dropped_person"] += 1
-                person_basis["business_type"] += 1
-                btype_drop[btype] += 1
-                continue
-            basis = person_screen.person_name_basis(name, given, surnames)
-            if not basis:
-                head = DBA_SPLIT.split(name)[0]
-                if head != name:
-                    basis = person_screen.person_name_basis(head, given, surnames)
-                    basis = ("dba_head_" + basis) if basis else None
-            if basis:
-                c["dropped_person"] += 1
-                person_basis["name_" + basis] += 1
-                btype_drop[btype or "(blank)"] += 1
-                continue
+                ind_basis = "business_type"
+            else:
+                basis = person_screen.person_name_basis(name, given, surnames)
+                if not basis:
+                    head = DBA_SPLIT.split(name)[0]
+                    if head != name:
+                        basis = person_screen.person_name_basis(head, given, surnames)
+                        basis = ("dba_head_" + basis) if basis else None
+                ind_basis = ("name_" + basis) if basis else None
+            if ind_basis:
+                c["individual_first_screens"] += 1
+                person_basis[ind_basis] += 1
+                btype_ind[btype or "(blank)"] += 1
             date_ap = iso_date(g("DateApproved"))
             pm = (s(g("ProcessingMethod")) or "").upper()
             rec = {
@@ -394,6 +417,8 @@ def parse_file(path, fname, keys, given, surnames, tok):
                 "rural_urban": s(g("RuralUrbanIndicator")),
                 "hubzone": s(g("HubzoneIndicator")),
                 "lmi": s(g("LMIIndicator")),
+                "individual": 1 if ind_basis else 0,
+                "individual_basis": ind_basis,
                 "as_of": as_of,
                 "source_file": fname,
             }
@@ -406,14 +431,15 @@ def parse_file(path, fname, keys, given, surnames, tok):
             match_kept[match or "none"] += 1
     os.replace(part_tmp, os.path.join(PARTS, fname + ".jsonl.gz"))
     return {"counts": dict(c), "business_type_all_rows": dict(btype_all),
-            "business_type_of_dropped_people": dict(btype_drop), "person_basis": dict(person_basis),
+            "business_type_of_individuals_first_screens": dict(btype_ind),
+            "individual_basis_first_screens": dict(person_basis),
             "naics_kept": dict(naics_kept), "match_kept": dict(match_kept)}
 
 
 # ------------------------------------------------------------------------------------------------ merge
 def merge(meta, ctx):
-    """Concatenate parts into loans.jsonl.gz, applying the second name screen, then build borrowers.jsonl.gz.
-    Returns (loan count, borrower rows, final-table stats)."""
+    """Concatenate parts into loans.jsonl.gz, flagging individual (business type, shared name screen, second name
+    screen), then build borrowers.jsonl.gz. Returns (loan count, borrower rows, final-table stats)."""
     loans_path = os.path.join(STAGE, "loans.jsonl.gz")
     parts = [os.path.join(PARTS, f["file"] + ".jsonl.gz") for f in meta["files"]]
     if all(os.path.exists(p) for p in parts):
@@ -422,7 +448,8 @@ def merge(meta, ctx):
         sources = [loans_path]
     else:
         raise SystemExit("neither complete parts nor loans.jsonl.gz to merge")
-    fin = {"dropped_by_basis": collections.Counter(), "dropped_by_business_type": collections.Counter(),
+    fin = {"individual_by_basis": collections.Counter(), "individual_by_business_type": collections.Counter(),
+           "individual": 0,
            "by_match": collections.Counter(), "by_naics": collections.Counter(), "by_file": collections.Counter(),
            "sector": 0, "match_only": 0}
     tmp = loans_path + ".tmp"
@@ -431,12 +458,18 @@ def merge(meta, ctx):
             with gzip.open(p, "rt", encoding="utf-8") as fh:
                 for line in fh:
                     d = json.loads(line)
-                    basis = ppp_person_basis(d["name"], ctx)
+                    basis = d.get("individual_basis")
+                    if not basis and (d["business_type"] or "").upper() in INDIVIDUAL_TYPES:
+                        basis = "business_type"
+                    if not basis or basis.startswith("ppp_"):
+                        basis = ppp_person_basis(d["name"], ctx)
+                    d["individual"] = 1 if basis else 0
+                    d["individual_basis"] = basis
                     if basis:
-                        fin["dropped_by_basis"][basis] += 1
-                        fin["dropped_by_business_type"][d["business_type"] or "(blank)"] += 1
-                        continue
-                    out.write(line)
+                        fin["individual"] += 1
+                        fin["individual_by_basis"][basis] += 1
+                        fin["individual_by_business_type"][d["business_type"] or "(blank)"] += 1
+                    out.write(json.dumps(d, separators=(",", ":")) + "\n")
                     fin["by_match"][d["match"] or "none"] += 1
                     fin["by_file"][d["source_file"]] += 1
                     if d["naics"]:
@@ -460,7 +493,8 @@ def merge(meta, ctx):
             if b is None:
                 b = groups[k] = {"loans": 0, "amt": 0.0, "forg": 0.0, "jobs": None, "jobs1": None,
                                  "jobs2": None, "first": None, "last": None, "draws": set(), "sector": False,
-                                 "match": None, "best": None, "latest": None, "naics": collections.Counter()}
+                                 "match": None, "best": None, "latest": None, "naics": collections.Counter(),
+                                 "ind": collections.Counter()}
             b["loans"] += 1
             b["amt"] += d["loan_amount"] or 0
             b["forg"] += d["forgiveness_amount"] or 0
@@ -482,6 +516,8 @@ def merge(meta, ctx):
                 b["match"] = d["match"]
             if d["naics"]:
                 b["naics"][d["naics"]] += 1
+            if d.get("individual"):
+                b["ind"][d["individual_basis"]] += 1
             rank = (j if j is not None else -1, da or "")
             if b["best"] is None or rank > b["best"][0]:
                 b["best"] = (rank, d["name"], d["business_type"])
@@ -503,6 +539,8 @@ def merge(meta, ctx):
                 "loan_amount_total": round(b["amt"], 2), "forgiveness_amount_total": round(b["forg"], 2),
                 "first_approval": b["first"], "last_approval": b["last"],
                 "draws": "+".join(x for x in ("first", "second") if x in b["draws"]) or None,
+                "individual": 1 if b["ind"] else 0,
+                "individual_basis": b["ind"].most_common(1)[0][0] if b["ind"] else None,
                 "year": int(b["last"][:4]) if b["last"] else None, "as_of": meta["source_as_of"],
             }
             out.write(json.dumps(r, separators=(",", ":")) + "\n")
@@ -521,7 +559,9 @@ def write_web(rows, meta, retrieved):
     top = ranked[:WEB_TOP_N]
     out_rows = [[r["name"], r["city"], r["state"], r["zip5"], r["naics"], r["business_type"], r["jobs_reported_max"],
                  r["loans"], fmt_money(r["loan_amount_total"]), fmt_money(r["forgiveness_amount_total"]),
-                 r["first_approval"], r["last_approval"], r["draws"], "yes" if r["match"] else "no"] for r in top]
+                 r["first_approval"], r["last_approval"], r["draws"], "yes" if r["match"] else "no",
+                 r["individual"]] for r in top]
+    n_ind = sum(1 for r in top if r["individual"])
     note = ("SBA Paycheck Protection Program (PPP) loans, 2020-2021, from SBA's PPP FOIA files (data as of %s). "
             "One row per borrower (normalised name + ZIP5). Rule: borrowers with a loan in the five ATL sectors by NAICS "
             "(aerospace manufacturing and parts, air transport and airport services, trucking, couriers, warehousing, "
@@ -532,15 +572,17 @@ def write_web(rows, meta, retrieved):
             "borrowers to 500 employees and no kept loan reports more than 500, so 500 is a ceiling. Amounts are US dollars (current approval amount "
             "and forgiveness paid, summed over the borrower's loans). draws: first (first-draw loan, 2020-21), second "
             "(second-draw loan, 2021). in_layer: yes when the name and ZIP5 or state match a company the layer "
-            "already resolved. Borrowers that are people (sole proprietors, self-employed, independent contractors, "
-            "spouses' joint ventures, or a name that reads as a person's) are not included." %
-            (meta["source_as_of"], len(top), len(ranked)))
+            "already resolved. individual: 1 when the borrower is a person or sole proprietor (SBA business type Sole "
+            "Proprietorship, Self-Employed Individuals, Independent Contractors or Qualified Joint-Venture (spouses), "
+            "or a name that reads as a person's; rule in the provenance file), else 0; %d of these rows are 1. "
+            "Names are as SBA published them; filter individual = 0 for organisations only." %
+            (meta["source_as_of"], len(top), len(ranked), n_ind))
     web = {"dataset": DATASET, "title": "SBA Paycheck Protection Program loans (2020-21 headcount and loan size)",
            "source_url": PAGE_URL, "retrieved": retrieved, "source_as_of": meta["source_as_of"], "note": note,
            "cols": WEB_COLS, "rows": out_rows}
     with open(WEB_PATH, "w") as f:
         json.dump(web, f, separators=(",", ":"))
-    return len(top), len(ranked)
+    return len(top), len(ranked), n_ind
 
 
 FIELD_DOC = {
@@ -580,6 +622,8 @@ FIELD_DOC = {
     "rural_urban": "RuralUrbanIndicator (R or U)",
     "hubzone": "HubzoneIndicator (Y or N)",
     "lmi": "LMIIndicator, low-and-moderate-income area (Y or N)",
+    "individual": "1 when the borrower is a person or sole proprietor (person_rule), else 0; derived, not in the source",
+    "individual_basis": "why individual is 1: business_type, name_<shared screen reason>, name_dba_head_<reason> or ppp_<second screen reason>; null when 0",
     "as_of": "data as-of date of the release, from the file name stamp (240930 = 2024-09-30)",
     "source_file": "the PPP FOIA CSV the row came from",
 }
@@ -601,6 +645,8 @@ BORROWER_DOC = {
     "forgiveness_amount_total": "sum of forgiveness_amount, US dollars",
     "first_approval": "earliest date_approved, ISO", "last_approval": "latest date_approved, ISO",
     "draws": "first, second or first+second", "year": "calendar year of last_approval",
+    "individual": "1 when any of the borrower's loans has individual 1, else 0",
+    "individual_basis": "most frequent individual_basis among the borrower's flagged loans; null when individual is 0",
     "as_of": "data as-of date of the release",
 }
 
@@ -613,20 +659,14 @@ def http_date_iso(v):
         return None
 
 
-def write_prov(meta, retrieved, n_loans, borrowers, web_n, web_pool, keys_built, fin):
+def write_prov(meta, retrieved, n_loans, borrowers, web_n, web_pool, web_ind, keys_built, fin):
     tot = collections.Counter()
-    basis = collections.Counter()
-    btype_drop = collections.Counter()
     btype_all = collections.Counter()
     for f in meta["files"]:
         st = f["stats"]
         tot.update(st["counts"])
-        basis.update(st["person_basis"])
-        btype_drop.update(st["business_type_of_dropped_people"])
         btype_all.update(st["business_type_all_rows"])
-    basis.update(fin["dropped_by_basis"])
-    btype_drop.update(fin["dropped_by_business_type"])
-    n_person = tot.get("dropped_person", 0) + sum(fin["dropped_by_basis"].values())
+    b_ind = sum(1 for r in borrowers if r["individual"])
     b_match = collections.Counter(r["match"] or "none" for r in borrowers)
     b_sector = sum(1 for r in borrowers if r["in_sector"])
     sources = [{"url": f["url"], "file": f["file"], "retrieved": f["retrieved"], "bytes": f["bytes"], "sha256": f["sha256"],
@@ -648,10 +688,12 @@ def write_prov(meta, retrieved, n_loans, borrowers, web_n, web_pool, keys_built,
                    + ", ".join(SECTOR_PREFIX) + "; exact codes " + ", ".join(sorted(SECTOR_EXACT)) + ") or when resolve.nm("
                    "BorrowerName) with the ZIP5 (name_zip5) or the 2-letter state (name_state) is a key of an entity the layer "
                    "already resolved (<cache>/entity_keys.json.gz built " + str(keys_built) + "). BorrowerState/BorrowerZip "
-                   "fall back to ProjectState/ProjectZip when blank. Candidates that are people, or whose name is blank or "
-                   "redacted, are counted and not staged (person_rule). Race, Ethnicity, Gender and Veteran columns are never "
+                   "fall back to ProjectState/ProjectZip when blank. Every candidate with a borrower name is staged as "
+                   "published, sole proprietors and individuals included, and flagged individual (person_rule); candidates "
+                   "whose name is blank or redacted are counted and not staged. Race, Ethnicity, Gender and Veteran columns are never "
                    "read into the output, and neither are proceeds other than payroll.",
-        "person_rule": "A candidate row is a person and is not staged when (1) BusinessType is Sole Proprietorship, "
+        "person_rule": "Rows are kept and flagged, never dropped or blanked: every staged loan and borrower carries "
+                       "individual (0/1) and individual_basis (the reason). A row is individual 1 when (1) BusinessType is Sole Proprietorship, "
                        "Self-Employed Individuals, Independent Contractors or Qualified Joint-Venture (spouses); or (2) the "
                        "borrower name, or its part before a 'dba'/'aka'/'fka'/'t/a', reads as a person's name under the shared "
                        "screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word or legal form, "
@@ -663,13 +705,15 @@ def write_prov(meta, retrieved, n_loans, borrowers, web_n, web_pool, keys_built,
                        "and the first (3+ letters) a word that never appears in a business name. Known given names and "
                        "surnames are words that start (end) the names of PPP borrowers typed as individuals (the four types "
                        "above) at least twice and at least as often as they appear anywhere in names holding a business "
-                       "word (%d given names, %d surnames this run). Rows with a blank or redacted name are also dropped (counted "
-                       "separately). Only counts are kept, never names; the stage holds word counts only "
-                       "(<cache>/stage/sba_ppp/name_words.json)." % (meta["second_screen_words"]["given"],
-                                                                    meta["second_screen_words"]["surnames"]),
-        "person_rows_dropped": n_person,
-        "person_rows_dropped_by_basis": dict(sorted(basis.items())),
-        "person_rows_dropped_by_business_type": dict(btype_drop.most_common()),
+                       "word (%d given names, %d surnames this run; the word lists hold counts only, "
+                       "<cache>/stage/sba_ppp/name_words.json). individual_basis is business_type, name_<reason> or "
+                       "name_dba_head_<reason> (shared screen), or ppp_<reason> (second screen). A borrower is individual 1 "
+                       "when any of its loans is. Name, street, city, ZIP and business type stay as published; narrow a "
+                       "list to organisations with individual = 0." % (meta["second_screen_words"]["given"],
+                                                                         meta["second_screen_words"]["surnames"]),
+        "person_rows_dropped": 0,
+        "individual_rows_by_basis": dict(sorted(fin["individual_by_basis"].items())),
+        "individual_rows_by_business_type": dict(fin["individual_by_business_type"].most_common()),
         "blank_or_redacted_name_rows_dropped": tot.get("dropped_blank_or_redacted_name", 0),
         "tables": {
             "loans": {
@@ -679,6 +723,7 @@ def write_prov(meta, retrieved, n_loans, borrowers, web_n, web_pool, keys_built,
                 "rows_kept": n_loans,
                 "rows_kept_sector": fin["sector"],
                 "rows_kept_match_only": fin["match_only"],
+                "individual_rows": fin["individual"],
                 "rows_kept_by_match": dict(fin["by_match"]),
                 "rows_kept_by_naics": dict(sorted(fin["by_naics"].items())),
                 "business_type_all_source_rows": dict(btype_all.most_common()),
@@ -688,30 +733,38 @@ def write_prov(meta, retrieved, n_loans, borrowers, web_n, web_pool, keys_built,
                 "rows_source": n_loans,
                 "rows_kept": len(borrowers),
                 "rows_in_sector": b_sector,
+                "individual_rows": b_ind,
                 "rows_by_match": dict(b_match),
                 "grouping_rule": "one row per (name_key, zip5) over kept loans; a renamed company or a different ZIP stays separate",
                 "fields": BORROWER_DOC,
             },
         },
-        "web": {"rows": web_n, "pool": web_pool, "rule": "in-sector borrowers with a jobs figure, top %d by jobs_reported_max "
+        "web": {"rows": web_n, "pool": web_pool, "individual_rows": web_ind,
+                "rule": "in-sector borrowers with a jobs figure, individuals included, top %d by jobs_reported_max "
                 "(ties: larger loan_amount_total, then name); no identifiers beyond name, city, state, ZIP5; in_layer "
-                "says whether the borrower matches a resolved company" % WEB_TOP_N},
+                "says whether the borrower matches a resolved company; individual flags persons and sole proprietors"
+                % WEB_TOP_N},
         "keys": ["name", "name_key", "street", "city", "state", "zip5", "naics", "match (name_zip5 / name_state)"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: names, streets, cities and ZIPs of "
+            "people who borrowed (sole proprietors, self-employed, independent contractors, spouses' joint ventures, "
+            "and owner-named borrowers of other business types) are staged and shown as SBA released them, flagged "
+            "individual = 1 (%d loans, %d borrowers, %d web rows). Filter individual = 0 for organisations only."
+            % (fin["individual"], b_ind, web_ind),
             "No EIN, UEI, CAGE, DUNS or DOT number in the public file: joins are by normalised name + ZIP5 or + state only.",
             "Kept loans were approved 2020-04-03 to 2021-07-19; firms formed later are absent and jobs_reported is a 2020-21 "
             "self-reported headcount (the borrower's employees on the application), not current size.",
             "jobs_reported is self-reported and unverified; some borrowers reported 0 or left it blank.",
             "LoanStatus 'Exemption 4' means the loan is disbursed but its status is withheld under FOIA exemption 4.",
             "The person-name screen is a rule, not a register: a company with a bare two- or three-word name made of common "
-            "given names and surnames can be dropped as a person, and an individual with an unusual name filed as a "
-            "corporation or LLC can be kept.",
+            "given names and surnames can be flagged individual, and an individual with an unusual name filed as a "
+            "corporation or LLC can be left unflagged.",
             "Name keys that are generic (e.g. a bare place or trade word) can match a resolved entity in the same ZIP or "
             "state by coincidence; match is a candidate key, not a confirmed link.",
             "Borrower grouping cannot join a company's loans filed under different names or ZIPs.",
-            "The up_to_150k files hold most individuals; they were fully read but individuals were only counted.",
+            "The up_to_150k files hold most individuals; only their sector or resolved-company candidates are staged.",
             "A person's name followed by a legal form (FIRST LAST LLC, FIRST LAST INC) is treated as a business, as the "
-            "shared screen does; such borrowers are staged and can appear in the web file.",
+            "shared screen does: individual is 0 for such borrowers.",
             "Rows kept only because they match a resolved company (not a sector NAICS) are staged for entity joins but "
             "left out of the web file.",
         ],
@@ -726,7 +779,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--retrieved", default=dt.date.today().isoformat())
     ap.add_argument("--only-merge", action="store_true",
-                    help="skip downloads; re-screen loans.jsonl.gz and rebuild borrowers, web and provenance")
+                    help="skip downloads; re-flag loans.jsonl.gz and rebuild borrowers, web and provenance")
+    ap.add_argument("--keep-raw", action="store_true",
+                    help="keep the raw CSVs (gzip) under <cache>/raw/sba_ppp/ after parsing")
     a = ap.parse_args()
     for d in (RAW, STAGE, PARTS):
         os.makedirs(d, exist_ok=True)
@@ -744,17 +799,30 @@ def main():
         log("shared name screen: %d given names, %d surnames" % (len(given), len(surnames)))
         tok = {"ind_first": collections.Counter(), "ind_last": collections.Counter(), "biz_any": collections.Counter()}
         files = []
+        prev = {}
+        if os.path.exists(meta_path):
+            prev = {f["file"]: f for f in json.load(open(meta_path)).get("files", [])}
         for url in csvs:
             fname = url.rsplit("/", 1)[1]
-            raw = os.path.join(RAW, fname)
+            raw = os.path.join(RAW, fname + ".gz")
             t0 = time.time()
-            nbytes, sha, lm = download(url, raw)
-            log("downloaded %s: %d bytes in %.0fs" % (fname, nbytes, time.time() - t0))
+            old = prev.get(fname)
+            reuse = False
+            if old and os.path.exists(raw):
+                nbytes, sha = sha_of(raw)
+                reuse = (nbytes, sha) == (old["bytes"], old["sha256"])
+                log("raw on disk for %s: %s" % (fname, "sha256 matches, reused" if reuse else "sha256 differs, re-download"))
+            if reuse:
+                lm = old.get("last_modified")
+            else:
+                nbytes, sha, lm = download(url, raw)
+                log("downloaded %s: %d bytes in %.0fs" % (fname, nbytes, time.time() - t0))
             t0 = time.time()
             try:
                 stats = parse_file(raw, fname, keys, given, surnames, tok)
             finally:
-                os.remove(raw)
+                if not a.keep_raw:
+                    os.remove(raw)
             log("parsed %s in %.0fs: %s" % (fname, time.time() - t0, json.dumps(stats["counts"])))
             files.append({"url": url, "file": fname, "retrieved": a.retrieved, "bytes": nbytes, "sha256": sha,
                           "source_as_of": asof_from_name(fname), "last_modified": lm, "stats": stats})
@@ -775,21 +843,17 @@ def main():
     meta["second_screen_words"] = {"given": len(ctx["given"]), "surnames": len(ctx["sur"]), "surnames_5": len(ctx["sur5"])}
     log("second name screen: %s" % json.dumps(meta["second_screen_words"]))
     n_loans, borrowers, fin = merge(meta, ctx)
-    if a.only_merge:
-        # loans.jsonl.gz was already screened by the full run: carry that run's second-screen drop counts forward
-        fin["dropped_by_basis"].update(meta.get("second_screen_dropped_by_basis", {}))
-        fin["dropped_by_business_type"].update(meta.get("second_screen_dropped_by_business_type", {}))
-    meta["second_screen_dropped_by_basis"] = dict(fin["dropped_by_basis"])
-    meta["second_screen_dropped_by_business_type"] = dict(fin["dropped_by_business_type"])
+    for k in ("second_screen_dropped_by_basis", "second_screen_dropped_by_business_type"):
+        meta.pop(k, None)
     with open(meta_path, "w") as f:
         json.dump(meta, f, indent=1)
-    log("merged %d loans into %d borrowers; second screen dropped %d" % (n_loans, len(borrowers),
-                                                                          sum(fin["dropped_by_basis"].values())))
-    web_n, pool = write_web(borrowers, meta, meta.get("retrieved", a.retrieved))
-    write_prov(meta, meta.get("retrieved", a.retrieved), n_loans, borrowers, web_n, pool, keys_built, fin)
+    log("merged %d loans into %d borrowers; individual loans %d, borrowers %d" % (
+        n_loans, len(borrowers), fin["individual"], sum(1 for r in borrowers if r["individual"])))
+    web_n, pool, web_ind = write_web(borrowers, meta, meta.get("retrieved", a.retrieved))
+    write_prov(meta, meta.get("retrieved", a.retrieved), n_loans, borrowers, web_n, pool, web_ind, keys_built, fin)
     if os.path.isdir(PARTS) and not os.listdir(PARTS):
         os.rmdir(PARTS)
-    log("web rows %d of %d; done" % (web_n, pool))
+    log("web rows %d of %d (%d individual); done" % (web_n, pool, web_ind))
 
 
 if __name__ == "__main__":

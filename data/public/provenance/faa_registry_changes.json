@@ -1,6 +1,6 @@
 {
  "dataset": "faa_registry_changes",
- "title": "FAA aircraft registry: business registrants adding aircraft in the last 12 months",
+ "title": "FAA aircraft registry: registrants adding aircraft in the last 12 months",
  "publisher": "Federal Aviation Administration, Civil Aviation Registry (AFS-750)",
  "source_url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
  "sources": [
@@ -16,12 +16,13 @@
  "source_as_of_note": "Newest certificate issue or last action date in the registry stage table (2026-12-07); the registry file itself is dated 2026-12-07.",
  "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105). Public download, no key or login.",
  "refresh": "Weekly: re-run faa_registry.py (the FAA rebuilds the releasable database every business day), keep the previous snapshot_index.jsonl.gz, then run this script with --previous-index pointing at it. Each adds row then carries fleet_change_since_previous, and a registrant whose nnum_hash changed while its count did not has swapped aircraft. No extra download.",
- "filters": "Business registrants only (registrant type 2, 3, 7, 8 and the registry's own person rule false; 166711 of 319771 aircraft rows left out as individual, co-owned, government or not stated). Shared person screen dropped 104 further aircraft rows. adds keeps registrants with at least one aircraft whose certificate issue date or last action date falls in (2025-12-07, 2026-12-07].",
+ "filters": "All registrant types except government (type 5); people included and flagged individual. 10898 of 319771 aircraft rows left out as government or with no published name. 153825 kept aircraft rows read as a person or sole proprietor (flagged, not dropped). adds keeps registrants with at least one aircraft whose certificate issue date or last action date falls in (2025-12-07, 2026-12-07].",
  "tables": {
   "adds": {
-   "rows_kept": 14991,
-   "gz_bytes": 616655,
-   "level": "one row per business registrant (name key + state) with aircraft acted on in 12 months",
+   "rows_kept": 27142,
+   "gz_bytes": 1190518,
+   "individual_rows": 11697,
+   "level": "one row per registrant (name key + state) with aircraft acted on in 12 months",
    "fields": {
     "name": "registrant name as most often written on its aircraft",
     "name_key": "resolve.nm(name)",
@@ -29,6 +30,8 @@
     "state": "registrant state",
     "zip5": "most common registrant ZIP",
     "registrant_type": "most common FAA registrant type",
+    "individual": "1 when any of the registrant's aircraft reads as a person or sole proprietor (registry person rule or shared person screen), else 0",
+    "individual_basis": "most common reason: registry:<person_basis> or screen:<person_name_basis>; null when individual is 0",
     "aircraft_added_12m": "aircraft whose certificate issue date is in the window",
     "aircraft_acted_12m": "aircraft whose certificate issue or last action date is in the window",
     "fleet_now": "aircraft with registration status V (valid) today",
@@ -47,16 +50,19 @@
    }
   },
   "snapshot_index": {
-   "rows_kept": 77488,
-   "gz_bytes": 1856738,
-   "level": "one row per business registrant now (name key + state), for the weekly diff",
+   "rows_kept": 200354,
+   "gz_bytes": 5029004,
+   "individual_rows": 121405,
+   "level": "one row per registrant now (name key + state), for the weekly diff",
    "fields": {
     "name_key": "resolve.nm(name)",
     "state": "registrant state",
     "name": "registrant name",
     "n_aircraft": "aircraft with a valid registration",
     "nnum_hash": "first 16 hex of SHA-1 over the sorted N-numbers (detects swaps)",
-    "as_of": "registry as-of date of this snapshot"
+    "as_of": "registry as-of date of this snapshot",
+    "individual": "as adds.individual",
+    "individual_basis": "as adds.individual_basis"
    }
   }
  },
@@ -67,10 +73,11 @@
   "zip5"
  ],
  "summary": {
-  "business_registrants": 77488,
-  "acted_12m": 14991,
-  "with_adds_12m": 11545,
-  "aircraft_added_12m": 22731,
+  "registrants": 200354,
+  "individual_registrants": 121405,
+  "acted_12m": 27142,
+  "with_adds_12m": 20601,
+  "aircraft_added_12m": 32443,
   "web_rows": 500,
   "window": [
    "2025-12-07",
@@ -78,13 +85,15 @@
   ],
   "previous_index": null
  },
- "person_rule": "Registrants the registry stage marks as persons (individuals, co-owners, persons named as trustees) are never read. sam_fpds_entities.person_name_basis is then run on every remaining name: 104 aircraft rows dropped ({'initial': 60, 'given_first': 27, 'given_name': 17}).",
- "person_rows_dropped": 104,
+ "person_rule": "Rows are kept and flagged, not dropped: individual = 1 when the registry stage marks the registrant as a person (aircraft.is_person: individuals, co-owners, partnerships named after a partner, persons named as trustees) or, for the other names, when sam_fpds_entities.person_name_basis reads the name as a person's. 153825 aircraft rows flagged ({'registry:individual': 127287, 'registry:co-owned': 20863, 'registry:trustee': 3197, 'registry:partnership': 2372, 'screen:initial': 62, 'screen:given_first': 27, 'screen:given_name': 17}); 11697 adds rows and 121405 snapshot_index rows carry individual = 1.",
+ "person_rows_dropped": 0,
+ "web_individual_rows": 35,
  "gaps": [
+  "Includes sole proprietors and individual registrants as published (name, city, state, ZIP); they are flagged individual = 1, not removed. Filter individual = 0 for organisations only.",
   "The registry has no 'date added' field. A certificate is reissued on a change of owner and on renewal (registrations now run 7 years), so aircraft_added_12m mixes real acquisitions with renewals. A true add needs two snapshots: run weekly with --previous-index and use fleet_change_since_previous and nnum_hash.",
   "Deregistered aircraft (sold abroad, scrapped) leave the releasable file, so disposals are only visible by diffing snapshots.",
   "Registrants are grouped by normalised name and state; one company registering under several LLCs shows as several rows, and aircraft held by trustee banks for a beneficial owner show under the bank.",
-  "Registrant type 4/9 co-owned groups and government bodies are left out by brief."
+  "Government bodies (registrant type 5) are left out by brief."
  ],
  "script": "data/public/fetch/faa_registry_changes.py"
 }

@@ -19,9 +19,11 @@ Rows kept (table carriers, one row per USDOT number):
     contains AUTHORIZED FOR HIRE, EXEMPT FOR HIRE or PRIVATE PROPERTY AND power_units >= 3; then passenger operators
     (more buses than trucks, or passengers the only cargo flagged) are left out locally;
   * plus every USDOT number in <cache>/entity_keys.json.gz (any census status), fetched with dot_number IN (...) lookups;
-  * minus people: rows the census marks business_org_desc INDIVIDUAL, and rows whose legal name reads as a person's
-    name (shared screen sam_fpds_entities.person_name_basis); blank or redacted names. People are counted, never staged.
-    A DBA that reads as a person's name is set to null (counted) while the company row stays.
+  * minus rows with a blank or redacted legal name (placeholders).
+Sole proprietors and individual registrants are kept as published (name, dba, street) and flagged: individual = 1 when
+the census marks business_org_desc INDIVIDUAL (or sole proprietor), else when the legal name reads as a person's name
+(shared screen sam_fpds_entities.person_name_basis); individual_basis holds the reason. Lists can be narrowed to
+organisations with individual = 0.
 Census columns company_officer_1/2, phone, cell_phone, fax, email_address, the authority files' bus_telno / fax /
 mail_telno columns and dun_bradstreet_no are never requested.
 
@@ -30,7 +32,8 @@ Outputs:
   web   : data/public/web/fmcsa_all_carriers.json
   prov  : data/public/provenance/fmcsa_all_carriers.json
   raw   : <cache>/raw/fmcsa_all_carriers/ holds each CSV page only while it is parsed (deleted at once unless
-          --keep-raw); sample/ keeps the first page of each pull truncated to 50 lines.
+          --keep-raw, which leaves every page under raw/); sample/ keeps the first page of each pull truncated to
+          50 lines.
 
 Usage: python3 data/public/fetch/fmcsa_all_carriers.py [--keep-raw] [--spacing SECONDS]
 Python 3.9 standard library only. Requests are spaced >= 2 s apart (<= 0.5 req/s) and back off on throttling.
@@ -68,7 +71,7 @@ WEB_OUT = os.path.join(REPO, "data", "public", "web", DS + ".json")
 PROV_OUT = os.path.join(REPO, "data", "public", "provenance", DS + ".json")
 
 HOST = "https://data.transportation.gov"
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 PAGE = 50000
 LOOKUP_CHUNK = 300
 RETRIEVED = datetime.date.today().isoformat()
@@ -465,7 +468,7 @@ def main():
     counts["entity_key_dots_found_by_lookup"] = len(found)
     counts["entity_key_dots_not_in_census"] = len(missing) - len(found)
 
-    # scope + people screen
+    # scope + placeholder filter; sole proprietors and person-named registrants are kept and flagged
     person_reasons = collections.Counter()
     kept = {}
     for dot, c in carriers.items():
@@ -478,19 +481,21 @@ def main():
             counts["dropped_blank_or_redacted_name"] += 1
             continue
         if (c["business_org"] or "").upper() in ("INDIVIDUAL", "SOLE PROPRIETOR", "SOLE PROPRIETORSHIP"):
-            person_reasons["source_business_org_individual"] += 1
-            continue
-        pb = sfe.person_name_basis(c["name"], given, surnames)
-        if pb:
-            person_reasons["person_name_" + pb] += 1
-            continue
-        if c["dba"] and (blank_or_redacted(c["dba"]) or sfe.person_name_basis(c["dba"], given, surnames)):
+            basis = "source_business_org_individual"
+        else:
+            pb = sfe.person_name_basis(c["name"], given, surnames)
+            basis = ("person_name_" + pb) if pb else None
+        c["individual"] = 1 if basis else 0
+        c["individual_basis"] = basis
+        if basis:
+            person_reasons[basis] += 1
+        if c["dba"] and blank_or_redacted(c["dba"]):
             c["dba"] = None
-            counts["dba_nulled_person_or_redacted"] += 1
+            counts["dba_nulled_redacted"] += 1
         c["in_scope"] = scope
         c["kept_because"] = "scope_and_entity_key" if (scope and ek) else ("scope" if scope else "entity_key")
         kept[dot] = c
-    log("kept", len(kept), "people dropped", sum(person_reasons.values()), dict(person_reasons))
+    log("kept", len(kept), "individual (flagged, kept)", sum(person_reasons.values()), dict(person_reasons))
     want = set(kept)
 
     # legacy authority status (frozen 2026-05-14)
@@ -628,7 +633,7 @@ def main():
 
     cols = ["rank", "name", "dba", "city", "state", "operation", "power_units", "drivers", "mcs150_miles",
             "mcs150_miles_year", "mcs150_date", "registered_year", "first_authority_year", "authority", "broker_too",
-            "hazmat", "in_layer"]
+            "hazmat", "in_layer", "individual"]
     wrows = []
     for i, c in enumerate(cand[:WEB_TOP], 1):
         wrows.append([i, c["name"], c["dba"], c["city"], c["state"], op_label(c), c["power_units"], c["drivers"],
@@ -637,7 +642,7 @@ def main():
                       int(c["first_authority_granted"][:4]) if c["first_authority_granted"] else None,
                       auth_label(c),
                       bool(c["auth_broker"] == "active" or any("Broker" in t for t in c["motus_active_authority"])),
-                      c["hazmat"], c["match"] is not None])
+                      c["hazmat"], c["match"] is not None, c["individual"]])
     web = {"dataset": DS,
            "title": "FMCSA interstate property carriers with 3+ power units (census + operating authority)",
            "source_url": "https://data.transportation.gov/d/az4n-8mr2",
@@ -646,8 +651,9 @@ def main():
            "note": ("Top %d of %d in-scope carriers by power units (ties: drivers, then name). In scope = active, "
                     "interstate, for-hire / exempt for-hire / private property carrier with 3+ power units, not a "
                     "passenger operator, US address, and fleet figures that pass a consistency check (power units <= "
-                    "3 x drivers, >= 1,000 MCS-150 miles per power unit). Individuals and person-named carriers are "
-                    "left out. Fleet, driver and mileage figures are self-reported on the MCS-150 (mcs150_date is the "
+                    "3 x drivers, >= 1,000 MCS-150 miles per power unit). Sole proprietors and individual "
+                    "registrants are included as published; individual = 1 marks them (census business_org_desc "
+                    "INDIVIDUAL, or a legal name that reads as a person's name). Fleet, driver and mileage figures are self-reported on the MCS-150 (mcs150_date is the "
                     "filing date; mcs150_miles is for mcs150_miles_year). registered_year is the USDOT add date. "
                     "first_authority_year is the earliest served date of an operating-authority grant in the legacy "
                     "authority history file. authority: 'active (current file)' = an active authority in the Motus "
@@ -670,7 +676,7 @@ def main():
     fields = {
         "dot_number": "USDOT number, unpadded string (census dot_number)",
         "name": "legal name as published (census legal_name)",
-        "dba": "doing-business-as name (census dba_name); null when blank, 0, redacted or when it reads as a person's name",
+        "dba": "doing-business-as name as published (census dba_name); null when blank, 0 or redacted",
         "street": "physical street (census phy_street)",
         "city": "physical city (census phy_city)",
         "state": "physical state or province code (census phy_state)",
@@ -689,7 +695,12 @@ def main():
         "private_property": "classdef contains PRIVATE PROPERTY",
         "entity_types": "census carship codes as words (carrier, shipper, broker, registrant, freight_forwarder, "
                         "intermodal_equipment_provider, cargo_tank)",
-        "business_org": "census business_org_desc (CORPORATION, PARTNERSHIP; mostly blank). INDIVIDUAL rows are not staged",
+        "business_org": "census business_org_desc (CORPORATION, PARTNERSHIP, INDIVIDUAL; mostly blank)",
+        "individual": "1 when the registrant is a sole proprietor or individual (census business_org_desc INDIVIDUAL or "
+                      "sole proprietor, else a legal name that reads as a person's name under "
+                      "sam_fpds_entities.person_name_basis), else 0. Rows are kept as published either way",
+        "individual_basis": "reason for individual = 1: source_business_org_individual, person_name_initial, "
+                            "person_name_given_first or person_name_given_name; null when individual = 0",
         "hazmat": "census hm_ind: true when the carrier reports hazardous materials operation",
         "power_units": "power units as filed (census power_units)",
         "truck_units": "truck units as filed (census truck_units)",
@@ -758,14 +769,14 @@ def main():
                     "AUTHORIZED FOR HIRE, EXEMPT FOR HIRE or PRIVATE PROPERTY and power_units >= 3 (server side; %d "
                     "source rows of %d census rows), minus passenger operators (%d), PLUS every USDOT number in the "
                     "layer's entity keys (%d keys; %d were not in the scope pull and were looked up, %d found in the "
-                    "census, any status). Then rows that are people are dropped (%d: census business_org_desc "
-                    "INDIVIDUAL or a legal name that reads as a person's name), %d blank or redacted names dropped, "
-                    "%d person-like DBAs set to null. One row per USDOT. Authority status (6eyk-hxee), first grant "
+                    "census, any status). Sole proprietors and individual registrants are kept as published and "
+                    "flagged individual = 1 (%d: census business_org_desc INDIVIDUAL or a legal name that reads as a "
+                    "person's name); %d blank or redacted names dropped, %d redacted DBAs set to null. One row per USDOT. Authority status (6eyk-hxee), first grant "
                     "date (9mw4-x3tu GRANTED rows) and current Motus authority (inys-ebih Active/Pending rows) are "
                     "attached by USDOT number. Officer, phone, fax, e-mail and D&B columns are never requested.")
                    % (scope_count, census_total, counts["dropped_out_of_scope"], len(keys.dot), len(missing),
                       len(found), sum(person_reasons.values()), counts["dropped_blank_or_redacted_name"],
-                      counts["dba_nulled_person_or_redacted"]),
+                      counts["dba_nulled_redacted"]),
         "tables": {"carriers": {
             "rows_source": scope_count + p_look.rows,
             "rows_source_note": "census scope-filter rows (%d) + census rows returned by the entity-key lookups (%d); "
@@ -774,6 +785,7 @@ def main():
                                 % (scope_count, p_look.rows, census_total, p_leg.rows, leg_count, p_hist.rows,
                                    hist_total, p_mot.rows),
             "rows_kept": len(out),
+            "individual_rows": sum(c["individual"] for c in out),
             "rows_kept_in_scope": n_scope,
             "rows_kept_entity_key_only": len(out) - n_scope,
             "rows_kept_with_entity_key_dot": n_ek,
@@ -783,25 +795,32 @@ def main():
             "with_legacy_authority": len(leg), "with_authority_history": len(hist), "with_motus_authority": len(mot),
             "fields": fields}},
         "web": {"file": "data/public/web/%s.json" % DS, "rows": len(wrows),
-                "rule": "top %d in-scope, US, fleet-plausible carriers by power units" % WEB_TOP},
+                "individual_rows": sum(1 for r in wrows if r[-1]),
+                "rule": "top %d in-scope, US, fleet-plausible carriers by power units; sole proprietors and "
+                        "individual registrants included, column individual marks them" % WEB_TOP},
         "keys": ["dot_number", "mc_number", "auth_dockets", "name", "dba", "name_key", "street", "city", "state", "zip5"],
-        "person_rule": ("A row is a person and is not staged when the census business_org_desc is INDIVIDUAL (or sole "
-                        "proprietor), or when the legal name reads as a person's name under the shared screen "
-                        "sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry's "
-                        "individual registrants; applied to every row whatever its country). A DBA that reads as a "
-                        "person's name is set to null; the company row stays."),
-        "person_rows_dropped": sum(person_reasons.values()),
-        "person_rows_dropped_by_reason": dict(person_reasons),
+        "person_rule": ("Rows are kept and flagged, never dropped or masked, for being a person. individual = 1 when the "
+                        "census business_org_desc is INDIVIDUAL (or sole proprietor), else when the legal name reads as "
+                        "a person's name under the shared screen sam_fpds_entities.person_name_basis (given names and "
+                        "surnames counted from the FAA registry's individual registrants; applied to every row whatever "
+                        "its country); individual_basis gives the reason. Name, dba and street stay as published. "
+                        "Filter individual = 0 to narrow a list to organisations."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"carriers": sum(c["individual"] for c in out)},
+        "individual_rows_by_basis": dict(person_reasons),
         "counts": dict(counts),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published (name, dba, physical street, city, "
+            "state, ZIP); %d of %d rows carry individual = 1. Phone, fax, e-mail and officer columns are not requested "
+            "for any row." % (sum(c["individual"] for c in out), len(out)),
             "6eyk-hxee (common/contract/broker status) and 9mw4-x3tu (authority history) were frozen by the publisher on "
             "2026-05-14; status changes after that date appear only in the Motus file, which holds active/pending rows "
             "for %d of the kept USDOTs. The Motus authority-history files (yu5v-wbh6, p9yb-q9bt) were not read."
             % len(mot),
             "power_units, drivers and mileage are self-reported on the MCS-150 and can be years old (mcs150_date); "
             "fleet_figures_plausible flags inconsistent filings. Census business_org_desc is blank on most rows, so the "
-            "person screen leans on the name test; person-named carriers outside the US (CA/MX) are screened with US "
-            "name lists and some may remain.",
+            "individual flag leans on the name test; person-named carriers outside the US (CA/MX) are tested with US "
+            "name lists and some may carry individual = 0.",
             "No revenue, freight spend, lanes, NAICS or shipper relationships are published by FMCSA.",
             "Only fleet, registration, mileage and operating-authority fields are staged; other census and "
             "SAFER fields are not read.",
@@ -822,7 +841,7 @@ def main():
     log("provenance written", PROV_OUT)
     log("SUMMARY", json.dumps({"rows_kept": len(out), "in_scope": n_scope, "match": {str(k): v for k, v in
                                                                                     match_counts.items()},
-                               "people": sum(person_reasons.values()), "requests": cl.calls}))
+                               "individual": sum(person_reasons.values()), "requests": cl.calls}))
     if not a.keep_raw:
         for fn in os.listdir(RAW):
             p = os.path.join(RAW, fn)
