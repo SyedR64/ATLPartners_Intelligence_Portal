@@ -236,8 +236,12 @@ def tool_definition():
         'description': (
             'Run one read-only SQLite SELECT over the portal\'s REAL public records (FAA aircraft registry, FAA Part 145 repair '
             'stations, FAA airports and fuel, BTS T-100 traffic, FMCSA carriers and brokers, USAspending contract awards, SBA '
-            '7(a)/504 loans, state business registries) and the entity links between them. Use it for any question about real '
-            'companies, airports, aircraft, carriers, awards or loans. Each link has a confidence (0-1) and a method; say the '
+            '7(a)/504 loans, state business registries, FAA Part 121/135 operators, FAA 5010 airport data, BTS carrier '
+            'employees and revenue, open SAM.gov bid notices, state fuel licence holders, FMC freight forwarders, Treasury '
+            'payroll support recipients, GLEIF parent groups, EIA jet fuel and Census/BLS/FAF market context) and the entity '
+            'links between them. Use it for any question about real companies, airports, aircraft, carriers, awards or loans. '
+            'size_estimates gives one employee estimate per company with its source and year; it is an estimate, so say '
+            '"about N employees (est.)" and name the source. Each link has a confidence (0-1) and a method; say the '
             f'confidence when you rely on a link below 0.95. At most {MAX_ROWS} rows come back: aggregate in SQL (COUNT, SUM, '
             'GROUP BY) and always add LIMIT. Text search: name LIKE \'%word%\' (case-insensitive) or the FTS table where listed. '
             'Tables:\n' + schema_text()),

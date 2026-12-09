@@ -1,5 +1,25 @@
 [
  {
+  "dataset": "bts_carrier_stats",
+  "title": "BTS Form 41 carrier statistics: employees, operating revenue, fleet count and age",
+  "publisher": "Bureau of Transportation Statistics, US Department of Transportation",
+  "source_url": "https://data.bts.gov/api/views/em9t-xx9j/rows.csv?accessType=DOWNLOAD",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-10-27",
+  "refresh": "Employees and operating revenue: updated as BTS releases Form 41 data (rows last updated 2026-10-27, data through 2026M1-8 and 2026Q1-2). Fleet age: annual, but last updated 2024-12-12 with data through 2023.",
+  "licence_short": "Public Domain U.S. Government (data.bts.gov licence field; terms https://www.usa.gov/government-works). Attribution: U.S. DOT/Bureau of Transportation Statistics.",
+  "rows_kept": 2646,
+  "provenance": "data/public/provenance/bts_carrier_stats.json",
+  "gaps": [
+   "No UEI, USDOT number, CAGE, address, ZIP or state in any of the three files, so match against the layer's entity keys is null for every row; name_key_hit is a name-only signal for the resolver.",
+   "employees and fleet_age publish carrier names only (no carrier code); unique_carrier is bridged by name and is null where no unambiguous bridge exists (see carrier_link counts).",
+   "Fleet age (hinw-eisy) is stale: rowsUpdatedAt 2024-12-12, newest year 2023.",
+   "The per-aircraft B-43 inventory is not on data.bts.gov as a keyless bulk file; only this summary is used.",
+   "Only carriers that file Form 41 appear (large certificated carriers); Part 135 charter operators are absent.",
+   "Latest periods are partial years (2026M1-8, 2026Q1-2); do not compare them with full years."
+  ]
+ },
+ {
   "dataset": "bts_t100",
   "title": "BTS T-100 Segment (All Carriers)",
   "publisher": "Bureau of Transportation Statistics, US Department of Transportation",
@@ -18,6 +38,88 @@
    "Foreign carriers report only US-touching segments; BTS does not publish foreign-to-foreign segments.",
    "Departures are counted at the origin; arrivals at an airport are not in the airport tables.",
    "No prezip/bulk file exists for this table; data comes from the TranStats download form, one month per request."
+  ]
+ },
+ {
+  "dataset": "census_business_patterns",
+  "title": "Sector market size: Census County Business Patterns 2023, Statistics of U.S. Businesses 2021, BLS QCEW 2025 annual averages",
+  "publisher": "U.S. Census Bureau (CBP, SUSB); U.S. Bureau of Labor Statistics (QCEW)",
+  "source_url": "https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23co.zip",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2023-12-31",
+  "refresh": "CBP: annual, about 18 months after the reference year (2024 county file not yet posted on 2026-12-09: the cbp24co.zip URL returns an HTML page). SUSB: annual, about two years after the reference year. QCEW: quarterly; annual averages about eight months after the year ends (2025 annual file last modified 2026-08-21). Re-run this script after each release (update the *_YEAR constants).",
+  "licence_short": "U.S. government works, public domain. Census: 'Data and statistics published by the Census Bureau are in the public domain' (https://www.census.gov/about/policies/open-gov/open-data.html).",
+  "rows_kept": 98377,
+  "provenance": "data/public/provenance/census_business_patterns.json",
+  "gaps": [
+   "No company, facility or person rows: these are aggregates, so no entity key (UEI, DOT, CAGE, name) can match; the match rate is 0 by construction.",
+   "CBP 2023 is the latest county file: cbp24co.zip answered with an HTML page on 2026-12-09.",
+   "SUSB 2021 is the latest state file: us_state_naics_detailedsizes_2022.txt returned HTTP 404 on 2026-12-09.",
+   "The SUSB detailed-size file has state rows only for 2-digit sectors, which are not kept; state x sector-NAICS figures come from the 6-digit SUSB file with 9 broader size classes instead.",
+   "Sector codes not present in CBP 2023 (NAICS 2017): 332993, 457110, 457120, 457210, 541712. Not present in QCEW 2025 (NAICS 2022): 447190, 454310, 541712, 811219. 541712 is a NAICS 2012 code (split into 541713/541714/541715 in 2017); 457110/457120/457210 are NAICS 2022 codes (successors of 447110/447190/454310); 811219 was merged into 811210 in NAICS 2022 (811210 is kept); a code missing for another reason has no published row in that file (CBP omits county cells it does not publish).",
+   "NAICS vintages differ: SUSB 2021 uses NAICS 2017, CBP 2023 uses NAICS 2017, QCEW 2025 uses NAICS 2022. Gasoline stations and fuel dealers are 4471/447190/4543/454310 in CBP and SUSB but 4571/457110/457120/4572/457210 in QCEW; electronic and precision equipment repair is 811219 in CBP/SUSB and 811210 in QCEW.",
+   "QCEW county and MSA rows were not kept (task scope: U.S. and states); CBP gives the county view."
+  ]
+ },
+ {
+  "dataset": "dol_form_5500",
+  "title": "DOL EBSA Form 5500 and Form 5500-SF filings: plan sponsors and participant counts",
+  "publisher": "U.S. Department of Labor, Employee Benefits Security Administration (EBSA)",
+  "source_url": "https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2025-01-26",
+  "refresh": "EBSA re-posts the 'Latest' zip for each form year periodically (all six files showed HTTP Last-Modified 2026-12-01 at retrieval; CSV stamps inside the zips are listed per source). A form year keeps filling for about two years as extended and late returns arrive.",
+  "licence_short": "U.S. federal government data (a work of the U.S. Government, 17 U.S.C. 105); Form 5500 returns are public disclosure documents that EBSA publishes as FOIA bulk files.",
+  "rows_kept": 211440,
+  "provenance": "data/public/provenance/dol_form_5500.json",
+  "gaps": [
+   "No hard identifier for entity matching: the source's sponsor EIN is never stored (contract rule), and the files carry no UEI, CAGE or DOT number. Joins are on normalised name + ZIP5 or name + state only.",
+   "The DOL landing page (www.dol.gov ... form-5500-datasets) answers HTTP 403 'Access Denied' to an automated client, so the publisher's own description and terms text could not be read; the file layouts were read from the *_layout.txt files on askebsa.dol.gov instead.",
+   "Active participants are employees covered by a plan, not total employment: staff not yet eligible, excluded classes and staff of employers without a plan are missing; in pension plans, eligible non-contributing employees count as active. Firms that use a PEO or a parent company's plan file under that sponsor's name, so their own headcount is absent.",
+   "Small companies without a plan, or with a welfare plan under 100 participants that is unfunded or fully insured (exempt from filing), do not appear.",
+   "Form 5500 large-plan financials (Schedule H/I) are separate files and were not read; plan assets are given only for 5500-SF rows.",
+   "Plan year 2025 ('Latest' 2025 files) was not read: still filling while extended returns arrive.",
+   "Rolled-up IRS business codes (e.g. 532400, 541700, 811210, 334500) are broader than the sector NAICS they contain, so sector_basis 'naics_rollup' rows include some off-sector sponsors. Sponsors filing 332900 or 333900 (where ordnance 332992-4 and industrial trucks 333924 sit) are kept only when the name matches the layer, so small ordnance and ground-equipment makers without a layer match are missed."
+  ]
+ },
+ {
+  "dataset": "eia_jet_fuel",
+  "title": "EIA jet fuel by state: prime supplier sales (EIA-782C) and SEDS consumption",
+  "publisher": "U.S. Energy Information Administration",
+  "source_url": "https://www.eia.gov/opendata/bulk/PET.zip",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2022-04-20",
+  "refresh": "Prime supplier (EIA-782C): stopped; last release 2022-05-19 with data through March 2022, next release TBD. SEDS: annual (series last_updated dates are in sources); PET.zip and SEDS.zip are rebuilt by EIA when series in them change (manifest last_updated); re-run this script after each SEDS release.",
+  "licence_short": "EIA: 'U.S. government publications are in the public domain and are not subject to copyright protection'; EIA asks for attribution (source: U.S. Energy Information Administration).",
+  "rows_kept": 55560,
+  "provenance": "data/public/provenance/eia_jet_fuel.json",
+  "gaps": [
+   "Prime supplier sales (EIA-782C) end with March 2022 data; EIA lists the next release as TBD, so no state-month jet fuel sales exist after that from this source.",
+   "The dnav table download (PET_CONS_PRIM_DCU_*.xls) is old BIFF .xls, which the standard library cannot read; the identical series are taken from the keyless PET.zip bulk file instead.",
+   "Some prime supplier state-months are not published (withheld for company confidentiality or not available): 1718 of 30600 data points are null (District of Columbia: 509 of 510).",
+   "Neither source is airport-level or company-level; both are state aggregates. SEDS lags about two years (latest year 2024).",
+   "SEDS gives jet fuel consumption only for the 50 states, DC and the U.S.; no territories.",
+   "The EIA API v2 (api.eia.gov) needs a registered key and was not used."
+  ]
+ },
+ {
+  "dataset": "faa_airport_5010",
+  "title": "FAA 5010 airport master records (ADIP all-airport workbook)",
+  "publisher": "Federal Aviation Administration, Office of Airports (ADIP)",
+  "source_url": "https://adip.faa.gov/publishedAirports/all-airport-data.xlsx",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-11-26",
+  "refresh": "ADIP republishes the workbook with each 28-day NASR cycle (this build: effective 2026-11-26)",
+  "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no named open licence.",
+  "rows_kept": 11855,
+  "provenance": "data/public/provenance/faa_airport_5010.json",
+  "gaps": [
+   "Based aircraft (single, multi, jet, helicopter, glider, military, ultralight) and annual operations (commercial, commuter, air taxi, GA local, GA itinerant, military) and Operations Date are blank for every facility in this workbook (populated counts are in the field notes); use the FAA Terminal Area Forecast figures in faa_airports_fuel instead (the web file does so).",
+   "No FBO or fuel-seller company names, no fuel prices and no fuel volumes (gallons) anywhere in the 5010 record; fuel grades only say what is available.",
+   "Owner and Manager names, addresses and phones exist in the source but are deliberately not staged; owner organisation names therefore cannot join entities from this table.",
+   "Fuel Available is populated for very few facilities (see source); Other Services and Transient Storage are FAA code lists, not free text.",
+   "No NAICS, UEI, CAGE, DOT or ZIP for facilities, so name_state is the only entity key that can match.",
+   "Runways, Airport Remarks and Airport Schedules sheets are not read (runway length is already in faa_airports_fuel; remarks are free text)."
   ]
  },
  {
@@ -40,6 +142,24 @@
    "ADIP (adip.faa.gov, 5010 forms with ops and based aircraft per airport) needs a login and has no bulk download, so it is not used.",
    "Hub class is null for airports not in the CY2025 enplanement file (not a primary airport there); it is not the NPIAS hub designation used by the model page's classifyHub.",
    "No UEI, CAGE, DOT number or repair-station certificate in these files: entity matching to fuelers/FBOs must use name or location."
+  ]
+ },
+ {
+  "dataset": "faa_part135_operators",
+  "title": "FAA-certificated Part 121/135 operators and the aircraft on their certificates",
+  "publisher": "Federal Aviation Administration, Flight Standards Service (AVS)",
+  "source_url": "https://www.faa.gov/about/officeorg/headquartersoffices/avs/faa-certificated-aircraft-operators-legal-part-135-holders.xlsx",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-09-02",
+  "refresh": "FAA page says 'Updated weekly'; whole-list snapshot, re-run the script weekly or monthly.",
+  "licence_short": "No explicit licence published; US federal government work (public domain, 17 U.S.C. 105); see https://www.faa.gov/web_policies.",
+  "rows_kept": 13242,
+  "provenance": "data/public/provenance/faa_part135_operators.json",
+  "gaps": [
+   "The FAA list publishes no address, NAICS, UEI, DOT or CAGE for operators; joins are by name (resolve.nm) and by N-number to the FAA registry. Operator state/ZIP are derived from registry aircraft owned under the operator's exact name key (preferring the aircraft on its own certificate), so operators whose aircraft are owned by trusts, lessors or affiliates get none, and a tier-2 address may belong to a different same-named firm (match_weak, not match).",
+   "No DBA names in the list; the AVInfo Air Operator search (which has DBAs) is a separate dashboard not used here.",
+   "The landing page's 'Last updated' date (source_as_of) is older than the file's own modified date; the FAA says the list is being merged into AVInfo, so the URL may move or be withdrawn. Cache each pull.",
+   "Aircraft class is a model-family rule on the M/M/S text, not an FAA field; see family_rule_check."
   ]
  },
  {
@@ -90,6 +210,27 @@
   ]
  },
  {
+  "dataset": "fmc_oti",
+  "title": "Federal Maritime Commission ocean transportation intermediaries (NVOCCs and ocean freight forwarders): licence-applicant notices",
+  "publisher": "Federal Maritime Commission",
+  "source_url": "https://www.fmc.gov/wp-json/wp/v2/oti-update?per_page=100&page=1&_fields=id,date,modified,slug,link,title,content",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-03",
+  "refresh": "Weekly: the FMC posts an applicant notice most weeks (page: https://www.fmc.gov/licensing-and-certification/ocean-transportation-intermediary-license-status-changes/). The OTI list workbook is dated daily by the FMC but could not be fetched.",
+  "licence_short": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). www.fmc.gov robots.txt ('User-agent: * / Disallow:' with nothing disallowed) allows the pages and the public JSON interface; no key, login or registration was used.",
+  "rows_kept": 3049,
+  "provenance": "data/public/provenance/fmc_oti.json",
+  "gaps": [
+   "The licensed and registered OTI list (https://www2.fmc.gov/OTI/reports/OTI_List.xlsx, about 2 MB, the table the lead asked for, with FMC organisation and licence numbers, NVOCC/OFF flags, licensed vs registered, renewal and bond fields) answered HTTP 403 to the client name 'ATL-public-data/1.0' on 2026-12-09 (server: Microsoft-Azure-Application-Gateway/v2). The same host blocks the landing page https://www2.fmc.gov/oti/, the NVOCC.aspx and FF.aspx list pages and the tariff-location reports, and every OTI distribution in the FMC's data.json (https://www.fmc.gov/data.json) points at that host. The research note says a browser-style User-Agent receives the file; this layer sends only its own client name, so part A was skipped. Table 'otis' was not built. To add it, the FMC would have to allow the client name (or publish the file on www.fmc.gov or data.gov); the parser in the script is ready but has been tested only on a synthetic workbook.",
+   "Part B is not the licensed population: a notice records an application (new licence, QI change, added services, name change, transfer). It does not say whether the licence was granted, and OTIs licensed before the first notice (2021-06-01) that filed nothing since are absent. Registered foreign NVOCCs do not appear in these notices.",
+   "No FMC organisation number or licence number is published in the notices, so rows join only by name + ZIP or name + state.",
+   "No phone, bond amount, surety or renewal date in the notices (those are in the OTI list workbook).",
+   "Addresses are parsed from free text: 37 of 3049 rows have no zip5 (26 outside the US, 7 US lines without a readable ZIP, 4 with no recognisable locality), and a foreign city whose region looks like a US state code (one Panama City address ends ', PA') is read as US.",
+   "Grouping is by name_key + zip5: a company that moved ZIP between notices appears twice; a renamed company appears under both names (renamed_to links the old row to the new name when quoted).",
+   "The FMC's monthly licence revocation and surrender lists and the non-compliant NVOCC list were not used (enforcement content is out of scope for this layer)."
+  ]
+ },
+ {
   "dataset": "fmcsa_census",
   "title": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority",
   "publisher": "Federal Motor Carrier Safety Administration (US DOT), published on data.transportation.gov",
@@ -111,6 +252,26 @@
    "Officer names, phone, fax and e-mail columns exist in the source but are deliberately never downloaded or stored.",
    "The census and authority files write 0 where a value is missing (mcs150_mileage_year, dun_bradstreet_no, dba_name, fleetsize, postal codes 00000, USDOT number 0 on some legacy broker rows). These are stored as null, never as 0; mcs150_mileage filed as 0 is null in mcs150_miles with mcs150_miles_filed_zero = true. Counts the carrier filed (power units, trucks, buses, drivers) are kept as filed, including 0.",
    "Intrastate-only carriers, private fleets and carriers under 10 power units are outside the stage filter."
+  ]
+ },
+ {
+  "dataset": "freight_flows",
+  "title": "Freight flows: FAF5 state-to-state tons and value by mode, and BTS inbound border freight crossings",
+  "publisher": "Bureau of Transportation Statistics and Federal Highway Administration (FAF5, hosted by Oak Ridge National Laboratory); Bureau of Transportation Statistics with U.S. Customs and Border Protection counts (border crossings)",
+  "source_url": "https://faf.ornl.gov/faf5/data/download_files/FAF5.7.1_State.zip",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2025-08-07",
+  "refresh": "FAF5: one release per year or so adds the latest annual estimate year (5.7.1 added 2024; file dated 2025-08-07); re-run after a new FAF5.x release (the URL carries the version, update FAF_URL). Border crossings: monthly, about two months after the data month (data through 2026-10, updated 2026-11-23).",
+  "licence_short": "FAF5: U.S. DOT (BTS/FHWA) data product, a U.S. government work in the public domain; the ORNL page offers it for free download without terms (https://faf.ornl.gov/faf5/).",
+  "rows_kept": 198973,
+  "provenance": "data/public/provenance/freight_flows.json",
+  "gaps": [
+   "Border crossings: the current BTS dataset publishes only eight measures (Trucks, Trains, Buses, Bus Passengers, Personal Vehicles, Personal Vehicle Passengers, Pedestrians, Train Passengers); the loaded and empty truck container and rail container measures of the older releases are no longer in it (checked with a $group=measure query on 2026-12-09), so this table has trucks and trains only.",
+   "Border crossings: 2026 is a partial year (data through 2026-10); months_reported says how many months each row covers. Counts are inbound only (CBP does not count outbound crossings).",
+   "FAF5 is a modelled estimate built mainly from the 2017 Commodity Flow Survey and trade data; 2018-2024 are annual estimates and 2030-2050 are forecasts (mid-range scenario; high and low scenarios are in a separate file not loaded here).",
+   "FAF publishes current-dollar values only for 2018-2024; 2017 and forecast years carry constant 2017 dollars only.",
+   "FAF state file is state-level; the FAF-zone (metro) regional file and commodity (SCTG2) detail were not kept, to keep the tables small (commodity detail can be added from the same zip).",
+   "The BTS FAF version page (https://www.bts.gov/faf/versions) answered HTTP 403 to this client, so the release date is taken from the file's Last-Modified header."
   ]
  },
  {
@@ -136,6 +297,25 @@
   ]
  },
  {
+  "dataset": "gleif_relationships_global",
+  "title": "GLEIF Level 2 relationship records: accounting-consolidation parents worldwide, sized, joined to US LEIs",
+  "publisher": "Global Legal Entity Identifier Foundation (GLEIF)",
+  "source_url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/09/1311095/20261209-0800-gleif-goldencopy-rr-golden-copy.csv.zip",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-09",
+  "refresh": "Golden Copy republished three times a day (the file URL changes each publish; read from the index API). Weekly rebuild is enough for the portal; rerun after gleif_lei so the US set matches.",
+  "licence_short": "GLEIF: LEI data, including Level 2 relationship data, is free of charge under the Creative Commons CC0 1.0 public domain dedication (https://www.gleif.org/en/about/open-data).",
+  "rows_kept": 93795,
+  "provenance": "data/public/provenance/gleif_relationships_global.json",
+  "gaps": [
+   "Level 2 covers only LEI holders that report a parent; many US private companies hold no LEI, so a missing parent link does not prove independence. The reporting-exceptions file (repex, about 63 MB zip, reasons a parent is not reported) is not staged.",
+   "Non-US parents that have no US-stage child are counted but not named (no API lookup); their country and category are null.",
+   "The US set is the gleif_lei stage (golden copy of 2026-12-08); the RR file is from 2026-12-09. LEIs registered in between are treated as non-US.",
+   "Entity keys hold no LEI, so matching to the layer is by name + ZIP / name + state of the child (or US parent) only; the US-stage entities themselves are already resolved by gleif_lei.",
+   "All parents of US children outside the US stage were returned by the GLEIF API."
+  ]
+ },
+ {
   "dataset": "sam_fpds_entities",
   "title": "Federal contractor entity identifiers: SAM.gov public entity registrations, FPDS cross-check, USAspending recipients",
   "publisher": "General Services Administration (SAM.gov Entity Registration; FPDS-NG); U.S. Treasury (USAspending.gov)",
@@ -155,6 +335,26 @@
    "DUNS numbers are not in the extract (retired); exclusion/debarment flag deliberately not carried.",
    "The extract repeats a UEI on extra rows, one per EFT indicator (other sites / payment locations), each with its own CAGE or none. The build keeps one row per UEI (the main row with a blank EFT indicator) and merges every CAGE into cages (counts: extra_eft_rows_merged, entities_with_several_cages).",
    "The download route used (the SAM.gov Data Services page, no login) is not the documented API route. If SAM.gov closes it, the documented route (api.sam.gov/data-services/v1/extracts) needs a SAM.gov Public API key."
+  ]
+ },
+ {
+  "dataset": "sam_opportunities",
+  "title": "SAM.gov Contract Opportunities (current active notices and archived notices by fiscal year)",
+  "publisher": "U.S. General Services Administration (GSA), SAM.gov Data Services",
+  "source_url": "https://s3.amazonaws.com/falextracts/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-08",
+  "refresh": "current file nightly; fiscal-year archive files rewritten periodically (last 2026-12-06)",
+  "licence_short": "Public federal data on SAM.gov Data Services (object metadata privacy=Public); U.S. Government work, not subject to U.S. copyright (17 U.S.C. 105).",
+  "rows_kept": 127943,
+  "provenance": "data/public/provenance/sam_opportunities.json",
+  "gaps": [
+   "No awardee UEI, CAGE or DUNS in the public extract: awards.uei is always null and matching uses the parsed awardee name + ZIP5 / state only. Joining award_number to USAspending PIID would add the UEI (not done here).",
+   "Awardee is free text. In the archived and older rows it is often the name alone (no address), which gives no ZIP or state to match on; name_key_known flags a name-only hit for triage.",
+   "The awardee field has no business-type column, so sole proprietors are found only by the shared name screen; a person whose name the screen does not recognise could remain in the stage awards table (never in the web file).",
+   "Description text and point-of-contact columns are deliberately not staged.",
+   "Only the most recent complete fiscal year archive and the current partial-year archive are read; FY2020-FY2025 archives (about 1.1 GB each) are listed keyless and can be added with --archive-fy.",
+   "The SAM.gov Get Opportunities API (which carries more fields) needs an API key and was not used."
   ]
  },
  {
@@ -181,6 +381,71 @@
   ]
  },
  {
+  "dataset": "sba_ppp",
+  "title": "SBA Paycheck Protection Program (PPP) loan-level FOIA data: sector and resolved-company loans",
+  "publisher": "U.S. Small Business Administration",
+  "source_url": "https://data.sba.gov/dataset/ppp-foia",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2024-09-30",
+  "refresh": "Static. The programme closed in 2021; the dataset page says 'Frequency: Irregular' and 'Last modified October 21, 2024'. This release is the files stamped 240930 (data as of 2024-09-30). Re-run the script if SBA posts a new stamp.",
+  "licence_short": "U.S. Government Works: the dataset page states 'License: U.S. Government Works' (https://data.sba.gov/dataset/ppp-foia).",
+  "rows_kept": 553980,
+  "provenance": "data/public/provenance/sba_ppp.json",
+  "gaps": [
+   "No EIN, UEI, CAGE, DUNS or DOT number in the public file: joins are by normalised name + ZIP5 or + state only.",
+   "Kept loans were approved 2020-04-03 to 2021-07-19; firms formed later are absent and jobs_reported is a 2020-21 self-reported headcount (the borrower's employees on the application), not current size.",
+   "jobs_reported is self-reported and unverified; some borrowers reported 0 or left it blank.",
+   "LoanStatus 'Exemption 4' means the loan is disbursed but its status is withheld under FOIA exemption 4.",
+   "The person-name screen is a rule, not a register: a company with a bare two- or three-word name made of common given names and surnames can be dropped as a person, and an individual with an unusual name filed as a corporation or LLC can be kept.",
+   "Name keys that are generic (e.g. a bare place or trade word) can match a resolved entity in the same ZIP or state by coincidence; match is a candidate key, not a confirmed link.",
+   "Borrower grouping cannot join a company's loans filed under different names or ZIPs.",
+   "The up_to_150k files hold most individuals; they were fully read but individuals were only counted.",
+   "A person's name followed by a legal form (FIRST LAST LLC, FIRST LAST INC) is treated as a business, as the shared screen does; such borrowers are staged and can appear in the web file.",
+   "Rows kept only because they match a resolved company (not a sector NAICS) are staged for entity joins but left out of the web file."
+  ]
+ },
+ {
+  "dataset": "sbir_awards",
+  "title": "SBIR/STTR award data (no-abstract file): DOD, NASA, DOT, DHS, DOE and firms already in the layer",
+  "publisher": "U.S. Small Business Administration, SBIR/STTR program (sbir.gov)",
+  "source_url": "https://data.www.sbir.gov/mod_awarddatapublic_no_abstract/award_data_no_abstract.csv",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-01",
+  "refresh": "Roughly monthly (file Last-Modified 2026-12-01). Re-run the script to re-pull the whole file.",
+  "licence_short": "U.S. federal government data published by SBA on sbir.gov (data resources: https://www.sbir.gov/data-resources); no licence restriction or terms of use limiting reuse were found; no key or login.",
+  "rows_kept": 173968,
+  "provenance": "data/public/provenance/sbir_awards.json",
+  "gaps": [
+   "No NAICS in the source, so awards cannot be filtered to the sector NAICS list; the agency rule is used.",
+   "Number Employees is self-reported at award time and can be years old; firms with only old awards carry an old headcount (see number_employees_year).",
+   "Older awards often have no UEI (UEI replaced DUNS in 2022); those firms roll up on name + ZIP5, so a firm that moved or renamed can appear as more than one row.",
+   "Ownership-demographic flags (HUBZone, socially and economically disadvantaged, woman-owned) and all contact, principal-investigator and research-institution person columns are deliberately not kept.",
+   "Award abstracts are only in the larger award_data.csv (with abstracts, no UEI); not used."
+  ]
+ },
+ {
+  "dataset": "state_fuel_licences",
+  "title": "State fuel-tax licence holders (Texas, Washington, Missouri) with an aviation-fuel flag",
+  "publisher": "Texas Comptroller of Public Accounts; Washington State Department of Licensing; Missouri Department of Revenue",
+  "source_url": "https://data.texas.gov/api/views/3fc3-wv7y/rows.csv?accessType=DOWNLOAD",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-09",
+  "refresh": "3fc3-wv7y portal rowsUpdatedAt moves daily to weekly; no posting frequency stated on the dataset; hkzi-c5cu monthly (dataset 'Posting Frequency'); status as of the end of the prior month, no status history; 4fmy-f43r monthly (dataset 'Posting Frequency'); kf27-upwz irregular; the Department of Revenue page and the portal both say last updated 2026-10-22",
+  "licence_short": "TX 3fc3-wv7y: Public Domain (portal licence field). WA hkzi-c5cu and 4fmy-f43r: Open Data Commons Open Database License 1.0 (http://opendatacommons.org/licenses/odbl/1.0/), attribution and share-alike on derived databases that are redistributed.",
+  "rows_kept": 15001,
+  "provenance": "data/public/provenance/state_fuel_licences.json",
+  "gaps": [
+   "The Texas Taxpayer ID is not staged: it is a taxpayer identification number and, for many holders, contains the federal EIN, which this layer never stores. Texas rows therefore join on name + ZIP (or name + ZIP-derived state), not on the taxpayer number the Texas franchise registry uses.",
+   "Texas publishes no street, no state and no licence status or dates; state_est is derived from the ZIP prefix. Most Texas rows (blank License Type) do not say which fuels licence they hold; those rows are kept only when they match a resolved company.",
+   "Washington's fuel-tax licence file has no address, city or ZIP, so it can only match on name + licensee home state. Washington publishes no issue dates; only a Cease Date.",
+   "No source publishes licence issue or expiry dates. Missouri's status date is the date the current status took effect, not necessarily the original issue date.",
+   "Missouri's licence classes are motor-fuel classes; airlines and airport fuel companies appear there as suppliers, but the licence does not name aviation fuel, so aviation is false for every Missouri row. No volumes, gallons or tax amounts are published by any of the three states.",
+   "A licence does not prove the holder sells fuel to third parties: Texas aviation fuel dealers include airlines and operators fuelling their own aircraft as well as FBOs.",
+   "Missouri's terms of reuse are not stated (no licence in the portal metadata); Washington's files are ODbL, which requires share-alike if a derived database is redistributed.",
+   "The person screen is name-based only (no source flags individuals); it can miss individuals with uncommon names and drop a few businesses that read like a person's name."
+  ]
+ },
+ {
   "dataset": "state_registries",
   "title": "State business-entity registries (NY, CO, OR, CT, TX), aerospace/transport/logistics names",
   "publisher": "NY: New York Department of State, Division of Corporations; CO: Colorado Department of State; OR: Oregon Secretary of State, Corporation Division; CT: Connecticut Secretary of the State; TX: Texas Comptroller of Public Accounts",
@@ -200,6 +465,48 @@
    "NY addresses are mostly the service-of-process address (often a registered agent or law office), not the operating site; addr_kind says which.",
    "Whole-word matching misses fused brand names (e.g. JETBLUE, AIRBUS-style compounds not in the variant list) and still includes off-sector names ('air' in HVAC names, 'defense' in legal or self-defense names, 'fuel' in nutrition names).",
    "The same company registered in several states appears once per registry; no cross-state matching is done here."
+  ]
+ },
+ {
+  "dataset": "state_registries_ext",
+  "title": "State business-entity registries (IA, PA, VA), aerospace/transport/logistics names and resolved-company matches",
+  "publisher": "IA: Iowa Secretary of State (Iowa Data Hub); PA: Pennsylvania Department of State (data.pa.gov); VA: Virginia State Corporation Commission (data.virginia.gov)",
+  "source_url": "https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-08",
+  "refresh": "IA monthly (Data Hub updateFrequency); PA monthly (dataset Update Frequency field); VA not stated (files last modified 2024-11/2024-12)",
+  "licence_short": "IA: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), attribution to the Iowa Secretary of State / Iowa Data Hub required | PA: Public Domain U.S. Government (portal licence field, https://www.usa.gov/government-works) | VA: CKAN license_id 'notspecified'; no terms published with the files, so redistribution terms are unconfirmed.",
+  "rows_kept": 122180,
+  "provenance": "data/public/provenance/state_registries_ext.json",
+  "gaps": [
+   "Virginia: the data.virginia.gov files are static snapshots last modified 2024-11-14 (corp, LP, BT xlsx) and 2024-12-02 (llc.csv); no newer bulk file was found on the portal, and the SCC's own data-sales download was not used. Licence is 'notspecified' on CKAN.",
+   "Virginia llc.csv holds exactly 1,048,575 data rows (1,048,576 lines with the header), which is Excel's row limit: the publisher's export looks truncated, so Virginia LLCs past that row are missing. The script reads the whole file (all 420,668,445 bytes); nothing is cut on our side.",
+   "Iowa effective_date is kept as published; a few are future dates (delayed-effective filings, e.g. 2027-01-01).",
+   "Virginia General Partnership file (gp.xlsx) was not loaded: general partnerships are mostly unnamed or person-named partnerships. The Officer, Name History, Amendment, Merger and Reserved Name files were not loaded (Officer is people).",
+   "Pennsylvania has no status column and the publisher notes the list overstates businesses still operating; the address is the dataset's single unlabelled address (often the registered office) and may not be the operating site.",
+   "Iowa lists active entities only, so dissolved Iowa entities cannot be matched; 12247 Iowa entities publish no home-office address (by_state.IA.entities_without_address).",
+   "None of the three registries publishes NAICS, UEI, CAGE or DOT numbers, so the sector filter is the name keyword rule only and matching is by name + ZIP/state.",
+   "Whole-word keyword matching misses fused brand names and includes off-sector names ('air' in HVAC names, 'defense' in legal or self-defense names, 'fuel' in nutrition names), as in state_registries.",
+   "The bulk files carry registered-agent (IA, VA) and care-of (IA home_office) columns; they are skipped while reading and never stored. The Iowa and Virginia downloads cannot exclude them server-side."
+  ]
+ },
+ {
+  "dataset": "treasury_psp",
+  "title": "U.S. Treasury Payroll Support Program (PSP1, PSP2, PSP3) recipients",
+  "publisher": "U.S. Department of the Treasury",
+  "source_url": "https://home.treasury.gov/system/files/136/PSP1-08-17-2023.csv",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2023-08-17",
+  "refresh": "Static: the programme is closed (Treasury reports closeout as of May 2024). PSP1 data current as of 2023-08-17, PSP2 and PSP3 as of 2022-07-27; Treasury re-posted the CSV files in August 2026 (file_posted). Re-run on demand to pick up any re-posting.",
+  "licence_short": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). Treasury's site policies page (https://home.treasury.gov/subfooter/site-policies-and-notices) sets no reuse restriction on these files.",
+  "rows_kept": 2282,
+  "provenance": "data/public/provenance/treasury_psp.json",
+  "gaps": [
+   "No UEI, EIN, ZIP or street in the files: matching is by name + state only (name_zip5, uei, cage, dot not possible).",
+   "Treasury lists only one parent or affiliate for some affiliated groups, so subsidiaries' awards can sit under the parent's name.",
+   "City/state is the address the participant gave in its application, not every operating location.",
+   "No per-recipient breakdown of how an award was computed (part 241 report vs certified payroll, pro rata cuts, the 2021 PSP1 contractor top-ups), so award_usd is a payroll-scale signal, not a payroll figure.",
+   "No employee counts are published in these files; USAspending (CFDA 21.018) carries the same awards as assistance records."
   ]
  },
  {

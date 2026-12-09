@@ -1,0 +1,165 @@
+{
+ "dataset": "sbir_awards",
+ "title": "SBIR/STTR award data (no-abstract file): DOD, NASA, DOT, DHS, DOE and firms already in the layer",
+ "publisher": "U.S. Small Business Administration, SBIR/STTR program (sbir.gov)",
+ "source_url": "https://data.www.sbir.gov/mod_awarddatapublic_no_abstract/award_data_no_abstract.csv",
+ "sources": [
+  {
+   "url": "https://data.www.sbir.gov/mod_awarddatapublic_no_abstract/award_data_no_abstract.csv",
+   "file": "award_data_no_abstract.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 91593302,
+   "sha256": "75a191fefb2e5ce54e156b75c95fc4ba61cc558eabb17b98714231a8677d4ded",
+   "source_as_of": "2026-12-01",
+   "source_as_of_note": "HTTP Last-Modified date of the file",
+   "rows_source": 219784,
+   "rows_kept": 155452
+  }
+ ],
+ "licence": "U.S. federal government data published by SBA on sbir.gov (data resources: https://www.sbir.gov/data-resources); no licence restriction or terms of use limiting reuse were found; no key or login.",
+ "refresh": "Roughly monthly (file Last-Modified 2026-12-01). Re-run the script to re-pull the whole file.",
+ "filters": "All 219784 rows of the CSV were read. A row was kept when Agency is Department of Defense, National Aeronautics and Space Administration, Department of Transportation, Department of Homeland Security or Department of Energy, or when the firm matches an entity key of the layer (UEI; else resolve.nm(name)|zip5; else resolve.nm(name)|state; entity keys built 2026-12-09). SBIR has no NAICS field, so the sector NAICS rule cannot be applied. Then rows with a blank or redacted firm name (0) and rows whose firm name reads as a person's name (251, see person_rule) were dropped. Columns never copied: Contact Name, Contact Title, Contact Phone, Contact Email, PI Name, PI Title, PI Phone, PI Email, RI Name, RI POC Name, RI POC Phone, HUBZone Owned, Socially and Economically Disadvantaged, Woman Owned.",
+ "person_rule": "The source has no individual / sole-proprietor flag (SBIR awardees must be small business concerns). A row is treated as a person and not staged when the Company name fails the shared screen sam_fpds_entities.person_name_basis (letters only, 2 to 4 words, no business word, and a middle initial or common given names / surnames counted from the FAA registry's individual registrants), as in 'FIRST M LAST'. Only counts are kept, never names.",
+ "person_rows_dropped": 251,
+ "person_rows_dropped_by_reason": {
+  "given_first": 25,
+  "given_name": 132,
+  "initial": 94
+ },
+ "counts": {
+  "rows_source": 219784,
+  "rows_pass_agency_or_entity_filter": 155703,
+  "rows_dropped_blank_or_redacted_name": 0,
+  "rows_dropped_person_name": 251,
+  "rows_kept": 155452,
+  "rows_kept_by_agency": 144184,
+  "rows_kept_by_entity_match_only": 11268,
+  "website_values_dropped_email_or_junk": 272,
+  "rows_source_by_agency": {
+   "Department of Defense": 105822,
+   "Department of Health and Human Services": 49834,
+   "National Aeronautics and Space Administration": 19485,
+   "Department of Energy": 16611,
+   "National Science Foundation": 15691,
+   "Department of Agriculture": 4212,
+   "Environmental Protection Agency": 2060,
+   "Department of Commerce": 1916,
+   "Department of Education": 1456,
+   "Department of Transportation": 1324,
+   "Department of Homeland Security": 1190,
+   "Nuclear Regulatory Commission": 168,
+   "Department of the Interior": 15
+  },
+  "rows_kept_by_agency_short": {
+   "DOD": 105650,
+   "NASA": 19457,
+   "DOE": 16570,
+   "HHS": 5852,
+   "NSF": 3161,
+   "DOT": 1318,
+   "DHS": 1189,
+   "DOC": 832,
+   "EPA": 661,
+   "USDA": 589,
+   "ED": 139,
+   "NRC": 34
+  },
+  "kept_award_rows_matching_entity_key": {
+   "uei": 94939,
+   "none": 59107,
+   "name_state": 833,
+   "name_zip5": 573
+  },
+  "firms": 18516,
+  "firms_matching_entity_key": {
+   "uei": 5790,
+   "none": 12494,
+   "name_state": 109,
+   "name_zip5": 123
+  },
+  "web_rows": 1500
+ },
+ "tables": {
+  "awards": {
+   "rows_source": 219784,
+   "rows_kept": 155452,
+   "fields": {
+    "name": "Company (firm name as published)",
+    "name_key": "resolve.nm(name): normalised matching name (derived)",
+    "uei": "UEI (SAM Unique Entity ID, 12 characters; null when blank or malformed)",
+    "duns": "Duns (9 digits, zero-padded from 7-8 digits; null when blank or shorter); older awards",
+    "street": "Address1",
+    "street2": "Address2",
+    "city": "City",
+    "state": "State, converted from the full state name to the 2-letter code (null if unknown)",
+    "zip5": "Zip, first five digits",
+    "country": "US when the state is a US state or territory",
+    "website": "Company Website (as published; null when the value holds an email address or no dot)",
+    "agency": "Agency (full name as published)",
+    "agency_short": "derived short code: DOD, NASA, DOT, DHS, DOE, NSF, HHS, USDA, DOC, EPA, ED, NRC, DOI",
+    "branch": "Branch (sub-agency, e.g. Navy, Air Force, DARPA, MDA)",
+    "program": "Program: SBIR or STTR",
+    "phase": "Phase as published (Phase I, Phase II, ...)",
+    "award_title": "Award Title (project title)",
+    "topic_code": "Topic Code",
+    "contract": "Contract (award / contract number; local only, never in the web file)",
+    "agency_tracking_number": "Agency Tracking Number (local only)",
+    "solicitation_number": "Solicitation Number",
+    "solicitation_year": "Solicitation Year (int)",
+    "proposal_award_date": "Proposal Award Date (ISO date)",
+    "contract_end_date": "Contract End Date (ISO date)",
+    "award_year": "Award Year (int); the year the award figures refer to",
+    "award_amount": "Award Amount, USD as awarded",
+    "number_employees": "Number Employees reported by the firm on this award (as of the award)",
+    "match": "first layer entity key this row matches: uei, name_zip5, name_state, or null"
+   }
+  },
+  "firms": {
+   "rows_source": 155452,
+   "rows_kept": 18516,
+   "fields": {
+    "firm_key": "grouping key: 'uei:<UEI>' when the award has a UEI, else 'nz:<name_key>|<zip5>'",
+    "name": "name on the firm's latest award",
+    "name_key": "resolve.nm(name)",
+    "uei": "UEI",
+    "duns": "latest DUNS given on any of its awards",
+    "street": "address on the latest award",
+    "city": "city on the latest award",
+    "state": "2-letter state on the latest award",
+    "zip5": "ZIP5 on the latest award",
+    "country": "US when the state is known",
+    "website": "latest Company Website given",
+    "awards": "number of kept awards",
+    "phase2_awards": "kept awards in Phase II or later",
+    "total_amount": "sum of award_amount over kept awards (USD)",
+    "sector_agency_amount": "sum of award_amount over awards from DOD, NASA, DOT, DHS, DOE (USD)",
+    "agencies": "agency short codes of its kept awards",
+    "programs": "SBIR and/or STTR",
+    "first_award_year": "earliest award_year",
+    "latest_award_year": "latest award_year",
+    "number_employees": "Number Employees on the latest award that reports one",
+    "number_employees_year": "award_year of that award (the year the headcount refers to)",
+    "match": "best layer entity key any of its awards matches (uei, name_zip5, name_state) or null"
+   }
+  }
+ },
+ "keys": [
+  "uei",
+  "duns",
+  "name",
+  "name_key",
+  "street",
+  "city",
+  "state",
+  "zip5",
+  "website"
+ ],
+ "gaps": [
+  "No NAICS in the source, so awards cannot be filtered to the sector NAICS list; the agency rule is used.",
+  "Number Employees is self-reported at award time and can be years old; firms with only old awards carry an old headcount (see number_employees_year).",
+  "Older awards often have no UEI (UEI replaced DUNS in 2022); those firms roll up on name + ZIP5, so a firm that moved or renamed can appear as more than one row.",
+  "Ownership-demographic flags (HUBZone, socially and economically disadvantaged, woman-owned) and all contact, principal-investigator and research-institution person columns are deliberately not kept.",
+  "Award abstracts are only in the larger award_data.csv (with abstracts, no UEI); not used."
+ ],
+ "script": "data/public/fetch/sbir_awards.py"
+}

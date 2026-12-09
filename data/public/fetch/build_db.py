@@ -63,7 +63,7 @@ WEB_DIR = os.path.join(PUBLIC, "web")
 COMMON_WORDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "common_words.txt")
 INDEX_PATH = os.path.join(PUBLIC, "index.json")
 GZ_PATH = os.path.join(PUBLIC, "atl_public.sqlite.gz")
-GZ_MAX_BYTES = 44_000_000     # publish aborts above this: GitHub warns at 50 MB; our limit is 45 MB, kept with 1 MB margin
+GZ_MAX_BYTES = 47_000_000     # publish aborts above this: GitHub warns at 50 MB; our limit is 48 MB, kept with 1 MB margin
 GZ_SLACK = 150_000            # room kept when the acq_targets cut is picked from size estimates
 SCRIPT = "data/public/fetch/build_db.py"
 
@@ -1364,6 +1364,57 @@ PUBLISH_RULES = {
     "_person_rows": dict(omit=True, text=None),
     "_resolve_meta": dict(omit=True, text=None),
     "_person_dba": dict(omit=True, text=None),
+    # round 2 sources: row-level files stay in the local database; only company-level or small tables are published
+    "size_estimates": dict(
+        where="s.entity_id IN (SELECT entity_id FROM src.acq_targets) AND s.entity_id NOT IN (SELECT entity_id FROM "
+              "pub_drop_entity)",
+        drop=["basis"],
+        text="size_estimates: one employee estimate (est.) per company in acq_targets, with its source and year; source "
+             "bts_carrier_stats = BTS P-1(a) employees, dol_form_5500 = active participants of single-employer plans, "
+             "sbir_awards = employees stated on the latest SBIR award, sba_ppp = jobs reported on a PPP loan (2020-21). "
+             "The ranking is in acquisition.size_rule (P10); the local database also lists other scored companies."),
+    "faa_airport_5010__airports": dict(
+        where="s.use='PU'",
+        text="faa_airport_5010__airports: public-use facilities only (private-use strips stay in the local database)."),
+    "census_business_patterns__susb_state": dict(omit=True, text="census_business_patterns__susb_state: stays in the "
+        "local database (QCEW state and county employment by NAICS is published)."),
+    "eia_jet_fuel__prime_supplier_jet": dict(
+        where="s.frequency='annual'",
+        text="eia_jet_fuel__prime_supplier_jet: annual series only (monthly series stay in the local database)."),
+    "census_business_patterns__cbp_county": dict(omit=True, text="census_business_patterns__cbp_county: county "
+        "detail stays in the local database (state-level SUSB and QCEW are published)."),
+    "dol_form_5500__plans": dict(omit=True, text="dol_form_5500__plans: plan-level filings stay in the local database."),
+    "dol_form_5500__sponsors": dict(omit=True, text="dol_form_5500__sponsors: sponsor rows stay in the local "
+        "database; each matched company's active-participant count is published in size_estimates."),
+    "faa_part135_operators__aircraft": dict(omit=True, text="faa_part135_operators__aircraft: aircraft on each "
+        "certificate stay in the local database (operator counts are in faa_part135_operators__operators)."),
+    "freight_flows__faf_state_mode": dict(omit=True, text="freight_flows__faf_state_mode: state-to-state pairs stay "
+        "in the local database (state totals are published)."),
+    "gleif_relationships_global__parents": dict(omit=True, text="gleif_relationships_global__parents: the global "
+        "parent list stays in the local database (parent_names is published)."),
+    "gleif_relationships_global__us_children": dict(omit=True, text="gleif_relationships_global__us_children: stays "
+        "in the local database."),
+    "sam_opportunities__awards": dict(omit=True, text="sam_opportunities__awards: award notices (awardee names) stay "
+        "in the local database."),
+    "sam_opportunities__notices": dict(
+        where="coalesce(s.active,'') IN ('Yes','yes','1','true','True') AND coalesce(s.response_deadline,'') >= "
+              "date('now')",
+        drop=["source_file", "kept_by", "awardee_name", "awardee_city", "awardee_state", "awardee_zip5",
+              "awardee_country"],
+        text="sam_opportunities__notices: only active notices whose response deadline has not passed (open bids in "
+             "the five sectors); awardee columns, source_file and kept_by are dropped."),
+    "sba_ppp__loans": dict(omit=True, text="sba_ppp__loans: loan rows stay in the local database."),
+    "sba_ppp__borrowers": dict(omit=True, text="sba_ppp__borrowers: borrower rows stay in the local database; each "
+        "matched company's jobs reported is published in size_estimates."),
+    "sbir_awards__awards": dict(omit=True, text="sbir_awards__awards: award rows stay in the local database."),
+    "sbir_awards__firms": dict(omit=True, text="sbir_awards__firms: firm rows stay in the local database; each "
+        "matched firm's stated employees is published in size_estimates."),
+    "state_fuel_licences__licences": dict(omit=True, text="state_fuel_licences__licences: licence rows stay in the "
+        "local database (one row per holder is published in state_fuel_licences__holders)."),
+    "state_registries_ext__entities": dict(omit=True, text="state_registries_ext__entities: the IA, PA and VA "
+        "keyword-filtered files stay in the local database until they are linked to entities."),
+    "treasury_psp__recipients": dict(omit=True, text="treasury_psp__recipients: agreement rows stay in the local "
+        "database (one row per company is published in treasury_psp__companies)."),
 }
 # Lower-value columns left out only to keep the gz at or under GZ_MAX_BYTES (each stays in the local database).
 SIZE_DROPS = collections.OrderedDict([
@@ -1384,7 +1435,8 @@ SIZE_DROPS_TEXT = ("Size: to keep the file at or under 44 MB, these lower-value 
 # dropped; every other name column (NAME_BLANK_COLS and every column with 'dba' in its name) is blanked when it does
 # not; name lists keep only business entries; every street or address column keeps only its part from the street
 # number on. Airline names (BTS T-100, certificated air carriers), airport names and lookup tables are not screened.
-SCREEN_SKIP = ("bts_t100__", "faa_airports_fuel__", "faa_registry__models", "usaspending_awards__naics_desc",
+SCREEN_SKIP = ("bts_t100__", "bts_carrier_stats__", "faa_airport_5010__", "eia_jet_fuel__", "freight_flows__",
+               "census_business_patterns__", "size_estimates", "faa_airports_fuel__", "faa_registry__models", "usaspending_awards__naics_desc",
                "usaspending_awards__psc_desc", "match_stats", "resolution_meta", "acq_targets", "links")
 NAME_BLANK_COLS = ("parent_name", "child_name", "vendor_name_fpds", "ultimate_parent_name_fpds", "name_usaspending",
                    "parent_uei_name", "ultimate_parent_name", "direct_parent_name")
@@ -1819,7 +1871,8 @@ def write_gz(src_path, gz_path):
 # The web files (data/public/web/*.json) carry names, trade names and streets too, so publish gives them the same screen
 # as the database. Airline names (bts_t100), airport names (faa_airports_fuel), the per-state counts (state_registries)
 # and the Sources drawer list (sources.json) hold no business or person names and are not screened.
-WEB_SKIP_FILES = ("bts_t100.json", "faa_airports_fuel.json", "sources.json", "state_registries.json")
+WEB_SKIP_FILES = ("bts_t100.json", "faa_airports_fuel.json", "faa_airport_5010.json", "bts_carrier_stats.json",
+                  "eia_jet_fuel.json", "freight_flows.json", "census_business_patterns.json", "sources.json", "state_registries.json")
 WEB_PARENT_PLACEHOLDER = "a parent not named here"
 WEB_NOTE_RE = re.compile(r"\s*At publish, the name screen.*?see privacy_screen\)\.", re.S)
 WEB_RULE_TEXT = ("build_db.py publish screens this file like the database: a row is dropped when its name does not read "

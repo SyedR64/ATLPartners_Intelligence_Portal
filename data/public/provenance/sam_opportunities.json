@@ -1,0 +1,191 @@
+{
+ "dataset": "sam_opportunities",
+ "title": "SAM.gov Contract Opportunities (current active notices and archived notices by fiscal year)",
+ "publisher": "U.S. General Services Administration (GSA), SAM.gov Data Services",
+ "sources": [
+  {
+   "url": "https://s3.amazonaws.com/falextracts/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv",
+   "file": "ContractOpportunitiesFullCSV.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 227543706,
+   "sha256": "cb83cbcedc273fa9ede7058b3dc7405928cf46c542ab12a27225a6814544180d",
+   "source_as_of": "2026-12-08"
+  },
+  {
+   "url": "https://s3.amazonaws.com/falextracts/Contract%20Opportunities/Archived%20Data/FY2027_archived_opportunities.csv",
+   "file": "FY2027_archived_opportunities.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 74424771,
+   "sha256": "cf15b51c5c1263877b6806790361833b8ef124283a6c35e41ae25aa5f9fcef6f",
+   "source_as_of": "2026-12-06"
+  },
+  {
+   "url": "https://s3.amazonaws.com/falextracts/Contract%20Opportunities/Archived%20Data/FY2026_archived_opportunities.csv",
+   "file": "FY2026_archived_opportunities.csv",
+   "retrieved": "2026-12-09",
+   "bytes": 1074293185,
+   "sha256": "7cd18c4c9918bc33fc3725a8d43fbe703b07b0f1f4b010c810f24e03de69c66d",
+   "source_as_of": "2026-12-06"
+  }
+ ],
+ "source_as_of_note": "source_as_of is the object metadata lastmodifieddate the publisher stamps on each file (the current file is rewritten nightly; archives were last rewritten on that date).",
+ "listing_url": "https://sam.gov/api/prod/fileextractservices/v1/api/listfiles?domain=Contract%20Opportunities/Archived%20Data",
+ "landing_url": "https://sam.gov/data-services/Contract%20Opportunities/datagov?privacy=Public",
+ "licence": "Public federal data on SAM.gov Data Services (object metadata privacy=Public); U.S. Government work, not subject to U.S. copyright (17 U.S.C. 105). SAM.gov terms of use: https://sam.gov/about/terms-of-use (not read in full).",
+ "refresh": "current file nightly; fiscal-year archive files rewritten periodically (last 2026-12-06)",
+ "filters": "Every row of each file is streamed and a notice is kept when (a) NaicsCode starts with 3364, 4811, 4812, 4881, 484, 4885, 4931, 492, 48832 or 48833 or equals one of 336992 332992 332993 332994 334511 334220 333924 811310 811219 424710 424720 454310 447190 457110 457120 457210 532411 522220 532490 541330 541715 541712 561210; or (b) ClassificationCode (PSC) starts with 15, 16, 17, 28, 29, J015, J016, J017, J028, J029, K015, K016, L015, L016, V1 or V2 (aircraft, airframe and aircraft components, ground handling equipment, engines and engine accessories, their maintenance/modification/technical support, transport of things and travel); or (c) it is an award notice whose parsed awardee name + ZIP5 or name + state is a resolved entity key. Files are read in the order current, current-FY archive, prior-FY archive and a notice id already kept or dropped is skipped later. Award notices whose awardee reads as a person's name are not staged. awards holds the kept award notices whose awardee is a company name (not blank or a placeholder).",
+ "tables": {
+  "notices": {
+   "rows_source": 480093,
+   "rows_kept": 99281,
+   "fields": {
+    "notice_id": "SAM.gov notice id (NoticeId, 32 hex characters); unique per row of this table",
+    "title": "notice title as published (Title)",
+    "sol_number": "solicitation number (Sol#) as published",
+    "notice_type": "notice type (Type): Solicitation, Combined Synopsis/Solicitation, Presolicitation, Sources Sought, Special Notice, Award Notice, Justification, Modification/Amendment/Cancel, ...",
+    "base_type": "type of the original notice (BaseType)",
+    "archive_type": "archiving rule (ArchiveType): auto15, autocustom, manual ...",
+    "posted_date": "date posted (PostedDate), ISO date",
+    "response_deadline": "response due date (ResponseDeadLine), ISO date; the time of day and UTC offset are dropped",
+    "archive_date": "date the notice is or was archived (ArchiveDate), ISO date",
+    "active": "Active flag (true for every row of the current file; archived rows carry the source value)",
+    "department": "department or independent agency name (Department/Ind.Agency)",
+    "sub_tier": "sub-tier agency name (Sub-Tier)",
+    "office": "contracting office name (Office)",
+    "naics": "NAICS code as published (NaicsCode); usually 6 digits, a few notices give 2 to 5 digits",
+    "psc": "product/service code (ClassificationCode), upper case; some notices give only the 2-character group",
+    "set_aside_code": "set-aside code (SetASideCode)",
+    "set_aside": "set-aside description (SetASide)",
+    "pop_city": "place of performance city (PopCity)",
+    "pop_state": "place of performance state (PopState)",
+    "pop_zip5": "place of performance ZIP, first 5 digits (PopZip)",
+    "pop_country": "place of performance country code (PopCountry)",
+    "is_award": "true when Type or BaseType is Award Notice or an awardee is given",
+    "award_number": "award / contract number (AwardNumber), award notices only; joins to USAspending PIID",
+    "award_date": "award date (AwardDate), ISO date, award notices only",
+    "award_amount": "award amount in US dollars (Award$) as published when it is a plain number, else null (the fill value 999999999999 is null); award notices only. Amounts are as entered by the contracting office and include IDIQ/multiple-award ceilings (tens of billions), so do not sum blindly",
+    "awardee_name": "awardee company name parsed from the free-text Awardee (see awards.awardee_parse); null when blank or a placeholder",
+    "awardee_city": "awardee city parsed from Awardee, when separable",
+    "awardee_state": "awardee state parsed from Awardee",
+    "awardee_zip5": "awardee ZIP5 parsed from Awardee",
+    "awardee_country": "awardee country code parsed from Awardee",
+    "link": "public sam.gov page for the notice (Link)",
+    "kept_by": "which filter kept the row: naics, psc, entity, joined with +",
+    "source_file": "source file name the row came from"
+   },
+   "kept_by_counts": {
+    "naics+entity": 3067,
+    "entity": 10419,
+    "naics+psc": 27152,
+    "psc": 14574,
+    "naics": 42849,
+    "naics+psc+entity": 979,
+    "psc+entity": 241
+   },
+   "rows_by_source_file": {
+    "ContractOpportunitiesFullCSV.csv": 17137,
+    "FY2027_archived_opportunities.csv": 6336,
+    "FY2026_archived_opportunities.csv": 75808
+   }
+  },
+  "awards": {
+   "rows_source": 29193,
+   "rows_kept": 28662,
+   "fields": {
+    "notice_id": "SAM.gov notice id of the award notice (joins notices.notice_id)",
+    "name": "awardee company name parsed from Awardee",
+    "street": "awardee street when the Awardee text carries one",
+    "city": "awardee city when separable from the name",
+    "state": "awardee state (2-letter) from Awardee",
+    "zip5": "awardee ZIP5 from Awardee",
+    "country": "awardee country code from Awardee (USA, ...)",
+    "uei": "always null: the public extract has no awardee UEI column",
+    "name_key": "resolve.nm(name)",
+    "match": "first entity key the row matches: name_zip5, name_state or null (no uei/dot/cage in this source)",
+    "name_key_known": "true when name_key equals the normalised name of any resolved entity, whatever its ZIP or state (looser than match; for integration triage only)",
+    "awardee_parse": "how the Awardee text was split: name_only (no address in the text), name_city, name_street, name_street_city, unsplit (city may still be inside name)",
+    "award_amount": "award amount in US dollars (Award$), null when not a plain number",
+    "award_date": "award date, ISO date",
+    "year": "calendar year of award_date (int)",
+    "award_number": "award / contract number (AwardNumber)",
+    "naics": "NAICS code of the notice",
+    "psc": "product/service code of the notice",
+    "department": "department or independent agency name",
+    "sub_tier": "sub-tier agency name",
+    "office": "contracting office name",
+    "set_aside": "set-aside description",
+    "notice_type": "notice type",
+    "title": "notice title",
+    "kept_by": "naics, psc, entity joined with +",
+    "source_file": "source file name"
+   },
+   "match_counts": {
+    "name_zip5": 14100,
+    "None": 13956,
+    "name_state": 606
+   },
+   "name_key_known": 26140,
+   "awardee_parse_counts": {
+    "name_city": 12470,
+    "name_street_city": 2935,
+    "name_street": 877,
+    "name_only": 12266,
+    "unsplit": 114
+   },
+   "rows_source_note": "rows_source here = kept notices flagged is_award (person rows already removed)"
+  }
+ },
+ "keys": [
+  "notice_id",
+  "award_number (USAspending PIID)",
+  "name + zip5 / state (awardee)",
+  "naics",
+  "psc"
+ ],
+ "entity_keys_built": "2026-12-09",
+ "person_rule": "Award notices whose parsed awardee name reads as an individual's name (sam_fpds_entities.person_name_basis with given names and surnames counted from the FAA registry stage table), or that is two or three plain words with no business or legal-form word and no entity-key match (basis plain_name_unmatched; catches 'LAST, FIRST' and given names the FAA-derived list lacks, at the cost of some short company names), are dropped from both tables before staging; only counts are kept. Contact-person columns, the contracting office street address and Description are never staged.",
+ "person_rows_dropped": 112,
+ "person_basis_counts": {
+  "initial": 8,
+  "plain_name_unmatched": 67,
+  "given_name": 31,
+  "given_first": 6
+ },
+ "source_counts": {
+  "ContractOpportunitiesFullCSV.csv": {
+   "rows": 73040,
+   "kept_candidate": 17141,
+   "awardee_blank_or_placeholder": 34,
+   "person_dropped": 4
+  },
+  "FY2027_archived_opportunities.csv": {
+   "rows": 29622,
+   "kept_candidate": 6342,
+   "dup_notice": 13,
+   "awardee_blank_or_placeholder": 29,
+   "person_dropped": 6
+  },
+  "FY2026_archived_opportunities.csv": {
+   "rows": 377431,
+   "kept_candidate": 75910,
+   "person_dropped": 102,
+   "awardee_blank_or_placeholder": 215,
+   "dup_notice": 14
+  }
+ },
+ "web": {
+  "rows": 1500,
+  "candidates": 2736,
+  "title_excluded": 10,
+  "rule": "open solicitation-type notices in the sector NAICS/PSC with response deadline >= retrieved, nearest deadline first, max 1500"
+ },
+ "gaps": [
+  "No awardee UEI, CAGE or DUNS in the public extract: awards.uei is always null and matching uses the parsed awardee name + ZIP5 / state only. Joining award_number to USAspending PIID would add the UEI (not done here).",
+  "Awardee is free text. In the archived and older rows it is often the name alone (no address), which gives no ZIP or state to match on; name_key_known flags a name-only hit for triage.",
+  "The awardee field has no business-type column, so sole proprietors are found only by the shared name screen; a person whose name the screen does not recognise could remain in the stage awards table (never in the web file).",
+  "Description text and point-of-contact columns are deliberately not staged.",
+  "Only the most recent complete fiscal year archive and the current partial-year archive are read; FY2020-FY2025 archives (about 1.1 GB each) are listed keyless and can be added with --archive-fy.",
+  "The SAM.gov Get Opportunities API (which carries more fields) needs an API key and was not used."
+ ],
+ "script": "data/public/fetch/sam_opportunities.py"
+}

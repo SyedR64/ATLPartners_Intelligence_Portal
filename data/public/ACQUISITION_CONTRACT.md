@@ -144,6 +144,11 @@ Generic names in different states (ADVANCED AIR LLC in CA and NC) stay separate 
   shipper's private fleet scores nothing. An entity with only a broker record shows the census figures of the
   broker's own USDOT record; those trucks earn points only when that census record is active (status A) and is a
   carrier record (code C) not also marked shipper (code S). An inactive or shipper census record earns no points.
+- `employees_est` (optional): `{"n", "est": true, "source", "year"}`, one employee estimate per company from the
+  highest-ranked source on file: BTS P-1(a) carrier employees, then Form 5500 active participants, then the employees
+  stated on the latest SBIR award, then PPP jobs reported. Always an estimate: show "about N employees" with an est.
+  chip and the source. A shown estimate of 1,000 or more makes the company platform-size (rule P10). The same figures
+  are in the size_estimates table of the database.
 - `fleet.avg_age_yrs_calc` is calculated (build year minus the mean year of manufacture); it is given only when at least
   60% of the aircraft have a year. Show it with an est. chip. The page reads this key (not `avg_age_yrs`).
 - `awards`: `usd`, `n` and `by_agency` share one basis: linked contract awards whose base obligation is dated

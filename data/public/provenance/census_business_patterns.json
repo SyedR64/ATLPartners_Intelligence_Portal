@@ -1,0 +1,163 @@
+{
+ "dataset": "census_business_patterns",
+ "title": "Sector market size: Census County Business Patterns 2023, Statistics of U.S. Businesses 2021, BLS QCEW 2025 annual averages",
+ "publisher": "U.S. Census Bureau (CBP, SUSB); U.S. Bureau of Labor Statistics (QCEW)",
+ "sources": [
+  {
+   "url": "https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23co.zip",
+   "file": "cbp23co.zip",
+   "retrieved": "2026-12-09",
+   "bytes": 12919520,
+   "sha256": "e9539e96ceb91608ad44ab1cfc651d7c1ff9b88bddfe7a8ff64134ccde6e9603",
+   "file_last_modified": "2025-06-26",
+   "source_as_of": "2023-12-31",
+   "source_as_of_note": "Reference year 2023 (employment is the pay period including March 12; payroll is calendar 2023). Census gives a year, not a date: the last day of the year is used. File last modified 2025-06-26."
+  },
+  {
+   "url": "https://www2.census.gov/programs-surveys/susb/datasets/2021/us_state_naics_detailedsizes_2021.txt",
+   "file": "us_state_naics_detailedsizes_2021.txt",
+   "retrieved": "2026-12-09",
+   "bytes": 6305748,
+   "sha256": "5561291270a5c70be052c4a352bdbcff74d7e215488e413cb16f79b8d37cce7b",
+   "file_last_modified": "2023-12-21",
+   "source_as_of": "2021-12-31",
+   "source_as_of_note": "Reference year 2021 (March employment, calendar-year payroll); last day of the year used. File last modified 2023-12-21. The 2022 detailed-size state file returned 404 on 2026-12-09, so 2021 is the latest."
+  },
+  {
+   "url": "https://www2.census.gov/programs-surveys/susb/datasets/2021/us_state_6digitnaics_2021.txt",
+   "file": "us_state_6digitnaics_2021.txt",
+   "retrieved": "2026-12-09",
+   "bytes": 50857778,
+   "sha256": "c404bcddaf6720330f1662957515c4f8961ca8a9e7ff748cacb07fdb6081d08d",
+   "file_last_modified": "2023-12-21",
+   "source_as_of": "2021-12-31",
+   "source_as_of_note": "Reference year 2021; last day of the year used. File last modified 2023-12-21."
+  },
+  {
+   "url": "https://data.bls.gov/cew/data/files/2025/csv/2025_annual_by_industry.zip",
+   "file": "2025_annual_by_industry.zip",
+   "retrieved": "2026-12-09",
+   "bytes": 119556141,
+   "sha256": "3a89921245b42465a1704b2778dd79aaa90d07046138e54f767e5f6ea970c2b5",
+   "file_last_modified": "2026-08-21",
+   "source_as_of": "2025-12-31",
+   "source_as_of_note": "Annual averages for calendar 2025; last day of the year used. File last modified 2026-08-21."
+  }
+ ],
+ "licence": "U.S. government works, public domain. Census: 'Data and statistics published by the Census Bureau are in the public domain' (https://www.census.gov/about/policies/open-gov/open-data.html). BLS: 'BLS data are in the public domain' and may be reused with attribution (https://www.bls.gov/opub/copyright-information.htm).",
+ "refresh": "CBP: annual, about 18 months after the reference year (2024 county file not yet posted on 2026-12-09: the cbp24co.zip URL returns an HTML page). SUSB: annual, about two years after the reference year. QCEW: quarterly; annual averages about eight months after the year ends (2025 annual file last modified 2026-08-21). Re-run this script after each release (update the *_YEAR constants).",
+ "filters": "Market context only: no company, facility or person rows, so the entity-key filter does not apply. Kept NAICS: the sector prefixes 3364, 4811, 4812, 4881, 484, 4885, 4931, 492, 48832, 48833 (the prefix code and every code below it), the exact codes 336992, 332992, 332993, 332994, 334511, 334220, 333924, 811310, 811219, 424710, 424720, 454310, 447190, 457110, 457120, 457210, 532411, 522220, 532490, 541330, 541715, 541712, 561210, the NAICS 2022 code 811210 (it absorbed 811219; QCEW has no 811219), and the 4-digit parents 3329, 3339, 3342, 3345, 3369, 4247, 4471, 4543, 4571, 4572, 4883, 5222, 5324, 5413, 5417, 5612, 8112, 8113. Intermediate 5-digit parents of exact codes are not kept. CBP: every county row (all states and DC; county 999 = statewide, county not identified) with a kept NAICS; NAICS codes in the file are padded with '/' and '-' (e.g. '4841//'), which are stripped. SUSB: from the detailed-size file, every row with a kept NAICS (only U.S. rows exist below the 2-digit sector, so this gives U.S. x NAICS x 25 detailed size classes); from the 6-digit file, every U.S. and state row with a kept NAICS (9 broader size classes). U.S. rows whose (NAICS, size code) the detailed file already gave are skipped in the 6-digit file. QCEW: only the zip members whose industry code is kept are opened; rows kept are own_code 5 (private), size_code 0 (all sizes), area US000 (U.S.) or SS000 (50 states, DC, PR, VI). Federal, state and local government rows and county/MSA rows are dropped. Suppressed or withheld values are null, never 0 or a guess (see each table's fields).",
+ "tables": {
+  "cbp_county": {
+   "rows_source": 1100961,
+   "rows_kept": 61557,
+   "level": "county x NAICS (market aggregate)",
+   "fields": {
+    "year": "reference year (int)",
+    "state": "2-letter state code from fipstate",
+    "state_fips": "fipstate, 2 digits",
+    "county_fips": "fipstate + fipscty, 5 digits (county 999 = statewide, not county-specific)",
+    "naics": "NAICS 2017 code (detected from the codes present), padding '/' and '-' stripped (2-6 digits)",
+    "naics_level": "number of digits in naics",
+    "establishments": "est: number of establishments",
+    "employment": "emp: mid-March employees, with noise infusion",
+    "employment_noise_flag": "emp_nf: G = under 2% noise, H = 2 to under 5%, J = 5% or more",
+    "q1_payroll_usd": "qp1 x 1000: first-quarter payroll, dollars, with noise",
+    "q1_payroll_noise_flag": "qp1_nf (G/H/J as above)",
+    "annual_payroll_usd": "ap x 1000: annual payroll, dollars, with noise",
+    "annual_payroll_noise_flag": "ap_nf (G/H/J as above)",
+    "est_lt5": "n<5: establishments with under 5 employees; null where Census shows N (not available)",
+    "est_5_9": "n5_9 (null where N)",
+    "est_10_19": "n10_19 (null where N)",
+    "est_20_49": "n20_49 (null where N)",
+    "est_50_99": "n50_99 (null where N)",
+    "est_100_249": "n100_249 (null where N)",
+    "est_250_499": "n250_499 (null where N)",
+    "est_500_999": "n500_999 (null where N)",
+    "est_1000_plus": "n1000: 1,000 or more (null where N)",
+    "est_1000_1499": "n1000_1 (null where N)",
+    "est_1500_2499": "n1000_2 (null where N)",
+    "est_2500_4999": "n1000_3 (null where N)",
+    "est_5000_plus": "n1000_4 (null where N)",
+    "as_of": "last day of the reference year (ISO date)"
+   },
+   "naics_codes_found": 94,
+   "counties": 3102
+  },
+  "susb_state": {
+   "rows_source": 634369,
+   "rows_kept": 31961,
+   "rows_source_note": "detailed-size file 67409 rows read, 2213 kept; 6-digit file 566960 rows read, 29748 kept, 470 U.S. duplicates of detailed-file rows skipped (0 of them with different values); 0 kept rows had a withheld (D/S) value set to null.",
+   "level": "U.S. or state x NAICS x enterprise employment size class (market aggregate)",
+   "fields": {
+    "year": "reference year (int)",
+    "geo_level": "'us' (STATE 00) or 'state'",
+    "state": "2-letter state code (null for the U.S. rows)",
+    "state_fips": "STATE, 2 digits ('00' = United States)",
+    "naics": "NAICS 2017 code (2-6 digits)",
+    "naics_level": "number of digits in naics",
+    "naics_title": "NAICSDSCR",
+    "size_code": "ENTRSIZE: enterprise employment size code (01 = total, 02 = <5, 33 = <20, 37 = <500 ...; same codes in both files)",
+    "size_class": "ENTRSIZEDSCR without its leading sort number, e.g. '<5', '20-99', '5,000+'",
+    "firms": "FIRM: number of firms (enterprises) in the size class",
+    "establishments": "ESTB: establishments of those firms",
+    "employment": "EMPL: mid-March employment with noise; null when EMPLFL_N is D or S (withheld)",
+    "employment_flag": "EMPLFL_N: G/H/J noise level, D/S withheld",
+    "annual_payroll_usd": "PAYR x 1000: annual payroll, dollars; null when PAYRFL_N is D or S",
+    "payroll_flag": "PAYRFL_N (as employment_flag)",
+    "source_file": "which SUSB file the row came from",
+    "as_of": "last day of the reference year (ISO date)"
+   }
+  },
+  "qcew": {
+   "rows_source": 142308,
+   "rows_kept": 4859,
+   "rows_source_note": "rows read in the 96 zip members opened (of 2159 CSV members in the zip; the others are other industries and were not read). 803 kept rows are not disclosed (employment, wages and pay null).",
+   "level": "U.S. or state x NAICS, private ownership (market aggregate)",
+   "fields": {
+    "year": "year (int)",
+    "geo_level": "'us' or 'state'",
+    "area_fips": "area_fips: US000 or SS000",
+    "state": "2-letter state code (null for the U.S.)",
+    "naics": "industry_code, NAICS 2022 (3-6 digits)",
+    "naics_level": "number of digits in naics",
+    "industry_title": "industry_title without the 'NAICS <code>' prefix",
+    "ownership": "'private' (own_code 5)",
+    "disclosed": "false when disclosure_code is N (BLS withheld employment and wages)",
+    "establishments": "annual_avg_estabs_count: annual average number of establishments (published even when other values are withheld)",
+    "employment": "annual_avg_emplvl: annual average employment (null when not disclosed)",
+    "total_wages_usd": "total_annual_wages, dollars (null when not disclosed)",
+    "avg_annual_pay_usd": "avg_annual_pay, dollars (null when not disclosed)",
+    "avg_weekly_wage_usd": "annual_avg_wkly_wage, dollars (null when not disclosed)",
+    "employment_lq": "lq_annual_avg_emplvl: employment location quotient vs the U.S. (null when lq_disclosure_code is N)",
+    "employment_yoy_pct": "oty_annual_avg_emplvl_pct_chg: over-the-year employment change, percent (null when oty_disclosure_code is N)",
+    "as_of": "last day of the year (ISO date)"
+   },
+   "naics_codes_found": 96
+  }
+ },
+ "keys": [
+  "naics (6-digit and parent codes; join to company naics by prefix)",
+  "state (2-letter)",
+  "county_fips (cbp_county)",
+  "no company identifiers: aggregate tables"
+ ],
+ "gaps": [
+  "No company, facility or person rows: these are aggregates, so no entity key (UEI, DOT, CAGE, name) can match; the match rate is 0 by construction.",
+  "CBP 2023 is the latest county file: cbp24co.zip answered with an HTML page on 2026-12-09.",
+  "SUSB 2021 is the latest state file: us_state_naics_detailedsizes_2022.txt returned HTTP 404 on 2026-12-09.",
+  "The SUSB detailed-size file has state rows only for 2-digit sectors, which are not kept; state x sector-NAICS figures come from the 6-digit SUSB file with 9 broader size classes instead.",
+  "Sector codes not present in CBP 2023 (NAICS 2017): 332993, 457110, 457120, 457210, 541712. Not present in QCEW 2025 (NAICS 2022): 447190, 454310, 541712, 811219. 541712 is a NAICS 2012 code (split into 541713/541714/541715 in 2017); 457110/457120/457210 are NAICS 2022 codes (successors of 447110/447190/454310); 811219 was merged into 811210 in NAICS 2022 (811210 is kept); a code missing for another reason has no published row in that file (CBP omits county cells it does not publish).",
+  "NAICS vintages differ: SUSB 2021 uses NAICS 2017, CBP 2023 uses NAICS 2017, QCEW 2025 uses NAICS 2022. Gasoline stations and fuel dealers are 4471/447190/4543/454310 in CBP and SUSB but 4571/457110/457120/4572/457210 in QCEW; electronic and precision equipment repair is 811219 in CBP/SUSB and 811210 in QCEW.",
+  "QCEW county and MSA rows were not kept (task scope: U.S. and states); CBP gives the county view."
+ ],
+ "script": "data/public/fetch/census_business_patterns.py",
+ "person_rule": "Not applicable: the sources publish only aggregate counts by area, industry and size class; there are no company, person or facility rows, names, identifiers or contact fields.",
+ "person_rows_dropped": 0,
+ "web": {
+  "rows": 101,
+  "rows_from_qcew": 96,
+  "rows_from_susb": 5,
+  "rule": "one row per kept NAICS code with U.S. totals; QCEW 2025 private when disclosed, else SUSB 2021"
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "dataset": "fmc_oti",
+ "title": "Federal Maritime Commission ocean transportation intermediaries (NVOCCs and ocean freight forwarders): licence-applicant notices",
+ "publisher": "Federal Maritime Commission",
+ "sources": [
+  {
+   "url": "https://www.fmc.gov/wp-json/wp/v2/oti-update?per_page=100&page=1&_fields=id,date,modified,slug,link,title,content",
+   "file": "oti_update_page1.json",
+   "retrieved": "2026-12-09",
+   "bytes": 495057,
+   "sha256": "f5aa0ffabdb3590d2a941d5e79d7e3e968a44f4020ad7c1aa74f9cb8592675aa",
+   "source_as_of": "2026-12-03",
+   "posts": 100,
+   "x_wp_total": 271
+  },
+  {
+   "url": "https://www.fmc.gov/wp-json/wp/v2/oti-update?per_page=100&page=2&_fields=id,date,modified,slug,link,title,content",
+   "file": "oti_update_page2.json",
+   "retrieved": "2026-12-09",
+   "bytes": 486748,
+   "sha256": "e82691d71fde06ea5f9dbbf035391cff2ffe327499583d4034811f8841773e1b",
+   "source_as_of": "2026-12-03",
+   "posts": 100,
+   "x_wp_total": 271
+  },
+  {
+   "url": "https://www.fmc.gov/wp-json/wp/v2/oti-update?per_page=100&page=3&_fields=id,date,modified,slug,link,title,content",
+   "file": "oti_update_page3.json",
+   "retrieved": "2026-12-09",
+   "bytes": 368606,
+   "sha256": "a653745e46b1a26f117b22bc13ac52eb5a4e0f83240e902ac34d8b27892e4ee2",
+   "source_as_of": "2026-12-03",
+   "posts": 71,
+   "x_wp_total": 271
+  }
+ ],
+ "source_as_of_note": "source_as_of of the notice pages is the publication date of the newest notice (2026-12-03); the notices run from 2021-06-01.",
+ "licence": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). www.fmc.gov robots.txt ('User-agent: * / Disallow:' with nothing disallowed) allows the pages and the public JSON interface; no key, login or registration was used.",
+ "refresh": "Weekly: the FMC posts an applicant notice most weeks (page: https://www.fmc.gov/licensing-and-certification/ocean-transportation-intermediary-license-status-changes/). The OTI list workbook is dated daily by the FMC but could not be fetched.",
+ "filters": "Part A (OTI_List.xlsx): not fetched, see gaps. Part B: every applicant block of every oti-update notice (271 notices, 3606 blocks) is read; no sector filter because every OTI is a logistics company (NAICS 488510). Not staged: 27 blocks whose legal name reads as a person's name and 0 with a blank name. Officer lines are skipped while parsing and never stored. Kept blocks are grouped to one row per company on name_key + zip5 (or + country text).",
+ "tables": {
+  "oti_applicants": {
+   "rows_source": 3606,
+   "rows_kept": 3049,
+   "level": "company (one row per company: applicant blocks grouped on name_key + zip5, or + country text when there is no US ZIP)",
+   "notice_blocks_kept": 3579,
+   "fields": {
+    "name": "legal name as published in the notice heading, before any d/b/a (latest notice)",
+    "dba": "first d/b/a trade name in the latest notice that lists one, else null",
+    "trade_names": "all d/b/a trade names across the company's notices, latest first",
+    "street": "street lines of the business address as published (all address lines except the last)",
+    "city": "city from the last address line",
+    "state": "2-letter US state from the last address line; null outside the US",
+    "zip5": "5-digit ZIP from the last address line; null when absent or outside the US",
+    "country": "'US' for US addresses; otherwise the last comma-separated part of the address as published (digits removed), e.g. 'Canada'",
+    "naics": "null: the FMC publishes no NAICS code",
+    "naics_est": "'488510' (freight transportation arrangement) assigned to every row because every OTI arranges ocean freight; an assignment, not a published code",
+    "oti_type": "'NVOCC', 'OFF' or 'NVOCC & OFF': the OTI services applied for across the company's notices (from the '(NVO)', '(OFF)' or '(NVO & OFF)' tag after the name)",
+    "nvocc": "true when any notice tags the company NVO (non-vessel-operating common carrier)",
+    "off": "true when any notice tags the company OFF (ocean freight forwarder)",
+    "application_kinds": "sorted set of application categories across the company's notices: new_license, qi_change, additional_qi, adding_services, name_change, business_structure_change, license_transfer, trade_name_change, other, unstated. Derived from the notice's 'Application Type' line by keyword; the line itself is not stored (it can quote a person's name)",
+    "latest_application_kinds": "the categories of the latest notice",
+    "new_license_notice_date": "ISO date of the earliest notice whose application is for a new licence, else null (a proxy for when the company entered the OTI business)",
+    "first_notice_date": "ISO date of the company's earliest notice (the date in the notice title)",
+    "last_notice_date": "ISO date of the company's latest notice",
+    "n_notices": "number of notices naming the company",
+    "renamed_to": "the new company name quoted in a 'Name Change to' or 'License Transfer to' application, when it does not read as a person's name; else null",
+    "notice_url": "public URL of the latest notice",
+    "as_of": "ISO date of the latest notice (= last_notice_date)",
+    "year": "year of the latest notice",
+    "name_key": "resolve.nm(name)",
+    "match": "first entity key the row matches: name_zip5 (name_key|zip5) then name_state (name_key|state) in entity_keys.json.gz, tried on the legal name and then each trade name; null if none",
+    "match_on": "'name' or 'dba': which name produced the match"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "name_key",
+  "dba",
+  "street",
+  "city",
+  "state",
+  "zip5",
+  "country"
+ ],
+ "match_counts": {
+  "oti_applicants": {
+   "name_zip5": 473,
+   "none": 2415,
+   "name_state": 161
+  },
+  "match_on": {
+   "name": 624,
+   "dba": 10
+  },
+  "entity_keys_built": "2026-12-09"
+ },
+ "part_a_check": {
+  "url": "https://www2.fmc.gov/OTI/reports/OTI_List.xlsx",
+  "checked": "2026-12-09",
+  "http_status": 403,
+  "server": "Microsoft-Azure-Application-Gateway/v2"
+ },
+ "person_rule": "A block is not staged when its legal name (before any d/b/a) is blank or reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or a common given name/surname counted from the FAA registry's individual registrants), plus this dataset's supplement 'no_business_word' (letters only, 2-4 words and no business word from the shared list, dotted legal forms or fmc_oti.OTI_WORDS: an applicant named without any entity or trade word is an individual applying in their own name; 13 of the dropped names were caught only by this supplement). Trade names and renamed_to values that read as a person's name are dropped from kept rows. Officer and qualifying-individual names are never read into any field.",
+ "person_rows_dropped": 27,
+ "person_reasons": {
+  "given_name": 3,
+  "no_business_word": 13,
+  "initial": 9,
+  "given_first": 2
+ },
+ "rows_dropped": {
+  "person_name": 27,
+  "blank_name": 0
+ },
+ "values_screened_out": {
+  "trade_names": 38,
+  "renamed_to": 2
+ },
+ "gaps": [
+  "The licensed and registered OTI list (https://www2.fmc.gov/OTI/reports/OTI_List.xlsx, about 2 MB, the table the lead asked for, with FMC organisation and licence numbers, NVOCC/OFF flags, licensed vs registered, renewal and bond fields) answered HTTP 403 to the client name 'ATL-public-data/1.0' on 2026-12-09 (server: Microsoft-Azure-Application-Gateway/v2). The same host blocks the landing page https://www2.fmc.gov/oti/, the NVOCC.aspx and FF.aspx list pages and the tariff-location reports, and every OTI distribution in the FMC's data.json (https://www.fmc.gov/data.json) points at that host. The research note says a browser-style User-Agent receives the file; this layer sends only its own client name, so part A was skipped. Table 'otis' was not built. To add it, the FMC would have to allow the client name (or publish the file on www.fmc.gov or data.gov); the parser in the script is ready but has been tested only on a synthetic workbook.",
+  "Part B is not the licensed population: a notice records an application (new licence, QI change, added services, name change, transfer). It does not say whether the licence was granted, and OTIs licensed before the first notice (2021-06-01) that filed nothing since are absent. Registered foreign NVOCCs do not appear in these notices.",
+  "No FMC organisation number or licence number is published in the notices, so rows join only by name + ZIP or name + state.",
+  "No phone, bond amount, surety or renewal date in the notices (those are in the OTI list workbook).",
+  "Addresses are parsed from free text: 37 of 3049 rows have no zip5 (26 outside the US, 7 US lines without a readable ZIP, 4 with no recognisable locality), and a foreign city whose region looks like a US state code (one Panama City address ends ', PA') is read as US.",
+  "Grouping is by name_key + zip5: a company that moved ZIP between notices appears twice; a renamed company appears under both names (renamed_to links the old row to the new name when quoted).",
+  "The FMC's monthly licence revocation and surrender lists and the non-compliant NVOCC list were not used (enforcement content is out of scope for this layer)."
+ ],
+ "script": "data/public/fetch/fmc_oti.py"
+}

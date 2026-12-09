@@ -1,0 +1,95 @@
+{
+ "dataset": "eia_jet_fuel",
+ "title": "EIA jet fuel by state: prime supplier sales (EIA-782C) and SEDS consumption",
+ "publisher": "U.S. Energy Information Administration",
+ "sources": [
+  {
+   "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+   "file": "PET.zip",
+   "retrieved": "2026-12-09",
+   "bytes": 56214821,
+   "sha256": "c7d0f8ac782b2aff61bd661ae8040aa2cc7241cf29de0644c2f28bfca4aadd63",
+   "file_last_modified": "2026-12-08",
+   "manifest_last_updated": "2026-12-08",
+   "source_as_of": "2022-04-20",
+   "source_as_of_note": "Oldest series last_updated used (annual series: 2022-04-20; monthly series: 2022-05-19). EIA table page: Release Date 5/19/2022, Next Release Date TBD. Monthly data end 2022-03. The PET.zip file was rebuilt 2026-12-08 (manifest) for other series."
+  },
+  {
+   "url": "https://www.eia.gov/opendata/bulk/SEDS.zip",
+   "file": "SEDS.zip",
+   "retrieved": "2026-12-09",
+   "bytes": 9467055,
+   "sha256": "1220d231163b020becf764ce6b87e78a6aa04a3f78b325bf261555b5a2f857c4",
+   "file_last_modified": "2026-06-26",
+   "manifest_last_updated": "2026-06-26",
+   "source_as_of": "2025-11-21",
+   "source_as_of_note": "Kept SEDS series carry last_updated 2025-11-21, 2026-01-23 (oldest used, per contract); SEDS.zip manifest last_updated 2026-06-26. Data run through 2024."
+  }
+ ],
+ "licence": "EIA: 'U.S. government publications are in the public domain and are not subject to copyright protection'; EIA asks for attribution (source: U.S. Energy Information Administration). https://www.eia.gov/about/copyrights_reuse.php",
+ "refresh": "Prime supplier (EIA-782C): stopped; last release 2022-05-19 with data through March 2022, next release TBD. SEDS: annual (series last_updated dates are in sources); PET.zip and SEDS.zip are rebuilt by EIA when series in them change (manifest last_updated); re-run this script after each SEDS release.",
+ "filters": "Market context only; no company or facility rows, so the sector NAICS and entity-key filters do not apply. PET.zip: every line of PET.txt is read; kept are the series whose name contains 'Kerosene-Type Jet Fuel All Sales/Deliveries by Prime Supplier' (kerosene-type jet fuel, all sales/deliveries by prime supplier), monthly and annual, for every area EIA publishes (states, DC, PADD regions, U.S.); all periods kept (1983-2022). Jet fuel naphtha and all other products are dropped. Values EIA does not publish (withheld 'W', not available, or no data) come as null in the bulk file and are kept as value null, value_status 'not_published'. SEDS.zip: every line of SEDS.txt is read; kept are the jet fuel series with MSN JFACB, JFACD, JFACP, JFACV, JFTCB, JFTCD, JFTCP, JFTCV for the 50 states, DC and the U.S., all years. Dropped JF series: CO2 emissions (JFACE, JFTCE, JFEIE) and total end-use series (JFTXB, JFTXP, JFTXV, JFTXD).",
+ "tables": {
+  "prime_supplier_jet": {
+   "rows_source": 30600,
+   "rows_kept": 30600,
+   "rows_source_note": "data points in the 120 kerosene-type jet fuel prime supplier series found among 195293 PET.txt lines; 1718 of them are null (not published)",
+   "fields": {
+    "series_id": "EIA series id, e.g. PET.C500050061.M (source series_id)",
+    "product": "always 'kerosene-type jet fuel'",
+    "area": "area as EIA names it in the series name: a state, 'District of Columbia', a PADD region such as 'Lower Atlantic (PADD 1C)', or 'U.S.'",
+    "area_type": "'state' (50 states and DC), 'padd' (PADD region aggregate) or 'us' (national total)",
+    "state": "2-letter state code for area_type state, else null (source geography USA-XX)",
+    "frequency": "'monthly' or 'annual' (source f = M or A)",
+    "period": "YYYY-MM for monthly, YYYY for annual",
+    "year": "calendar year (int)",
+    "month": "month 1-12 for monthly rows, null for annual",
+    "as_of": "ISO date: last day of the period (month end, or Dec 31 for annual)",
+    "value": "prime supplier sales volume in thousand gallons per day (daily average over the period); null when EIA does not publish it",
+    "value_status": "'reported' when value is a number; 'not_published' when the bulk file gives null (EIA table legend: W = withheld to avoid disclosure of individual company data, NA = not available, - = no data reported)",
+    "units": "'Thousand Gallons per Day' (source units)",
+    "series_last_updated": "ISO date EIA last updated the series (source last_updated)"
+   }
+  },
+  "seds_jet": {
+   "rows_source": 24960,
+   "rows_kept": 24960,
+   "rows_source_note": "data points in the 416 kept JF series (780 JF series and 49640 lines in SEDS.txt)",
+   "fields": {
+    "series_id": "EIA series id SEDS.<MSN>.<ST>.A, e.g. SEDS.JFTCP.TX.A",
+    "msn": "SEDS mnemonic series name: JFACB = Jet fuel consumed by the transportation sector (consumption_btu, transportation); JFACD = Jet fuel price in the transportation sector (price, transportation); JFACP = Jet fuel consumed by the transportation sector (consumption, transportation); JFACV = Jet fuel expenditures in the transportation sector (expenditure, transportation); JFTCB = Jet fuel total consumption (consumption_btu, all sectors); JFTCD = Jet fuel average price, all sectors (price, all sectors); JFTCP = Jet fuel total consumption (consumption, all sectors); JFTCV = Jet fuel total expenditures (expenditure, all sectors)",
+    "measure": "'consumption' (thousand barrels per year, MSN ending P), 'consumption_btu' (billion Btu, ending B), 'expenditure' (million dollars, ending V), 'price' (dollars per million Btu, ending D)",
+    "sector": "'all sectors' (TC series) or 'transportation' (AC series)",
+    "area_type": "'state' (50 states and DC) or 'us' (national total)",
+    "state": "2-letter state code; null for the U.S. row",
+    "state_name": "state name from the series name; 'United States' for the U.S. row",
+    "year": "data year (int)",
+    "as_of": "ISO date: Dec 31 of the data year",
+    "value": "annual value in the units below (source data)",
+    "units": "source units: Thousand barrels, Billion Btu, Million dollars, or Dollars per million Btu",
+    "series_name": "series name as published",
+    "series_last_updated": "ISO date EIA last updated the series (source last_updated)"
+   }
+  }
+ },
+ "web": {
+  "file": "data/public/web/eia_jet_fuel.json",
+  "rule": "SEDS 2024 (latest year with JFTCP data), the 50 states and DC ranked by JFTCP total jet fuel consumption, largest first; U.S. total 618600 thousand barrels. *_calc fields derived (million gallons = thousand barrels x 42 / 1000; shares and percent changes)."
+ },
+ "keys": [
+  "state (2-letter USPS code; joins any table with a state field)",
+  "area / area_type for PADD regions (prime supplier only)"
+ ],
+ "gaps": [
+  "Prime supplier sales (EIA-782C) end with March 2022 data; EIA lists the next release as TBD, so no state-month jet fuel sales exist after that from this source.",
+  "The dnav table download (PET_CONS_PRIM_DCU_*.xls) is old BIFF .xls, which the standard library cannot read; the identical series are taken from the keyless PET.zip bulk file instead.",
+  "Some prime supplier state-months are not published (withheld for company confidentiality or not available): 1718 of 30600 data points are null (District of Columbia: 509 of 510).",
+  "Neither source is airport-level or company-level; both are state aggregates. SEDS lags about two years (latest year 2024).",
+  "SEDS gives jet fuel consumption only for the 50 states, DC and the U.S.; no territories.",
+  "The EIA API v2 (api.eia.gov) needs a registered key and was not used."
+ ],
+ "person_rule": "Not applicable: the source has no company, person or facility rows (state aggregates only).",
+ "person_rows_dropped": 0,
+ "entity_match": "Not applicable: no company rows; tables join on state only.",
+ "script": "data/public/fetch/eia_jet_fuel.py"
+}
