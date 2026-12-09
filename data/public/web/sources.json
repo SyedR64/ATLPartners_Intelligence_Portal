@@ -231,6 +231,27 @@
   ]
  },
  {
+  "dataset": "fmcsa_all_carriers",
+  "title": "FMCSA interstate property carriers with 3+ power units, with operating authority status and dates",
+  "publisher": "Federal Motor Carrier Safety Administration (US DOT), via data.transportation.gov",
+  "source_url": "https://data.transportation.gov/resource/az4n-8mr2.csv?%24select=dot_number%2Clegal_name%2Cdba_name%2Cstatus_code%2Ccarrier_operation%2Cclassdef%2Ccarship%2Cbusiness_org_desc%2Chm_ind%2Cpower_units%2Ctruck_units%2Cbus_units%2Ctotal_drivers%2Ctotal_cdl%2Cmcs150_date%2Cmcs150_mileage%2Cmcs150_mileage_year%2Cadd_date%2Cphy_street%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country%2Cdocket1prefix%2Cdocket1%2Cdocket1_status_code%2Cdocket2prefix%2Cdocket2%2Cdocket2_status_code%2Cdocket3prefix%2Cdocket3%2Cdocket3_status_code%2Ccrgo_genfreight%2Ccrgo_household%2Ccrgo_metalsheet%2Ccrgo_motoveh%2Ccrgo_drivetow%2Ccrgo_logpole%2Ccrgo_bldgmat%2Ccrgo_mobilehome%2Ccrgo_machlrg%2Ccrgo_produce%2Ccrgo_liqgas%2Ccrgo_intermodal%2Ccrgo_passengers%2Ccrgo_oilfield%2Ccrgo_livestock%2Ccrgo_grainfeed%2Ccrgo_coalcoke%2Ccrgo_meat%2Ccrgo_garbage%2Ccrgo_usmail%2Ccrgo_chem%2Ccrgo_drybulk%2Ccrgo_coldfood%2Ccrgo_beverages%2Ccrgo_paperprod%2Ccrgo_utility%2Ccrgo_farmsupp%2Ccrgo_construct%2Ccrgo_waterwell%2Ccrgo_cargoothr&%24where=status_code%3D%27A%27%20AND%20carrier_operation%3D%27A%27%20AND%20%28classdef%20like%20%27%25AUTHORIZED%20FOR%20HIRE%25%27%20OR%20classdef%20like%20%27%25EXEMPT%20FOR%20HIRE%25%27%20OR%20classdef%20like%20%27%25PRIVATE%20PROPERTY%25%27%29%20AND%20power_units%3A%3Anumber%20%3E%3D%203&%24order=dot_number&%24limit=50000&%24offset=0",
+  "retrieved": "2026-12-09",
+  "source_as_of": "2026-12-09",
+  "refresh": "census and Motus: daily. 6eyk-hxee and 9mw4-x3tu: frozen by the publisher on 2026-05-14 (no longer updated). Re-run weekly for census changes.",
+  "licence_short": "No licence text published: data.transportation.gov metadata license = None, Common Core Rights = public. US federal government data (17 U.S.C. 105).",
+  "rows_kept": 224926,
+  "provenance": "data/public/provenance/fmcsa_all_carriers.json",
+  "gaps": [
+   "6eyk-hxee (common/contract/broker status) and 9mw4-x3tu (authority history) were frozen by the publisher on 2026-05-14; status changes after that date appear only in the Motus file, which holds active/pending rows for 60513 of the kept USDOTs. The Motus authority-history files (yu5v-wbh6, p9yb-q9bt) were not read.",
+   "power_units, drivers and mileage are self-reported on the MCS-150 and can be years old (mcs150_date); fleet_figures_plausible flags inconsistent filings. Census business_org_desc is blank on most rows, so the person screen leans on the name test; person-named carriers outside the US (CA/MX) are screened with US name lists and some may remain.",
+   "No revenue, freight spend, lanes, NAICS or shipper relationships are published by FMCSA.",
+   "Only fleet, registration, mileage and operating-authority fields are staged; other census and SAFER fields are not read.",
+   "Intrastate-only carriers, passenger operators and carriers under 3 power units are outside the scope filter unless their USDOT is already in the layer's entity keys.",
+   "75 entity-key USDOT numbers were not found in the census at all.",
+   "The legacy /api/views/<id>/rows.csv export carries a Sunset header for 2026-12-22; this script uses the /resource/ SODA path instead."
+  ]
+ },
+ {
   "dataset": "fmcsa_census",
   "title": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority",
   "publisher": "Federal Motor Carrier Safety Administration (US DOT), published on data.transportation.gov",

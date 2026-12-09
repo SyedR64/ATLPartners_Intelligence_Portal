@@ -14,9 +14,9 @@
            Chat.mount(document.querySelector('#hero-chat'), { persona: 'portal', mode: 'inline' });
            Chat.mount(null, { persona: 'portal', mode: 'floating' });
    ═══════════════════════════════════════════════════════════════════════════ */
-import { Data, Fmt, Live, esc } from './core.js?v=20261209g';
-import { Session } from './session.js?v=20261209g';
-import * as GI from './globe-intents.js?v=20261209g';
+import { Data, Fmt, Live, esc } from './core.js?v=20261209h';
+import { Session } from './session.js?v=20261209h';
+import * as GI from './globe-intents.js?v=20261209h';
 
 const ROOT = new URL('../', import.meta.url).href;              // repo root, works from any page depth
 const APP = ROOT + 'app.html';
@@ -56,7 +56,7 @@ let ACTIVE = null;
 const progress = t => { try { ACTIVE?.progress?.(t); } catch { /* status only */ } };
 
 /* ── Hosted backend: imported and discovered on first use; every path degrades to the grounded engine ── */
-const BACKEND_JS = './backend.js?v=20261209g';
+const BACKEND_JS = './backend.js?v=20261209h';
 let BE = null, BE_P = null, BE_RETRY = 0;
 function backend() {
   // The check on page load can land on a cold start and miss: when the backend looked offline, check again (at most every 15 s).
@@ -241,7 +241,7 @@ const CO_NAME_RX = 'aero accessories|arrive(?: logistics)?|trident(?: solutions)
 const PROFILE_RX = new RegExp(`^(?:what (?:does|do|is) (?:${CO_NAME_RX})(?: actually| really)?(?: do)?|who (?:is|are) (?:${CO_NAME_RX})|tell me (?:more )?about (?:${CO_NAME_RX})|(?:give me |show me )?(?:a |an )?(?:profile|overview|summary) (?:of|for) (?:${CO_NAME_RX}))`, 'i');
 const PORTFOLIO_RX = /\b(?:portfolio|which compan(?:y|ies)|what compan(?:y|ies)|how many compan(?:y|ies))\b.*\b(?:atl|own|hold|firm|portfolio)\b|^\s*(?:the |atl'?s )?portfolio\s*[?.!]*$|\bwho (?:is|are) atl(?: partners)?\b|\bwhat (?:is|does) atl(?: partners)?(?: do| own)?\s*[?.!]*$/i;
 /* Typed commands with no model call (assets/globe-intents.js); both are off for ATL until the globe worker adds tours (GI.ENABLED). */
-const GLOBE_MAP_JS = './mapcmd.js?v=20261209g';
+const GLOBE_MAP_JS = './mapcmd.js?v=20261209h';
 const framed = () => { try { return window.parent && window.parent !== window; } catch { return true; } };
 /** Send one map command: the shell's bus when this page is the shell, postMessage to the shell when the agent sits in its frame. */
 async function sendMap(widget, detail) {
@@ -763,7 +763,7 @@ export const Chat = {
     let personaId = opts.persona || 'portal';
     if (opts.mode === 'full' && !(PERSONAS[personaId] || SITE_BASE[personaId])) personaId = 'portal';
     const persona = resolvePersona(personaId, opts);
-    if (!document.getElementById('atl-chat-css')) { const l = document.createElement('link'); l.id = 'atl-chat-css'; l.rel = 'stylesheet'; l.href = ROOT + 'assets/chat.css?v=20261209g'; document.head.appendChild(l); }
+    if (!document.getElementById('atl-chat-css')) { const l = document.createElement('link'); l.id = 'atl-chat-css'; l.rel = 'stylesheet'; l.href = ROOT + 'assets/chat.css?v=20261209h'; document.head.appendChild(l); }
     return new Widget(el, persona, personaId, opts);
   },
 };

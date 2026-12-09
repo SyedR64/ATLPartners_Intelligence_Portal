@@ -5,13 +5,23 @@ table's name, row count, one-line description and columns (for the tool descript
 Standard library only. Author: Syed Rahman."""
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ix = json.load(open(os.path.join(ROOT, 'data', 'public', 'index.json'), encoding='utf-8'))
+
+
+def short_url(u):
+    """Socrata query URLs (resource/<id>.csv?$select=...) run to 1,300 characters; Ask cites the dataset page instead."""
+    m = re.match(r'(https://[^/]+)/resource/([a-z0-9]{4}-[a-z0-9]{4})\.(?:csv|json)\?', u or '')
+    return '%s/d/%s' % m.groups() if m else u
+
+
 out = {
     'built': ix.get('built'),
     'db': {k: ix['db'][k] for k in ('file', 'bytes', 'sha256') if k in ix.get('db', {})},
-    'datasets': [{k: d.get(k) for k in ('key', 'title', 'publisher', 'url', 'retrieved', 'source_as_of')} for d in ix.get('datasets', [])],
+    'datasets': [{k: (short_url(d.get(k)) if k == 'url' else d.get(k)) for k in ('key', 'title', 'publisher', 'url', 'retrieved', 'source_as_of')}
+                 for d in ix.get('datasets', [])],
     'tables': [{'name': t['name'], 'rows': t.get('rows'), 'about': (t.get('about') or '')[:240], 'columns': t.get('columns', [])[:40]}
                for t in ix.get('tables', [])],
 }
