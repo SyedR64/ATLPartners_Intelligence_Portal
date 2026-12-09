@@ -5153,7 +5153,7 @@
   },
   {
    "name": "leads__triggers",
-   "rows": 5609,
+   "rows": 5608,
    "db": "leads",
    "about": "Buyer leads, triggers: dated public events (open federal notices, contract end dates, airworthiness directives, grants, exhibitions) per portfolio company (portco), with trigger_date, trigger, organisation, source and as_of",
    "columns": [
@@ -6316,8 +6316,8 @@
    "rule": "build_db.py publish screens this file like the database: a row is dropped when its name does not read as a business (the allow-list in index.json privacy.published) or when the database row with its key (faa_cert, dot_number, uei or lei; the entity id for acquisition targets) was left out for privacy; a trade name (dba) is blanked unless it passes the industry-word and dictionary rule, other names (parent names) unless they read as a business; streets keep only the part from the street number on; HTML entities in names (&amp;, &#39;) are decoded. counts_since_fetch adds up every publish since the fetch script last wrote the file.",
    "not_screened": "bts_t100.json, faa_airports_fuel.json, faa_airport_5010.json, bts_carrier_stats.json, eia_jet_fuel.json, freight_flows.json, census_business_patterns.json, sources.json, state_registries.json, census_port_hs6_imports_monthly.json, census_port_hs6_exports_monthly.json, cbp_border_wait_times.json, bts_supply_chain_freight_indicators.json, imf_portwatch_daily_ports.json, stb_ep724_rail_service.json, bts_tsi_freight.json, faa_cy_all_cargo_airports.json: airline names, airport names, per-state counts and the Sources list (no business or person names).",
    "totals": {
-    "rows_read_this_publish": 66235,
-    "rows_listed": 66235,
+    "rows_read_this_publish": 66234,
+    "rows_listed": 66234,
     "rows_dropped_name_not_a_business": 1918,
     "rows_dropped_record_left_out_of_the_database": 281,
     "trade_names_blanked": 3724,
@@ -6338,7 +6338,7 @@
     "multi_party_values": 1712,
     "non_dictionary_word_next_to_industry_word": 1756,
     "person_like_no_business_word": 408,
-    "values_read": 73119
+    "values_read": 73118
    },
    "files": {
     "acquisition_targets.json": {
@@ -7626,8 +7626,8 @@
      }
     },
     "leads_vl.json": {
-     "rows_before": 1573,
-     "rows_after": 1573,
+     "rows_before": 1572,
+     "rows_after": 1572,
      "rows_dropped_name_not_a_business": 0,
      "rows_dropped_record_left_out_of_the_database": 0,
      "trade_names_blanked": 0,
@@ -7644,7 +7644,7 @@
       "streets_blanked": 0,
       "html_entities_decoded": 1
      },
-     "bytes": 457850,
+     "bytes": 457522,
      "audit": {
       "rows.name": {
        "kind": "name",
@@ -7658,7 +7658,7 @@
        "multi_party_values": 67,
        "non_dictionary_word_next_to_industry_word": 153,
        "person_like_no_business_word": 21,
-       "values_read": 1573
+       "values_read": 1572
       }
      }
     },
@@ -11139,9 +11139,9 @@
  },
  "leads_db": {
   "file": "data/public/atl_leads.sqlite.gz",
-  "bytes": 25828316,
-  "sha256": "c72410988079b1bc0b05294a54c70c8424ad0daded4a5e67af7fa0d0008a1e04",
-  "sqlite_bytes": 94994432,
+  "bytes": 25828489,
+  "sha256": "01389b6c7c42a07821b22937de2d250b16aba5855d83adc271e47b6a54b70154",
+  "sqlite_bytes": 94990336,
   "limit_bytes": 30000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
  },
