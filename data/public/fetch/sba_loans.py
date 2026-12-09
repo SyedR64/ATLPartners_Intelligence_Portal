@@ -20,22 +20,25 @@ Filters
 
 Outputs
     stage  <stage-dir>/loans.jsonl.gz      one JSON object per kept loan (no de-duplication: the source has no loan id),
-                                           plus two derived fields: borrower_id and is_person_name
+                                           plus derived fields: borrower_id, is_person_name, individual (0/1) and
+                                           individual_basis
     stage  <stage-dir>/borrowers.jsonl.gz  rollup per borrower: normalised name + normalised street + ZIP5 (suffix,
                                            direction and unit spellings unified; see grouping_rule in provenance)
     stage  <stage-dir>/fetch_meta.json     source files, hashes and row counts (lets --from-stage rebuild)
     stage  <stage-dir>/name_tokens.json    word counts (given names, surnames, business words) from SBA INDIVIDUAL
                                            borrower names in all FOIA rows; words only, no names
     web    data/public/web/sba_loans.json  approval FY >= 2015, NAICS 488190/811310/336413/488510/484xxx,
-                                           is_person_name false (INDIVIDUAL business type or a person-shaped name),
+                                           individuals included and flagged (individual column),
                                            the 1,000 largest by gross_approval (ties: newer approval first),
                                            listed newest approval first
     prov   data/public/provenance/sba_loans.json (person_rule, published_db_rule and grouping_rule state the rules)
-    Raw CSVs are streamed to <raw-dir>, hashed, parsed, and deleted one at a time (the sample/ folder is kept).
+    Raw CSVs are streamed to <raw-dir>, hashed, parsed, and deleted one at a time unless --keep-raw (the sample/
+    folder is kept).
 
 Individuals
-    is_person_name rows never appear in the web file and must not found or join an entity; the published database
-    keeps their loan figures with name and street set to null (published_db_rule).
+    Rows are kept as published (name, street, business type) and flagged, never dropped or blanked here:
+    individual is 1 (and is_person_name true) when the business type is INDIVIDUAL or the borrower name reads as a
+    person's (person_rule); individual_basis says which. Lists can be narrowed to organisations with individual = 0.
 
 Usage
     python3 data/public/fetch/sba_loans.py [--raw-dir DIR] [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--keep-raw]
@@ -56,7 +59,7 @@ import urllib.request
 
 DATASET = "sba_loans"
 PAGE_URL = "https://data.sba.gov/dataset/7a-504-foia"
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 HOME = os.path.expanduser("~")
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 DEFAULT_RAW = os.path.join(HOME, "ATL", "public-data-cache", "raw", DATASET)
@@ -78,7 +81,7 @@ WEB_MIN_FY = 2015
 WEB_TOP_N = 1000
 WEB_COLS = ["program", "name", "city", "state", "zip5", "naics", "approval_date", "gross_approval",
             "sba_guaranteed", "jobs_supported", "loan_status", "chargeoff_amount", "franchise",
-            "business_type", "lender_name"]
+            "business_type", "lender_name", "individual"]
 
 
 def log(msg):
@@ -631,6 +634,7 @@ def derive(args):
         b["gross_approval_sum"] += r["gross_approval"] or 0
         b["is_person_name"] = b["is_person_name"] or r["_ind"] or r["_pname"]
         b["_pname"] = b.get("_pname", False) or r["_pname"]
+        b["_ind"] = b.get("_ind", False) or r["_ind"]
         d = r["approval_date"]
         if d:
             if b["first_approval"] is None or d < b["first_approval"]:
@@ -655,6 +659,8 @@ def derive(args):
     # a borrower is person-named when any of its loans is
     for r in loans:
         r["is_person_name"] = r["_ind"] or borrowers[r["borrower_id"]]["_pname"]
+        r["individual"] = 1 if r["is_person_name"] else 0
+        r["individual_basis"] = ("business_type" if r["_ind"] else "name") if r["is_person_name"] else None
 
     tmp = loans_path + ".tmp"
     with gzip.open(tmp, "wt", encoding="utf-8") as out:
@@ -667,7 +673,10 @@ def derive(args):
     with gzip.open(btmp, "wt", encoding="utf-8") as out:
         for b in borrowers.values():
             b.pop("_latest")
+            b["individual"] = 1 if b["is_person_name"] else 0
+            b["individual_basis"] = ("name" if b["_pname"] else "business_type") if b["is_person_name"] else None
             b.pop("_pname", None)
+            b.pop("_ind", None)
             for c in ("naics", "programs", "business_types", "name_variants", "street_variants"):
                 b[c] = sorted(b[c])
             b["name_variants"] = len(b["name_variants"])
@@ -690,18 +699,17 @@ def derive(args):
 
     # 5. web file: top N by gross approval (ties: newer first), then listed newest first
     web_candidates = []
-    n_person_web = 0
     for r in loans:
         if ((r["approval_fy"] or 0) >= WEB_MIN_FY
                 and (r["naics"] in WEB_NAICS_EXACT or r["naics"].startswith("484"))
                 and r["gross_approval"] is not None):
-            if r["is_person_name"]:
-                n_person_web += 1
-                continue
             web_candidates.append([r[c] for c in WEB_COLS])
     ia, ig = WEB_COLS.index("approval_date"), WEB_COLS.index("gross_approval")
     top = sorted(web_candidates, key=lambda x: (x[ig], x[ia] or ""), reverse=True)[:WEB_TOP_N]
     top.sort(key=lambda x: (x[ia] or "", x[ig]), reverse=True)
+    ii = WEB_COLS.index("individual")
+    n_ind_web = sum(1 for x in top if x[ii])
+    n_ind_pool = sum(1 for x in web_candidates if x[ii])
     web = {
         "dataset": DATASET,
         "title": "SBA 7(a) and 504 loan approvals: MRO, aircraft parts, trucking and freight brokerage",
@@ -710,14 +718,15 @@ def derive(args):
         "source_as_of": source_as_of,
         "note": ("SBA-backed loan approvals from the SBA 7(a) & 504 FOIA files. Rule: approval fiscal year %d or later; "
                  "NAICS 488190, 811310, 336413 (MRO and aircraft parts) or 484xxx, 488510 (trucking and brokerage); "
-                 "loans to individuals left out (%d loans: business type INDIVIDUAL, or a borrower name that reads "
-                 "as a person's name, see the provenance file); the %d largest by gross approval (of %d qualifying "
-                 "loans), listed newest approval first. Amounts in US dollars. For 504 loans gross_approval is the "
+                 "loans to individuals included as published and flagged: individual is 1 when the business type is "
+                 "INDIVIDUAL or the borrower name reads as a person's name (rule in the provenance file), else 0 "
+                 "(%d of these rows are 1); the %d largest by gross approval (of %d qualifying "
+                 "loans), listed newest approval first. Filter individual = 0 for organisations only. Amounts in US dollars. For 504 loans gross_approval is the "
                  "SBA/CDC debenture only (the bank's share is not included) and sba_guaranteed is null. "
                  "jobs_supported is lender-reported. 811310 is general machinery repair, not aviation-specific. "
                  "loan_status codes: PIF paid in full, CHGOFF charged off, CANCLD cancelled, EXEMPT disbursed and "
                  "status withheld under FOIA, COMMIT/NOT FUNDED not yet disbursed.")
-                % (WEB_MIN_FY, n_person_web, len(top), len(web_candidates)),
+                % (WEB_MIN_FY, n_ind_web, len(top), len(web_candidates)),
         "cols": WEB_COLS,
         "rows": top,
     }
@@ -726,7 +735,9 @@ def derive(args):
         f.write("\n")
 
     person_rule = (
-        "is_person_name (derived, not in the source) is true when SBA's BusinessType is INDIVIDUAL, or when the "
+        "Rows are kept and flagged, never dropped or blanked: every loan and borrower carries individual (0/1), "
+        "individual_basis (business_type or name) and is_person_name (the same flag as true/false). "
+        "is_person_name and individual (derived, not in the source) are set when SBA's BusinessType is INDIVIDUAL, or when the "
         "borrower name, taken before any 'dba', 't/a' or 'aka', has no business word (LLC, INC, CORP, CO, TRUCKING, "
         "LOGISTICS, AVIATION, SERVICES, GROUP ... and stems such as AERO, TRANSP, TECH), no digits, and reads like "
         "'FIRST [M] LAST', 'LAST, FIRST [M]' or up to three such names joined by AND/&, with evidence: a middle "
@@ -734,12 +745,12 @@ def derive(args):
         "given names and surnames are " + token_rule + ". SBA codes many owner-named loans as CORPORATION, so the "
         "business type alone misses them. A franchise outlet whose name contains the franchise brand is not "
         "flagged. A borrower is flagged when any of its loans is; a person-shaped name flags every loan of that "
-        "borrower, while an INDIVIDUAL business type flags only that loan.")
+        "borrower, while an INDIVIDUAL business type flags only that loan. Name, street, city, ZIP and business "
+        "type stay as published; narrow a list to organisations with individual = 0.")
     published_rule = (
-        "Rows with is_person_name true (in both tables) are never shown in web files, never found or join an "
-        "entity, and are kept in the published database with name and street set to null (loan figures, city, "
-        "state, ZIP, NAICS and dates stay, so totals remain complete). They keep their name and street in the "
-        "local stage files for business matching only.")
+        "This script stages every kept row in both tables, and lists it in the web file when it meets the web rule, "
+        "with name and street as published; rows with individual = 1 are flagged, not dropped, blanked or left out "
+        "of the web file. The database build reads individual / is_person_name (see build_db.py).")
     group_rule = (
         "Loans are grouped into borrowers on normalised name + street + ZIP5 (city and state when the ZIP is "
         "blank). Name: upper-case, '&' as AND, punctuation dropped, legal-form spellings unified (INCORPORATED/INC, "
@@ -789,6 +800,8 @@ def derive(args):
         "source_as_of": "AsOfDate of the release",
         "source_file": "the FOIA CSV the row came from",
         "is_person_name": "derived flag (not in the source): the borrower is an individual; rule in person_rule",
+        "individual": "1 when is_person_name is true, else 0 (derived; rule in person_rule)",
+        "individual_basis": "why individual is 1: business_type (SBA BusinessType INDIVIDUAL) or name (a loan of the borrower has a person-shaped name); null when 0",
         "borrower_id": "derived key (not in the source): the borrowers row this loan belongs to; rule in grouping_rule",
     }
     prov = {
@@ -805,11 +818,12 @@ def derive(args):
                    "File names change each release, so re-run the script (it scrapes the page) and re-pull whole files." % source_as_of,
         "filters": ("All rows of all %d FOIA CSV files were read (any approval year). A row was kept when its NaicsCode is one of "
                     "these %d codes: %s. Rows with a blank NAICS were dropped (cannot be classified). No de-duplication "
-                    "(the source has no loan id). Individuals: see person_rule and published_db_rule. Web file: approval "
-                    "FY >= %d; NAICS 488190, 811310, 336413, 488510 or 484xxx; is_person_name false; the %d largest by "
+                    "(the source has no loan id). Individuals are kept and flagged: see person_rule. Web file: approval "
+                    "FY >= %d; NAICS 488190, 811310, 336413, 488510 or 484xxx; individuals included; the %d largest by "
                     "gross_approval (ties: newer first), listed newest approval first."
                     % (meta["n_csv"], len(NAICS_KEEP), ", ".join(NAICS_KEEP), WEB_MIN_FY, WEB_TOP_N)),
         "person_rule": person_rule,
+        "person_rows_dropped": 0,
         "published_db_rule": published_rule,
         "grouping_rule": group_rule,
         "tables": {
@@ -817,10 +831,12 @@ def derive(args):
                       "rows_kept_by_program": by_program,
                       "rows_kept_by_naics": dict(sorted(by_naics.items())),
                       "rows_is_person_name": n_person_loans,
+                      "individual_rows": n_person_loans,
                       "rows_business_type_individual": n_person_ind,
                       "per_file": meta["per_file"], "fields": fields},
             "borrowers": {"rows_source": len(loans), "rows_kept": len(borrowers),
                           "rows_is_person_name": n_person_b,
+                          "individual_rows": n_person_b,
                           "rows_with_spelling_variants": multi,
                           "fields": {
                               "borrower_id": "derived key (sba_b_ + hash of the grouping key); loans carry the same id",
@@ -830,6 +846,8 @@ def derive(args):
                               "business_type": "BusinessType of the latest loan",
                               "business_types": "every BusinessType seen on the borrower's loans",
                               "is_person_name": "derived: true when any of the borrower's loans is person-named (person_rule)",
+                              "individual": "1 when is_person_name is true, else 0",
+                              "individual_basis": "name when a loan has a person-shaped name, else business_type when a loan is INDIVIDUAL; null when 0",
                               "loans": "count of kept loans in the group (grouping_rule)",
                               "gross_approval_sum": "sum of gross_approval in US dollars (mixes 7(a) totals and 504 debentures)",
                               "first_approval": "earliest approval_date", "last_approval": "latest approval_date",
@@ -838,17 +856,21 @@ def derive(args):
                               "street_variants": "number of different published street spellings merged",
                               "chargeoffs": "count of loans with status CHGOFF"}},
             "web": {"rows_source": len(web_candidates), "rows_kept": len(top),
-                    "rows_left_out_person_name": n_person_web},
+                    "individual_rows": n_ind_web, "individual_rows_in_pool": n_ind_pool},
         },
         "keys": ["borrower_id", "name", "street", "city", "state", "zip5", "naics"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: names and streets of people who "
+            "borrowed (business type INDIVIDUAL, and owner-named borrowers SBA codes as CORPORATION or PARTNERSHIP) "
+            "are staged and shown as SBA released them, flagged individual = 1 (%d loans, %d borrowers, %d web rows). "
+            "Filter individual = 0 for organisations only." % (n_person_loans, n_person_b, n_ind_web),
             "No UEI, CAGE, DUNS, EIN, FAA certificate or DOT number in the source: entity matching is by name and address only.",
             "No loan id (LocationID is the lender location), so loans are not de-duplicated; the same borrower can have several loans on one day.",
             "NAICS is blank for most 7(a) rows before FY2000 and many 504 rows before FY2010; those rows are dropped, so counts for older years are undercounts (see per_file rows_blank_naics).",
             "504 gross_approval is the SBA/CDC debenture only and excludes the bank's share (third_party_dollars); 504 has no SBA guarantee amount.",
             "NAICS 811310 is general commercial and industrial machinery repair, not aviation-specific; it is a 'possible MRO' signal until matched to the FAA repair-station list.",
             "jobs_supported and business_age are lender-reported and not verified by SBA; EXEMPT status hides whether a disbursed loan is performing.",
-            "The person-name screen is a rule, not a register: a business with a plain two-word name that matches a common given name or surname can be flagged as a person (its row is then left out of the web file and its name blanked in the published database), and an individual with an unusual name and no middle initial can be missed.",
+            "The person-name screen is a rule, not a register: a business with a plain two-word name that matches a common given name or surname can be flagged as a person (individual = 1), and an individual with an unusual name and no middle initial can be missed.",
             "Borrower grouping cannot join loans whose name differs in more than spelling and punctuation (a renamed company, a typo, or a different legal form), or whose ZIP differs.",
             "The dataset page's 'Last modified' date is stale; the as-of date comes from the file names and the AsOfDate column.",
         ],
@@ -857,8 +879,8 @@ def derive(args):
     with open(PROV_PATH, "w", encoding="utf-8") as f:
         json.dump(prov, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    log("done: %d source rows, %d kept, %d borrowers, %d web candidates, %d web rows, %d person-named left out"
-        % (meta["rows_source"], len(loans), len(borrowers), len(web_candidates), len(top), n_person_web))
+    log("done: %d source rows, %d kept, %d borrowers, %d web candidates, %d web rows (%d individual)"
+        % (meta["rows_source"], len(loans), len(borrowers), len(web_candidates), len(top), n_ind_web))
 
 
 def main():

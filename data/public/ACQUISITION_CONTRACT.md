@@ -91,7 +91,7 @@ provenance gives one, else null). With one source URL there is no `files` key; `
 | `score_parts` | object | `{signal_key: points}`; sums to `score` |
 | `sources` | string[] | dataset keys that contributed any fact |
 | `facts` | object | values per signal (see below); a signal with no data is absent (never 0) |
-| `ids` | object | identifiers found: `uei`, `cage`, `dot_number`, `mc_number`, `faa_cert`, `n_numbers` (count), `sba_loans` (count), `state_ids` ([{state, id}]), `lei`. `ids.n_numbers` counts every FAA registry record linked to the row, whatever its status; `facts.fleet.n` counts only valid registrations (status V) not held by a person, so `n_numbers` can be larger than `fleet.n`. Show `fleet.n` as "aircraft owned"; `n_numbers` is "registry records linked" |
+| `ids` | object | identifiers found: `uei`, `cage`, `dot_number`, `mc_number`, `faa_cert`, `n_numbers` (count), `sba_loans` (count), `state_ids` ([{state, id}]), `lei`. `ids.n_numbers` counts every FAA registry record linked to the row, whatever its status; `facts.fleet.n` counts valid registrations (status V), including those held by individuals (owner decision 2026-12-09), so `n_numbers` can be larger than `fleet.n`. Show `fleet.n` as "aircraft owned"; `n_numbers` is "registry records linked" |
 | `links` | array | `[{"source": "sba_loans", "method": "name+zip5", "confidence": 0.95, "n": 1}]`, one per source and method |
 | `min_conf` | number | lowest link confidence feeding this row |
 | `size_band` | string | always `"add_on"` in this file (platform rows stay in the database only) |
@@ -182,7 +182,7 @@ show an est. chip on `avg_age_yrs_calc` and on `airport.miles`; show link confid
 - fueling: names with FUEL CELL, FUEL SYSTEM(S), FUEL CONTROL, BLADDER, AERIAL/AIR REFUELING or TANKER are left out
   (component makers and military refuelling, not airport fueling).
 - leasing: needs (a) a SAM registration primary NAICS or USAspending recipient top NAICS of 532411, or of 522220 or
-  532490 with an aviation word in the name, or (b) at least 5 valid registered aircraft owned (not by a person or a
+  532490 with an aviation word in the name, or (b) at least 5 valid registered aircraft owned (individual owners included since 2026-12-09; not by a
   trustee) together with an aircraft activity signal (532411 or 481xxx anywhere, or a registry owner of 2+ jets or
   turboprops with an aviation or leasing name). A name word alone (LEASING, CAPITAL ...) and a self-reported state
   registry NAICS no longer qualify. Not under (b): a primary activity in manufacturing (31-33) or fuel dealing with
@@ -253,3 +253,5 @@ rows)`. The published gz carries `dup_of` only if build_db.py publish selects it
   `{"dataset","title","publisher","source_url","retrieved","source_as_of","refresh","licence_short","rows_kept",
     "provenance":"data/public/provenance/<ds>.json","gaps":[...]}` for the page's Sources drawer. `gaps` are read from
   the provenance file at run time; no gap text is written in score.py.
+
+**Individuals (owner decision 2026-12-09).** Rows are no longer screened for persons: a target whose records all read as a person or sole proprietor is kept and carries `individual: 1` (and `individual_basis`), so the page can narrow the list to organisations. Data from sources whose fetch has not yet been re-run still lacks the individuals that fetch left out; `sources.json` says per dataset (`individuals`: included, masked, screened, by_design or none).

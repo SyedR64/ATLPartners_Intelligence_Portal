@@ -29,20 +29,24 @@ ESOP flag
     an ESOP-coded plan without the 401(k) code 2J (a stand-alone ESOP, not an employer-stock fund in a 401(k)).
 
 People
-    A sponsor name that reads as a person's name (shared screen sam_fpds_entities.person_name_basis plus the
-    two-word supplement used by exim_authorizations) is not staged. No signer, preparer, administrator, phone,
-    care-of or plan-name text is read into the stage.
+    Sponsors are staged as the publisher releases them, sole proprietors and individuals included: no row or name is
+    dropped or blanked because it reads as a person. Every sponsor_years and trend row carries individual (0/1): 1 when
+    the sponsor name shown reads as a person's name (shared screen sam_fpds_entities.person_name_basis plus the
+    two-word supplement used by exim_authorizations), with the reason in individual_basis. The web file carries the
+    flag too. No signer, preparer, administrator, phone, care-of or plan-name text is read into the stage (column
+    selection, not a person rule).
 
 Outputs
     stage  <cache>/stage/dol_form5500_multiyear/sponsor_years.jsonl.gz  one row per sponsor EIN x plan year
     stage  <cache>/stage/dol_form5500_multiyear/trend.jsonl.gz          one row per sponsor EIN
     web    data/public/web/dol_form5500_multiyear.json                  largest ESOP sponsors in the kept industries
     prov   data/public/provenance/dol_form5500_multiyear.json
-    Raw zips are streamed to <cache>/raw/dol_form5500_multiyear/, hashed, read as a CSV stream and deleted.
+    Raw zips are streamed to <cache>/raw/dol_form5500_multiyear/, hashed and read as a CSV stream; kept there with
+    --keep-raw, else deleted. --reuse-raw reads a zip already in the raw folder (size checked against the server).
 
 Usage
     python3 data/public/fetch/dol_form5500_multiyear.py [--years 2019,2020,2021,2022,2023,2024] [--raw-dir DIR]
-        [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--keep-raw]
+        [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--keep-raw] [--reuse-raw]
 """
 import argparse
 import collections
@@ -229,11 +233,10 @@ def read_file(form, zpath, member, years, given, surnames, counts, best, person_
             if not name or REDACTED.match(name) or not re.search(r"[A-Za-z]", name):
                 counts["blank_or_redacted_name"] += 1
                 continue
+            # people are kept as published and flagged (owner decision 2026-12-09), never dropped or blanked
             pb = person_basis(name, given, surnames)
             if pb:
-                counts["person_rows_dropped"] += 1
                 person_reasons[pb] += 1
-                continue
             pen = (s(row.get(c["pen"])) or "").upper()
             codes = set(re.findall(r"[1-9][A-Z]", pen))
             city, state, z5 = s(row.get(c["city"])), st2(row.get(c["state"])), zip5(row.get(c["zip"]))
@@ -248,6 +251,7 @@ def read_file(form, zpath, member, years, given, surnames, counts, best, person_
                 "esop_alone": bool(codes & set(ESOP_CODES)) and "2J" not in codes,
                 "esop_name": bool(ESOP_NAME.search(row.get(c["plan_name"]) or "")),
                 "pension": bool(pen), "welfare": bool(s(row.get(c["wel"]))),
+                "individual": 1 if pb else 0, "individual_basis": pb,
             }
             key = (ein, s(row.get(c["pn"])) or "", py)   # in memory only, never written
             cur = best.get(key)
@@ -294,6 +298,8 @@ def build_sponsor_years(plans):
             "esop_plan_name": any(p["esop_name"] for p in ps),
             "forms": "+".join(sorted({p["form"] for p in ps})),
             "latest_received_date": max(p["received"] for p in ps) or None,
+            "individual": lead["individual"],
+            "individual_basis": lead["individual_basis"],
         })
     out.sort(key=lambda r: (r["ein"], r["plan_year"]))
     return out
@@ -324,6 +330,8 @@ def build_trend(sy):
             "esop_last": last["esop"],
             "esop_standalone_any": any(r["esop_standalone"] for r in rs),
             "esop_plan_name_any": any(r["esop_plan_name"] for r in rs),
+            "individual": last["individual"],
+            "individual_basis": last["individual_basis"],
         })
     out.sort(key=lambda r: (-(r["active_participants_last"] or -1), r["ein"]))
     return out
@@ -340,7 +348,7 @@ def build_web(sy, years, newest_received, source_as_of, retrieved):
                 latest_esop[r["ein"]] = r
     wr = sorted(latest_esop.values(), key=lambda r: (-r["active_participants"], r["name"]))[:WEB_TOP_N]
     cols = ["name", "city", "state", "naics", "active_participants", "total_participants", "plan_year",
-            "esop_standalone", "esop_leveraged", "esop_s_corp"]
+            "esop_standalone", "esop_leveraged", "esop_s_corp", "individual"]
     web = {
         "dataset": DATASET,
         "title": "Largest employee-stock-ownership (ESOP) plan sponsors in aerospace, defense, transport, "
@@ -358,18 +366,21 @@ def build_web(sy, years, newest_received, source_as_of, retrieved):
                  "3364, 3327, 3328, 3329, 481, 4881, 484, 4885, 4931, 4247, 3241, 5413 (no sponsor files 336992; "
                  "the IRS rollup 336990, mostly bicycles, motorcycles and RVs, is left out of this list). active_participants is the largest end-of-year active participant count over the "
                  "sponsor's plans that year (a headcount proxy, not total staff); total_participants adds retired "
-                 "and separated participants and beneficiaries. Top %d by active_participants, ties by name. "
+                 "and separated participants and beneficiaries. individual = 1 when the sponsor name reads as a "
+                 "person's name (kept as published); filter individual = 0 for organisations only. "
+                 "Top %d by active_participants, ties by name. "
                  "Year-by-year counts and the trend per sponsor are in the stage tables."
                  % (years[0], years[-1], newest_received, WEB_TOP_N)),
         "cols": cols,
         "rows": [[r["name"], r["city"], r["state"], r["naics"], r["active_participants"], r["total_participants"],
-                  r["plan_year"], r["esop_standalone"], r["esop_leveraged"], r["esop_s_corp"]] for r in wr],
+                  r["plan_year"], r["esop_standalone"], r["esop_leveraged"], r["esop_s_corp"], r["individual"]]
+                 for r in wr],
     }
     with open(WEB_PATH, "w") as f:
         json.dump(web, f, separators=(",", ":"), ensure_ascii=False)
     log("web rows %d, %d bytes" % (len(wr), os.path.getsize(WEB_PATH)))
 
-    return len(wr)
+    return len(wr), sum(r["individual"] for r in wr)
 
 
 def write_jsonl(path, rows):
@@ -388,6 +399,7 @@ def main():
     ap.add_argument("--stage-dir", default=DEFAULT_STAGE)
     ap.add_argument("--retrieved", default=dt.date.today().isoformat())
     ap.add_argument("--keep-raw", action="store_true")
+    ap.add_argument("--reuse-raw", action="store_true", help="use a zip already in the raw folder (size checked)")
     a = ap.parse_args()
     years = sorted(int(y) for y in a.years.split(","))
     os.makedirs(a.raw_dir, exist_ok=True)
@@ -402,8 +414,22 @@ def main():
         for form, fname in (("5500", "F_5500_%d_Latest" % y), ("5500sf", "F_5500_SF_%d_Latest" % y)):
             url = BASE.format(year=y, file=fname + ".zip")
             dest = os.path.join(a.raw_dir, fname + ".zip")
-            log("downloading " + url)
-            nbytes, sha, lm = download(url, dest)
+            if a.reuse_raw and os.path.exists(dest):
+                log("reusing raw " + dest)
+                h = hashlib.sha256()
+                with open(dest, "rb") as fh:
+                    for chunk in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(chunk)
+                nbytes, sha = os.path.getsize(dest), h.hexdigest()
+                req = urllib.request.Request(url, headers={"User-Agent": UA}, method="HEAD")
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    lm = r.headers.get("Last-Modified")
+                    lm = dt.datetime.strptime(lm, "%a, %d %b %Y %H:%M:%S %Z").date().isoformat() if lm else None
+                    if r.headers.get("Content-Length") and int(r.headers["Content-Length"]) != nbytes:
+                        raise SystemExit("raw %s differs in size from the server copy; delete it" % dest)
+            else:
+                log("downloading " + url)
+                nbytes, sha, lm = download(url, dest)
             with zipfile.ZipFile(dest) as z:
                 csvs = [i for i in z.infolist() if i.filename.lower().endswith(".csv")]
                 if len(csvs) != 1:
@@ -435,7 +461,10 @@ def main():
     by_year = collections.Counter(r["plan_year"] for r in sy)
     esop_by_year = collections.Counter(r["plan_year"] for r in sy if r["esop"])
 
-    n_web = build_web(sy, years, newest_received, source_as_of, a.retrieved)
+    n_web, n_ind_web = build_web(sy, years, newest_received, source_as_of, a.retrieved)
+    n_ind_sy = sum(r["individual"] for r in sy)
+    n_ind_tr = sum(r["individual"] for r in trend)
+    total["person_rows_dropped"] = 0
 
     # ------------------------------------------------------------------ provenance
     prov = {
@@ -456,14 +485,14 @@ def main():
                     "one of those years; single-employer plan (5500 entity code 2, SF entity code 1; "
                     "multiemployer, multiple-employer, DFE and one-participant plans dropped); a valid 9-digit "
                     "sponsor EIN; sponsor business code starting 3364, 336992, 3329, 3327, 3328, 481, 4881, 484, "
-                    "4885, 4931, 4247, 3241 or 5413, or the IRS rollup 336990; sponsor name present and not a "
-                    "person's name. The same EIN + plan number + plan year filed twice keeps the latest received "
+                    "4885, 4931, 4247, 3241 or 5413, or the IRS rollup 336990; sponsor name present (names that "
+                    "read as a person's name are kept and flagged individual = 1). The same EIN + plan number + plan year filed twice keeps the latest received "
                     "filing. Plans are then summed to one row per EIN x plan year (sponsor_years) and one row per "
                     "EIN (trend)." % ", ".join(str(y) for y in years)),
         "counts": dict(total),
         "tables": {
             "sponsor_years": {
-                "rows_kept": len(sy), "rows_by_plan_year": {str(k): v for k, v in sorted(by_year.items())},
+                "rows_kept": len(sy), "individual_rows": n_ind_sy, "rows_by_plan_year": {str(k): v for k, v in sorted(by_year.items())},
                 "esop_rows_by_plan_year": {str(k): v for k, v in sorted(esop_by_year.items())},
                 "gz_bytes": os.path.getsize(sy_path),
                 "fields": {
@@ -493,9 +522,13 @@ def main():
                                       "plan names are not stored)",
                     "forms": "'5500', '5500sf' or both",
                     "latest_received_date": "latest DATE_RECEIVED over the plans",
+                    "individual": "1 when the sponsor name shown reads as a person's name (sole proprietor or "
+                                  "individual sponsor; person_rule), else 0; the row is kept as published",
+                    "individual_basis": "reason for individual = 1 ('initial', 'given_name', 'given_first', "
+                                        "'two_name_words', 'surname_comma_given'); null when 0",
                 }},
             "trend": {
-                "rows_kept": len(trend), "gz_bytes": os.path.getsize(tr_path),
+                "rows_kept": len(trend), "individual_rows": n_ind_tr, "gz_bytes": os.path.getsize(tr_path),
                 "fields": {
                     "ein": "sponsor EIN (stage only)",
                     "name": "name in the last year", "city": "city in the last year", "state": "state",
@@ -512,13 +545,21 @@ def main():
                     "esop_any": "esop true in any year", "esop_last": "esop true in last_year",
                     "esop_standalone_any": "esop_standalone true in any year",
                     "esop_plan_name_any": "esop_plan_name true in any year",
+                    "individual": "individual flag of the name in last_year (see sponsor_years)",
+                    "individual_basis": "reason for individual = 1; null when 0",
                 }},
         },
         "web": {"file": "data/public/web/%s.json" % DATASET,
                 "rule": "sponsors with an ESOP code (2O/2P) and an active count, IRS rollup 336990 left out: their "
-                        "latest ESOP plan year; top %d by active_participants" % WEB_TOP_N, "rows": n_web},
+                        "latest ESOP plan year; top %d by active_participants" % WEB_TOP_N, "rows": n_web,
+                "individual_rows": n_ind_web},
         "keys": ["ein", "name", "city", "state", "zip5", "naics"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: sponsors whose name reads as a "
+            "person's name are kept with their name and city/state/ZIP and flagged individual = 1 (%d sponsor_years "
+            "rows, %d trend rows, %d web rows). The flag is a name-shape test, so some individuals are missed and a "
+            "few firms named after a person are flagged; filter individual = 0 for organisations."
+            % (n_ind_sy, n_ind_tr, n_ind_web),
             "Participant counts are plan participants, not employees: staff not in any plan are missed and a "
             "sponsor whose only plan is small undercounts. The max across plans is used, as the review advised.",
             "Plan year %d is still filling in (late filers), so a sponsor's last year can be %d for missing reasons."
@@ -535,11 +576,17 @@ def main():
             "Data contract note: CONTRACT.md says EIN is never stored; this round's brief asks for EIN as the trend "
             "key in the stage tables. It is kept in stage only, never in the web file.",
         ],
-        "person_rule": ("Sponsor names that read as a person's name (shared screen sam_fpds_entities."
-                        "person_name_basis, given names and surnames counted from the FAA registry's individual "
-                        "registrants, plus the two-word supplement used by exim_authorizations) are not staged."),
-        "person_rows_dropped": total["person_rows_dropped"],
+        "person_rule": ("Rows are kept and flagged, not dropped (owner decision 2026-12-09): sponsors are staged as "
+                        "published, sole proprietors and individual sponsors included. individual = 1 when the "
+                        "sponsor name reads as a person's name (shared screen sam_fpds_entities.person_name_basis, "
+                        "given names and surnames counted from the FAA registry's individual registrants, plus the "
+                        "two-word supplement used by exim_authorizations); the reason is in individual_basis. "
+                        "sponsor_years takes the flag of the name it shows (the plan with the most active "
+                        "participants), trend the flag of the last year's name."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"sponsor_years": n_ind_sy, "trend": n_ind_tr, "web": n_ind_web},
         "person_reasons": dict(person_reasons),
+        "person_reasons_note": "filings (before the duplicate check) whose sponsor name reads as a person's name",
         "runtime_s": round(time.time() - t0, 1),
         "script": "data/public/fetch/%s.py" % DATASET,
     }

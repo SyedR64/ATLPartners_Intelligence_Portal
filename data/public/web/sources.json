@@ -9,6 +9,8 @@
   "refresh": "Employees and operating revenue: updated as BTS releases Form 41 data (rows last updated 2026-10-27, data through 2026M1-8 and 2026Q1-2). Fleet age: annual, but last updated 2024-12-12 with data through 2023.",
   "licence_short": "Public Domain U.S. Government (data.bts.gov licence field; terms https://www.usa.gov/government-works). Attribution: U.S. DOT/Bureau of Transportation Statistics.",
   "rows_kept": 2646,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/bts_carrier_stats.json",
   "gaps": [
    "No UEI, USDOT number, CAGE, address, ZIP or state in any of the three files, so match against the layer's entity keys is null for every row; name_key_hit is a name-only signal for the resolver.",
@@ -29,6 +31,8 @@
   "refresh": "Publisher: rows updated weekly (last 2026-12-08T20:38:39Z); weekly series (containership counts, diesel, rail service, spot rates) lag days to a week, monthly series (port TEUs, imports, employment, TSI) one to three months.",
   "licence_short": "Socrata licence field 'Public Domain U.S. Government' (https://data.bts.gov/d/y5ut-ibwt); U.S. government work. Some rows carry figures BTS cites from private sources (e.g. truck spot rates, container rates; see each row's source field).",
   "rows_kept": 11263,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/bts_supply_chain_freight_indicators.json",
   "gaps": [
    "'Average Dwell Time at Major Terminals by Railroad' is published without dates and is not kept.",
@@ -48,6 +52,8 @@
   "refresh": "Monthly; BTS publishes each month roughly 10 weeks after it ends. Re-run this script to roll the window.",
   "licence_short": "US government work. TranStats pages carry no licence text, and Data.gov describes the related BTS T-100 data as free of US copyright and open to unrestricted public use.",
   "rows_kept": 34462,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/bts_t100.json",
   "gaps": [
    "BTS and DOT web-policy pages (bts.gov/ntl/policies, transportation.gov/web-policies) returned HTTP 403 to automated clients, so the site's own terms could not be quoted; the licence wording is from Data.gov.",
@@ -69,6 +75,8 @@
   "refresh": "Publisher: monthly, about two months after the data month (release schedule https://www.bts.gov/newsroom/transportation-services-index-release-schedule).",
   "licence_short": "Socrata licence field 'Public Domain U.S. Government' (https://data.bts.gov/d/bw6n-ddqk); U.S. government work.",
   "rows_kept": 5469,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/bts_tsi_freight.json",
   "gaps": [
    "National series only; no state, port or company split.",
@@ -86,6 +94,8 @@
   "refresh": "Publisher: within the hour (each crossing is restamped at its own time, mostly hourly; the file's Last-Modified changes several times an hour). No history is kept by CBSA; one snapshot per run here.",
   "licence_short": "CBSA website terms (https://www.cbsa-asfc.gc.ca/help-aide/in-ai-eng.html): material may be reproduced for personal or public non-commercial purposes with attribution and a link to the CBSA original; reproduction for commercial redistribution needs prior written permission.",
   "rows_kept": 30,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/ca_cbsa_border_wait_times.json",
   "gaps": [
    "Not published in the portal: CBSA's site terms ask for prior written permission before commercial redistribution, so these rows are staged locally only.",
@@ -105,6 +115,8 @@
   "refresh": "Annual: ISED publishes each data year about 21 months after it ends (data year 2024 was catalogued 2026-09-24). The script asks the catalogue for the newest 'Canadian Importers Database (YYYY)' package on every run.",
   "licence_short": "Open Government Licence - Canada (https://open.canada.ca/en/open-government-licence-canada; catalogue licence id 'ca-ogl-lgo').",
   "rows_kept": 791,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (1 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/ca_importers_database.json",
   "gaps": [
    "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
@@ -129,6 +141,8 @@
   "refresh": "Publisher: about hourly (lane stamps on the hour or half hour, feed regenerated each hour). The feed keeps no history; this dataset is one snapshot per run.",
   "licence_short": "U.S. Government work (CBP); no licence or terms statement is shown on https://bwt.cbp.gov/ or in the feed. Treated as public domain U.S. government information; attribute U.S. Customs and Border Protection.",
   "rows_kept": 85,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/cbp_border_wait_times.json",
   "gaps": [
    "Snapshot only: CBP publishes the current state, not history. A series needs this script run on a schedule (hourly), with each run's snapshot kept.",
@@ -148,6 +162,8 @@
   "refresh": "CBP: annual, about 18 months after the reference year (2024 county file not yet posted on 2026-12-09: the cbp24co.zip URL returns an HTML page). SUSB: annual, about two years after the reference year. QCEW: quarterly; annual averages about eight months after the year ends (2025 annual file last modified 2026-08-21). Re-run this script after each release (update the *_YEAR constants).",
   "licence_short": "U.S. government works, public domain. Census: 'Data and statistics published by the Census Bureau are in the public domain' (https://www.census.gov/about/policies/open-gov/open-data.html).",
   "rows_kept": 98377,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/census_business_patterns.json",
   "gaps": [
    "No company, facility or person rows: these are aggregates, so no entity key (UEI, DOT, CAGE, name) can match; the match rate is 0 by construction.",
@@ -169,6 +185,8 @@
   "refresh": "Monthly. Census posts each month's Port HS6 file after the monthly trade release (October 2026 data: file Last-Modified 2026-12-08; later months are listed but not yet linked on the data products page). Re-run monthly; the script tries YYMM from the current month downward and takes the first file that exists (this run tried 2026-12, 2026-11 first).",
   "licence_short": "U.S. Census Bureau data products are U.S. government works in the public domain; Census asks users to cite the source, e.g. 'Source: U.S. Census Bureau' (https://www.census.gov/about/policies/citation.html).",
   "rows_kept": 13434,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/census_port_hs6_exports_monthly.json",
   "gaps": [
    "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
@@ -195,6 +213,8 @@
   "refresh": "Monthly. Census posts each month's Port HS6 file after the monthly trade release (October 2026 data: file Last-Modified 2026-12-08; later months are listed but not yet linked on the data products page). Re-run monthly; the script tries YYMM from the current month downward and takes the first file that exists (this run tried 2026-12, 2026-11 first).",
   "licence_short": "U.S. Census Bureau data products are U.S. government works in the public domain; Census asks users to cite the source, e.g. 'Source: U.S. Census Bureau' (https://www.census.gov/about/policies/citation.html).",
   "rows_kept": 9079,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/census_port_hs6_imports_monthly.json",
   "gaps": [
    "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
@@ -220,6 +240,8 @@
   "refresh": "SUSB is annual (employment and payroll); receipts only in Economic Census years (2022, next 2027, published about 2.5 years later). Re-run when the 2027 tables appear.",
   "licence_short": "U.S. government work, public domain (Census Bureau data products); https://www.census.gov/data/tables/2022/econ/susb/2022-susb-annual.html.",
   "rows_kept": 73653,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/census_susb_receipts.json",
   "gaps": [
    "Receipts are gross. For freight arrangement / brokerage (NAICS 4885, 488510) they include purchased transportation, so receipts per employee overstate a broker's net revenue (review caveat).",
@@ -240,6 +262,8 @@
   "refresh": "rolling as DLA Energy awards or modifies into-plane contracts (cadence not published); rerun monthly, one GET",
   "licence_short": "U.S. Government work on a public DoD web page, no login. The CSV's first line reads 'Source Selection Information - See FAR 2.101 and 3.104'; unit prices and dollar values are therefore not staged, and republishing beyond internal use should be confirmed.",
   "rows_kept": 1292,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (0 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/dla_into_plane.json",
   "gaps": [
    "No publication date in the file; source_as_of is the newest US contract start date up to the retrieval date.",
@@ -260,9 +284,12 @@
   "source_as_of": "2026-11-25",
   "refresh": "DOL re-cuts the 'Latest' files about monthly as filings arrive; a plan year is near complete about 18-24 months after it begins (plan year 2024 is still filling in).",
   "licence_short": "U.S. government work (DOL EBSA public disclosure FOIA files), public domain; https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets.",
-  "rows_kept": 337307,
+  "rows_kept": 339202,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/dol_form5500_multiyear.json",
   "gaps": [
+   "Includes sole proprietors and individual registrants as published: sponsors whose name reads as a person's name are kept with their name and city/state/ZIP and flagged individual = 1 (1513 sponsor_years rows, 421 trend rows, 0 web rows). The flag is a name-shape test, so some individuals are missed and a few firms named after a person are flagged; filter individual = 0 for organisations.",
    "Participant counts are plan participants, not employees: staff not in any plan are missed and a sponsor whose only plan is small undercounts. The max across plans is used, as the review advised.",
    "Plan year 2024 is still filling in (late filers), so a sponsor's last year can be 2023 for missing reasons.",
    "A sponsor that changes EIN (merger, reorganisation) shows as two trend rows; one EIN can also cover several sites.",
@@ -282,9 +309,12 @@
   "source_as_of": "2025-01-26",
   "refresh": "EBSA re-posts the 'Latest' zip for each form year periodically (all six files showed HTTP Last-Modified 2026-12-01 at retrieval; CSV stamps inside the zips are listed per source). A form year keeps filling for about two years as extended and late returns arrive.",
   "licence_short": "U.S. federal government data (a work of the U.S. Government, 17 U.S.C. 105); Form 5500 returns are public disclosure documents that EBSA publishes as FOIA bulk files.",
-  "rows_kept": 211440,
+  "rows_kept": 211976,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/dol_form_5500.json",
   "gaps": [
+   "Includes sole proprietors and individual registrants as published: sponsors whose name reads as a person's name are kept with their name, dba and mailing street and flagged individual = 1 (339 plans, 193 sponsors, 1 web rows). The flag is a name-shape test, so some individuals are missed and a few firms named after a person are flagged; filter individual = 0 for organisations.",
    "No hard identifier for entity matching: the source's sponsor EIN is never stored (contract rule), and the files carry no UEI, CAGE or DOT number. Joins are on normalised name + ZIP5 or name + state only.",
    "The DOL landing page (www.dol.gov ... form-5500-datasets) answers HTTP 403 'Access Denied' to an automated client, so the publisher's own description and terms text could not be read; the file layouts were read from the *_layout.txt files on askebsa.dol.gov instead.",
    "Active participants are employees covered by a plan, not total employment: staff not yet eligible, excluded classes and staff of employers without a plan are missing; in pension plans, eligible non-contributing employees count as active. Firms that use a PEO or a parent company's plan file under that sponsor's name, so their own headcount is absent.",
@@ -304,6 +334,8 @@
   "refresh": "Monthly: EIA posts each month's file about two months after the data month (September 2026 data was released 30 November 2026). Re-running the script finds the newest month and refetches the 12-month window (13 to 20 requests, under a minute).",
   "licence_short": "EIA content is in the public domain and may be reused freely (https://www.eia.gov/about/copyrights_reuse.php). No key, login or registration was used.",
   "rows_kept": 18509,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (0 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/eia_company_level_imports.json",
   "gaps": [
    "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
@@ -325,6 +357,8 @@
   "refresh": "Prime supplier (EIA-782C): stopped; last release 2022-05-19 with data through March 2022, next release TBD. SEDS: annual (series last_updated dates are in sources); PET.zip and SEDS.zip are rebuilt by EIA when series in them change (manifest last_updated); re-run this script after each SEDS release.",
   "licence_short": "EIA: 'U.S. government publications are in the public domain and are not subject to copyright protection'; EIA asks for attribution (source: U.S. Energy Information Administration).",
   "rows_kept": 55560,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/eia_jet_fuel.json",
   "gaps": [
    "Prime supplier sales (EIA-782C) end with March 2022 data; EIA lists the next release as TBD, so no state-month jet fuel sales exist after that from this source.",
@@ -345,6 +379,8 @@
   "refresh": "Weekly (ECHO rebuilds the exporter each weekend). Re-running the script downloads the zip (about 450 MB, one request plus a HEAD), streams the CSV and rewrites all outputs; a scheduled weekly run after Monday picks up the new file.",
   "licence_short": "US Government work, not subject to copyright in the US (17 U.S.C. 105); ECHO downloads are public with no key or registration (https://echo.epa.gov/tools/data-downloads).",
   "rows_kept": 118180,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (523 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/epa_echo_facilities.json",
   "gaps": [
    "ECHO lists regulated facilities, so plants outside every EPA program are missing; NAICS codes are self-reported or program-assigned, often missing (many facilities carry SIC only) and sometimes stale.",
@@ -365,6 +401,8 @@
   "refresh": "Weekly. Re-running the script downloads the zip (about 120 MB, one request plus a HEAD), streams the tables and rewrites all outputs.",
   "licence_short": "US Government work, not subject to copyright in the US (17 U.S.C. 105); ECHO downloads are public with no key or registration (https://echo.epa.gov/tools/data-downloads).",
   "rows_kept": 54754,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (106 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/epa_rcra_generators.json",
   "gaps": [
    "NAICS sits in a separate self-reported table; many handlers have none and are missed, and codes can be stale. Several codes per id, none marked primary.",
@@ -384,6 +422,8 @@
   "refresh": "Annual: reporting-year data are due 1 July and EPA publishes the basic data files from late July, with revisions through the year. A scheduled run each August (and after revisions) probes the current calendar year downwards and stages the newest year (one ~60 MB download).",
   "licence_short": "US Government work, not subject to copyright in the US (17 U.S.C. 105); TRI data are public with no key or registration (https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present).",
   "rows_kept": 8234,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (2 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/epa_tri_facilities.json",
   "gaps": [
    "Only plants with 10+ full-time employees that exceed a TRI chemical threshold report, so many small machine shops and platers are missing (ECHO and RCRAInfo cover more of them).",
@@ -402,6 +442,8 @@
   "refresh": "Quarterly: the bank replaces the CSV each quarter under a new name (data-gov_fyYY-qN.csv). Re-running the script finds the newest name from the data.gov catalog page and by probing the next quarter names (4 to 5 requests, about 20 MB).",
   "licence_short": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). Published on data.gov by the bank as open data; no key, login or registration was used.",
   "rows_kept": 61370,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (96 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/exim_authorizations.json",
   "gaps": [
    "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
@@ -423,6 +465,8 @@
   "refresh": "FAA posts each fiscal year's grant detail workbook in the autumn after the year closes (this one last modified Wed, 04 Nov 2026 18:15:48 GMT); rerun yearly with FY and the landing page changed for the next year",
   "licence_short": "U.S. Government work (FAA), public; not subject to U.S. copyright (17 U.S.C. 105).",
   "rows_kept": 3717,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (0 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/faa_aip_grants_fy2026.json",
   "gaps": [
    "The fuel operator / FBO at the airport is not named; the sponsor is the airport owner.",
@@ -441,6 +485,8 @@
   "refresh": "ADIP republishes the workbook with each 28-day NASR cycle (this build: effective 2026-11-26)",
   "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no named open licence.",
   "rows_kept": 11855,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (7,452 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/faa_airport_5010.json",
   "gaps": [
    "Based aircraft (single, multi, jet, helicopter, glider, military, ultralight) and annual operations (commercial, commuter, air taxi, GA local, GA itinerant, military) and Operations Date are blank for every facility in this workbook (populated counts are in the field notes); use the FAA Terminal Area Forecast figures in faa_airports_fuel instead (the web file does so).",
@@ -461,6 +507,8 @@
   "refresh": "NASR: 28-day cycle (this build: cycle effective 2026-11-26; FAA TXT subscriber files end after 2026, CSV is used). TAF: annual (about Feb-Mar), actuals lag 1-2 fiscal years. Enplanements/all-cargo: annual by calendar year, final data about late August-September of the following year.",
   "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no named open licence.",
   "rows_kept": 5320,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/faa_airports_fuel.json",
   "gaps": [
    "No FBO, fuel-provider or fueler names in any FAA file: SkyMark/Rampmaster's fueling_provider cannot be filled from FAA data (a per-airport commercial source would be needed; AirNav terms bar scraping, not tried).",
@@ -483,6 +531,8 @@
   "refresh": "Publisher: yearly (calendar-year data, posted about nine months after the year ends).",
   "licence_short": "U.S. government work (FAA); no licence statement on the page.",
   "rows_kept": 155,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/faa_cy_all_cargo_airports.json",
   "gaps": [
    "Landed weight counts all-cargo aircraft only; belly cargo on passenger flights is not included, so passenger hubs are understated.",
@@ -501,6 +551,8 @@
   "refresh": "FAA page says 'Updated weekly'; whole-list snapshot, re-run the script weekly or monthly.",
   "licence_short": "No explicit licence published; US federal government work (public domain, 17 U.S.C. 105); see https://www.faa.gov/web_policies.",
   "rows_kept": 13242,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (42 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/faa_part135_operators.json",
   "gaps": [
    "The FAA list publishes no address, NAICS, UEI, DOT or CAGE for operators; joins are by name (resolve.nm) and by N-number to the FAA registry. Operator state/ZIP are derived from registry aircraft owned under the operator's exact name key (preferring the aircraft on its own certificate), so operators whose aircraft are owned by trusts, lessors or affiliates get none, and a tier-2 address may belong to a different same-named firm (match_weak, not match).",
@@ -519,6 +571,8 @@
   "refresh": "Quarterly. The FAA adds one xlsx per quarter, usually a few weeks after it ends (the page was last updated 2026-07-17). Re-running reads every xlsx linked from the page, rebuilds the table and deletes the downloads.",
   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). Public download, no key or login.",
   "rows_kept": 110,
+  "individuals": "by_design",
+  "individuals_note": "Enforcement cases: individuals are left out by design.",
   "provenance": "data/public/provenance/faa_quarterly_enforcement.json",
   "gaps": [
    "Only four quarters are published as xlsx (Q3 2025 to Q2 2026). Quarters from 2006 to Q1 2021 are PDFs and are not read; Q2 2021 to Q2 2025 are not on the page.",
@@ -537,6 +591,8 @@
   "refresh": "Daily at 11:30 pm US Central (FAA download page). Weekly or monthly rebuild is enough for the portal.",
   "licence_short": "No licence is stated by the FAA; this is a US federal public record, free to download without a key or login. Under 49 U.S.C. 44114(b) private owners can ask for their names and addresses to be withheld from public display.",
   "rows_kept": 444449,
+  "individuals": "masked",
+  "individuals_note": "Individual registrants are included and flagged, but their street, street2 and other names are still masked from the last fetch: the FAA registry download refused this client, so it is not yet re-fetched.",
   "provenance": "data/public/provenance/faa_registry.json",
   "gaps": [
    "No repair-station or air-agency certificate numbers (faa_cert) in this dataset; the registry covers aircraft, not Part 145 stations.",
@@ -552,20 +608,23 @@
  },
  {
   "dataset": "faa_registry_changes",
-  "title": "FAA aircraft registry: business registrants adding aircraft in the last 12 months",
+  "title": "FAA aircraft registry: registrants adding aircraft in the last 12 months",
   "publisher": "Federal Aviation Administration, Civil Aviation Registry (AFS-750)",
   "source_url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
   "retrieved": "2026-12-08",
   "source_as_of": "2026-12-07",
   "refresh": "Weekly: re-run faa_registry.py (the FAA rebuilds the releasable database every business day), keep the previous snapshot_index.jsonl.gz, then run this script with --previous-index pointing at it. Each adds row then carries fleet_change_since_previous, and a registrant whose nnum_hash changed while its count did not has swapped aircraft. No extra download.",
   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). Public download, no key or login.",
-  "rows_kept": 92479,
+  "rows_kept": 227496,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/faa_registry_changes.json",
   "gaps": [
+   "Includes sole proprietors and individual registrants as published (name, city, state, ZIP); they are flagged individual = 1, not removed. Filter individual = 0 for organisations only.",
    "The registry has no 'date added' field. A certificate is reissued on a change of owner and on renewal (registrations now run 7 years), so aircraft_added_12m mixes real acquisitions with renewals. A true add needs two snapshots: run weekly with --previous-index and use fleet_change_since_previous and nnum_hash.",
    "Deregistered aircraft (sold abroad, scrapped) leave the releasable file, so disposals are only visible by diffing snapshots.",
    "Registrants are grouped by normalised name and state; one company registering under several LLCs shows as several rows, and aircraft held by trustee banks for a beneficial owner show under the bank.",
-   "Registrant type 4/9 co-owned groups and government bodies are left out by brief."
+   "Government bodies (registrant type 5) are left out by brief."
   ]
  },
  {
@@ -578,6 +637,8 @@
   "refresh": "Whole-list snapshot; dashboard shows 'Data updated 12/7/2026'. Snapshots seen 2026-10-05, 2026-10-26 and 2026-12-07 suggest weekly to monthly updates; plan a monthly manual export.",
   "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no explicit licence published.",
   "rows_kept": 5095,
+  "individuals": "masked",
+  "individuals_note": "Individual certificate holders are included and flagged; their agency phone is still blanked at fetch until the re-fetch.",
   "provenance": "data/public/provenance/faa_repair_stations.json",
   "gaps": [
    "No scriptable bulk download: the only current official export is the Tableau dashboard on explore.dot.gov, which refuses non-browser clients (HTTP 403); the legacy av-info.faa.gov repair.zip returns 503. Each refresh needs one manual browser export (about a minute) saved to the raw folder.",
@@ -602,6 +663,8 @@
   "refresh": "The FAA appends reports daily to the current year's file. Re-running the script downloads this year's and last year's files whole (about 60 MB; the server ignores Range requests and the files are oldest first), rebuilds the table and deletes the raw files. Weekly is enough for a watch list. The FAA notes SDRS is being upgraded, so the file URL may change.",
   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). Public download, no key, login or registration used.",
   "rows_kept": 18619,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (0 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/faa_sdr.json",
   "gaps": [
    "Operator designators are deliberately not staged (brief), so the feed cannot say which airline or charter operator filed a report; it is a part-maker and component watch list, not an operator lead list.",
@@ -621,6 +684,8 @@
   "refresh": "Daily (business days); H.15 is posted each business afternoon.",
   "licence_short": "Federal Reserve Board public data; the Board's data are free to use with attribution (https://www.federalreserve.gov/disclaimer.htm).",
   "rows_kept": 2987,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/fed_h15_rates.json",
   "gaps": [
    "Baa: Moody's Baa corporate yield is not in H.15 after 2016-10-07 (the Board stopped publishing Moody's series), so it is not shown.",
@@ -639,6 +704,8 @@
   "refresh": "The Federal Register publishes each federal business day. Re-running the script re-queries the last 24 months (one or two API pages, about 1 MB) and rewrites the table; a weekly run is enough.",
   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless (see the API documentation); no key, login or registration was used.",
   "rows_kept": 655,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (0 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/fedreg_airworthiness_directives.json",
   "gaps": [
    "Titles name the airframe, engine or appliance type-certificate holder, never the operators, owners or repair stations who must comply; fleet exposure needs the FAA registry (make/model) and the AD text.",
@@ -658,6 +725,8 @@
   "refresh": "Several notices a month. Re-running the script re-reads every notice (3 API pages, about 4 MB) and rewrites the table; a weekly run is enough.",
   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless; no key, login or registration was used.",
   "rows_kept": 3326,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (0 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/fedreg_cso_exhibitions.json",
   "gaps": [
    "Fine art and museum loans only: the notices cover objects borrowed from abroad for which immunity from seizure was sought, not domestic tours, private sales, gallery or auction shipments.",
@@ -677,6 +746,8 @@
   "refresh": "The Board publishes a few notices a week. Re-running the script re-reads the last 5 years (one API page, about 1 MB) and rewrites the table; a weekly run is enough.",
   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless; no key, login or registration was used.",
   "rows_kept": 848,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (0 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/fedreg_ftz_notices.json",
   "gaps": [
    "Company, products and location are parsed from free-text titles whose punctuation varies (semicolons or commas between parts); a few rows keep part of the location in name or miss the products.",
@@ -695,6 +766,8 @@
   "refresh": "Weekly: the FMC posts an applicant notice most weeks (page: https://www.fmc.gov/licensing-and-certification/ocean-transportation-intermediary-license-status-changes/). The OTI list workbook is dated daily by the FMC but could not be fetched.",
   "licence_short": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). www.fmc.gov robots.txt ('User-agent: * / Disallow:' with nothing disallowed) allows the pages and the public JSON interface; no key, login or registration was used.",
   "rows_kept": 3049,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (27 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/fmc_oti.json",
   "gaps": [
    "The licensed and registered OTI list (https://www2.fmc.gov/OTI/reports/OTI_List.xlsx, about 2 MB, the table the lead asked for, with FMC organisation and licence numbers, NVOCC/OFF flags, licensed vs registered, renewal and bond fields) answered HTTP 403 to the client name 'ATL-public-data/1.0' on 2026-12-09 (server: Microsoft-Azure-Application-Gateway/v2). The same host blocks the landing page https://www2.fmc.gov/oti/, the NVOCC.aspx and FF.aspx list pages and the tariff-location reports, and every OTI distribution in the FMC's data.json (https://www.fmc.gov/data.json) points at that host. The research note says a browser-style User-Agent receives the file; this layer sends only its own client name, so part A was skipped. Table 'otis' was not built. To add it, the FMC would have to allow the client name (or publish the file on www.fmc.gov or data.gov); the parser in the script is ready but has been tested only on a synthetic workbook.",
@@ -715,11 +788,14 @@
   "source_as_of": "2026-12-09",
   "refresh": "census and Motus: daily. 6eyk-hxee and 9mw4-x3tu: frozen by the publisher on 2026-05-14 (no longer updated). Re-run weekly for census changes.",
   "licence_short": "No licence text published: data.transportation.gov metadata license = None, Common Core Rights = public. US federal government data (17 U.S.C. 105).",
-  "rows_kept": 224926,
+  "rows_kept": 238830,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/fmcsa_all_carriers.json",
   "gaps": [
-   "6eyk-hxee (common/contract/broker status) and 9mw4-x3tu (authority history) were frozen by the publisher on 2026-05-14; status changes after that date appear only in the Motus file, which holds active/pending rows for 60513 of the kept USDOTs. The Motus authority-history files (yu5v-wbh6, p9yb-q9bt) were not read.",
-   "power_units, drivers and mileage are self-reported on the MCS-150 and can be years old (mcs150_date); fleet_figures_plausible flags inconsistent filings. Census business_org_desc is blank on most rows, so the person screen leans on the name test; person-named carriers outside the US (CA/MX) are screened with US name lists and some may remain.",
+   "Includes sole proprietors and individual registrants as published (name, dba, physical street, city, state, ZIP); 13904 of 238830 rows carry individual = 1. Phone, fax, e-mail and officer columns are not requested for any row.",
+   "6eyk-hxee (common/contract/broker status) and 9mw4-x3tu (authority history) were frozen by the publisher on 2026-05-14; status changes after that date appear only in the Motus file, which holds active/pending rows for 62579 of the kept USDOTs. The Motus authority-history files (yu5v-wbh6, p9yb-q9bt) were not read.",
+   "power_units, drivers and mileage are self-reported on the MCS-150 and can be years old (mcs150_date); fleet_figures_plausible flags inconsistent filings. Census business_org_desc is blank on most rows, so the individual flag leans on the name test; person-named carriers outside the US (CA/MX) are tested with US name lists and some may carry individual = 0.",
    "No revenue, freight spend, lanes, NAICS or shipper relationships are published by FMCSA.",
    "Only fleet, registration, mileage and operating-authority fields are staged; other census and SAFER fields are not read.",
    "Intrastate-only carriers, passenger operators and carriers under 3 power units are outside the scope filter unless their USDOT is already in the layer's entity keys.",
@@ -737,6 +813,8 @@
   "refresh": "FMCSA updates the Motus file daily. Re-running the script reads the status changes since the cutoff (about 6 requests of 50,000 rows) and looks up names in batches of 400 USDOT numbers (about 261 requests at 1 per second, 5 to 10 minutes).",
   "licence_short": "US Government open data on data.transportation.gov (Socrata licence field: None); public domain (17 U.S.C. 105). No key, login or registration was used.",
   "rows_kept": 185426,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/fmcsa_authority_history.json",
   "gaps": [
    "Motus starts in 2025; older history sits in the legacy AuthHist file (frozen 2026-05-14) and is not read.",
@@ -759,6 +837,8 @@
   "refresh": "Census (az4n-8mr2) and Motus authority (inys-ebih): daily (Motus dictionary: targeted daily by 9:30 AM Eastern). Legacy authority (6eyk-hxee): frozen, last refreshed 2026-05-14. Re-run weekly.",
   "licence_short": "No licence text is published. The data.transportation.gov metadata lists the rights as public, and FMCSA data is US federal government work (public domain under 17 U.S.C. 105).",
   "rows_kept": 72694,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/fmcsa_census.json",
   "gaps": [
    "Broker authority is split across two FMCSA files: the current Motus file has 6228 active broker USDOTs; the legacy file (frozen 2026-05-14) adds 21031 legacy-only brokers whose status may have changed since (of these, census status: {None: 17, 'A': 18886, 'I': 2123, 'P': 5}).",
@@ -783,6 +863,8 @@
   "refresh": "SMS files (4y6x-dmck, h9zy-gjn8, kjg3-diqy): monthly snapshot (this run: 2026-11-13). Vehicle Inspection File, Company Census and Motus insurance files: daily. Legacy insurance and carrier files: frozen 2026-05-14. Re-run monthly after the SMS snapshot.",
   "licence_short": "No licence text published: data.transportation.gov metadata license = None for every dataset used; US federal government data (public domain under 17 U.S.C. 105).",
   "rows_kept": 391623,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (10,844 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/fmcsa_safety_activity.json",
   "gaps": [
    "SMS 'average power units' and 'carrier segment' are not in the published SMS PassProperty or SMS census files on data.transportation.gov; power_units is the registration figure (nbr_power_unit) from the SMS census instead.",
@@ -803,6 +885,8 @@
   "refresh": "FAF5: one release per year or so adds the latest annual estimate year (5.7.1 added 2024; file dated 2025-08-07); re-run after a new FAF5.x release (the URL carries the version, update FAF_URL). Border crossings: monthly, about two months after the data month (data through 2026-10, updated 2026-11-23).",
   "licence_short": "FAF5: U.S. DOT (BTS/FHWA) data product, a U.S. government work in the public domain; the ORNL page offers it for free download without terms (https://faf.ornl.gov/faf5/).",
   "rows_kept": 198973,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/freight_flows.json",
   "gaps": [
    "Border crossings: the current BTS dataset publishes only eight measures (Trucks, Trains, Buses, Bus Passengers, Personal Vehicles, Personal Vehicle Passengers, Pedestrians, Train Passengers); the loaded and empty truck container and rail container measures of the older releases are no longer in it (checked with a $group=measure query on 2026-12-09), so this table has trucks and trains only.",
@@ -823,6 +907,8 @@
   "refresh": "Several times a week. Re-running downloads 5 files (about 23 MB) at 1 request per second and rewrites every output.",
   "licence_short": "CC-BY 4.0: 'GCAT is released under the Creative Commons CC-BY licence. You are free to use the data in GCAT as long as you include a citation to it.' Cite as: data from GCAT (J. McDowell, planet4589.org/space/gcat) (https://planet4589.org/space/gcat/).",
   "rows_kept": 14725,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (1 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/gcat_satcat.json",
   "gaps": [
    "No planned (not yet launched) objects: GCAT's public catalogs hold launched objects only.",
@@ -842,6 +928,8 @@
   "refresh": "Golden Copy republished several times a day (this build used the 2026-12-08 16:00:00 UTC publish); delta files (IntraDay, LastDay, LastWeek, LastMonth) also exist. Weekly rebuild is sufficient for the portal.",
   "licence_short": "LEI data is free of charge under the Creative Commons CC0 1.0 public domain dedication. No attribution is required; GLEIF is cited anyway.",
   "rows_kept": 512122,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/gleif_lei.json",
   "gaps": [
    "No phone, website, NAICS, officers, revenue or employee counts in LEI data; no EIN or DUNS (none stored).",
@@ -864,6 +952,8 @@
   "refresh": "Golden Copy republished three times a day (the file URL changes each publish; read from the index API). Weekly rebuild is enough for the portal; rerun after gleif_lei so the US set matches.",
   "licence_short": "GLEIF: LEI data, including Level 2 relationship data, is free of charge under the Creative Commons CC0 1.0 public domain dedication (https://www.gleif.org/en/about/open-data).",
   "rows_kept": 93795,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (36 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/gleif_relationships_global.json",
   "gaps": [
    "Level 2 covers only LEI holders that report a parent; many US private companies hold no LEI, so a missing parent link does not prove independence. The reporting-exceptions file (repex, about 63 MB zip, reasons a parent is not reported) is not staged.",
@@ -883,6 +973,8 @@
   "refresh": "Publisher: weekly batch of new days (newest day lags a few days to a week); history is also revised.",
   "licence_short": "IMF terms of use (https://www.imf.org/external/terms.htm), as named on the ArcGIS item; PortWatch asks for attribution to IMF PortWatch.",
   "rows_kept": 10620,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/imf_portwatch_daily_ports.json",
   "gaps": [
    "Trade volumes are PortWatch model estimates from AIS draught, not customs or port-authority statistics.",
@@ -902,6 +994,8 @@
   "refresh": "Monthly: the IRS replaces the four regional files about the second Monday of each month. Re-running streams the four files (about 345 MB in total, 4 requests), keeps only the matching rows in memory and writes no raw file.",
   "licence_short": "U.S. Government work, public domain (17 U.S.C. 105); IRS public extract, no key or login used.",
   "rows_kept": 520,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (1 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/irs_eo_museums.json",
   "gaps": [
    "Amounts come from each organisation's latest return processed by the IRS; tax periods range over several years, so revenue is not a same-year comparison.",
@@ -920,6 +1014,8 @@
   "refresh": "Rebuilt by build_leads.py after the source fetchers run.",
   "licence_short": "Derived from public records; see each source.",
   "rows_kept": 11586,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/leads.json",
   "gaps": [
    "Derived: each row's own source and as-of date are in the row. Accounts are public records of organisations that could buy; they are not customers and no relationship is implied.",
@@ -938,6 +1034,8 @@
   "refresh": "SAM public monthly extract is produced on the first Sunday of each month (file dated that day; this one 20261206 was posted on a Monday Dec 7). Rebuild monthly. FPDS ATOM is near real time but announced for retirement in FY 2026.",
   "licence_short": "SAM.gov public entity data is public information released under FOIA. Records whose address source is Dun & Bradstreet carry D&B's limited licence (attribution, no bulk reuse of its name-and-address data), so their street is left out. FPDS and USAspending data are US federal data with no key and no stated attribution requirement.",
   "rows_kept": 69551,
+  "individuals": "masked",
+  "individuals_note": "Sole proprietors are included and flagged; their street, dba and web address are still blanked at fetch until the re-fetch.",
   "provenance": "data/public/provenance/sam_fpds_entities.json",
   "gaps": [
    "The SAM.gov Entity and Opportunities APIs need a SAM.gov Public API key; this build uses the keyless public extract, which carries the same public entity fields, CAGE included.",
@@ -960,6 +1058,8 @@
   "refresh": "current file nightly; fiscal-year archive files rewritten periodically (last 2026-12-06)",
   "licence_short": "Public federal data on SAM.gov Data Services (object metadata privacy=Public); U.S. Government work, not subject to U.S. copyright (17 U.S.C. 105).",
   "rows_kept": 127943,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (112 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/sam_opportunities.json",
   "gaps": [
    "No awardee UEI, CAGE or DUNS in the public extract: awards.uei is always null and matching uses the parsed awardee name + ZIP5 / state only. Joining award_number to USAspending PIID would add the UEI (not done here).",
@@ -980,6 +1080,8 @@
   "refresh": "the full extract is rewritten nightly; rerun the script (daily or weekly) to refresh",
   "licence_short": "Public federal data on SAM.gov Data Services (object metadata privacy=Public); U.S. Government work, not subject to U.S. copyright (17 U.S.C. 105).",
   "rows_kept": 15639,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (5 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/sam_opps_notice_types.json",
   "gaps": [
    "The full extract holds only active notices; notices archived in the last 18 months are in the yearly archive files (about 1.1 GB each) that sam_opportunities.py reads, not here.",
@@ -996,20 +1098,23 @@
   "title": "SBA 7(a) & 504 FOIA loan data (aerospace, MRO and logistics NAICS)",
   "publisher": "U.S. Small Business Administration",
   "source_url": "https://data.sba.gov/dataset/7a-504-foia",
-  "retrieved": "2026-12-08",
+  "retrieved": "2026-12-09",
   "source_as_of": "2026-09-30",
   "refresh": "Quarterly. Dataset page: the FOIA data 'are updated quarterly' and 'typically available one month after the quarter has ended'. This release is as of 2026-09-30; the next is expected about end of January 2027. File names change each release, so re-run the script (it scrapes the page) and re-pull whole files.",
   "licence_short": "U.S. Government Works (public domain in the US).",
   "rows_kept": 124259,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/sba_loans.json",
   "gaps": [
+   "Includes sole proprietors and individual registrants as published: names and streets of people who borrowed (business type INDIVIDUAL, and owner-named borrowers SBA codes as CORPORATION or PARTNERSHIP) are staged and shown as SBA released them, flagged individual = 1 (13786 loans, 11980 borrowers, 34 web rows). Filter individual = 0 for organisations only.",
    "No UEI, CAGE, DUNS, EIN, FAA certificate or DOT number in the source: entity matching is by name and address only.",
    "No loan id (LocationID is the lender location), so loans are not de-duplicated; the same borrower can have several loans on one day.",
    "NAICS is blank for most 7(a) rows before FY2000 and many 504 rows before FY2010; those rows are dropped, so counts for older years are undercounts (see per_file rows_blank_naics).",
    "504 gross_approval is the SBA/CDC debenture only and excludes the bank's share (third_party_dollars); 504 has no SBA guarantee amount.",
    "NAICS 811310 is general commercial and industrial machinery repair, not aviation-specific; it is a 'possible MRO' signal until matched to the FAA repair-station list.",
    "jobs_supported and business_age are lender-reported and not verified by SBA; EXEMPT status hides whether a disbursed loan is performing.",
-   "The person-name screen is a rule, not a register: a business with a plain two-word name that matches a common given name or surname can be flagged as a person (its row is then left out of the web file and its name blanked in the published database), and an individual with an unusual name and no middle initial can be missed.",
+   "The person-name screen is a rule, not a register: a business with a plain two-word name that matches a common given name or surname can be flagged as a person (individual = 1), and an individual with an unusual name and no middle initial can be missed.",
    "Borrower grouping cannot join loans whose name differs in more than spelling and punctuation (a renamed company, a typo, or a different legal form), or whose ZIP differs.",
    "The dataset page's 'Last modified' date is stale; the as-of date comes from the file names and the AsOfDate column."
   ]
@@ -1023,18 +1128,21 @@
   "source_as_of": "2024-09-30",
   "refresh": "Static. The programme closed in 2021; the dataset page says 'Frequency: Irregular' and 'Last modified October 21, 2024'. This release is the files stamped 240930 (data as of 2024-09-30). Re-run the script if SBA posts a new stamp.",
   "licence_short": "U.S. Government Works: the dataset page states 'License: U.S. Government Works' (https://data.sba.gov/dataset/ppp-foia).",
-  "rows_kept": 553980,
+  "rows_kept": 1333451,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/sba_ppp.json",
   "gaps": [
+   "Includes sole proprietors and individual registrants as published: names, streets, cities and ZIPs of people who borrowed (sole proprietors, self-employed, independent contractors, spouses' joint ventures, and owner-named borrowers of other business types) are staged and shown as SBA released them, flagged individual = 1 (425355 loans, 354446 borrowers, 33 web rows). Filter individual = 0 for organisations only.",
    "No EIN, UEI, CAGE, DUNS or DOT number in the public file: joins are by normalised name + ZIP5 or + state only.",
    "Kept loans were approved 2020-04-03 to 2021-07-19; firms formed later are absent and jobs_reported is a 2020-21 self-reported headcount (the borrower's employees on the application), not current size.",
    "jobs_reported is self-reported and unverified; some borrowers reported 0 or left it blank.",
    "LoanStatus 'Exemption 4' means the loan is disbursed but its status is withheld under FOIA exemption 4.",
-   "The person-name screen is a rule, not a register: a company with a bare two- or three-word name made of common given names and surnames can be dropped as a person, and an individual with an unusual name filed as a corporation or LLC can be kept.",
+   "The person-name screen is a rule, not a register: a company with a bare two- or three-word name made of common given names and surnames can be flagged individual, and an individual with an unusual name filed as a corporation or LLC can be left unflagged.",
    "Name keys that are generic (e.g. a bare place or trade word) can match a resolved entity in the same ZIP or state by coincidence; match is a candidate key, not a confirmed link.",
    "Borrower grouping cannot join a company's loans filed under different names or ZIPs.",
-   "The up_to_150k files hold most individuals; they were fully read but individuals were only counted.",
-   "A person's name followed by a legal form (FIRST LAST LLC, FIRST LAST INC) is treated as a business, as the shared screen does; such borrowers are staged and can appear in the web file.",
+   "The up_to_150k files hold most individuals; only their sector or resolved-company candidates are staged.",
+   "A person's name followed by a legal form (FIRST LAST LLC, FIRST LAST INC) is treated as a business, as the shared screen does: individual is 0 for such borrowers.",
    "Rows kept only because they match a resolved company (not a sector NAICS) are staged for entity joins but left out of the web file."
   ]
  },
@@ -1048,6 +1156,8 @@
   "refresh": "Roughly monthly (file Last-Modified 2026-12-01). Re-run the script to re-pull the whole file.",
   "licence_short": "U.S. federal government data published by SBA on sbir.gov (data resources: https://www.sbir.gov/data-resources); no licence restriction or terms of use limiting reuse were found; no key or login.",
   "rows_kept": 173968,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (251 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/sbir_awards.json",
   "gaps": [
    "No NAICS in the source, so awards cannot be filtered to the sector NAICS list; the agency rule is used.",
@@ -1067,6 +1177,8 @@
   "refresh": "Publisher re-imports the constituent lists hourly and rebuilds the file (Last-Modified changes daily or more often). Re-run this script before each target-list build.",
   "licence_short": "U.S. Government work published by the International Trade Administration; the downloadable files are offered openly with no key or login on https://www.trade.gov/consolidated-screening-list.",
   "rows_kept": 14121,
+  "individuals": "by_design",
+  "individuals_note": "Exclusion list: individual entries are left out by design.",
   "provenance": "data/public/provenance/screening_list.json",
   "gaps": [
    "The Commerce and State lists in the file leave the entry type blank and mix people with organisations; blank-type entries without an organisation marker in the name (1820) are not staged, so some organisations with brand-only names are missing from the flag.",
@@ -1085,7 +1197,9 @@
   "source_as_of": "2026-12-09",
   "refresh": "3fc3-wv7y portal rowsUpdatedAt moves daily to weekly; no posting frequency stated on the dataset; hkzi-c5cu monthly (dataset 'Posting Frequency'); status as of the end of the prior month, no status history; 4fmy-f43r monthly (dataset 'Posting Frequency'); kf27-upwz irregular; the Department of Revenue page and the portal both say last updated 2026-10-22",
   "licence_short": "TX 3fc3-wv7y: Public Domain (portal licence field). WA hkzi-c5cu and 4fmy-f43r: Open Data Commons Open Database License 1.0 (http://opendatacommons.org/licenses/odbl/1.0/), attribution and share-alike on derived databases that are redistributed.",
-  "rows_kept": 15001,
+  "rows_kept": 17073,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/state_fuel_licences.json",
   "gaps": [
    "The Texas Taxpayer ID is not staged: it is a taxpayer identification number and, for many holders, contains the federal EIN, which this layer never stores. Texas rows therefore join on name + ZIP (or name + ZIP-derived state), not on the taxpayer number the Texas franchise registry uses.",
@@ -1095,7 +1209,7 @@
    "Missouri's licence classes are motor-fuel classes; airlines and airport fuel companies appear there as suppliers, but the licence does not name aviation fuel, so aviation is false for every Missouri row. No volumes, gallons or tax amounts are published by any of the three states.",
    "A licence does not prove the holder sells fuel to third parties: Texas aviation fuel dealers include airlines and operators fuelling their own aircraft as well as FBOs.",
    "Missouri's terms of reuse are not stated (no licence in the portal metadata); Washington's files are ODbL, which requires share-alike if a derived database is redistributed.",
-   "The person screen is name-based only (no source flags individuals); it can miss individuals with uncommon names and drop a few businesses that read like a person's name."
+   "Includes sole proprietors and individual registrants as published (name, city, ZIP and, for Missouri, the mailing address). individual = 1 marks rows whose name reads as a person; the test is name-based only (no source flags individuals), so it can miss individuals with uncommon names and flag a few businesses that read like a person's name. Filter on individual = 0 for organisations only."
   ]
  },
  {
@@ -1108,6 +1222,8 @@
   "refresh": "NY monthly per the dataset description (portal rows-updated stamp can be more recent); CO daily; OR weekly; CT daily; TX monthly (Comptroller active franchise taxpayer file)",
   "licence_short": "New York: no licence is named; data.ny.gov use is governed by the OPEN-NY Terms of Use. Colorado, Connecticut and Texas: Public Domain, per each portal's licence field. Oregon: no licence is stated and the terms are not confirmed.",
   "rows_kept": 259027,
+  "individuals": "none",
+  "individuals_note": "No person screen at fetch: entity records as published (agent and officer names are not requested).",
   "provenance": "data/public/provenance/state_registries.json",
   "gaps": [
    "OpenCorporates: the API (https://api.opencorporates.com/v0.4/) returned HTTP 401 without an API token and account sign-up leads to paid plans; not used. Its current share-alike licence text was not located, so no claim is made about it.",
@@ -1129,9 +1245,12 @@
   "source_as_of": "2026-12-08",
   "refresh": "IA monthly (Data Hub updateFrequency); PA monthly (dataset Update Frequency field); VA not stated (files last modified 2024-11/2024-12)",
   "licence_short": "IA: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), attribution to the Iowa Secretary of State / Iowa Data Hub required | PA: Public Domain U.S. Government (portal licence field, https://www.usa.gov/government-works) | VA: CKAN license_id 'notspecified'; no terms published with the files, so redistribution terms are unconfirmed.",
-  "rows_kept": 122180,
+  "rows_kept": 122181,
+  "individuals": "masked",
+  "individuals_note": "Care-of and person prefixes are still cut from street values at fetch until the re-fetch.",
   "provenance": "data/public/provenance/state_registries_ext.json",
   "gaps": [
+   "Includes sole proprietors and individual registrants as published (name and registered address, street lines unaltered). individual = 1 marks entities whose name reads as a person's name; the test is name-based only (no registry flags individuals), so it can miss people with uncommon names and flag a few businesses named like a person. Filter on individual = 0 for organisations only.",
    "Virginia: the data.virginia.gov files are static snapshots last modified 2024-11-14 (corp, LP, BT xlsx) and 2024-12-02 (llc.csv); no newer bulk file was found on the portal, and the SCC's own data-sales download was not used. Licence is 'notspecified' on CKAN.",
    "Virginia llc.csv holds exactly 1,048,575 data rows (1,048,576 lines with the header), which is Excel's row limit: the publisher's export looks truncated, so Virginia LLCs past that row are missing. The script reads the whole file (all 420,668,445 bytes); nothing is cut on our side.",
    "Iowa effective_date is kept as published; a few are future dates (delayed-effective filings, e.g. 2027-01-01).",
@@ -1153,6 +1272,8 @@
   "refresh": "Publisher: weekly (railroads file each Wednesday for the prior week; consolidated file posted after).",
   "licence_short": "U.S. government publication (STB); public data filed in a public docket. No licence statement on the page.",
   "rows_kept": 8849,
+  "individuals": "none",
+  "individuals_note": "Statistics, airports or airlines: no registrant screen applies.",
   "provenance": "data/public/provenance/stb_ep724_rail_service.json",
   "gaps": [
    "Railroads measure speed and dwell with their own methods (methodology PDFs on the STB page); compare within a railroad.",
@@ -1171,6 +1292,8 @@
   "refresh": "Irregular: rows are added as applications are filed and agreements executed (several a month in 2026). Re-running the script makes 3 requests (page, API, county codes) and rewrites every file; diff on application_number to find new applications and new executed agreements.",
   "licence_short": "Texas Comptroller: 'Information on CPA's sites is public domain and may be copied and used as permitted by law, with the exception of pictures, official symbols, and registered service marked names and logos' (https://comptroller.texas.gov/about/policies/privacy.php).",
   "rows_kept": 42,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (0 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/texas_jeti_agreements.json",
   "gaps": [
    "No project city or street is published in the table or API; the site address is only inside the posted application PDFs, which are not parsed. district_county stands in for location.",
@@ -1190,6 +1313,8 @@
   "refresh": "Static: the programme is closed (Treasury reports closeout as of May 2024). PSP1 data current as of 2023-08-17, PSP2 and PSP3 as of 2022-07-27; Treasury re-posted the CSV files in August 2026 (file_posted). Re-run on demand to pick up any re-posting.",
   "licence_short": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). Treasury's site policies page (https://home.treasury.gov/subfooter/site-policies-and-notices) sets no reuse restriction on these files.",
   "rows_kept": 2282,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (5 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/treasury_psp.json",
   "gaps": [
    "No UEI, EIN, ZIP or street in the files: matching is by name + state only (name_zip5, uei, cage, dot not possible).",
@@ -1209,6 +1334,8 @@
   "refresh": "Monthly: HMRC publishes each month's trader lists about six weeks after the trade month. The zip folder names change every month, so the script reads the links from https://www.uktradeinfo.com/trade-data/latest-bulk-data-sets/ on every run.",
   "licence_short": "Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), stated in the uktradeinfo.com footer ('All content is available under the Open Government Licence v3.0, except where otherwise stated').",
   "rows_kept": 1809,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (25 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/uk_hmrc_traders.json",
   "gaps": [
    "US shipment-level (bill of lading) data is public by law only for ocean vessel manifests and is sold (by Customs and by resellers), not published; no free bulk copy exists, so no source here names a US importer per shipment.",
@@ -1232,6 +1359,8 @@
   "refresh": "USAspending updates daily (awards/last_updated returned 2026-12-05 on 2026-12-08). DoD contract actions are published with a 90-day delay. Rebuild monthly.",
   "licence_short": "CC0-1.0, per the usaspending-api repository. Federal spending data is published under the DATA Act with no key and no stated attribution requirement.",
   "rows_kept": 513446,
+  "individuals": "masked",
+  "individuals_note": "Sole-proprietor recipients are included and flagged; their street is still blanked at fetch until the re-fetch.",
   "provenance": "data/public/provenance/usaspending_awards.json",
   "gaps": [
    "cage is null in these tables: no USAspending endpoint publishes CAGE codes. CAGE needs no key: the sam_fpds_entities dataset carries it from the SAM.gov public monthly entity extract (fetched through the SAM.gov Data Services page's public download endpoint, no login), so join on uei.",
@@ -1256,6 +1385,8 @@
   "refresh": "USAspending loads FPDS contract data daily. A scheduled refresh (weekly is enough: the window moves by days) re-runs this script with the default --retrieved (today); this run made 706 requests.",
   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api).",
   "rows_kept": 60214,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (37 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/usaspending_contract_end_dates.json",
   "gaps": [
    "Awards below 100,000 USD obligated to date are not kept (about a million small purchase orders in these NAICS since FY2022 would otherwise swamp the table); re-run with --min-usd 0 to keep them.",
@@ -1277,6 +1408,8 @@
   "refresh": "USAspending loads FPDS contract data daily (DoD with a 90-day publication delay). A scheduled refresh re-runs this script (about 55 requests, under a minute of API time).",
   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api).",
   "rows_kept": 3792,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (3 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/usaspending_refueler_awards.json",
   "gaps": [
    "PSC 4930 is fuel dispensing and lubrication equipment of every kind (pumps, nozzles, hose reels, fuel dispensers, some refueling trucks); it is not limited to aircraft refuelers. Use match_basis and the description to separate refuelers.",
@@ -1297,6 +1430,8 @@
   "refresh": "USAspending loads subaward reports daily to monthly as primes file them. A scheduled refresh re-runs this script (this run: 0 subaward pages and 37 recipient profiles, about 38 requests in all at <= 1.25 requests/s). A cheaper incremental refresh would re-read only the last two fiscal quarters, since late reports keep arriving for months.",
   "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api).",
   "rows_kept": 317186,
+  "individuals": "included",
+  "individuals_note": "Includes sole proprietors and individual registrants as published, flagged individual=1.",
   "provenance": "data/public/provenance/usaspending_subawards.json",
   "gaps": [
    "Includes sole proprietors and individual registrants as published (flagged individual=1 / prime_individual=1).",
@@ -1318,6 +1453,8 @@
   "refresh": "FSIS replaces the file as establishments are granted, withdrawn or changed (in practice weekly). Re-running the script downloads the one CSV again (1 request, about 1.8 MB).",
   "licence_short": "U.S. Government work, public domain (17 U.S.C. 105); published by FSIS for public download. No key, login or registration was used.",
   "rows_kept": 7244,
+  "individuals": "screened",
+  "individuals_note": "Its fetch still applies the person screen (15 rows left out on the last run); individuals come back, flagged, when it is re-fetched.",
   "provenance": "data/public/provenance/usda_fsis_establishments.json",
   "gaps": [
    "grant_date is not an opening date: FSIS issues a new grant on a change of ownership or re-grant, so many long-established plants carry recent dates.",

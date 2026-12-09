@@ -67,7 +67,14 @@ in `note` in the web file). If sources differ, use the oldest date and list the 
   proprietors and individual registrants (name, registered address, phone), on the open site. A dataset that follows
   this keeps every row and carries an `individual` column (1 = the registrant reads as a person) so lists can be
   narrowed to organisations; its provenance gaps say "includes sole proprietors and individual registrants as
-  published". So far: `fmcsa_authority_history`, `usaspending_subawards` and the lead files (`leads`); the other datasets move over in their
-  own change. Data files (stage, web, databases) are exempt from the no-names rule above for such rows; code,
-  comments and research notes still use placeholders. Email addresses are still never stored. Compliance and
-  enforcement tables (`*_diligence`) still leave individuals out.
+  published". All datasets now follow it: the build (`resolve.py`, `score.py`, `build_db.py publish`) no longer
+  drops, blanks or masks a row, name, trade name or street because it reads as a person. Entities, links,
+  `acq_targets`, the acquisition web list and every published table that has person flags carry `individual`
+  (entities: 1 when every merged record reads as a person); the name allow-list and the audit only count. The large
+  registrant tables (FAA aircraft and owners, FMCSA carriers and brokers, SAM entities, SBA loans and borrowers)
+  live in `atl_registry.sqlite.gz`, loaded on first use; entities, links, `acq_targets` and the USAspending tables
+  stay in the main file. Data files (stage, web, databases) are exempt from the no-names rule above for such rows; code,
+  comments and research notes still use placeholders. Email addresses are still never stored (publish strips them
+  from every text value). Exceptions that stay: compliance and enforcement tables (`*_diligence`, including EPA
+  `facilities_diligence`, and `faa_quarterly_enforcement`) still leave individuals out; `screening_list` (an
+  exclusion list) is never published; no team roster, leadership or officer names are added.

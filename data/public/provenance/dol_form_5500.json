@@ -23,7 +23,7 @@
    "source_as_of": "2026-11-25",
    "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
    "rows_source": 227233,
-   "rows_candidate": 23908
+   "rows_candidate": 23949
   },
   {
    "url": "https://www.askebsa.dol.gov/FOIA%20Files/2024/Latest/F_5500_SF_2024_Latest_layout.txt",
@@ -44,7 +44,7 @@
    "source_as_of": "2026-11-25",
    "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
    "rows_source": 801289,
-   "rows_candidate": 48270
+   "rows_candidate": 48394
   },
   {
    "url": "https://www.askebsa.dol.gov/FOIA%20Files/2023/Latest/F_5500_2023_Latest_layout.txt",
@@ -65,7 +65,7 @@
    "source_as_of": "2026-11-25",
    "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
    "rows_source": 232307,
-   "rows_candidate": 24269
+   "rows_candidate": 24308
   },
   {
    "url": "https://www.askebsa.dol.gov/FOIA%20Files/2023/Latest/F_5500_SF_2023_Latest_layout.txt",
@@ -86,56 +86,63 @@
    "source_as_of": "2026-11-25",
    "source_as_of_note": "date stamp of the CSV inside the zip; HTTP Last-Modified 2026-12-01",
    "rows_source": 764885,
-   "rows_candidate": 48335
+   "rows_candidate": 48476
   }
  ],
  "licence": "U.S. federal government data (a work of the U.S. Government, 17 U.S.C. 105); Form 5500 returns are public disclosure documents that EBSA publishes as FOIA bulk files. The DOL terms page could not be read by an automated client (see gaps); no restriction is stated in the files.",
  "refresh": "EBSA re-posts the 'Latest' zip for each form year periodically (all six files showed HTTP Last-Modified 2026-12-01 at retrieval; CSV stamps inside the zips are listed per source). A form year keeps filling for about two years as extended and late returns arrive.",
- "filters": "Read every row of the Form 5500 and 5500-SF 'Latest' CSVs for form years 2024, 2023 (streamed from the zip). Kept: plan year beginning in 2024 or 2023; not a DFE (pooled investment entity, Form 5500 entity code 4 or a DFE type); not an SF one-participant plan (owner-only plan, no employees); sponsor name present and not redacted; and either (a) the business code is in the ATL sector list (prefixes 3364, 4811, 4812, 4881, 484, 4885, 4931, 492, 48832, 48833; exact 336992, 332992-4, 334511, 334220, 333924, 811310, 811219, 424710, 424720, 454310, 447190, 457110, 457120, 457210, 532411, 522220, 532490, 541330, 541715, 541712, 561210) or is a rolled-up IRS code that contains one (non-zero prefix of 4+ digits that starts a sector code, e.g. 532400, 541700, 811210, 334500, 334200, 336990, 488300, 447100, 424700, plus 481000 and 493000; not 332900 or 333900, broad groups where the sector codes are a small part), or (b) the sponsor name (or dba) matches entity_keys.json.gz on resolve.nm(name)|ZIP5 (mailing or location ZIP) or resolve.nm(name)|state. Sponsors whose name reads as a person's name are dropped (person_rule). The same plan and plan year seen twice keeps the latest plan-year start, then the latest received filing. Multiemployer and multiple-employer plans are staged (flagged) in plans but left out of sponsors.",
- "person_rule": "A sponsor name that reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (no business word; a middle initial, or common US given names/surnames counted from the FAA registry's individual registrants) is not staged at all; a dba that reads as a person's name is set to null. Blank or redacted names are dropped. Form 5500 has no sole-proprietor flag; SF one-participant (owner-only) plans are dropped and counted separately. Never staged: EIN, plan number, phone numbers, care-of names, administrator, signer, preparer, trustee/custodian fields, prior-sponsor fields and plan names.",
- "person_rows_dropped": 340,
+ "filters": "Read every row of the Form 5500 and 5500-SF 'Latest' CSVs for form years 2024, 2023 (streamed from the zip). Kept: plan year beginning in 2024 or 2023; not a DFE (pooled investment entity, Form 5500 entity code 4 or a DFE type); not an SF one-participant plan (owner-only plan, no employees); sponsor name present and not redacted; and either (a) the business code is in the ATL sector list (prefixes 3364, 4811, 4812, 4881, 484, 4885, 4931, 492, 48832, 48833; exact 336992, 332992-4, 334511, 334220, 333924, 811310, 811219, 424710, 424720, 454310, 447190, 457110, 457120, 457210, 532411, 522220, 532490, 541330, 541715, 541712, 561210) or is a rolled-up IRS code that contains one (non-zero prefix of 4+ digits that starts a sector code, e.g. 532400, 541700, 811210, 334500, 334200, 336990, 488300, 447100, 424700, plus 481000 and 493000; not 332900 or 333900, broad groups where the sector codes are a small part), or (b) the sponsor name (or dba) matches entity_keys.json.gz on resolve.nm(name)|ZIP5 (mailing or location ZIP) or resolve.nm(name)|state. Sponsors whose name reads as a person's name are kept and flagged individual = 1 (person_rule). The same plan and plan year seen twice keeps the latest plan-year start, then the latest received filing. Multiemployer and multiple-employer plans are staged (flagged) in plans but left out of sponsors.",
+ "person_rule": "Rows are kept and flagged, not dropped (owner decision 2026-12-09): sponsors are staged as published, sole proprietors and individual sponsors included, with name, dba and street as filed. individual = 1 when the sponsor name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (no business word; a middle initial, or common US given names/surnames counted from the FAA registry's individual registrants); the reason is in individual_basis. A dba that reads as a person's name is kept as filed (counted in dba_reads_as_person). Blank or redacted sponsor names are still dropped (nothing to show). Form 5500 has no sole-proprietor flag; SF one-participant (owner-only) plans are left out as out of scope (no employees). Not staged (column selection): EIN, plan number, phone numbers, care-of names, administrator, signer, preparer, trustee/custodian fields, prior-sponsor fields and plan names.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "plans": 339,
+  "sponsors": 193,
+  "web": 1
+ },
  "counts": {
   "rows_source": 2025714,
   "dropped_other_plan_year": 44852,
   "dropped_dfe": 18963,
   "dropped_one_participant_plan": 0,
   "dropped_blank_or_redacted_name": 0,
-  "dropped_out_of_scope": 1816777,
-  "person_rows_dropped": 340,
-  "person_basis": {
+  "dropped_out_of_scope": 1816772,
+  "person_rows_dropped": 0,
+  "individual_rows_plans": 339,
+  "individual_rows_sponsors": 193,
+  "individual_basis_plans_before_dedupe": {
    "given_first": 77,
    "given_name": 57,
    "initial": 206
   },
-  "dba_person_nulled": 28,
-  "duplicates_dropped": 409,
+  "dba_reads_as_person": 28,
+  "duplicates_dropped": 410,
   "plans_by_form_and_plan_year": {
-   "5500 2023": 24129,
-   "5500 2024": 23956,
-   "5500sf 2023": 47221,
-   "5500sf 2024": 49067
+   "5500 2023": 24168,
+   "5500 2024": 23997,
+   "5500sf 2023": 47356,
+   "5500sf 2024": 49196
   },
   "plans_by_entity_type": {
    "multiemployer": 622,
    "multiple_employer": 904,
-   "single_employer": 142847
+   "single_employer": 143191
   },
   "plans_by_sector_basis": {
-   "None": 45902,
-   "naics": 69716,
-   "naics_rollup": 28755
+   "None": 45932,
+   "naics": 69980,
+   "naics_rollup": 28805
   },
   "plans_by_rollup_code": {
-   "541700": 10054,
-   "532400": 2755,
-   "481000": 2675,
-   "424700": 2430,
-   "447100": 2370,
-   "334500": 2170,
-   "811210": 2139,
-   "336990": 1717,
-   "334200": 1443,
-   "488300": 979,
+   "541700": 10071,
+   "532400": 2760,
+   "481000": 2679,
+   "424700": 2434,
+   "447100": 2378,
+   "334500": 2171,
+   "811210": 2144,
+   "336990": 1719,
+   "334200": 1445,
+   "488300": 981,
    "522200": 10,
    "541300": 7,
    "457100": 3,
@@ -143,25 +150,25 @@
    "493000": 1
   },
   "sponsors_by_sector_basis": {
-   "None": 18077,
-   "naics": 34727,
-   "naics_rollup": 14263
+   "None": 18093,
+   "naics": 34874,
+   "naics_rollup": 14292
   },
   "plan_match": {
    "uei": 0,
    "dot": 0,
    "cage": 0,
-   "name_zip5": 60658,
-   "name_state": 13524,
-   "none": 70191
+   "name_zip5": 60688,
+   "name_state": 13534,
+   "none": 70495
   },
   "sponsor_match": {
    "uei": 0,
    "dot": 0,
    "cage": 0,
-   "name_zip5": 24421,
-   "name_state": 6333,
-   "none": 36313
+   "name_zip5": 24435,
+   "name_state": 6339,
+   "none": 36485
   },
   "sponsors_with_only_multi_employer_plans_left_out": 560,
   "entity_keys_built": "2026-12-09"
@@ -169,7 +176,8 @@
  "tables": {
   "plans": {
    "rows_source": 2025714,
-   "rows_kept": 144373,
+   "rows_kept": 144717,
+   "individual_rows": 339,
    "fields": {
     "form": "'5500' (Form 5500, generally plans with 100+ participants) or '5500sf' (Form 5500-SF, small plans)",
     "file_year": "folder/form year of the DOL file the row came from",
@@ -189,7 +197,7 @@
     "final_filing": "FINAL_FILING_IND / SF_FINAL_FILING_IND (plan terminated, last return)",
     "name": "plan sponsor name as filed (SPONSOR_DFE_NAME / SF_SPONSOR_NAME)",
     "name_key": "resolve.nm(name)",
-    "dba": "sponsor dba name; null when blank or when it reads as a person's name",
+    "dba": "sponsor dba name as filed; null when blank",
     "street": "sponsor mailing address lines 1-2 (US)",
     "city": "sponsor mailing city (US, else foreign city)",
     "state": "sponsor mailing state, 2-letter",
@@ -210,12 +218,15 @@
     "total_assets_eoy": "5500-SF only: total plan assets at end of year, USD (SF_TOT_ASSETS_EOY_AMT)",
     "net_assets_eoy": "5500-SF only: net plan assets at end of year, USD (SF_NET_ASSETS_EOY_AMT)",
     "match": "first entity key the row matches: 'name_zip5' (mailing or location ZIP5) or 'name_state'; null when kept on sector only. uei/dot/cage are not in this source",
-    "match_via": "'name' (sponsor name) or 'dba' (dba name) for the match"
+    "match_via": "'name' (sponsor name) or 'dba' (dba name) for the match",
+    "individual": "1 when the sponsor name reads as a person's name (sole proprietor or individual sponsor) under sam_fpds_entities.person_name_basis, else 0; the row is kept as published",
+    "individual_basis": "reason for individual = 1: 'initial', 'given_name' or 'given_first'; null when 0"
    }
   },
   "sponsors": {
-   "rows_source": 144373,
-   "rows_kept": 67067,
+   "rows_source": 144717,
+   "rows_kept": 67259,
+   "individual_rows": 193,
    "fields": {
     "name": "sponsor name from the plan with the most active participants in the latest plan year",
     "name_key": "resolve.nm(name); with zip5 the grouping key of this table",
@@ -242,7 +253,9 @@
     "active_change": "active_participants_eoy - prev_active_participants_eoy (derived)",
     "n_plans_all_years": "single-employer filings for this sponsor across the years read",
     "match": "best entity key over the sponsor's plans: 'name_zip5' before 'name_state'; null if none",
-    "match_via": "'name' or 'dba'"
+    "match_via": "'name' or 'dba'",
+    "individual": "1 when the sponsor name (of any of its plans) reads as a person's name, else 0",
+    "individual_basis": "reason for individual = 1, as in plans; null when 0"
    }
   }
  },
@@ -258,6 +271,7 @@
   "naics"
  ],
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: sponsors whose name reads as a person's name are kept with their name, dba and mailing street and flagged individual = 1 (339 plans, 193 sponsors, 1 web rows). The flag is a name-shape test, so some individuals are missed and a few firms named after a person are flagged; filter individual = 0 for organisations.",
   "No hard identifier for entity matching: the source's sponsor EIN is never stored (contract rule), and the files carry no UEI, CAGE or DOT number. Joins are on normalised name + ZIP5 or name + state only.",
   "The DOL landing page (www.dol.gov ... form-5500-datasets) answers HTTP 403 'Access Denied' to an automated client, so the publisher's own description and terms text could not be read; the file layouts were read from the *_layout.txt files on askebsa.dol.gov instead.",
   "Active participants are employees covered by a plan, not total employment: staff not yet eligible, excluded classes and staff of employers without a plan are missing; in pension plans, eligible non-contributing employees count as active. Firms that use a PEO or a parent company's plan file under that sponsor's name, so their own headcount is absent.",

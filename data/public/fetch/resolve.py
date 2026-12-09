@@ -14,16 +14,18 @@ Records
   * attach records (join an entity but never found one): GLEIF LEI records and state business registrations.
   * child records follow their parent and are listed in the LOCAL links table only: aircraft -> FAA owner group
     (name key + state), awards -> USAspending recipient (UEI, else recipient hash), loans -> SBA borrower (borrower_id).
-  * No person ever: a record any source marks as a person, individual or sole proprietor is not read at all (FAA
-    repair-station is_person_calc, FMCSA individual_flag, SAM sole_proprietor / structure 2J / is_person, USAspending
-    is_person or sole-proprietorship business type, SBA business_type INDIVIDUAL or is_person_name, GLEIF
-    SOLE_PROPRIETOR), and neither is any core or registry record whose name reads as a person's name under the shared
-    person-name screen in sam_fpds_entities.py (no business word; a middle initial or common given names) or is
-    written 'LAST, FIRST', or joins two people's names with & or AND. Across sources: a record whose plain name (two to four words, no legal form, no business
-    word) equals, in the same state, the name of a row any source flags as a person (FAA individual or co-owner,
-    SBA individual, FMCSA individual, SAM sole proprietor ...) is the same person and is not read either. A trade
-    name (dba) that reads as a person's name is kept out of the entity and listed in _person_dba (publish drops it).
-    Rows that belong to a person (their awards, loans, aircraft) are listed in _person_rows and never published.
+  * Persons are read like any other record (owner decision, 2026-12-09: registrant records are published as the
+    publisher releases them). A record any source marks as a person, individual or sole proprietor (FAA repair-station
+    is_person_calc, FMCSA individual_flag, SAM sole_proprietor / structure 2J / is_person, USAspending is_person or
+    sole-proprietorship business type, SBA business_type INDIVIDUAL or is_person_name, GLEIF SOLE_PROPRIETOR, FAA
+    individual registrant), any core or registry record whose name reads as a person's name under the shared
+    person-name screen in sam_fpds_entities.py (no business word; a middle initial or common given names), is written
+    'LAST, FIRST' or joins two people's names with & or AND, and a record whose plain name (two to four words, no legal
+    form, no business word) equals, in the same state, the name of a row a source flags as a person, carries that
+    basis. It joins and founds entities as usual. An entity gets individual = 1 (individual_basis says why) when every
+    record merged into it reads as a person, else 0. Rows that read as or belong to a person (their awards, loans,
+    aircraft) are listed in the local table _person_rows, which build_db.py publish uses only to set the published
+    individual column; nothing is left out because of it.
 
 Merging (union-find; an entity is a connected group of merged records)
   * Only links of confidence >= 0.9 merge, and only on:
@@ -569,12 +571,11 @@ class Reader:
     def __init__(self, conn, given, surnames):
         self.conn, self.given, self.surnames = conn, given, surnames
         self.recs = []
-        self.persons = collections.Counter()       # (dataset.table, basis) -> rows not read as they are people
-        self.person_rows = []                      # (dataset, tbl, rid, basis): never published, never linked
+        self.persons = collections.Counter()       # (dataset.table, basis) -> rows read that read as a person
+        self.person_rows = []                      # (dataset, tbl, rid, basis): flagged individual at publish
         self.person_uei, self.person_hash, self.person_bid, self.person_owner = set(), set(), set(), set()
         self.person_keys = set()
         self.person_key_set = set()
-        self.person_dba = []                       # (dataset, tbl, rid): a trade name that reads as a person's name
         self.skipped = collections.Counter()
 
     def person_name(self, name, country=None):
@@ -621,12 +622,15 @@ class Reader:
         return keys
 
     def propagate(self):
-        """Drop records whose plain name (no legal form, no business word) equals, in the same state, the name of a
-        row that any source flags as a person or sole proprietor: the same person seen through another source."""
+        """Mark records whose plain name (no legal form, no business word) equals, in the same state, the name of a
+        row that any source flags as a person or sole proprietor: the same person seen through another source. The
+        record stays in (it carries the basis; see the entity's individual column)."""
         keys = self.person_keys_from_flags()
-        kept = []
         for r in self.recs:
+            if r.extra.get("person"):
+                continue
             if r.nm and r.state and (r.nm, r.state) in keys and self.plain_name(r.name):
+                r.extra["person"] = "same_name_as_a_person_row"
                 self.persons[("%s.%s" % (r.ds, r.tbl), "same_name_as_a_person_row")] += 1
                 self.person_rows.append((r.ds, r.tbl, r.rid, "same_name_as_a_person_row"))
                 if r.extra.get("uei"):
@@ -637,17 +641,21 @@ class Reader:
                     self.person_bid.add(r.extra["borrower_id"])
                 if r.extra.get("name_key"):
                     self.person_owner.add((r.extra["name_key"], r.state))
-                continue
-            kept.append(r)
-        for i, r in enumerate(kept):
-            r.i = i
-        self.recs = kept
         self.person_key_set = keys
 
-    def add(self, ds, tbl, d, name, dba, street, city, state, z, ids, core, **kw):
-        self.recs.append(Rec(len(self.recs), ds, tbl, d["_rid"], name, dba, street, city, state, z, ids, core, **kw))
+    def add(self, ds, tbl, d, name, dba, street, city, state, z, ids, core, person=None, **kw):
+        r = Rec(len(self.recs), ds, tbl, d["_rid"], name, dba, street, city, state, z, ids, core, **kw)
+        if person:
+            r.extra["person"] = person
+        self.recs.append(r)
+
+    def screen(self, key, d, name=None):
+        """The person basis of a record whose name reads as a person's name (counted and listed), else None."""
+        pb = self.person_name(d["name"] if name is None else name)
+        return self.person(key, "name_screen_" + pb, d) if pb else None
 
     def person(self, key, basis, d):
+        """Counts and lists a record that reads as a person (it is still read); returns the basis."""
         self.persons[(key, basis)] += 1
         ds, tbl = key.split(".")
         self.person_rows.append((ds, tbl, d["_rid"], basis))
@@ -661,10 +669,12 @@ class Reader:
             self.person_bid.add(d["borrower_id"])
         if d.get("name_key"):
             self.person_owner.add((d["name_key"], d.get("state")))
+        return basis
 
     def person_children(self):
         """Rows that belong to a person read above, or carry a person's name themselves: awards and expiring awards of
-        person recipients, loans of person borrowers, aircraft of owners the name screen caught, FPDS cross-checks."""
+        person recipients, loans of person borrowers, aircraft of owners the name screen caught, FPDS cross-checks.
+        They are listed in _person_rows (publish sets individual = 1 on them); nothing is left out."""
         out = collections.Counter()
         for t in ("awards", "expiring_awards"):
             for d in rows(self.conn, "usaspending_awards__" + t, ["uei", "recipient_hash", "name"]):
@@ -693,18 +703,6 @@ class Reader:
                 if not d["is_person"] and (faa_name_key(d["name"]), d["state"]) in self.person_owner:
                     self.person_rows.append(("faa_registry", "aircraft", d["_rid"], "owner_name_screen"))
                     out["faa_registry.aircraft|owner_name_screen"] += 1
-        for t in ("faa_repair_stations__stations", "fmcsa_census__carriers", "fmcsa_census__brokers",
-                  "sam_fpds_entities__entities", "gleif_lei__entities"):
-            ds, tbl = t.split("__")
-            for d in rows(self.conn, t, ["dba", "state"]):
-                for part in re.split(r"\s*[;|]\s*", str(d["dba"] or "")):
-                    if not part:
-                        continue
-                    if self.person_name(part) or ((nm(part), d["state"]) in self.person_key_set and
-                                                  self.plain_name(part)):
-                        self.person_dba.append((ds, tbl, d["_rid"]))
-                        out["%s|dba_reads_as_a_person" % t.replace("__", ".")] += 1
-                        break
         for d in rows(self.conn, "sam_fpds_entities__fpds_xcheck", ["uei"]):
             if clean_id(d["uei"], 12) in self.person_uei:
                 self.person_rows.append(("sam_fpds_entities", "fpds_xcheck", d["_rid"], "uei_is_person"))
@@ -729,33 +727,21 @@ class Reader:
         for d in rows(self.conn, "faa_repair_stations__stations",
                       ["faa_cert", "name", "dba", "street", "city", "state", "zip5", "is_us", "lat", "lon",
                        "geo_precision", "is_person_calc"]):
-            if d["is_person_calc"]:
-                self.person(k, "is_person_calc", d)
-                continue
-            pb = self.person_name(d["name"])
-            if pb:
-                self.person(k, "name_screen_" + pb, d)
-                continue
+            pb = self.person(k, "is_person_calc", d) if d["is_person_calc"] else self.screen(k, d)
             if not d["is_us"] or not us_state(d["state"]):
                 self.skipped[k + " not US"] += 1
                 continue
             self.add("faa_repair_stations", "stations", d, d["name"], d["dba"], d["street"], d["city"],
                      us_state(d["state"]), ztxt(d["zip5"]), [("faa_cert", clean_id(d["faa_cert"]))], True,
                      # a station on the current FAA list is an operating certificate holder: active
-                     extra={"lat": d["lat"], "lon": d["lon"], "geo": d["geo_precision"], "active": True})
+                     extra={"lat": d["lat"], "lon": d["lon"], "geo": d["geo_precision"], "active": True}, person=pb)
 
     def carriers(self):
         k = "fmcsa_census.carriers"
         for d in rows(self.conn, "fmcsa_census__carriers", ["dot_number", "mc_number", "dockets", "duns", "name", "dba",
                                                             "street", "city", "state", "zip5", "country",
                                                             "individual_flag", "business_org", "status"]):
-            if d["individual_flag"]:
-                self.person(k, "individual_flag", d)
-                continue
-            pb = self.person_name(d["name"])
-            if pb:
-                self.person(k, "name_screen_" + pb, d)
-                continue
+            pb = self.person(k, "individual_flag", d) if d["individual_flag"] else self.screen(k, d)
             if (d["country"] or "US") != "US" or not us_state(d["state"]):
                 self.skipped[k + " not US"] += 1
                 continue
@@ -768,20 +754,14 @@ class Reader:
             ids.append(("duns", duns9(d["duns"], k)))
             self.add("fmcsa_census", "carriers", d, d["name"], d["dba"], d["street"], d["city"], us_state(d["state"]),
                      ztxt(d["zip5"]), ids, True, form_hint=ORG_FORMS.get(str(d["business_org"] or "").upper()),
-                     extra={"active": (str(d["status"] or "A").upper() == "A") or None})
+                     extra={"active": (str(d["status"] or "A").upper() == "A") or None}, person=pb)
 
     def brokers(self):
         k = "fmcsa_census.brokers"
         for d in rows(self.conn, "fmcsa_census__brokers", ["dot_number", "mc_number", "mc_numbers", "name", "dba",
                                                            "street", "city", "state", "zip5", "country",
                                                            "individual_flag", "census_business_org"]):
-            if d["individual_flag"]:
-                self.person(k, "individual_flag", d)
-                continue
-            pb = self.person_name(d["name"])
-            if pb:
-                self.person(k, "name_screen_" + pb, d)
-                continue
+            pb = self.person(k, "individual_flag", d) if d["individual_flag"] else self.screen(k, d)
             if (d["country"] or "US") != "US" or not us_state(d["state"]):
                 self.skipped[k + " not US"] += 1
                 continue
@@ -790,7 +770,8 @@ class Reader:
             ids += [("mc", m) for m in sorted(x for x in mcs if x)]
             self.add("fmcsa_census", "brokers", d, d["name"], d["dba"], d["street"], d["city"], us_state(d["state"]),
                      ztxt(d["zip5"]), ids, True,
-                     form_hint=ORG_FORMS.get(str(d["census_business_org"] or "").upper()), extra={"active": True})
+                     form_hint=ORG_FORMS.get(str(d["census_business_org"] or "").upper()), extra={"active": True},
+                     person=pb)
 
     def sam(self):
         k = "sam_fpds_entities.entities"
@@ -799,20 +780,15 @@ class Reader:
                                                                  "is_person", "entity_structure", "parent_uei",
                                                                  "parent_name", "business_types_usaspending",
                                                                  "entity_start_date", "sam_status"]):
-            if d["is_person"]:
-                self.person(k, "is_person", d)
-                continue
-            if d["sole_proprietor"] or d["entity_structure"] == "2J":
-                self.person(k, "sole_proprietor", d)
-                continue
             bt = " ".join(str(x) for x in (jl(d["business_types_usaspending"]) or [])).lower()
-            if "sole_proprietor" in bt or "sole proprietor" in bt:
-                self.person(k, "usaspending_sole_proprietorship", d)
-                continue
-            pb = self.person_name(d["name"])
-            if pb:
-                self.person(k, "name_screen_" + pb, d)
-                continue
+            if d["is_person"]:
+                pb = self.person(k, "is_person", d)
+            elif d["sole_proprietor"] or d["entity_structure"] == "2J":
+                pb = self.person(k, "sole_proprietor", d)
+            elif "sole_proprietor" in bt or "sole proprietor" in bt:
+                pb = self.person(k, "usaspending_sole_proprietorship", d)
+            else:
+                pb = self.screen(k, d)
             if (d["country"] or "USA") not in ("USA", "US") or not us_state(d["state"]):
                 self.skipped[k + " not US"] += 1
                 continue
@@ -823,7 +799,7 @@ class Reader:
                      us_state(d["state"]), ztxt(d["zip5"]), ids, True,
                      extra={"uei": clean_id(d["uei"], 12), "parent_uei": clean_id(d["parent_uei"], 12),
                             "parent_name": d["parent_name"], "sam_start": iso_date(d["entity_start_date"]),
-                            "active": True if d["sam_status"] == "A" else None})
+                            "active": True if d["sam_status"] == "A" else None}, person=pb)
 
     def recipients(self):
         k = "usaspending_awards.recipients"
@@ -831,20 +807,15 @@ class Reader:
                                                                     "duns", "street", "city", "state", "zip5",
                                                                     "country", "redacted_name", "business_types",
                                                                     "is_person", "parent_uei", "parent_name"]):
-            if d["redacted_name"]:
-                self.person(k, "redacted_name", d)
-                continue
-            if d["is_person"]:
-                self.person(k, "is_person", d)
-                continue
             bt = [str(x).lower() for x in (jl(d["business_types"]) or [])]
-            if any("sole_proprietor" in b or "sole proprietor" in b or b in ("individual", "individuals") for b in bt):
-                self.person(k, "sole_proprietorship", d)
-                continue
-            pb = self.person_name(d["name"])
-            if pb:
-                self.person(k, "name_screen_" + pb, d)
-                continue
+            if d["redacted_name"]:
+                pb = self.person(k, "redacted_name", d)
+            elif d["is_person"]:
+                pb = self.person(k, "is_person", d)
+            elif any("sole_proprietor" in b or "sole proprietor" in b or b in ("individual", "individuals") for b in bt):
+                pb = self.person(k, "sole_proprietorship", d)
+            else:
+                pb = self.screen(k, d)
             if (d["country"] or "USA") not in ("USA", "US") or not us_state(d["state"]):
                 self.skipped[k + " not US"] += 1
                 continue
@@ -853,19 +824,13 @@ class Reader:
                      us_state(d["state"]), ztxt(d["zip5"]), ids, True,
                      extra={"hashes": jl(d["recipient_hashes"]) or [], "uei": clean_id(d["uei"], 12),
                             "parent_uei": clean_id(d["parent_uei"], 12), "parent_name": d["parent_name"],
-                            "active": True})
+                            "active": True}, person=pb)
 
     def owners(self):
         k = "faa_registry.owners"
         for d in rows(self.conn, "faa_registry__owners", ["name", "name_key", "state", "city", "zip5", "country",
                                                           "registrant_type", "registrant_types"]):
-            if d["registrant_type"] == "1":
-                self.person(k, "registrant_type_individual", d)
-                continue
-            pb = self.person_name(d["name"])
-            if pb:
-                self.person(k, "name_screen_" + pb, d)
-                continue
+            pb = self.person(k, "registrant_type_individual", d) if d["registrant_type"] == "1" else self.screen(k, d)
             if d["registrant_type"] == "5":
                 self.skipped[k + " government"] += 1
                 continue
@@ -874,29 +839,25 @@ class Reader:
                 continue
             self.add("faa_registry", "owners", d, d["name"], None, None, d["city"], us_state(d["state"]),
                      ztxt(d["zip5"]), [], True, form_hint=faa_forms(d["registrant_type"], d["registrant_types"]),
-                     extra={"name_key": d["name_key"], "active": True})
+                     extra={"name_key": d["name_key"], "active": True}, person=pb)
 
     def borrowers(self):
         k = "sba_loans.borrowers"
         for d in rows(self.conn, "sba_loans__borrowers", ["borrower_id", "name", "street", "city", "state", "zip5",
                                                           "business_type", "is_person_name"]):
             if (d["business_type"] or "").upper() == "INDIVIDUAL":
-                self.person(k, "business_type_individual", d)
-                continue
-            if d["is_person_name"]:
-                self.person(k, "is_person_name", d)
-                continue
-            pb = self.person_name(d["name"])
-            if pb:
-                self.person(k, "name_screen_" + pb, d)
-                continue
+                pb = self.person(k, "business_type_individual", d)
+            elif d["is_person_name"]:
+                pb = self.person(k, "is_person_name", d)
+            else:
+                pb = self.screen(k, d)
             if not us_state(d["state"]):
                 self.skipped[k + " not US"] += 1
                 continue
             # SBA's business_type (CORPORATION / PARTNERSHIP) lumps LLCs in with both: a weak hint (ORG_FORMS)
             self.add("sba_loans", "borrowers", d, d["name"], None, d["street"], d["city"], us_state(d["state"]),
                      ztxt(d["zip5"]), [], True, form_hint=ORG_FORMS.get(str(d["business_type"] or "").upper()),
-                     extra={"borrower_id": d["borrower_id"]})
+                     extra={"borrower_id": d["borrower_id"]}, person=pb)
 
     def gleif(self):
         k = "gleif_lei.entities"
@@ -907,9 +868,7 @@ class Reader:
                                                          "direct_parent_lei", "ultimate_parent_lei",
                                                          "entity_status", "jurisdiction", "registration_status",
                                                          "entity_creation_date", "successor_lei"]):
-            if d["category"] == "SOLE_PROPRIETOR":
-                self.person(k, "category_sole_proprietor", d)
-                continue
+            pb = self.person(k, "category_sole_proprietor", d) if d["category"] == "SOLE_PROPRIETOR" else None
             if d["category"] == "FUND":
                 self.skipped[k + " fund"] += 1
                 continue
@@ -954,7 +913,7 @@ class Reader:
                             "reg_status": str(d["registration_status"] or "").strip().upper() or None,
                             "ent_status": str(d["entity_status"] or "").strip().upper() or None,
                             "successor": clean_id(d["successor_lei"], 20),
-                            "gl_inactive": gleif_inactive(d["entity_status"], d["registration_status"])})
+                            "gl_inactive": gleif_inactive(d["entity_status"], d["registration_status"])}, person=pb)
 
     def registries(self):
         k = "state_registries.entities"
@@ -963,10 +922,7 @@ class Reader:
                                                                 "lat", "lon", "formed", "jurisdiction"]):
             raw = d["name"] or ""
             name = re.sub(r",\s*Dissolved\b.*$", "", raw, flags=re.I)
-            pb = self.person_name(name)
-            if pb:
-                self.person(k, "name_screen_" + pb, d)
-                continue
+            pb = self.screen(k, d, name)
             s = us_state(d["state"])
             if not s or not d["registry_state"]:
                 self.skipped[k + " no US state"] += 1
@@ -990,7 +946,7 @@ class Reader:
                             "reg_state": rs, "home": home if foreign else rs, "domestic": domestic,
                             "inactive": inactive, "status": raw[len(name):].strip(" ,") if raw != name else d["status"],
                             "formed": iso_date(d["formed"]), "active": None if inactive else True,
-                            "type_class": class_from_text(d["type"])})
+                            "type_class": class_from_text(d["type"])}, person=pb)
 
 
 # ------------------------------------------------------------------------------------------------ constrained union-find
@@ -1816,8 +1772,8 @@ def child_links(conn, recs, members_eid, conf, meth):
             borrower_idx[r.extra["borrower_id"]] = r.i
     out = []
     n = collections.Counter()
-    for d in rows(conn, "faa_registry__aircraft", ["name", "state", "status_code", "is_person"]):
-        if d["status_code"] != "V" or d["is_person"] or not d["name"]:
+    for d in rows(conn, "faa_registry__aircraft", ["name", "state", "status_code"]):
+        if d["status_code"] != "V" or not d["name"]:
             continue
         i = owner_idx.get((faa_name_key(d["name"]), d["state"]))
         if i is not None:
@@ -2024,7 +1980,7 @@ def main():
     rd = Reader(conn, given, surnames)
     recs = rd.read()
     log("records:", len(recs), dict(collections.Counter("%s.%s" % (r.ds, r.tbl) for r in recs)))
-    log("person rows not read:", sum(rd.persons.values()))
+    log("records that read as a person (read and flagged, not left out):", sum(rd.persons.values()))
 
     hq_ueis = headquarters_ueis(conn)
     log("UEIs flagged as a parent or headquarters by SAM or USAspending parent data:", len(hq_ueis))
@@ -2064,13 +2020,13 @@ def main():
                 lei_eid[v] = eid
 
     pchild = rd.person_children()
-    log("rows dropped from publishing as they belong to or name a person:", dict(pchild))
-    pdba = set(rd.person_dba)
+    log("child rows that belong to or name a person (flagged individual at publish, not left out):", dict(pchild))
 
     # entity rows
     ent_rows = []
     link_rows = []
     parent_n = collections.Counter()
+    ind_n = collections.Counter()
     for root, eid in eid_of_root.items():
         members = comps[root]
         mrecs = [recs[i] for i in members]
@@ -2105,8 +2061,6 @@ def main():
             if (r.ds, r.tbl) in SITE_UEI and pu and pu not in own_ueis:
                 puei, pubasis = pu, r.ds
                 pname = r.extra.get("parent_name")
-                if pname and rd.person_name(pname):
-                    pname = None
                 break
         is_hq = 1 if own_ueis & hq_ueis else 0
         gdp = gup = None
@@ -2131,7 +2085,12 @@ def main():
         if parent:
             parent_n[pbasis] += 1
         min_conf = round(min(conf[i] for i in members), 2)
-        ent_rows.append((eid, top.name, None if (top.ds, top.tbl, top.rid) in pdba else top.dba, top.street, top.city, top.state, z, lat, lon, geo,
+        # individual: every merged record reads as a person (none is an organisation); the basis is the anchor's,
+        # else the first such record's
+        pers = [r for r in sorted(mrecs, key=lambda r: (r is not top, r.order())) if r.extra.get("person")]
+        indiv = 1 if len(pers) == len(mrecs) else 0
+        ind_n[indiv] += 1
+        ent_rows.append((eid, top.name, top.dba, top.street, top.city, top.state, z, lat, lon, geo,
                          (ids.get("uei") or [None])[0], (ids.get("cage") or [None])[0], (ids.get("dot") or [None])[0],
                          (ids.get("mc") or [None])[0], (ids.get("faa_cert") or [None])[0],
                          (ids.get("lei") or [None])[0], json.dumps(state_ids) if state_ids else None,
@@ -2144,11 +2103,12 @@ def main():
                          "|".join(forms) or None, parent, pbasis, "%s.%s" % (top.ds, top.tbl),
                          json.dumps(sorted({r.ds for r in mrecs})), len(mrecs), min_conf,
                          puei, pname, pubasis, is_hq, gdp if gdp != (ids.get("lei") or [None])[0] else None,
-                         gup if gup != (ids.get("lei") or [None])[0] else None))
+                         gup if gup != (ids.get("lei") or [None])[0] else None, indiv,
+                         "%s.%s:%s" % (pers[0].ds, pers[0].tbl, pers[0].extra["person"]) if indiv else None))
         for r in mrecs:
             link_rows.append((eid, r.ds, r.tbl, r.rid, meth[r.i], round(conf[r.i], 2), 1,
                               link_evidence(recs, r.i, conf, meth, via, weak), eid))
-    log("entities:", len(ent_rows), "with parent_entity_id:", dict(parent_n))
+    log("entities:", len(ent_rows), "with parent_entity_id:", dict(parent_n), "individual=1:", ind_n[1])
 
     # candidate links (never merged)
     cbest = {}
@@ -2217,8 +2177,9 @@ def main():
                  "mc_number TEXT, faa_cert TEXT, lei TEXT, state_ids TEXT, ids TEXT, legal_form_class TEXT, "
                  "parent_entity_id TEXT, parent_basis TEXT, anchor_source TEXT, datasets TEXT, n_records INTEGER, "
                  "min_conf REAL, parent_uei TEXT, parent_uei_name TEXT, parent_uei_basis TEXT, is_hq INTEGER, "
-                 "gleif_direct_parent_lei TEXT, gleif_ultimate_parent_lei TEXT)")
-    conn.executemany("INSERT INTO entities VALUES (%s)" % ",".join("?" * 31), ent_rows)
+                 "gleif_direct_parent_lei TEXT, gleif_ultimate_parent_lei TEXT, individual INTEGER, "
+                 "individual_basis TEXT)")
+    conn.executemany("INSERT INTO entities VALUES (%s)" % ",".join("?" * 33), ent_rows)
     conn.execute("CREATE TABLE links (entity_id TEXT, dataset TEXT, tbl TEXT, rid INTEGER, method TEXT, "
                  "confidence REAL, merged INTEGER, evidence TEXT, record_entity_id TEXT)")
     conn.executemany("INSERT INTO links VALUES (?,?,?,?,?,?,?,?,?)", link_rows)
@@ -2229,9 +2190,7 @@ def main():
     conn.execute("CREATE TABLE _person_rows (dataset TEXT, tbl TEXT, rid INTEGER, basis TEXT)")
     conn.executemany("INSERT INTO _person_rows VALUES (?,?,?,?)", rd.person_rows)
     conn.execute("CREATE INDEX ix_person_rows ON _person_rows(dataset, tbl, rid)")
-    conn.execute("DROP TABLE IF EXISTS _person_dba")
-    conn.execute("CREATE TABLE _person_dba (dataset TEXT, tbl TEXT, rid INTEGER)")
-    conn.executemany("INSERT INTO _person_dba VALUES (?,?,?)", rd.person_dba)
+    conn.execute("DROP TABLE IF EXISTS _person_dba")      # no longer written: trade names stay as published
     for sql in ("CREATE INDEX ix_links_entity ON links(entity_id)",
                 "CREATE INDEX ix_links_src ON links(dataset, tbl, rid)",
                 "CREATE INDEX ix_entities_name ON entities(name)", "CREATE INDEX ix_entities_uei ON entities(uei)",
@@ -2275,14 +2234,15 @@ def main():
             people += conn.execute(sql).fetchone()[0]
         except Exception as e:      # noqa: BLE001
             log("check skipped:", e)
-    checks["person_records_in_links"] = people
+    checks["person_records_in_links"] = people         # a count, not a failure: persons are read since 2026-12-09
+    checks["entities_individual"] = ind_n[1]
     checks.update(new_checks)
     log("checks", checks)
 
     meta = {"script": "data/public/fetch/resolve.py",
             "rules": __doc__.split("Merging (union-find; an entity is a connected group of merged records)")[1].strip(),
             "records_read": dict(collections.Counter("%s.%s" % (r.ds, r.tbl) for r in recs)),
-            "person_rows_not_read": {"%s|%s" % k: v for k, v in sorted(rd.persons.items())},
+            "person_rows_flagged": {"%s|%s" % k: v for k, v in sorted(rd.persons.items())},
             "person_child_rows": dict(pchild),
             "skipped_rows": dict(rd.skipped),
             "join_stats": dict(rs.stats),

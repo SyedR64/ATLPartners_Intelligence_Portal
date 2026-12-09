@@ -7,9 +7,9 @@
    The page computes nothing: it sorts, filters and picks a segment.
    Test hook (local only): #/ma/overview?acq=<url of a contract-shaped file>, honoured only when this page and that URL are
    both on a local development host; sources.json is read from the same folder. */
-import { EST, SAMPLE, field } from './copy.js?v=20261209k';
+import { EST, SAMPLE, field } from './copy.js?v=20261209l';
 
-const injectCss = () => { if (!document.getElementById('css-ma')) { const l = document.createElement('link'); l.id = 'css-ma'; l.rel = 'stylesheet'; l.href = 'modules/ma.css?v=20261209k'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-ma')) { const l = document.createElement('link'); l.id = 'css-ma'; l.rel = 'stylesheet'; l.href = 'modules/ma.css?v=20261209l'; document.head.appendChild(l); } };
 
 const REAL = 'data/public/web/acquisition_targets.json';
 const REAL_SOURCES = 'data/public/web/sources.json';
@@ -68,7 +68,7 @@ function realBundle(j, srcFile, fmt) {
     }
   };
   const rows = (j.rows || []).map(r => ({
-    _r: r, key: r.id, name: r.name || 'Name not on file', place: [r.city, r.state].filter(Boolean).join(', '), state: r.state || '', segment: r.segment,
+    _r: r, key: r.id, name: r.name || 'Name not on file', individual: +r.individual === 1, place: [r.city, r.state].filter(Boolean).join(', '), state: r.state || '', segment: r.segment,
     score: typeof r.score === 'number' ? r.score : null,
     facts: sigs.filter(s => r.facts && r.facts[s.key] != null).map(s => s.label),
   }));
@@ -163,7 +163,7 @@ async function overview(ctx) {
   // Sources and Method drawers
   if (B.real) {
     for (const s of sources) ui.addSource(`<div>${s.url ? `<a href="${h(s.url)}" target="_blank" rel="noopener">${h(s.title || s.key)}</a>` : h(s.title || s.key)}${s.publisher ? ` · ${h(s.publisher)}` : ''}${s.as_of ? ` · as of ${h(day(s.as_of))}` : ''}${s.retrieved ? ` · retrieved ${h(day(s.retrieved))}` : ''}</div>`);
-    for (const d of B.extra) ui.addSource(`<div>${d.source_url ? `<a href="${h(d.source_url)}" target="_blank" rel="noopener">${h(d.title || d.dataset)}</a>` : h(d.title || d.dataset)}${d.publisher ? ` · ${h(d.publisher)}` : ''}${d.source_as_of ? ` · as of ${h(day(d.source_as_of))}` : ''}${d.retrieved ? ` · retrieved ${h(day(d.retrieved))}` : ''}${d.refresh ? ` · refreshed ${h(d.refresh)}` : ''}${d.licence_short ? ` · ${h(d.licence_short)}` : ''}${d.rows_kept != null ? ` · ${fmt.num(d.rows_kept)} rows kept` : ''}${Array.isArray(d.gaps) && d.gaps.length ? `<div class="dim small">Gaps: ${d.gaps.map(h).join('; ')}</div>` : ''}</div>`);
+    for (const d of B.extra) ui.addSource(`<div>${d.source_url ? `<a href="${h(d.source_url)}" target="_blank" rel="noopener">${h(d.title || d.dataset)}</a>` : h(d.title || d.dataset)}${d.publisher ? ` · ${h(d.publisher)}` : ''}${d.source_as_of ? ` · as of ${h(day(d.source_as_of))}` : ''}${d.retrieved ? ` · retrieved ${h(day(d.retrieved))}` : ''}${d.refresh ? ` · refreshed ${h(d.refresh)}` : ''}${d.licence_short ? ` · ${h(d.licence_short)}` : ''}${d.rows_kept != null ? ` · ${fmt.num(d.rows_kept)} rows kept` : ''}${d.individuals_note ? `<div class="dim small">Individuals: ${h(d.individuals_note)}</div>` : ''}${Array.isArray(d.gaps) && d.gaps.length ? `<div class="dim small">Gaps: ${d.gaps.map(h).join('; ')}</div>` : ''}</div>`);
     ui.addMethod(`<div>${EST} The score is modelled from public records${B.scoreNote ? `: ${h(B.scoreNote)}` : '.'} Each fact shows its source and that source's date. A signal with no record reads "Not on file". A record match is shown only when its confidence is below ${Math.round(SHOW_CONF_BELOW * 100)}%.</div>`);
   } else {
     ui.addSource(`<div>${SAMPLE} The five tools' target lists, Apr 2026 build: <a href="#/aa/tool">Aero Accessories</a>, <a href="#/ar/tool">Arrive Logistics</a>, <a href="#/tr/tool">Trident Solutions</a>, <a href="#/sk/tool">SkyMark + Rampmaster</a>, <a href="#/sl/tool">SKY Leasing</a>.</div>`);
@@ -171,7 +171,7 @@ async function overview(ctx) {
   }
 
   const inSeg = () => seg === 'all' ? B.rows : B.rows.filter(r => r.segment === seg);
-  const filtered = () => { const q = fstate.q.trim().toLowerCase(); return inSeg().filter(r => (!q || r.name.toLowerCase().includes(q) || r.place.toLowerCase().includes(q)) && (!fstate.state || r.state === fstate.state)); };
+  const filtered = () => { const q = fstate.q.trim().toLowerCase(); return inSeg().filter(r => (!q || r.name.toLowerCase().includes(q) || r.place.toLowerCase().includes(q)) && (!fstate.state || r.state === fstate.state) && (!fstate.org || !r.individual)); };
   const byScore = rows => rows.slice().sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.name.localeCompare(b.name));
 
   const paintKpis = () => {
@@ -194,7 +194,7 @@ async function overview(ctx) {
     box.querySelectorAll('.ma-card').forEach(b => { b.onclick = () => { const r = B.rows.find(x => String(x.key) === b.dataset.k); if (r) B.open(ctx, r); }; });
   };
   const cols = () => [
-    { key: 'name', label: B.real ? 'Company' : 'Name', fmt: (v, r) => `<b>${h(v)}</b>`, wrap: true },
+    { key: 'name', label: B.real ? 'Company' : 'Name', fmt: (v, r) => `<b>${h(v)}</b>${r.individual ? ' <span class="sys-chip" title="The registrant reads as a person or sole proprietor, as published">Individual</span>' : ''}`, wrap: true },
     { key: 'place', label: 'Place', fmt: v => h(v || '—') },
     ...(seg === 'all' ? [{ key: 'segment', label: 'Segment', fmt: v => h(B.segLabel(v)), wrap: true }] : []),
     { key: 'score', label: 'Score', num: true, fmt: (v, r) => B.scoreCell(r) },
@@ -203,8 +203,9 @@ async function overview(ctx) {
   let fbar = null;
   const paintFilters = () => {
     const states = [...new Set(inSeg().map(r => r.state).filter(Boolean))].sort();
-    fstate = { q: '', state: '' };
-    fbar = ui.filters(el.querySelector('.ma-filters'), [{ key: 'q', label: 'Search name or place', type: 'search' }, { key: 'state', label: B.real || seg === 'all' || /^(aa|ar|sk)$/.test(seg) ? 'State' : 'Place', type: 'select', options: states }], s => { fstate = { ...s }; paintTable(); });
+    fstate = { q: '', state: '', org: false };
+    const hasInd = inSeg().some(r => r.individual);
+    fbar = ui.filters(el.querySelector('.ma-filters'), [{ key: 'q', label: 'Search name or place', type: 'search' }, { key: 'state', label: B.real || seg === 'all' || /^(aa|ar|sk)$/.test(seg) ? 'State' : 'Place', type: 'select', options: states }, ...(hasInd ? [{ key: 'org', label: 'Organisations only', type: 'toggle' }] : [])], s => { fstate = { ...s }; paintTable(); });
   };
   const paintTable = () => {
     const rows = filtered();

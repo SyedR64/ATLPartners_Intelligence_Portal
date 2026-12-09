@@ -15,7 +15,9 @@ tables (public_index.json lists them with "db": "trade"); unqualified table name
 Lead and trigger data for the portfolio companies' sales views (and the flagged diligence tables) is a third file,
 data/public/atl_leads.sqlite.gz, attached as schema "leads" the same way (tables marked "db": "leads"); FMCSA authority
 events are a fourth, data/public/atl_carriers.sqlite.gz (schema "carriers"). Federal subaward reports are a fifth,
-data/public/atl_subawards.sqlite.gz (schema "subawards").
+data/public/atl_subawards.sqlite.gz (schema "subawards"). The large registrant tables (FAA aircraft and owners, FMCSA
+carriers and brokers, SAM entities, SBA loans and borrowers; persons included, flagged
+individual = 1) are a sixth, data/public/atl_registry.sqlite.gz (schema "registry").
 
 Safety: the database is opened read-only (mode=ro, query_only), an authorizer allows only reads, a progress handler
 stops any statement that runs past QUERY_SECONDS, and results are capped at MAX_ROWS rows and MAX_CHARS characters.
@@ -26,7 +28,8 @@ Environment:
   PUBLIC_DATA_TIMEOUT  seconds for the whole first load (default 45).
   PUBLIC_TRADE_URL     the trade gz URL (default the site's copy).
   PUBLIC_TRADE_PATH    a local trade .sqlite or .sqlite.gz to use instead of downloading.
-  PUBLIC_LEADS_URL / PUBLIC_LEADS_PATH   the same for the leads file.
+  PUBLIC_LEADS_URL / PUBLIC_LEADS_PATH   the same for the leads file (and PUBLIC_CARRIERS_, PUBLIC_SUBAWARDS_,
+                                         PUBLIC_REGISTRY_ for the other extra files).
 
 Standard library only. Author: Syed Rahman.
 """
@@ -53,7 +56,10 @@ EXTRA = {'trade': ('trade_db', 'atl_trade', 'PUBLIC_TRADE', TRADE_URL, 'trade re
          'carriers': ('carriers_db', 'atl_carriers', 'PUBLIC_CARRIERS', SITE + 'data/public/atl_carriers.sqlite.gz',
                       'carrier authority records'),
          'subawards': ('subawards_db', 'atl_subawards', 'PUBLIC_SUBAWARDS', SITE + 'data/public/atl_subawards.sqlite.gz',
-                       'federal subaward records')}
+                       'federal subaward records'),
+         'registry': ('registry_db', 'atl_registry', 'PUBLIC_REGISTRY', SITE + 'data/public/atl_registry.sqlite.gz',
+                      'registrant records (FAA aircraft and owners, FMCSA carriers and brokers, SAM entities, SBA '
+                      'loans)')}
 MAX_GZ_BYTES = 150_000_000
 RETRY_AFTER = 60.0
 QUERY_SECONDS = 8.0

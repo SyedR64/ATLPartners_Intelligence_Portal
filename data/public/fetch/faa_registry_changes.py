@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""faa_registry_changes: business aircraft registrants that took on aircraft in the last 12 months (FAA registry).
+"""faa_registry_changes: aircraft registrants that took on aircraft in the last 12 months (FAA registry).
 
 Source
     No download. Reads the FAA Aircraft Registry stage table that data/public/fetch/faa_registry.py already built
@@ -8,17 +8,18 @@ Source
     The registry's own as-of date is read from data/public/provenance/faa_registry.json (source_as_of).
 
 Filters
-    * Business registrants only: registrant type 3 corporation, 7 LLC, 8 non-citizen corporation, or 2 partnership,
-      and the registry's own person rule (aircraft.is_person) false. Individuals (1), co-owned (4, 9) and
-      government (5) are left out. The layer's shared person screen (sam_fpds_entities.person_name_basis) is then run
-      on every name; a name that reads as a person's is dropped.
+    * Every registrant type except government (5) is kept, people included, as published; rows with no published
+      name are left out. Each row carries individual (0/1): 1 when the registry's own person rule (aircraft.is_person,
+      reason in person_basis) or the layer's shared person screen (sam_fpds_entities.person_name_basis, run on the
+      other names) says the registrant is a person or sole proprietor. individual_basis keeps the reason. Nothing is
+      dropped because it reads as a person; filter individual = 0 for organisations only.
     * An aircraft counts as "added" when its certificate issue date falls in the 12 months up to the registry as-of
       date, and as "acted on" when either the certificate issue date or the last action date does.
     * One row per registrant name key (resolve.nm) and state; city and ZIP are the most common among its aircraft.
 
 Outputs
-    <stage-dir>/adds.jsonl.gz            one row per business registrant with any aircraft acted on in 12 months
-    <stage-dir>/snapshot_index.jsonl.gz  every business registrant now: name key, state, valid aircraft count and a
+    <stage-dir>/adds.jsonl.gz            one row per registrant with any aircraft acted on in 12 months
+    <stage-dir>/snapshot_index.jsonl.gz  every registrant now: name key, state, valid aircraft count and a
                                          hash of its sorted N-numbers, kept so a weekly run can diff against it
     data/public/web/faa_registry_changes.json   top 500 registrants by aircraft added
     data/public/provenance/faa_registry_changes.json
@@ -54,7 +55,9 @@ sys.path.insert(0, FETCH_DIR)
 import resolve  # noqa: E402  (imports build_db; standard library only)
 import sam_fpds_entities as sfe  # noqa: E402
 
-BUSINESS_TYPES = {"2": "Partnership", "3": "Corporation", "7": "LLC", "8": "Non-citizen corporation"}
+REG_TYPES = {"1": "Individual", "2": "Partnership", "3": "Corporation", "4": "Co-owned", "7": "LLC",
+             "8": "Non-citizen corporation", "9": "Non-citizen co-owned"}
+OUT_OF_SCOPE_TYPES = {"5"}        # government bodies: out of scope (not a person rule)
 CLASSES = ("jet", "turboprop", "piston", "rotorcraft")
 
 
@@ -107,15 +110,18 @@ def main():
             stats["aircraft"] += 1
             rt = r.get("registrant_type")
             name = (r.get("name") or "").strip()
-            if rt not in BUSINESS_TYPES or r.get("is_person") or not name:
-                stats["not_business"] += 1
+            if rt in OUT_OF_SCOPE_TYPES or not name:
+                stats["out_of_scope"] += 1
                 continue
-            if name not in screened:
-                screened[name] = sfe.person_name_basis(name, given, surnames)
-            if screened[name]:
-                stats["person_aircraft"] += 1
-                person_reasons[screened[name]] += 1
-                continue
+            if r.get("is_person"):
+                basis = "registry:" + (r.get("person_basis") or "person")
+            else:
+                if name not in screened:
+                    screened[name] = sfe.person_name_basis(name, given, surnames)
+                basis = ("screen:" + screened[name]) if screened[name] else None
+            if basis:
+                stats["individual_aircraft"] += 1
+                person_reasons[basis] += 1
             key = (resolve.nm(name), r.get("state"))
             g = groups.get(key)
             if g is None:
@@ -123,8 +129,11 @@ def main():
                                    "zips": collections.Counter(), "types": collections.Counter(), "valid": 0,
                                    "nnums": [], "added": 0, "acted": 0, "class_added": collections.Counter(),
                                    "models_added": collections.Counter(), "new_builds": 0, "fractional_added": 0,
-                                   "latest_cert": "", "latest_action": "", "first_cert": ""}
+                                   "latest_cert": "", "latest_action": "", "first_cert": "",
+                                   "bases": collections.Counter()}
             g["names"][name] += 1
+            if basis:
+                g["bases"][basis] += 1
             if r.get("city"):
                 g["cities"][r["city"]] += 1
             if r.get("zip5"):
@@ -167,14 +176,17 @@ def main():
     adds, index = [], []
     for (key, state), g in groups.items():
         name = mode(g["names"])
+        indiv = 1 if g["bases"] else 0
+        indiv_basis = mode(g["bases"])
         index.append({"name_key": key, "state": state, "name": name, "n_aircraft": g["valid"],
                       "nnum_hash": hashlib.sha1(",".join(sorted(g["nnums"])).encode()).hexdigest()[:16],
-                      "as_of": as_of})
+                      "as_of": as_of, "individual": indiv, "individual_basis": indiv_basis})
         if not g["acted"]:
             continue
         row = {
             "name": name, "name_key": key, "city": mode(g["cities"]), "state": state, "zip5": mode(g["zips"]),
-            "registrant_type": BUSINESS_TYPES.get(mode(g["types"])),
+            "registrant_type": REG_TYPES.get(mode(g["types"])),
+            "individual": indiv, "individual_basis": indiv_basis,
             "aircraft_added_12m": g["added"], "aircraft_acted_12m": g["acted"], "fleet_now": g["valid"],
             "jets_added_12m": g["class_added"]["jet"], "turboprops_added_12m": g["class_added"]["turboprop"],
             "pistons_added_12m": g["class_added"]["piston"], "rotorcraft_added_12m": g["class_added"]["rotorcraft"],
@@ -197,28 +209,31 @@ def main():
     gz_adds, gz_idx = os.path.getsize(adds_path), os.path.getsize(idx_path)
     with_adds = sum(1 for r in adds if r["aircraft_added_12m"])
     total_added = sum(r["aircraft_added_12m"] for r in adds)
-    log("business registrants %d; acted on in 12m %d; with adds %d (%d aircraft); stage %d + %d bytes"
-        % (len(index), len(adds), with_adds, total_added, gz_adds, gz_idx))
+    adds_individual = sum(r["individual"] for r in adds)
+    index_individual = sum(r["individual"] for r in index)
+    log("registrants %d (individual %d); acted on in 12m %d; with adds %d (%d aircraft); stage %d + %d bytes"
+        % (len(index), index_individual, len(adds), with_adds, total_added, gz_adds, gz_idx))
 
     pick = [r for r in adds if r["aircraft_added_12m"]][:WEB_MAX]
-    cols = ["name", "city", "state", "registrant_type", "aircraft_added_12m", "fleet_now", "jets_added_12m",
+    cols = ["name", "city", "state", "registrant_type", "individual", "aircraft_added_12m", "fleet_now", "jets_added_12m",
             "turboprops_added_12m", "pistons_added_12m", "rotorcraft_added_12m", "new_builds_added_12m",
             "models_added", "latest_added_date"]
     web = {
         "dataset": DATASET,
-        "title": "FAA aircraft registry: business registrants adding aircraft, last 12 months (snapshot)",
+        "title": "FAA aircraft registry: registrants adding aircraft, last 12 months (snapshot)",
         "source_url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
         "retrieved": reg_retrieved or a.retrieved,
         "source_as_of": as_of,
-        "note": ("Corporations, LLCs, partnerships and non-citizen corporations on the FAA aircraft registry, ranked by "
+        "note": ("Registrants on the FAA aircraft registry (all registrant types except government), ranked by "
                  "aircraft whose registration certificate was issued to them between %s and %s (top %d of %d "
                  "registrants with at least one). A certificate is issued on a new registration, a change of owner "
                  "and also a renewal (every 7 years), so aircraft_added_12m can include renewals of aircraft already "
                  "held; fleet_now counts aircraft with a valid registration today. new_builds_added_12m counts "
                  "added aircraft built in %s or later. Registered drones (delivery, crop-spraying) count as aircraft and "
                  "multirotor types fall under rotorcraft; names ending TRUSTEE are trust companies holding aircraft "
-                 "for owners who are not named. Individuals, co-owners and government bodies are not shown. "
-                 "Registry snapshot as of %s."
+                 "for owners who are not named. Includes sole proprietors and individual registrants as "
+                 "published; individual is 1 for a person or sole proprietor (filter individual = 0 for "
+                 "organisations only). Government bodies are not shown. Registry snapshot as of %s."
                  % (cutoff, as_of, len(pick), with_adds, int(as_of[:4]) - 1, as_of)),
         "cols": cols,
         "rows": [[r[c] for c in cols] for r in pick],
@@ -229,7 +244,7 @@ def main():
 
     prov = {
         "dataset": DATASET,
-        "title": "FAA aircraft registry: business registrants adding aircraft in the last 12 months",
+        "title": "FAA aircraft registry: registrants adding aircraft in the last 12 months",
         "publisher": "Federal Aviation Administration, Civil Aviation Registry (AFS-750)",
         "source_url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
         "sources": [{"url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
@@ -245,19 +260,23 @@ def main():
                     "keep the previous snapshot_index.jsonl.gz, then run this script with --previous-index pointing "
                     "at it. Each adds row then carries fleet_change_since_previous, and a registrant whose nnum_hash "
                     "changed while its count did not has swapped aircraft. No extra download."),
-        "filters": ("Business registrants only (registrant type 2, 3, 7, 8 and the registry's own person rule false; "
-                    "%d of %d aircraft rows left out as individual, co-owned, government or not stated). Shared person "
-                    "screen dropped %d further aircraft rows. adds keeps registrants with at least one aircraft whose "
-                    "certificate issue date or last action date falls in (%s, %s]."
-                    % (stats["not_business"], stats["aircraft"], stats["person_aircraft"], cutoff, as_of)),
+        "filters": ("All registrant types except government (type 5); people included and flagged individual. "
+                    "%d of %d aircraft rows left out as government or with no published name. %d kept aircraft rows "
+                    "read as a person or sole proprietor (flagged, not dropped). adds keeps registrants with at "
+                    "least one aircraft whose certificate issue date or last action date falls in (%s, %s]."
+                    % (stats["out_of_scope"], stats["aircraft"], stats["individual_aircraft"], cutoff, as_of)),
         "tables": {
             "adds": {
-                "rows_kept": len(adds), "gz_bytes": gz_adds,
-                "level": "one row per business registrant (name key + state) with aircraft acted on in 12 months",
+                "rows_kept": len(adds), "gz_bytes": gz_adds, "individual_rows": adds_individual,
+                "level": "one row per registrant (name key + state) with aircraft acted on in 12 months",
                 "fields": {
                     "name": "registrant name as most often written on its aircraft",
                     "name_key": "resolve.nm(name)", "city": "most common registrant city", "state": "registrant state",
                     "zip5": "most common registrant ZIP", "registrant_type": "most common FAA registrant type",
+                    "individual": "1 when any of the registrant's aircraft reads as a person or sole proprietor "
+                                  "(registry person rule or shared person screen), else 0",
+                    "individual_basis": "most common reason: registry:<person_basis> or screen:<person_name_basis>; "
+                                        "null when individual is 0",
                     "aircraft_added_12m": "aircraft whose certificate issue date is in the window",
                     "aircraft_acted_12m": "aircraft whose certificate issue or last action date is in the window",
                     "fleet_now": "aircraft with registration status V (valid) today",
@@ -274,23 +293,30 @@ def main():
                 },
             },
             "snapshot_index": {
-                "rows_kept": len(index), "gz_bytes": gz_idx,
-                "level": "one row per business registrant now (name key + state), for the weekly diff",
+                "rows_kept": len(index), "gz_bytes": gz_idx, "individual_rows": index_individual,
+                "level": "one row per registrant now (name key + state), for the weekly diff",
                 "fields": {"name_key": "resolve.nm(name)", "state": "registrant state", "name": "registrant name",
                            "n_aircraft": "aircraft with a valid registration",
                            "nnum_hash": "first 16 hex of SHA-1 over the sorted N-numbers (detects swaps)",
-                           "as_of": "registry as-of date of this snapshot"},
+                           "as_of": "registry as-of date of this snapshot",
+                           "individual": "as adds.individual", "individual_basis": "as adds.individual_basis"},
             },
         },
         "keys": ["name", "name_key", "state", "zip5"],
-        "summary": {"business_registrants": len(index), "acted_12m": len(adds), "with_adds_12m": with_adds,
+        "summary": {"registrants": len(index), "individual_registrants": index_individual, "acted_12m": len(adds), "with_adds_12m": with_adds,
                     "aircraft_added_12m": total_added, "web_rows": len(pick), "window": [cutoff, as_of],
                     "previous_index": prev_date},
-        "person_rule": ("Registrants the registry stage marks as persons (individuals, co-owners, persons named as "
-                        "trustees) are never read. sam_fpds_entities.person_name_basis is then run on every remaining "
-                        "name: %d aircraft rows dropped (%s)." % (stats["person_aircraft"], dict(person_reasons))),
-        "person_rows_dropped": stats["person_aircraft"],
+        "person_rule": ("Rows are kept and flagged, not dropped: individual = 1 when the registry stage marks the "
+                        "registrant as a person (aircraft.is_person: individuals, co-owners, partnerships named after "
+                        "a partner, persons named as trustees) or, for the other names, when "
+                        "sam_fpds_entities.person_name_basis reads the name as a person's. %d aircraft rows flagged "
+                        "(%s); %d adds rows and %d snapshot_index rows carry individual = 1."
+                        % (stats["individual_aircraft"], dict(person_reasons), adds_individual, index_individual)),
+        "person_rows_dropped": 0,
+        "web_individual_rows": sum(1 for r in pick if r["individual"]),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published (name, city, state, ZIP); they are "
+            "flagged individual = 1, not removed. Filter individual = 0 for organisations only.",
             "The registry has no 'date added' field. A certificate is reissued on a change of owner and on renewal "
             "(registrations now run 7 years), so aircraft_added_12m mixes real acquisitions with renewals. A true "
             "add needs two snapshots: run weekly with --previous-index and use fleet_change_since_previous and "
@@ -299,7 +325,7 @@ def main():
             "diffing snapshots.",
             "Registrants are grouped by normalised name and state; one company registering under several LLCs shows "
             "as several rows, and aircraft held by trustee banks for a beneficial owner show under the bank.",
-            "Registrant type 4/9 co-owned groups and government bodies are left out by brief.",
+            "Government bodies (registrant type 5) are left out by brief.",
         ],
         "script": "data/public/fetch/%s.py" % DATASET,
     }
@@ -308,7 +334,8 @@ def main():
         f.write("\n")
     print(json.dumps({"adds": len(adds), "gz_adds": gz_adds, "index": len(index), "gz_index": gz_idx,
                       "with_adds": with_adds, "aircraft_added": total_added, "web_rows": len(pick),
-                      "person_aircraft": stats["person_aircraft"], "as_of": as_of, "max_date": max_date}))
+                      "individual_aircraft": stats["individual_aircraft"], "adds_individual": adds_individual,
+                      "index_individual": index_individual, "as_of": as_of, "max_date": max_date}))
 
 
 if __name__ == "__main__":
