@@ -10,7 +10,7 @@ from conftest import (ORIGIN, FAKE_KEY, agent_body, api_error, ask, backend, eve
 
 
 # ── /health, /stats and the storage routes ──────────────────────────────────
-HEALTH_KEYS = {'ok', 'model', 'version', 'db', 'llm', 'llm_state', 'model_state', 'kv', 'log', 'kb', 'homes', 'directory', 'workspace', 'site'}
+HEALTH_KEYS = {'ok', 'model', 'version', 'db', 'llm', 'llm_state', 'model_state', 'kv', 'log', 'kb', 'homes', 'directory', 'workspace', 'site', 'public_data'}
 
 
 def test_health_without_key(client):
@@ -274,7 +274,7 @@ def test_stream_meta_text_done(client, fake):
     assert req['model'] == 'claude-opus-5-5' and req['max_tokens'] == backend.AGENT['maxTokens']
     assert req['system'][0]['cache_control'] == {'type': 'ephemeral'} and 'ATL Partners' in req['system'][0]['text']
     assert 'Today is' in req['system'][1]['text'] and 'cache_control' not in req['system'][1]
-    assert [t['name'] for t in req['tools']] == ['firm_facts', 'query_portfolio', 'show_view']   # the portal: firm-wide, no drafts
+    assert [t['name'] for t in req['tools']] == ['firm_facts', 'query_portfolio', 'show_view', 'query_public_data']   # the portal: firm-wide, no drafts
     assert req['betas'] == [backend.FALLBACK_BETA] and req['fallbacks'] == 'default'
     assert req['output_config'] == {'effort': 'medium'} and req['thinking'] == {'type': 'adaptive', 'display': 'summarized'}
     assert 'tool_choice' not in req

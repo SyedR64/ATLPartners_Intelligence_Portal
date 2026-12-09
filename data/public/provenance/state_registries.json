@@ -1,0 +1,239 @@
+{
+ "dataset": "state_registries",
+ "title": "State business-entity registries (NY, CO, OR, CT, TX), aerospace/transport/logistics names",
+ "publisher": "NY: New York Department of State, Division of Corporations; CO: Colorado Department of State; OR: Oregon Secretary of State, Corporation Division; CT: Connecticut Secretary of the State; TX: Texas Comptroller of Public Accounts",
+ "sources": [
+  {
+   "url": "https://data.ny.gov/resource/n9v6-gdp6.json",
+   "file": "NY_<TERM>.jsonl (13 filtered SODA pulls, upper(current_entity_name) like '%TERM%')",
+   "retrieved": "2026-12-08",
+   "bytes": 38080593,
+   "sha256": "ee2a23d9da64386b59423ad89579da32b5d48fb984750b5fa67f68fca164a594",
+   "source_as_of": "2026-12-08",
+   "state": "NY",
+   "title": "Active Corporations: Beginning 1800",
+   "publisher": "New York Department of State, Division of Corporations",
+   "metadata_url": "https://data.ny.gov/api/views/n9v6-gdp6.json",
+   "licence": "No licence named on the dataset; data.ny.gov use is governed by the OPEN-NY Terms of Use (https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52), not read in full here.",
+   "refresh": "monthly per the dataset description (portal rows-updated stamp can be more recent)"
+  },
+  {
+   "url": "https://data.colorado.gov/resource/4ykn-tg5h.json",
+   "file": "CO_<TERM>.jsonl (13 filtered SODA pulls, upper(entityname) like '%TERM%')",
+   "retrieved": "2026-12-08",
+   "bytes": 31872055,
+   "sha256": "673a329bf687a844aecf397353eac89e546c28ea5947783d35050d746b6c32d2",
+   "source_as_of": "2026-12-08",
+   "state": "CO",
+   "title": "Business Entities in Colorado",
+   "publisher": "Colorado Department of State",
+   "metadata_url": "https://data.colorado.gov/api/views/4ykn-tg5h.json",
+   "licence": "Public Domain (portal licence field, https://data.colorado.gov/api/views/4ykn-tg5h.json)",
+   "refresh": "daily"
+  },
+  {
+   "url": "https://data.oregon.gov/resource/tckn-sxa6.json",
+   "file": "OR_<TERM>.jsonl (13 filtered SODA pulls, upper(business_name) like '%TERM%')",
+   "retrieved": "2026-12-08",
+   "bytes": 13416753,
+   "sha256": "0654ac6ea3c29a523d96326e920ea45075a88372f6a1db61aded93d2aaf7748f",
+   "source_as_of": "2026-12-08",
+   "state": "OR",
+   "title": "Active Businesses - ALL",
+   "publisher": "Oregon Secretary of State, Corporation Division",
+   "metadata_url": "https://data.oregon.gov/api/views/tckn-sxa6.json",
+   "licence": "No licence stated on the dataset; the Secretary of State publishes it as the public 'Oregon Active Business Data List' (https://sos.oregon.gov/business/Pages/public-Information-data.aspx). Terms not confirmed.",
+   "refresh": "weekly"
+  },
+  {
+   "url": "https://data.ct.gov/resource/n7gp-d28j.json",
+   "file": "CT_<TERM>.jsonl (13 filtered SODA pulls, upper(name) like '%TERM%')",
+   "retrieved": "2026-12-08",
+   "bytes": 12434266,
+   "sha256": "93adaf6d3e36b5bbe4015d60f90651b255773f0d09dfa991702f28de6eb54136",
+   "source_as_of": "2026-12-08",
+   "state": "CT",
+   "title": "Connecticut Business Registry - Business Master",
+   "publisher": "Connecticut Secretary of the State",
+   "metadata_url": "https://data.ct.gov/api/views/n7gp-d28j.json",
+   "licence": "Public Domain (portal licence field, https://data.ct.gov/api/views/n7gp-d28j.json)",
+   "refresh": "daily"
+  },
+  {
+   "url": "https://data.texas.gov/resource/9cir-efmm.json",
+   "file": "TX_<TERM>.jsonl (13 filtered SODA pulls, upper(taxpayer_name) like '%TERM%')",
+   "retrieved": "2026-12-08",
+   "bytes": 53419462,
+   "sha256": "e707cb055d37a21c744e6159b10ae2d0fde8de451d06a287bf4e10df3bf05adc",
+   "source_as_of": "2026-12-05",
+   "state": "TX",
+   "title": "Active Franchise Taxpayers",
+   "publisher": "Texas Comptroller of Public Accounts",
+   "metadata_url": "https://data.texas.gov/api/views/9cir-efmm.json",
+   "licence": "Public Domain (portal licence field, https://data.texas.gov/api/views/9cir-efmm.json)",
+   "refresh": "monthly (Comptroller active franchise taxpayer file)"
+  }
+ ],
+ "licence": "NY: No licence named on the dataset; data.ny.gov use is governed by the OPEN-NY Terms of Use (https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52), not read in full here. | CO: Public Domain (portal licence field, https://data.colorado.gov/api/views/4ykn-tg5h.json) | OR: No licence stated on the dataset; the Secretary of State publishes it as the public 'Oregon Active Business Data List' (https://sos.oregon.gov/business/Pages/public-Information-data.aspx). Terms not confirmed. | CT: Public Domain (portal licence field, https://data.ct.gov/api/views/n7gp-d28j.json) | TX: Public Domain (portal licence field, https://data.texas.gov/api/views/9cir-efmm.json)",
+ "refresh": "NY monthly per the dataset description (portal rows-updated stamp can be more recent); CO daily; OR weekly; CT daily; TX monthly (Comptroller active franchise taxpayer file)",
+ "filters": "Server side, per state and per term, rows whose upper(name) contains one of AVIATION, AERO, AVIONIC, AIR, JET, HELICOPTER, LOGISTIC, FREIGHT, TRUCKING, TRANSPORT, CARGO, DEFENSE, FUEL (AERO also returns AEROSPACE names, AIR returns AIRCRAFT names). Client side, an entity is kept only when a name token (split on any character other than A-Z/0-9) is a listed variant of one of the 15 keywords: aviation = AVIATION, AVIATIONS; aerospace = AEROSPACE; aero = AERO, AEROS, AERONAUTIC, AERONAUTICS, AERONAUTICAL, AEROMOTIVE, AEROSTRUCTURE, AEROSTRUCTURES, AEROSYSTEMS; aircraft = AIRCRAFT, AIRCRAFTS; avionics = AVIONICS, AVIONIC; air = AIR, AIRLINE, AIRLINES, AIRWAY, AIRWAYS, AIRPORT, AIRPORTS, AIRFIELD, AIRFIELDS, AIRFRAME, AIRFRAMES, AIRCARGO, AIRFREIGHT, AIRMOTIVE, AIRPARK, AIRSTRIP, AIRLIFT, AIRSHIP, AIRSHIPS; jet = JET, JETS; helicopter = HELICOPTER, HELICOPTERS; logistics = LOGISTICS, LOGISTIC, LOGISTICAL; freight = FREIGHT, FREIGHTS, FREIGHTWAY, FREIGHTWAYS, FREIGHTLINE, FREIGHTLINES; trucking = TRUCKING, TRUCKINGS; transport = TRANSPORT, TRANSPORTS, TRANSPORTATION, TRANSPORTATIONS, TRANSPORTER, TRANSPORTERS, TRANSPORTING; cargo = CARGO, CARGOS, CARGOES; defense = DEFENSE; fuel = FUEL, FUELS, FUELING, FUELLING, FUELER, FUELERS. All statuses are kept (CO and CT carry dissolved, forfeited and other inactive records; NY, OR and TX are active-only lists). OR rows are grouped per registry_number and the address is taken from the PRINCIPAL PLACE OF BUSINESS row, else the MAILING ADDRESS row. NY address is the location_* address when present, else the service-of-process address. De-duplicated on the state's entity id. Agent, officer, chairman and person-name columns, CT e-mails and ownership-survey flags are never fetched.",
+ "tables": {
+  "entities": {
+   "rows_source": 13908477,
+   "rows_kept": 259027,
+   "rows_source_note": "rows_source is the sum of the five datasets' total row counts at fetch time (count(*) per dataset); OR has one row per role, so its row total overstates OR entities about 3x. by_state gives per-dataset totals, raw rows pulled by the server-side substring filter, unique ids pulled and entities kept after whole-word matching.",
+   "by_state": {
+    "NY": {
+     "rows_source": 4293506,
+     "rows_pulled": 105992,
+     "entities_pulled": 104118,
+     "entities_kept": 67364,
+     "pulled_by_term": {
+      "AVIATION": 1747,
+      "AERO": 1064,
+      "AVIONIC": 35,
+      "AIR": 40474,
+      "JET": 1963,
+      "HELICOPTER": 93,
+      "LOGISTIC": 14124,
+      "FREIGHT": 2397,
+      "TRUCKING": 13175,
+      "TRANSPORT": 26067,
+      "CARGO": 2106,
+      "DEFENSE": 794,
+      "FUEL": 1953
+     }
+    },
+    "CO": {
+     "rows_source": 3149670,
+     "rows_pulled": 81908,
+     "entities_pulled": 80906,
+     "entities_kept": 53533,
+     "pulled_by_term": {
+      "AVIATION": 3249,
+      "AERO": 1750,
+      "AVIONIC": 56,
+      "AIR": 31518,
+      "JET": 1527,
+      "HELICOPTER": 190,
+      "LOGISTIC": 7226,
+      "FREIGHT": 1344,
+      "TRUCKING": 15269,
+      "TRANSPORT": 17047,
+      "CARGO": 499,
+      "DEFENSE": 1024,
+      "FUEL": 1209
+     }
+    },
+    "OR": {
+     "rows_source": 1595154,
+     "rows_pulled": 42845,
+     "entities_pulled": 15155,
+     "entities_kept": 9294,
+     "pulled_by_term": {
+      "AVIATION": 1632,
+      "AERO": 958,
+      "AVIONIC": 49,
+      "AIR": 18280,
+      "JET": 706,
+      "HELICOPTER": 129,
+      "LOGISTIC": 3919,
+      "FREIGHT": 753,
+      "TRUCKING": 7092,
+      "TRANSPORT": 7706,
+      "CARGO": 308,
+      "DEFENSE": 505,
+      "FUEL": 808
+     }
+    },
+    "CT": {
+     "rows_source": 1312078,
+     "rows_pulled": 37245,
+     "entities_pulled": 36619,
+     "entities_kept": 21771,
+     "pulled_by_term": {
+      "AVIATION": 1015,
+      "AERO": 773,
+      "AVIONIC": 31,
+      "AIR": 16646,
+      "JET": 579,
+      "HELICOPTER": 65,
+      "LOGISTIC": 3406,
+      "FREIGHT": 663,
+      "TRUCKING": 4406,
+      "TRANSPORT": 8062,
+      "CARGO": 284,
+      "DEFENSE": 288,
+      "FUEL": 1027
+     }
+    },
+    "TX": {
+     "rows_source": 3558069,
+     "rows_pulled": 139168,
+     "entities_pulled": 135627,
+     "entities_kept": 107065,
+     "pulled_by_term": {
+      "AVIATION": 4810,
+      "AERO": 2489,
+      "AVIONIC": 92,
+      "AIR": 34525,
+      "JET": 2005,
+      "HELICOPTER": 171,
+      "LOGISTIC": 27464,
+      "FREIGHT": 5076,
+      "TRUCKING": 23170,
+      "TRANSPORT": 34365,
+      "CARGO": 1815,
+      "DEFENSE": 1144,
+      "FUEL": 2042
+     }
+    }
+   },
+   "fields": {
+    "registry_state": "state whose registry issued the record (NY, CO, OR, CT, TX)",
+    "entity_id": "registry id: NY dos_id, CO entityid, OR registry_number, CT accountnumber, TX taxpayer_number (11-digit Comptroller id)",
+    "name": "entity name as published (whitespace trimmed); CO dissolved names carry the publisher's ', Dissolved <date>' suffix",
+    "type": "entity type as published: NY entity_type, CO entitytype code (DLLC, DPC, FLLC...), OR entity_type, CT business_type, TX taxpayer_organizational_type raw code (code table not in the open portal)",
+    "status": "status as published: CO entitystatus, CT status, TX sos_status_code raw code; null for NY and OR (active-only lists without a status column)",
+    "formed": "ISO date: NY initial_dos_filing_date, CO entityformdate, OR registry_date, CT date_registration, TX sos_charter_date",
+    "street": "street line(s) of the address named in addr_kind",
+    "city": "city of that address",
+    "state": "state of that address as published (2-letter for US)",
+    "zip5": "first five digits of the published ZIP",
+    "country": "country of the address (CO principal/mailing country, CT billingcountry); null where not given",
+    "addr_kind": "which address the street/city/state/zip5 come from: location or service_of_process (NY), principal or mailing (CO, OR), billing (CT), taxpayer_address (TX)",
+    "jurisdiction": "jurisdiction of formation as published (NY jurisdiction, CO jurisdictonofformation, OR jurisdiction, CT citizenship Domestic/Foreign); null for TX",
+    "kw": "list of the 15 keywords matched as whole words in the name",
+    "county": "NY only: county as published",
+    "sos_file_number": "TX only: Secretary of State or certificate-of-authority file number (secretary_of_state_sos_or_coa_file_number)",
+    "tx_right_to_transact_code": "TX only: right_to_transact_business_code raw code",
+    "or_entity_of_record_reg_number": "OR only: registry number of the entity of record (links an assumed business name to its owning entity)",
+    "naics": "CT only: NAICS code parsed from the brackets in naics_code (self-reported)",
+    "naics_label": "CT only: naics_code text as published",
+    "lat": "CT only: latitude from geo_location when published",
+    "lon": "CT only: longitude from geo_location when published"
+   }
+  }
+ },
+ "keys": [
+  "name",
+  "street",
+  "city",
+  "state",
+  "zip5",
+  "entity_id (per registry_state)",
+  "sos_file_number (TX)",
+  "naics (CT)"
+ ],
+ "gaps": [
+  "OpenCorporates: the API (https://api.opencorporates.com/v0.4/) returned HTTP 401 without an API token and account sign-up leads to paid plans; not used. Its current share-alike licence text was not located, so no claim is made about it.",
+  "Florida Sunbiz bulk files (https://dos.fl.gov/sunbiz/other-services/data-downloads/) are on a credentialed SFTP host (no SFTP client in the Python standard library) and carry FEI/EIN numbers the contract forbids storing; not fetched.",
+  "Iowa: the former data.iowa.gov business-entity dataset returns 404 and no replacement was found. Washington: no Secretary of State entity dataset on data.wa.gov. Delaware, Illinois, Ohio, Maryland and Vermont portals have no entity registry on Socrata.",
+  "NY (OPEN-NY Terms of Use) and OR (no licence named) terms were not read in full; confirm before any redistribution beyond internal use.",
+  "TX organisation-type, SOS status and right-to-transact code tables are only in the account-gated FTACT record layout, so TX codes are kept raw and not translated. The TX file lists franchise taxpayers, not formations, and its address is the taxpayer address.",
+  "NY addresses are mostly the service-of-process address (often a registered agent or law office), not the operating site; addr_kind says which.",
+  "Whole-word matching misses fused brand names (e.g. JETBLUE, AIRBUS-style compounds not in the variant list) and still includes off-sector names ('air' in HVAC names, 'defense' in legal or self-defense names, 'fuel' in nutrition names).",
+  "The same company registered in several states appears once per registry; no cross-state matching is done here."
+ ],
+ "script": "data/public/fetch/state_registries.py"
+}

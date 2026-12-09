@@ -17,6 +17,7 @@ import json
 import re
 
 import portfolio as P
+import public_data
 
 ORGS = {'atl': 'ATL Partners', 'aa': 'Aero Accessories', 'ar': 'Arrive Logistics', 'tr': 'Trident Solutions',
         'sk': 'SkyMark + Rampmaster', 'sl': 'SKY Leasing'}
@@ -222,16 +223,21 @@ NUMERIC = {
 ESTIMATES = {('ar', 'rev_m'), ('ar', 'lanes'), ('tr', 'value_m'), ('sk', 'ops'), ('sk', 'fuel_k')}   # proxies: shown with the est. chip
 
 
+def public_tools():
+    """The public-records tool (real FAA, BTS, FMCSA, USAspending, SBA and registry records): every role may read public records."""
+    return [public_data.tool_definition()] if public_data.enabled() else []
+
+
 def tool_defs(ws):
     """The tools for one request: a role's own set, or the portal's (firm-wide reading, no drafts)."""
     if ws is None:
         dss = list(P.DATASETS)
-        return [FIRM_TOOL, query_tool(dss), view_tool(dss)]
+        return [FIRM_TOOL, query_tool(dss), view_tool(dss), *public_tools()]
     R, dss = role(ws), datasets(ws)
     out = [FIRM_TOOL] if 'firm' in R['apps'] else []
     if dss:
         out += [query_tool(dss), view_tool(dss)]
-    return out + [DRAFT_TOOL]
+    return out + public_tools() + [DRAFT_TOOL]
 
 
 def status_text(name, args):
@@ -244,6 +250,8 @@ def status_text(name, args):
         return ('Drawing ' if name == 'show_view' else 'Reading ') + what
     if name == 'draft_note':
         return 'Drafting a note'
+    if name == 'query_public_data':
+        return 'Reading the public records'
     return 'Working'
 
 
@@ -398,6 +406,21 @@ def run_draft(ws, args, sources, drafts_so_far):
     return 'Draft shown on screen for the person to approve or discard. It was not sent; say so in a few words.', False, [card]
 
 
+def run_public(args, sources):
+    """One read-only query over the public records; each dataset the query reads becomes a numbered source."""
+    sql = args.get('sql') if isinstance(args, dict) else None
+    text, err = public_data.run_tool(args if isinstance(args, dict) else {})
+    if err:
+        return text, True, []
+    nums = []
+    for d in public_data.datasets_in(sql):
+        nums.append(str(sources.add(f"public:{d['key']}", d['title'], d.get('url', ''), d.get('publisher', ''),
+                                    d.get('source_as_of') or d.get('retrieved') or '', 'data')))
+    cite = f"Sources [{'], ['.join(nums)}]" if nums else 'Public records'
+    return (f'{cite}: real public records (not sample data). Link confidences below 0.95 must be stated; acquisition scores '
+            f'are modelled: say est. Never quote raw identifiers such as UEI, DOT or certificate numbers.\n{text}'), False, []
+
+
 def run_tool(name, args, ws, sources, drafts_so_far=0):
     """(text for the model, is_error, card events)."""
     try:
@@ -411,6 +434,8 @@ def run_tool(name, args, ws, sources, drafts_so_far=0):
             return run_view(ws, args, sources)
         if name == 'draft_note':
             return run_draft(ws, args, sources, drafts_so_far)
+        if name == 'query_public_data':
+            return run_public(args, sources)
     except P.ToolError as e:
         return str(e), True, []
     return f'Unknown tool {name}.', True, []

@@ -1,0 +1,305 @@
+{
+ "dataset": "gleif_lei",
+ "title": "GLEIF Legal Entity Identifier (LEI) Golden Copy: US-registered and US-headquartered entities",
+ "publisher": "Global Legal Entity Identifier Foundation (GLEIF)",
+ "sources": [
+  {
+   "url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/08/1310780/20261208-1600-gleif-goldencopy-lei2-golden-copy.csv.zip",
+   "file": "20261208-1600-gleif-goldencopy-lei2-golden-copy.csv.zip",
+   "retrieved": "2026-12-08",
+   "bytes": 514204771,
+   "sha256": "bccf0dda617137bcb36bfa54e1bfc8d408254b701afc7679a3f21bd29919fa6b",
+   "source_as_of": "2026-12-08",
+   "source_as_of_note": "GLEIF golden copy published 2026-12-08 at 16:00 UTC.",
+   "what": "Level 1 LEI-CDF full file, CSV (LEI_3.1), 3,520,994 records per the index",
+   "index_url": "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest"
+  },
+  {
+   "url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/08/1310825/20261208-1600-gleif-goldencopy-rr-golden-copy.csv.zip",
+   "file": "20261208-1600-gleif-goldencopy-rr-golden-copy.csv.zip",
+   "retrieved": "2026-12-08",
+   "bytes": 24608125,
+   "sha256": "827fc87496622fe50dc5b644021dbb7da392dd610426f864c1e456069dc8bf3e",
+   "source_as_of": "2026-12-08",
+   "source_as_of_note": "GLEIF golden copy published 2026-12-08 at 16:00 UTC.",
+   "what": "Level 2 relationship records full file, CSV, 494,848 records per the index",
+   "index_url": "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest"
+  },
+  {
+   "url": "https://www.gleif.org/lei-data/code-lists/gleif-registration-authorities-list/2026-09-30_ra-list-v1.9.csv",
+   "file": "2026-09-30_ra-list-v1.9.csv",
+   "retrieved": "2026-12-08",
+   "bytes": 259228,
+   "sha256": "080b3197d8191d80a2bc81acd018b8ec43f223adf7a3a5457c2a58b825cfde66",
+   "source_as_of": "2026-09-30",
+   "what": "GLEIF Registration Authorities list (names RA codes)",
+   "page": "https://www.gleif.org/en/lei-data/code-lists/gleif-registration-authorities-list"
+  },
+  {
+   "url": "https://www.gleif.org/lei-data/code-lists/iso-20275-entity-legal-forms-code-list/2026-02-19-elf-code-list-v1.6.csv",
+   "file": "2026-02-19-elf-code-list-v1.6.csv",
+   "retrieved": "2026-12-08",
+   "bytes": 757673,
+   "sha256": "c55edc421e49ce362457f772d6bfa41f5fc63ecaadea74db5735722625506ef4",
+   "source_as_of": "2026-02-19",
+   "what": "ISO 20275 Entity Legal Forms code list (names ELF codes)",
+   "page": "https://www.gleif.org/en/about-lei/code-lists/iso-20275-entity-legal-forms-code-list"
+  }
+ ],
+ "licence": "GLEIF: LEI data is available free of charge under the Creative Commons CC0 1.0 public domain dedication (https://www.gleif.org/en/about/open-data); no attribution required, GLEIF cited anyway.",
+ "refresh": "Golden Copy republished several times a day (this build used the 2026-12-08 16:00:00 UTC publish); delta files (IntraDay, LastDay, LastWeek, LastMonth) also exist. Weekly rebuild is sufficient for the portal.",
+ "filters": "lei2: every row whose Entity.LegalAddress.Country or Entity.HeadquartersAddress.Country is 'US' (all entity and registration statuses, all categories, funds included) -> entities. rr: every relationship whose child (StartNode) or parent (EndNode) is one of those US LEIs, all types and statuses -> relationships. keyword_hits: US entities whose legal name or any other name has a whole-word token in KEYWORD_VARIANTS. Web file: keyword hits that are entity status ACTIVE, not category FUND or SOLE_PROPRIETOR, not registration authority RA000665 (SEC fund series), with a US primary address; plus counts by state for all US entities. Registration-authority entity ids under RA888888/RA999999 are withheld everywhere (free text, may be tax ids).",
+ "tables": {
+  "entities": {
+   "rows_source": 3520994,
+   "rows_kept": 390719,
+   "fields": {
+    "lei": "Legal Entity Identifier (LEI)",
+    "name": "Entity.LegalName as published",
+    "name_norm": "derived matching key: upper-case, & -> AND, punctuation removed, trailing legal suffixes (LLC, INC, CORP, CO, LTD, LP, ...) dropped",
+    "dba": "first other name of type TRADING_OR_OPERATING_NAME, else null",
+    "other_names": "Entity.OtherEntityNames 1-5 as [{name, type}] (type e.g. PREVIOUS_LEGAL_NAME)",
+    "street, city, state, zip5, country": "primary address: the headquarters address when its country is US, else the legal address (see address_basis); never mixed",
+    "address_basis": "'hq' or 'legal': which address the primary fields come from",
+    "legal_*": "Entity.LegalAddress: street = FirstAddressLine + AdditionalAddressLine 1-3; state = Region 'US-XX' -> XX (US only); zip5 = first 5 digits of PostalCode (US only); postal_raw/region_raw as published",
+    "hq_*": "Entity.HeadquartersAddress, same rules",
+    "jurisdiction": "Entity.LegalJurisdiction (US or US-XX)",
+    "legal_form_code": "Entity.LegalForm.EntityLegalFormCode (ISO 20275 ELF code)",
+    "legal_form_name": "ELF code list name (English row where present) for legal_form_code",
+    "legal_form_other": "Entity.LegalForm.OtherLegalForm",
+    "category / subcategory": "Entity.EntityCategory (GENERAL, FUND, BRANCH, SOLE_PROPRIETOR, RESIDENT_GOVERNMENT_ENTITY, ...) / Entity.EntitySubCategory",
+    "entity_status": "Entity.EntityStatus (ACTIVE / INACTIVE / NULL)",
+    "registration_status": "Registration.RegistrationStatus (ISSUED, LAPSED = renewal overdue, RETIRED, DUPLICATE, ANNULLED, PENDING_*)",
+    "reg_authority_id": "Entity.RegistrationAuthority.RegistrationAuthorityID (GLEIF RA code)",
+    "reg_authority_name / reg_authority_jurisdiction": "from the GLEIF RA list: '<jurisdiction>: <register name, else responsible organisation>' / jurisdiction (US row preferred when a code repeats)",
+    "reg_authority_other": "Entity.RegistrationAuthority.OtherRegistrationAuthorityID",
+    "reg_entity_id": "Entity.RegistrationAuthority.RegistrationAuthorityEntityID: the entity's number in that register (state file number for state registers); null when RA is RA888888/RA999999",
+    "reg_entity_id_withheld": "true when a RA888888/RA999999 id was present and withheld",
+    "entity_creation_date / entity_expiration_date / entity_expiration_reason": "Entity.* (YYYY-MM-DD)",
+    "successor_lei": "Entity.SuccessorEntity.1.SuccessorLEI",
+    "initial_registration_date / last_update / next_renewal": "Registration.* (YYYY-MM-DD)",
+    "managing_lou": "Registration.ManagingLOU (LEI of the issuing organisation)",
+    "validation_sources": "Registration.ValidationSources",
+    "conformity": "ConformityFlag",
+    "direct_parent_lei / ultimate_parent_lei": "parent LEI from an ACTIVE rr link of type IS_DIRECTLY_CONSOLIDATED_BY / IS_ULTIMATELY_CONSOLIDATED_BY",
+    "keywords": "target keywords matched as whole words in name or other names"
+   }
+  },
+  "relationships": {
+   "rows_source": 494848,
+   "rows_kept": 118272,
+   "fields": {
+    "child_lei / parent_lei": "Relationship.StartNode.NodeID / EndNode.NodeID (parent null when the end node is not an LEI)",
+    "child_name / parent_name, child_country / parent_country": "legal name and legal-address country of that LEI from the lei2 file",
+    "child_is_us / parent_is_us": "the LEI is in the entities table",
+    "relationship_type": "IS_DIRECTLY_CONSOLIDATED_BY, IS_ULTIMATELY_CONSOLIDATED_BY, IS_FUND-MANAGED_BY, IS_SUBFUND_OF, IS_INTERNATIONAL_BRANCH_OF, IS_FEEDER_TO",
+    "relationship_status": "Relationship.RelationshipStatus",
+    "period_start / period_end": "the RELATIONSHIP_PERIOD start/end date",
+    "registration_status / validation_sources / initial_registration_date / last_update": "Registration.* of the relationship record"
+   }
+  },
+  "keyword_hits": {
+   "rows_source": 390719,
+   "rows_kept": 3131,
+   "fields": {
+    "(subset of entities fields)": "lei, name, name_norm, dba, keywords, primary address, legal/hq city and state, category, statuses, legal form, registration authority and id, dates, parent LEIs"
+   }
+  }
+ },
+ "keyword_variants": {
+  "aviation": [
+   "AVIATION",
+   "AVIATIONS"
+  ],
+  "aerospace": [
+   "AEROSPACE"
+  ],
+  "aero": [
+   "AERO",
+   "AEROS",
+   "AERONAUTIC",
+   "AERONAUTICS",
+   "AERONAUTICAL",
+   "AEROMOTIVE",
+   "AEROSTRUCTURE",
+   "AEROSTRUCTURES",
+   "AEROSYSTEMS"
+  ],
+  "aircraft": [
+   "AIRCRAFT",
+   "AIRCRAFTS"
+  ],
+  "avionics": [
+   "AVIONICS",
+   "AVIONIC"
+  ],
+  "air": [
+   "AIR",
+   "AIRLINE",
+   "AIRLINES",
+   "AIRWAY",
+   "AIRWAYS",
+   "AIRPORT",
+   "AIRPORTS",
+   "AIRFIELD",
+   "AIRFIELDS",
+   "AIRFRAME",
+   "AIRFRAMES",
+   "AIRCARGO",
+   "AIRFREIGHT",
+   "AIRMOTIVE",
+   "AIRPARK",
+   "AIRSTRIP",
+   "AIRLIFT",
+   "AIRSHIP",
+   "AIRSHIPS"
+  ],
+  "jet": [
+   "JET",
+   "JETS"
+  ],
+  "helicopter": [
+   "HELICOPTER",
+   "HELICOPTERS"
+  ],
+  "logistics": [
+   "LOGISTICS",
+   "LOGISTIC",
+   "LOGISTICAL"
+  ],
+  "freight": [
+   "FREIGHT",
+   "FREIGHTS",
+   "FREIGHTWAY",
+   "FREIGHTWAYS",
+   "FREIGHTLINE",
+   "FREIGHTLINES"
+  ],
+  "trucking": [
+   "TRUCKING",
+   "TRUCKINGS"
+  ],
+  "transport": [
+   "TRANSPORT",
+   "TRANSPORTS",
+   "TRANSPORTATION",
+   "TRANSPORTATIONS",
+   "TRANSPORTER",
+   "TRANSPORTERS",
+   "TRANSPORTING"
+  ],
+  "cargo": [
+   "CARGO",
+   "CARGOS",
+   "CARGOES"
+  ],
+  "defense": [
+   "DEFENSE"
+  ],
+  "fuel": [
+   "FUEL",
+   "FUELS",
+   "FUELING",
+   "FUELLING",
+   "FUELER",
+   "FUELERS"
+  ]
+ },
+ "stats": {
+  "us_kept": 390719,
+  "address_basis": {
+   "both_us": 364136,
+   "legal_us_only": 3083,
+   "hq_us_only": 23500
+  },
+  "entity_status": {
+   "ACTIVE": 367658,
+   "INACTIVE": 21401,
+   "NULL": 1660
+  },
+  "registration_status": {
+   "LAPSED": 214699,
+   "ISSUED": 152999,
+   "RETIRED": 21402,
+   "DUPLICATE": 1520,
+   "ANNULLED": 74,
+   "PENDING_TRANSFER": 10,
+   "PENDING_ARCHIVAL": 15
+  },
+  "category": {
+   "FUND": 55021,
+   "GENERAL": 334494,
+   "RESIDENT_GOVERNMENT_ENTITY": 827,
+   "SOLE_PROPRIETOR": 224,
+   "BRANCH": 141,
+   "INTERNATIONAL_ORGANIZATION": 12
+  },
+  "reg_entity_id_withheld": 391,
+  "active_consolidation_links_from_us_children": 37237,
+  "relationships_by_type_status": {
+   "IS_FUND-MANAGED_BY|ACTIVE|child_us": 40051,
+   "IS_SUBFUND_OF|ACTIVE|child_us": 23581,
+   "IS_ULTIMATELY_CONSOLIDATED_BY|ACTIVE|child_us": 19631,
+   "IS_DIRECTLY_CONSOLIDATED_BY|ACTIVE|child_us": 17606,
+   "IS_ULTIMATELY_CONSOLIDATED_BY|ACTIVE|parent_us_only": 10189,
+   "IS_DIRECTLY_CONSOLIDATED_BY|ACTIVE|parent_us_only": 6061,
+   "IS_FEEDER_TO|ACTIVE|child_us": 395,
+   "IS_FUND-MANAGED_BY|ACTIVE|parent_us_only": 318,
+   "IS_SUBFUND_OF|ACTIVE|parent_us_only": 203,
+   "IS_INTERNATIONAL_BRANCH_OF|ACTIVE|child_us": 143,
+   "IS_ULTIMATELY_CONSOLIDATED_BY|INACTIVE|child_us": 34,
+   "IS_INTERNATIONAL_BRANCH_OF|ACTIVE|parent_us_only": 20,
+   "IS_DIRECTLY_CONSOLIDATED_BY|INACTIVE|child_us": 20,
+   "IS_FEEDER_TO|ACTIVE|parent_us_only": 16,
+   "IS_SUBFUND_OF|NULL|child_us": 2,
+   "IS_ULTIMATELY_CONSOLIDATED_BY|INACTIVE|parent_us_only": 1,
+   "IS_FUND-MANAGED_BY|NULL|child_us": 1
+  },
+  "keyword_hits_all": 3131,
+  "web_rows": 2855,
+  "web_keyword_counts": {
+   "aviation": 372,
+   "fuel": 329,
+   "logistics": 550,
+   "aircraft": 120,
+   "aerospace": 78,
+   "aero": 95,
+   "transport": 345,
+   "trucking": 78,
+   "helicopter": 17,
+   "defense": 40,
+   "cargo": 36,
+   "air": 759,
+   "freight": 40,
+   "jet": 63,
+   "avionics": 8
+  },
+  "registration_authorities_in_keyword_hits": 86
+ },
+ "keys": [
+  "lei",
+  "name",
+  "name_norm",
+  "dba",
+  "other_names",
+  "reg_authority_id + reg_entity_id (state registry file number; joins state_registries)",
+  "street",
+  "city",
+  "state",
+  "zip5",
+  "legal_* and hq_* addresses",
+  "direct_parent_lei",
+  "ultimate_parent_lei"
+ ],
+ "gaps": [
+  "No phone, website, NAICS, officers, revenue or employee counts in LEI data; no EIN or DUNS (none stored).",
+  "Coverage: an LEI is paid for and renewed yearly, so the file favours larger or financially active firms (lessors, SPVs, banks, listed companies, funds); most small repair stations and trucking firms have no LEI.",
+  "214,699 US rows have registration status LAPSED (renewal overdue): the company may still operate, but its record has not been re-validated.",
+  "Delaware legal addresses are often registered-agent addresses; use hq_* (address_basis) for location.",
+  "Reporting-exceptions file (repex: why an entity reports no parent) not used.",
+  "Registration-authority entity ids under RA888888/RA999999 withheld (free text, may be tax ids).",
+  "Keyword matching is on names only; 'air' and 'defense' include unrelated names (air conditioning, legal defense). Funds, SPVs and plans remain in stage keyword_hits (filtered from the web file only).",
+  "Parent names are GLEIF legal names; only parents that themselves hold an LEI are linked."
+ ],
+ "script": "data/public/fetch/gleif_lei.py"
+}

@@ -1,0 +1,5132 @@
+{
+ "built": "2026-12-09",
+ "script": "data/public/fetch/build_db.py publish (entity resolution: data/public/fetch/resolve.py)",
+ "note": "Public records only; nothing invented (a value the source does not give is null). Only business names are published, and streets only from the street number on. 225,740 rows about people or with a name that does not read as a business are left out of the database, and 335 rows of the web files. An audit that read every published name and street found, in the screened name columns of the database, 0 person-like names, 3,333 names that join parties (split and read part by part, as the rule does) of which 154 with a part that reads like a person's name, 287 names with initials or a word in no word list next to an industry word and no legal form (government bodies and public institutions coded by their own source, which the rule lets through, and words in brackets or after DBA, which the audit reads and the rule does not), and 5,630 names with a 2-4 letter acronym there (allowed by the rule); 39 person-like names and 227 names with initials or such a word next to an industry word in airline and lender names (not screened; banks, credit unions and airlines); 8 street values with a part that still reads like a name; and in the web files 5 names with initials or a word in no word list next to an industry word and no legal form (see privacy.audit and privacy.web_files). The acquisition score in acq_targets is modelled (est.).",
+ "datasets": [
+  {
+   "key": "bts_t100",
+   "dataset": "bts_t100",
+   "title": "BTS T-100 Segment (All Carriers)",
+   "publisher": "Bureau of Transportation Statistics, US Department of Transportation",
+   "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-08-31",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4+Pn44vr45",
+     "file": "2024_09.zip (T_T100_SEGMENT_ALL_CARRIER_20261208_144002.zip; POST cboGeography=All cboYear=2024 cboPeriod=9)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-08-31",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "US government work. TranStats pages carry no licence text, and Data.gov describes the related BTS T-100 data as free of US copyright and open to unrestricted public use.",
+   "refresh": "Monthly; BTS publishes each month roughly 10 weeks after it ends. Re-run this script to roll the window.",
+   "provenance": "data/public/provenance/bts_t100.json.json"
+  },
+  {
+   "key": "faa_airports_fuel",
+   "dataset": "faa_airports_fuel",
+   "title": "FAA airports, fuel grades, operations and enplanements",
+   "publisher": "Federal Aviation Administration",
+   "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_APT_CSV.zip",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-11-26",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_APT_CSV.zip",
+     "file": "26_Nov_2026_APT_CSV.zip",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-11-26",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-11-26",
+     "file": null,
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-11-26",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://taf.faa.gov/Downloads/APO100_TAF_Final_2025.zip",
+     "file": "APO100_TAF_Final_2025.zip",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-02-27",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-all-enplanements.xlsx",
+     "file": "arp-cy2025-all-enplanements.xlsx",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-24",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/ARP-CY2025-all-cargo-airports.xlsx",
+     "file": "ARP-CY2025-all-cargo-airports.xlsx",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-22",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.faa.gov/data_research/aviation/taf",
+     "file": null,
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-02-27",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger",
+     "file": null,
+     "retrieved": "2026-12-08",
+     "source_as_of": null,
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no named open licence.",
+   "refresh": "NASR: 28-day cycle (this build: cycle effective 2026-11-26; FAA TXT subscriber files end after 2026, CSV is used). TAF: annual (about Feb-Mar), actuals lag 1-2 fiscal years. Enplanements/all-cargo: annual by calendar year, final data about late August-September of the following year.",
+   "provenance": "data/public/provenance/faa_airports_fuel.json.json"
+  },
+  {
+   "key": "faa_registry",
+   "dataset": "faa_registry",
+   "title": "FAA Releasable Aircraft Registry",
+   "publisher": "Federal Aviation Administration",
+   "url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-12-07",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
+     "file": "ReleasableAircraft.zip",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-07",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "No licence is stated by the FAA; this is a US federal public record, free to download without a key or login. Under 49 U.S.C. 44114(b) private owners can ask for their names and addresses to be withheld from public display.",
+   "refresh": "Daily at 11:30 pm US Central (FAA download page). Weekly or monthly rebuild is enough for the portal.",
+   "provenance": "data/public/provenance/faa_registry.json.json"
+  },
+  {
+   "key": "faa_repair_stations",
+   "dataset": "faa_repair_stations",
+   "title": "FAA Part 145 certificated repair stations (with ratings)",
+   "publisher": "Federal Aviation Administration (AVInfo Find a Facility dashboard, hosted on explore.dot.gov)",
+   "url": "https://www.faa.gov/av-info/facility-dashboard",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-12-07",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://www.faa.gov/av-info/facility-dashboard",
+     "file": "Repair Station Contacts with Ratings (Download).csv",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-07",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip",
+     "file": "2026_Gaz_zcta_national.zip",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-08",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no explicit licence published.",
+   "refresh": "Whole-list snapshot; dashboard shows 'Data updated 12/7/2026'. Snapshots seen 2026-10-05, 2026-10-26 and 2026-12-07 suggest weekly to monthly updates; plan a monthly manual export.",
+   "provenance": "data/public/provenance/faa_repair_stations.json.json"
+  },
+  {
+   "key": "fmcsa_census",
+   "dataset": "fmcsa_census",
+   "title": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority",
+   "publisher": "Federal Motor Carrier Safety Administration (US DOT), published on data.transportation.gov",
+   "url": "https://data.transportation.gov/resource/az4n-8mr2.json?%24select=dot_number%2Clegal_name%2Cdba_name%2Cstatus_code%2Ccarrier_operation%2Cclassdef%2Ccarship%2Cbusiness_org_desc%2Cdun_bradstreet_no%2Chm_ind%2Cpower_units%2Ctruck_units%2Cbus_units%2Ctotal_drivers%2Ctotal_cdl%2Cfleetsize%2Cmcs150_date%2Cmcs150_mileage%2Cmcs150_mileage_year%2Cadd_date%2Csafety_rating%2Csafety_rating_date%2Cphy_street%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country%2Cdocket1prefix%2Cdocket1%2Cdocket1_status_code%2Cdocket2prefix%2Cdocket2%2Cdocket2_status_code%2Cdocket3prefix%2Cdocket3%2Cdocket3_status_code%2Ccrgo_cargoothr_desc%2Ccrgo_genfreight%2Ccrgo_household%2Ccrgo_metalsheet%2Ccrgo_motoveh%2Ccrgo_drivetow%2Ccrgo_logpole%2Ccrgo_bldgmat%2Ccrgo_mobilehome%2Ccrgo_machlrg%2Ccrgo_produce%2Ccrgo_liqgas%2Ccrgo_intermodal%2Ccrgo_passengers%2Ccrgo_oilfield%2Ccrgo_livestock%2Ccrgo_grainfeed%2Ccrgo_coalcoke%2Ccrgo_meat%2Ccrgo_garbage%2Ccrgo_usmail%2Ccrgo_chem%2Ccrgo_drybulk%2Ccrgo_coldfood%2Ccrgo_beverages%2Ccrgo_paperprod%2Ccrgo_utility%2Ccrgo_farmsupp%2Ccrgo_construct%2Ccrgo_waterwell%2Ccrgo_cargoothr&%24where=status_code%3D%27A%27%20AND%20carrier_operation%3D%27A%27%20AND%20classdef%20like%20%27%25AUTHORIZED%20FOR%20HIRE%25%27%20AND%20power_units%3A%3Anumber%20%3E%3D%2010&%24order=dot_number&%24limit=50000&%24offset=0",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-12-08",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://data.transportation.gov/resource/az4n-8mr2.json?%24select=dot_number%2Clegal_name%2Cdba_name%2Cstatus_code%2Ccarrier_operation%2Cclassdef%2Ccarship%2Cbusiness_org_desc%2Cdun_bradstreet_no%2Chm_ind%2Cpower_units%2Ctruck_units%2Cbus_units%2Ctotal_drivers%2Ctotal_cdl%2Cfleetsize%2Cmcs150_date%2Cmcs150_mileage%2Cmcs150_mileage_year%2Cadd_date%2Csafety_rating%2Csafety_rating_date%2Cphy_street%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country%2Cdocket1prefix%2Cdocket1%2Cdocket1_status_code%2Cdocket2prefix%2Cdocket2%2Cdocket2_status_code%2Cdocket3prefix%2Cdocket3%2Cdocket3_status_code%2Ccrgo_cargoothr_desc%2Ccrgo_genfreight%2Ccrgo_household%2Ccrgo_metalsheet%2Ccrgo_motoveh%2Ccrgo_drivetow%2Ccrgo_logpole%2Ccrgo_bldgmat%2Ccrgo_mobilehome%2Ccrgo_machlrg%2Ccrgo_produce%2Ccrgo_liqgas%2Ccrgo_intermodal%2Ccrgo_passengers%2Ccrgo_oilfield%2Ccrgo_livestock%2Ccrgo_grainfeed%2Ccrgo_coalcoke%2Ccrgo_meat%2Ccrgo_garbage%2Ccrgo_usmail%2Ccrgo_chem%2Ccrgo_drybulk%2Ccrgo_coldfood%2Ccrgo_beverages%2Ccrgo_paperprod%2Ccrgo_utility%2Ccrgo_farmsupp%2Ccrgo_construct%2Ccrgo_waterwell%2Ccrgo_cargoothr&%24where=status_code%3D%27A%27%20AND%20carrier_operation%3D%27A%27%20AND%20classdef%20like%20%27%25AUTHORIZED%20FOR%20HIRE%25%27%20AND%20power_units%3A%3Anumber%20%3E%3D%2010&%24order=dot_number&%24limit=50000&%24offset=0",
+     "file": "census_carriers_p*.json (1 page of SODA2 JSON)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.transportation.gov/resource/inys-ebih.json?%24select=docket_number%2Cusdot_number%2Cop_auth_type%2Cop_auth_status%2Cbond_req%2Cbond_file%2Cbipd_file%2Ccargo_file%2Clegal_name%2Cdba_name%2Cbus_street_po%2Cbus_city%2Cbus_state_code%2Cbus_ctry_code%2Cbus_zip_code&%24where=op_auth_type%20like%20%27Broker%25%27%20AND%20op_auth_status%3D%27Active%27&%24order=%3Aid&%24limit=50000&%24offset=0",
+     "file": "motus_brokers_p*.json (1 page of SODA2 JSON)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.transportation.gov/resource/6eyk-hxee.json?%24select=docket_number%2Cdot_number%2Ccommon_stat%2Ccontract_stat%2Cbroker_stat%2Cproperty_chk%2Chhg_chk%2Cbond_req%2Cbond_file%2Cbipd_file%2Ccargo_file%2Clegal_name%2Cdba_name%2Cbus_street_po%2Cbus_city%2Cbus_state_code%2Cbus_ctry_code%2Cbus_zip_code&%24where=broker_stat%3D%27A%27&%24order=%3Aid&%24limit=50000&%24offset=0",
+     "file": "legacy_brokers_p*.json (1 page of SODA2 JSON)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-05-14",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.transportation.gov/resource/inys-ebih.json?%24select=usdot_number%2Cdocket_number%2Cop_auth_type&%24where=op_auth_status%3D%27Active%27%20AND%20op_auth_type%20like%20%27%25Motor%20Carrier%25%27&%24order=%3Aid&%24limit=50000&%24offset=0",
+     "file": "motus_active_motor_carrier_p*.json (4 pages of SODA2 JSON)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.transportation.gov/resource/az4n-8mr2.json?%24select=dot_number%2Cstatus_code%2Ccarship%2Cclassdef%2Ccarrier_operation%2Cpower_units%2Ctotal_drivers%2Cmcs150_date%2Clegal_name%2Cdba_name%2Cbusiness_org_desc%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country&%24where=carship%20like%20%27%25B%25%27&%24order=dot_number&%24limit=50000&%24offset=0",
+     "file": "census_broker_entities_p*.json (4 pages of SODA2 JSON)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.transportation.gov/resource/az4n-8mr2.json?%24select=dot_number%2Cstatus_code%2Ccarship%2Cclassdef%2Ccarrier_operation%2Cpower_units%2Ctotal_drivers%2Cmcs150_date%2Clegal_name%2Cdba_name%2Cbusiness_org_desc%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country&$where=dot_number in (<chunks of 400 broker USDOT numbers>)",
+     "file": "census_broker_lookup_p*.json (1 pages)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "No licence text is published. The data.transportation.gov metadata lists the rights as public, and FMCSA data is US federal government work (public domain under 17 U.S.C. 105).",
+   "refresh": "Census (az4n-8mr2) and Motus authority (inys-ebih): daily (Motus dictionary: targeted daily by 9:30 AM Eastern). Legacy authority (6eyk-hxee): frozen, last refreshed 2026-05-14. Re-run weekly.",
+   "provenance": "data/public/provenance/fmcsa_census.json.json"
+  },
+  {
+   "key": "gleif_lei",
+   "dataset": "gleif_lei",
+   "title": "GLEIF Legal Entity Identifier (LEI) Golden Copy: US-registered and US-headquartered entities",
+   "publisher": "Global Legal Entity Identifier Foundation (GLEIF)",
+   "url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/08/1310780/20261208-1600-gleif-goldencopy-lei2-golden-copy.csv.zip",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-12-08",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/08/1310780/20261208-1600-gleif-goldencopy-lei2-golden-copy.csv.zip",
+     "file": "20261208-1600-gleif-goldencopy-lei2-golden-copy.csv.zip",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/08/1310825/20261208-1600-gleif-goldencopy-rr-golden-copy.csv.zip",
+     "file": "20261208-1600-gleif-goldencopy-rr-golden-copy.csv.zip",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.gleif.org/lei-data/code-lists/gleif-registration-authorities-list/2026-09-30_ra-list-v1.9.csv",
+     "file": "2026-09-30_ra-list-v1.9.csv",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-30",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.gleif.org/lei-data/code-lists/iso-20275-entity-legal-forms-code-list/2026-02-19-elf-code-list-v1.6.csv",
+     "file": "2026-02-19-elf-code-list-v1.6.csv",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-02-19",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "LEI data is free of charge under the Creative Commons CC0 1.0 public domain dedication. No attribution is required; GLEIF is cited anyway.",
+   "refresh": "Golden Copy republished several times a day (this build used the 2026-12-08 16:00:00 UTC publish); delta files (IntraDay, LastDay, LastWeek, LastMonth) also exist. Weekly rebuild is sufficient for the portal.",
+   "provenance": "data/public/provenance/gleif_lei.json.json"
+  },
+  {
+   "key": "sam_fpds_entities",
+   "dataset": "sam_fpds_entities",
+   "title": "Federal contractor entity identifiers: SAM.gov public entity registrations, FPDS cross-check, USAspending recipients",
+   "publisher": "General Services Administration (SAM.gov Entity Registration; FPDS-NG); U.S. Treasury (USAspending.gov)",
+   "url": "https://sam.gov/data-services/Entity%20Registration/Public%20V2",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-12-06",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://sam.gov/data-services/Entity%20Registration/Public%20V2",
+     "file": "SAM_PUBLIC_UTF-8_MONTHLY_V2_20261206.ZIP",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-06",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://open.gsa.gov/api/sam-entity-extracts-api/v1/SAM%20Master%20Extract%20Mapping%20v6.0%20Public%20File%20V2%20Layout.xlsx",
+     "file": "SAM Master Extract Mapping v6.0 Public File V2 Layout.xlsx",
+     "retrieved": "2026-12-08",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://www.fpds.gov/ezsearch/FEEDS/ATOM?FEEDNAME=PUBLIC&q=VENDOR_UEI:<uei>",
+     "file": "GET one page per top-150 recipient",
+     "retrieved": "2026-12-08",
+     "source_as_of": null,
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://api.usaspending.gov/api/v2/recipient/{recipient_hash}/",
+     "file": "recipient list, parent UEIs and obligations, taken from dataset usaspending_awards (see its provenance file)",
+     "retrieved": "2026-12-08",
+     "source_as_of": null,
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "SAM.gov public entity data is public information released under FOIA. Records whose address source is Dun & Bradstreet carry D&B's limited licence (attribution, no bulk reuse of its name-and-address data), so their street is left out. FPDS and USAspending data are US federal data with no key and no stated attribution requirement.",
+   "refresh": "SAM public monthly extract is produced on the first Sunday of each month (file dated that day; this one 20261206 was posted on a Monday Dec 7). Rebuild monthly. FPDS ATOM is near real time but announced for retirement in FY 2026.",
+   "provenance": "data/public/provenance/sam_fpds_entities.json.json"
+  },
+  {
+   "key": "sba_loans",
+   "dataset": "sba_loans",
+   "title": "SBA 7(a) & 504 FOIA loan data (aerospace, MRO and logistics NAICS)",
+   "publisher": "U.S. Small Business Administration",
+   "url": "https://data.sba.gov/dataset/7a-504-foia",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-09-30",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of the dataset page's first file",
+   "sources": [
+    {
+     "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2020_Present_asof_260930.csv",
+     "file": "FOIA_7a_FY2020_Present_asof_260930.csv",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-30",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2010_FY2019_asof_260930.csv",
+     "file": "FOIA_7a_FY2010_FY2019_asof_260930.csv",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-30",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2000_FY2009_asof_260930.csv",
+     "file": "FOIA_7a_FY2000_FY2009_asof_260930.csv",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-30",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY1991_FY1999_asof_260930.csv",
+     "file": "FOIA_7a_FY1991_FY1999_asof_260930.csv",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-30",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_504_FY2010_Present_asof_260930.csv",
+     "file": "FOIA_504_FY2010_Present_asof_260930.csv",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-30",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_504_FY1991_FY2009_asof_260930.csv",
+     "file": "FOIA_504_FY1991_FY2009_asof_260930.csv",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-09-30",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.sba.gov/sites/default/files/uploaded_resources/7a_504_foia_data_dictionary.xlsx",
+     "file": "7a_504_foia_data_dictionary.xlsx",
+     "retrieved": "2026-12-08",
+     "source_as_of": null,
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "U.S. Government Works (public domain in the US).",
+   "refresh": "Quarterly. Dataset page: the FOIA data 'are updated quarterly' and 'typically available one month after the quarter has ended'. This release is as of 2026-09-30; the next is expected about end of January 2027. File names change each release, so re-run the script (it scrapes the page) and re-pull whole files.",
+   "provenance": "data/public/provenance/sba_loans.json.json"
+  },
+  {
+   "key": "state_registries",
+   "dataset": "state_registries",
+   "title": "State business-entity registries (NY, CO, OR, CT, TX), aerospace/transport/logistics names",
+   "publisher": "NY: New York Department of State, Division of Corporations; CO: Colorado Department of State; OR: Oregon Secretary of State, Corporation Division; CT: Connecticut Secretary of the State; TX: Texas Comptroller of Public Accounts",
+   "url": "https://data.ny.gov/resource/n9v6-gdp6.json",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-12-08",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://data.ny.gov/resource/n9v6-gdp6.json",
+     "file": "NY_<TERM>.jsonl (13 filtered SODA pulls, upper(current_entity_name) like '%TERM%')",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.colorado.gov/resource/4ykn-tg5h.json",
+     "file": "CO_<TERM>.jsonl (13 filtered SODA pulls, upper(entityname) like '%TERM%')",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.oregon.gov/resource/tckn-sxa6.json",
+     "file": "OR_<TERM>.jsonl (13 filtered SODA pulls, upper(business_name) like '%TERM%')",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.ct.gov/resource/n7gp-d28j.json",
+     "file": "CT_<TERM>.jsonl (13 filtered SODA pulls, upper(name) like '%TERM%')",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-08",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.texas.gov/resource/9cir-efmm.json",
+     "file": "TX_<TERM>.jsonl (13 filtered SODA pulls, upper(taxpayer_name) like '%TERM%')",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-05",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "New York: no licence is named; data.ny.gov use is governed by the OPEN-NY Terms of Use. Colorado, Connecticut and Texas: Public Domain, per each portal's licence field. Oregon: no licence is stated and the terms are not confirmed.",
+   "refresh": "NY monthly per the dataset description (portal rows-updated stamp can be more recent); CO daily; OR weekly; CT daily; TX monthly (Comptroller active franchise taxpayer file)",
+   "provenance": "data/public/provenance/state_registries.json.json"
+  },
+  {
+   "key": "usaspending_awards",
+   "dataset": "usaspending_awards",
+   "title": "USAspending.gov prime contract awards: DoD, DHS and NASA in aerospace and defense NAICS, FY2024 to date",
+   "publisher": "U.S. Department of the Treasury, Bureau of the Fiscal Service (USAspending.gov); contract data from FPDS-NG",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+   "retrieved": "2026-12-08",
+   "source_as_of": "2026-12-05",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+     "file": "POST spending_by_award pages (49 slices)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-05",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://api.usaspending.gov/api/v2/search/spending_by_category/recipient/",
+     "file": "POST spending_by_category/recipient pages by agency x fiscal year",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-05",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://api.usaspending.gov/api/v2/recipient/{recipient_hash}/",
+     "file": "GET recipient profiles: top 1000 recipients by FY obligations plus every recipient with at least 1000000 USD obligated and no parent yet (8903 profiles)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-05",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://api.usaspending.gov/api/v2/awards/{generated_internal_id}/",
+     "file": "GET award detail (top 300 expiring awards)",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-05",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://api.usaspending.gov/api/v2/search/spending_by_award_count/",
+     "file": "POST counts used to size slices and check row totals",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-05",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://api.usaspending.gov/api/v2/awards/last_updated/",
+     "file": "GET last_updated",
+     "retrieved": "2026-12-08",
+     "source_as_of": "2026-12-05",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "CC0-1.0, per the usaspending-api repository. Federal spending data is published under the DATA Act with no key and no stated attribution requirement.",
+   "refresh": "USAspending updates daily (awards/last_updated returned 2026-12-05 on 2026-12-08). DoD contract actions are published with a 90-day delay. Rebuild monthly.",
+   "provenance": "data/public/provenance/usaspending_awards.json.json"
+  }
+ ],
+ "helper_sources": [
+  {
+   "key": "census_zcta",
+   "title": "Census Gazetteer ZCTA file 2026 (ZIP centroids)",
+   "publisher": "US Census Bureau",
+   "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip",
+   "file": "2026_Gaz_zcta_national.zip",
+   "retrieved": "2026-12-08",
+   "bytes": 952131,
+   "sha256": "f1e9046b91f6e60686a99343cb2752834c02b0764939403b331c78c017e2c54c",
+   "source_as_of": "2026-09-08",
+   "rows": 33791
+  }
+ ],
+ "tables": [
+  {
+   "name": "acq_targets",
+   "rows": 49069,
+   "rows_local": 112432,
+   "about": null,
+   "columns": [
+    "entity_id",
+    "segment",
+    "score",
+    "score_est",
+    "rank_in_segment",
+    "size_band",
+    "size_basis",
+    "score_parts",
+    "facts",
+    "basis",
+    "min_conf",
+    "n_datasets",
+    "dup_of"
+   ]
+  },
+  {
+   "name": "bts_t100__airport_month",
+   "rows": 29949,
+   "rows_local": 29949,
+   "about": "BTS T-100 Segment (All Carriers): airport_month table",
+   "columns": [
+    "airport_id",
+    "airport_code",
+    "city_name",
+    "state",
+    "country",
+    "year",
+    "month",
+    "window",
+    "departures_performed",
+    "departures_scheduled",
+    "seats",
+    "passengers",
+    "freight_lbs",
+    "mail_lbs",
+    "payload_lbs",
+    "departures_freighter"
+   ]
+  },
+  {
+   "name": "bts_t100__airport_year",
+   "rows": 3917,
+   "rows_local": 3917,
+   "about": "BTS T-100 Segment (All Carriers): airport_year table",
+   "columns": [
+    "airport_id",
+    "airport_code",
+    "city_name",
+    "state",
+    "country",
+    "window",
+    "departures_performed",
+    "departures_scheduled",
+    "seats",
+    "passengers",
+    "freight_lbs",
+    "mail_lbs",
+    "payload_lbs",
+    "departures_freighter",
+    "months_with_activity",
+    "yoy_departures_performed_pct",
+    "yoy_seats_pct",
+    "yoy_passengers_pct",
+    "yoy_freight_lbs_pct",
+    "yoy_mail_lbs_pct"
+   ]
+  },
+  {
+   "name": "bts_t100__carrier_year",
+   "rows": 596,
+   "rows_local": 596,
+   "about": "BTS T-100 Segment (All Carriers): carrier_year table",
+   "columns": [
+    "airline_id",
+    "name",
+    "unique_carrier",
+    "unique_carriers_all",
+    "carrier",
+    "carrier_name",
+    "carrier_type",
+    "data_sources",
+    "window",
+    "departures_performed",
+    "departures_scheduled",
+    "seats",
+    "passengers",
+    "freight_lbs",
+    "mail_lbs",
+    "payload_lbs",
+    "departures_freighter",
+    "air_time_min",
+    "asm_calc",
+    "rpm_calc",
+    "load_factor_calc",
+    "yoy_departures_performed_pct",
+    "yoy_seats_pct",
+    "yoy_passengers_pct",
+    "yoy_freight_lbs_pct",
+    "yoy_asm_calc_pct",
+    "yoy_rpm_calc_pct",
+    "load_factor_calc_change_pts"
+   ]
+  },
+  {
+   "name": "entities",
+   "rows": 165538,
+   "rows_local": 239564,
+   "about": "one row per business after entity resolution: best name and address from the highest-priority source record, its hard identifiers (uei, cage, dot_number, mc_number, faa_cert, lei, state_ids; ids holds DUNS and any second MC number or CAGE code), legal_form_class, parent_entity_id (from SAM, USAspending or GLEIF parent data; a parent is never merged into its child), datasets, n_records and min_conf (the weakest merged link)",
+   "columns": [
+    "entity_id",
+    "name",
+    "dba",
+    "city",
+    "state",
+    "zip5",
+    "lat",
+    "lon",
+    "geo_precision",
+    "uei",
+    "cage",
+    "dot_number",
+    "mc_number",
+    "faa_cert",
+    "lei",
+    "state_ids",
+    "ids",
+    "legal_form_class",
+    "parent_entity_id",
+    "parent_basis",
+    "anchor_source",
+    "datasets",
+    "n_records",
+    "min_conf",
+    "parent_uei",
+    "parent_uei_name",
+    "parent_uei_basis",
+    "is_hq",
+    "gleif_direct_parent_lei",
+    "gleif_ultimate_parent_lei"
+   ]
+  },
+  {
+   "name": "faa_airports_fuel__airports",
+   "rows": 3643,
+   "rows_local": 3643,
+   "about": "FAA airports, fuel grades, operations and enplanements: airports table",
+   "columns": [
+    "faa_id",
+    "icao_id",
+    "site_no",
+    "name",
+    "city",
+    "county",
+    "state",
+    "country",
+    "faa_region",
+    "lat",
+    "lon",
+    "elev_ft",
+    "ownership",
+    "use",
+    "status",
+    "site_type",
+    "fuel_types",
+    "jet_grades",
+    "sells_jet_fuel",
+    "other_fuel",
+    "military_jet",
+    "contract_fuel",
+    "services",
+    "airframe_repair",
+    "powerplant_repair",
+    "tower_type",
+    "far139_class",
+    "nasp_code",
+    "customs",
+    "landing_fee",
+    "last_inspection",
+    "last_info_response",
+    "activation_date",
+    "longest_runway_ft",
+    "longest_runway_surface",
+    "ops_air_carrier",
+    "ops_air_taxi",
+    "ops_ga_itinerant",
+    "ops_mil_itinerant",
+    "ops_ga_local",
+    "ops_mil_local",
+    "ops_total",
+    "ops_year",
+    "taf_atct",
+    "ops_est",
+    "ops_est_basis",
+    "based_single",
+    "based_jet",
+    "based_multi",
+    "based_helo",
+    "based_other",
+    "based_total",
+    "based_year",
+    "hub",
+    "service_level",
+    "enplanements_cy25",
+    "enplanements_cy24",
+    "cargo_landed_lbs_cy25",
+    "nasr_eff_date"
+   ]
+  },
+  {
+   "name": "faa_airports_fuel__enplanements",
+   "rows": 1677,
+   "rows_local": 1677,
+   "about": "FAA airports, fuel grades, operations and enplanements: enplanements table",
+   "columns": [
+    "faa_id",
+    "name",
+    "city",
+    "state",
+    "faa_region",
+    "service_level",
+    "hub",
+    "enpl_rank",
+    "enplanements_cy25",
+    "enplanements_cy24",
+    "enpl_change_frac",
+    "cargo_rank",
+    "cargo_landed_lbs_cy25",
+    "cargo_landed_lbs_cy24",
+    "cargo_change_frac",
+    "in_enplanement_file",
+    "in_cargo_file"
+   ]
+  },
+  {
+   "name": "faa_registry__aircraft",
+   "rows": 88312,
+   "rows_local": 319771,
+   "about": "FAA Releasable Aircraft Registry: aircraft table",
+   "columns": [
+    "n_number",
+    "mfr",
+    "model",
+    "type_aircraft",
+    "type_engine",
+    "class",
+    "family",
+    "engine_mfr",
+    "engine_model",
+    "engine_hp",
+    "engine_thrust_lbf",
+    "engines",
+    "seats",
+    "weight_class",
+    "year_mfr",
+    "registrant_type",
+    "name",
+    "state",
+    "country",
+    "status_code",
+    "fractional"
+   ]
+  },
+  {
+   "name": "faa_registry__models",
+   "rows": 44858,
+   "rows_local": 44858,
+   "about": "FAA Releasable Aircraft Registry: models table",
+   "columns": [
+    "mfr",
+    "model",
+    "class",
+    "family",
+    "type_aircraft",
+    "type_engine",
+    "aircraft_all",
+    "aircraft_v"
+   ]
+  },
+  {
+   "name": "faa_registry__owners",
+   "rows": 19505,
+   "rows_local": 79820,
+   "about": "FAA Releasable Aircraft Registry: owners table",
+   "columns": [
+    "name",
+    "name_variants",
+    "name_key",
+    "state",
+    "city",
+    "zip5",
+    "country",
+    "registrant_type",
+    "registrant_types",
+    "aircraft",
+    "jets",
+    "turboprops",
+    "pistons",
+    "rotorcraft",
+    "other",
+    "fractional",
+    "top_models"
+   ]
+  },
+  {
+   "name": "faa_repair_stations__stations",
+   "rows": 4610,
+   "rows_local": 5095,
+   "about": "FAA Part 145 certificated repair stations (with ratings): stations table",
+   "columns": [
+    "faa_cert",
+    "faa_designator",
+    "name",
+    "dba",
+    "street",
+    "city",
+    "state",
+    "province",
+    "zip5",
+    "postal_code",
+    "country",
+    "is_us",
+    "lat",
+    "lon",
+    "geo_precision",
+    "agency_phone",
+    "r_accessory",
+    "r_airframe",
+    "r_instrument",
+    "r_limited",
+    "r_powerplant",
+    "r_propeller",
+    "r_radio",
+    "bilateral",
+    "accessory_capable_calc",
+    "accessory_basis_calc",
+    "is_person_calc",
+    "cert_date",
+    "fsdo",
+    "source_as_of"
+   ]
+  },
+  {
+   "name": "fmcsa_census__brokers",
+   "rows": 26172,
+   "rows_local": 27259,
+   "about": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority: brokers table",
+   "columns": [
+    "dot_number",
+    "mc_number",
+    "mc_numbers",
+    "name",
+    "dba",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "authority_types",
+    "authority_status",
+    "authority_source",
+    "in_motus",
+    "in_legacy",
+    "authority_as_of",
+    "bond_required",
+    "bond_on_file",
+    "bipd_on_file_raw",
+    "cargo_ins_on_file",
+    "carrier_authority_active",
+    "census_found",
+    "census_status",
+    "census_carship",
+    "census_entity_types",
+    "census_power_units",
+    "census_drivers",
+    "census_mcs150_date",
+    "census_business_org",
+    "individual_flag"
+   ]
+  },
+  {
+   "name": "fmcsa_census__carriers",
+   "rows": 42406,
+   "rows_local": 45435,
+   "about": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority: carriers table",
+   "columns": [
+    "dot_number",
+    "name",
+    "dba",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "mc_number",
+    "duns",
+    "status",
+    "carrier_operation",
+    "interstate",
+    "classdef",
+    "for_hire",
+    "exempt_for_hire",
+    "private_property",
+    "carship",
+    "entity_types",
+    "business_org",
+    "hm",
+    "power_units",
+    "truck_units",
+    "bus_units",
+    "drivers",
+    "cdl_drivers",
+    "fleetsize_code",
+    "mcs150_date",
+    "mcs150_miles",
+    "mcs150_miles_filed_zero",
+    "mcs150_year",
+    "add_date",
+    "safety_rating",
+    "safety_rating_date",
+    "cargo",
+    "cargo_other_desc",
+    "passenger_operator",
+    "pu_plausible",
+    "individual_flag"
+   ]
+  },
+  {
+   "name": "gleif_lei__entities",
+   "rows": 6561,
+   "rows_local": 390719,
+   "about": "GLEIF Legal Entity Identifier (LEI) Golden Copy: US-registered and US-headquartered entities: entities table",
+   "columns": [
+    "lei",
+    "name",
+    "dba",
+    "other_names",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "address_basis",
+    "legal_street",
+    "legal_city",
+    "legal_state",
+    "legal_zip5",
+    "legal_country",
+    "hq_street",
+    "hq_city",
+    "hq_state",
+    "hq_zip5",
+    "hq_country",
+    "jurisdiction",
+    "legal_form_code",
+    "legal_form_name",
+    "legal_form_other",
+    "category",
+    "subcategory",
+    "entity_status",
+    "registration_status",
+    "reg_authority_id",
+    "reg_authority_name",
+    "reg_authority_jurisdiction",
+    "reg_authority_other",
+    "reg_entity_id",
+    "reg_entity_id_withheld",
+    "entity_creation_date",
+    "entity_expiration_date",
+    "entity_expiration_reason",
+    "successor_lei",
+    "initial_registration_date",
+    "last_update",
+    "next_renewal",
+    "direct_parent_lei",
+    "ultimate_parent_lei",
+    "keywords"
+   ]
+  },
+  {
+   "name": "gleif_lei__keyword_hits",
+   "rows": 3011,
+   "rows_local": 3131,
+   "about": "GLEIF Legal Entity Identifier (LEI) Golden Copy: US-registered and US-headquartered entities: keyword_hits table",
+   "columns": [
+    "lei",
+    "name",
+    "name_norm",
+    "dba",
+    "keywords",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "address_basis",
+    "legal_city",
+    "legal_state",
+    "hq_city",
+    "hq_state",
+    "category",
+    "entity_status",
+    "registration_status",
+    "legal_form_code",
+    "legal_form_name",
+    "reg_authority_id",
+    "reg_authority_name",
+    "reg_entity_id",
+    "initial_registration_date",
+    "entity_creation_date",
+    "direct_parent_lei",
+    "ultimate_parent_lei"
+   ]
+  },
+  {
+   "name": "gleif_lei__relationships",
+   "rows": 952,
+   "rows_local": 118272,
+   "about": "GLEIF Legal Entity Identifier (LEI) Golden Copy: US-registered and US-headquartered entities: relationships table",
+   "columns": [
+    "child_lei",
+    "child_name",
+    "child_country",
+    "child_is_us",
+    "parent_lei",
+    "parent_node_type",
+    "parent_name",
+    "parent_country",
+    "parent_is_us",
+    "relationship_type",
+    "relationship_status",
+    "period_start",
+    "period_end",
+    "registration_status",
+    "validation_sources",
+    "initial_registration_date",
+    "last_update"
+   ]
+  },
+  {
+   "name": "links",
+   "rows": 217667,
+   "rows_local": 921268,
+   "about": "every source record that is part of an entity (merged=1, confidence >= 0.9) and every candidate that is NOT (merged=0, confidence < 0.9, evidence 'review' or 'conflict: ...'); candidates never feed facts or scores. record_entity_id is the entity the candidate record itself belongs to, if any",
+   "columns": [
+    "entity_id",
+    "dataset",
+    "tbl",
+    "rid",
+    "method",
+    "confidence",
+    "merged",
+    "evidence",
+    "record_entity_id"
+   ]
+  },
+  {
+   "name": "match_stats",
+   "rows": 244,
+   "rows_local": 244,
+   "about": "link counts per pair of source tables, method, confidence band and merged (1) or candidate (0)",
+   "columns": [
+    "dataset_a",
+    "dataset_b",
+    "method",
+    "band",
+    "merged",
+    "links"
+   ]
+  },
+  {
+   "name": "resolution_meta",
+   "rows": 6,
+   "rows_local": null,
+   "about": "the resolution rules as text, join counts and the integrity checks of this build (no record data)",
+   "columns": [
+    "key",
+    "value"
+   ]
+  },
+  {
+   "name": "sam_fpds_entities__entities",
+   "rows": 59339,
+   "rows_local": 69401,
+   "about": "Federal contractor entity identifiers: SAM.gov public entity registrations, FPDS cross-check, USAspending recipients: entities table",
+   "columns": [
+    "uei",
+    "cage",
+    "cages",
+    "name",
+    "dba",
+    "parent_uei",
+    "parent_name",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "entity_structure",
+    "sole_proprietor",
+    "purpose_of_registration",
+    "sam_status",
+    "registered_initial",
+    "registered_expires",
+    "entity_start_date",
+    "business_types",
+    "sba_certifications",
+    "primary_naics",
+    "primary_naics_small",
+    "evs_source",
+    "in_usaspending",
+    "obligated_fy_total",
+    "business_types_usaspending",
+    "source",
+    "industry_match",
+    "cage_source"
+   ]
+  },
+  {
+   "name": "sam_fpds_entities__fpds_xcheck",
+   "rows": 150,
+   "rows_local": 150,
+   "about": "Federal contractor entity identifiers: SAM.gov public entity registrations, FPDS cross-check, USAspending recipients: fpds_xcheck table",
+   "columns": [
+    "uei",
+    "cage_fpds",
+    "vendor_name_fpds",
+    "ultimate_parent_uei_fpds",
+    "ultimate_parent_name_fpds",
+    "signed_date_fpds",
+    "modified_fpds",
+    "cage_sam",
+    "cage_match",
+    "cage_in_sam_cages",
+    "name_usaspending",
+    "parent_uei_usaspending"
+   ]
+  },
+  {
+   "name": "sba_loans__borrowers",
+   "rows": 30517,
+   "rows_local": 55079,
+   "about": "SBA 7(a) & 504 FOIA loan data (aerospace, MRO and logistics NAICS): borrowers table",
+   "columns": [
+    "borrower_id",
+    "name",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "business_type",
+    "is_person_name",
+    "loans",
+    "gross_approval_sum",
+    "first_approval",
+    "last_approval",
+    "naics",
+    "programs",
+    "business_types",
+    "name_variants",
+    "street_variants",
+    "chargeoffs"
+   ]
+  },
+  {
+   "name": "sba_loans__loans",
+   "rows": 39018,
+   "rows_local": 68180,
+   "about": "SBA 7(a) & 504 FOIA loan data (aerospace, MRO and logistics NAICS): loans table",
+   "columns": [
+    "program",
+    "state",
+    "naics",
+    "naics_desc",
+    "approval_date",
+    "approval_fy",
+    "gross_approval",
+    "sba_guaranteed",
+    "third_party_dollars",
+    "jobs_supported",
+    "loan_status",
+    "chargeoff_amount",
+    "chargeoff_date",
+    "paid_in_full_date",
+    "first_disbursement_date",
+    "franchise",
+    "franchise_code",
+    "business_type",
+    "business_age",
+    "lender_name",
+    "lender_state",
+    "third_party_lender",
+    "term_months",
+    "processing_method",
+    "project_county",
+    "project_state",
+    "source_as_of",
+    "borrower_id",
+    "is_person_name"
+   ]
+  },
+  {
+   "name": "state_registries__entities",
+   "rows": 12895,
+   "rows_local": 259027,
+   "about": "State business-entity registries (NY, CO, OR, CT, TX), aerospace/transport/logistics names: entities table",
+   "columns": [
+    "registry_state",
+    "entity_id",
+    "name",
+    "type",
+    "status",
+    "formed",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "addr_kind",
+    "jurisdiction",
+    "kw",
+    "county",
+    "or_entity_of_record_reg_number",
+    "naics",
+    "naics_label",
+    "lat",
+    "lon",
+    "sos_file_number",
+    "tx_right_to_transact_code"
+   ]
+  },
+  {
+   "name": "usaspending_awards__awards",
+   "rows": 129345,
+   "rows_local": 432799,
+   "about": "USAspending.gov prime contract awards: DoD, DHS and NASA in aerospace and defense NAICS, FY2024 to date: awards table",
+   "columns": [
+    "award_key",
+    "vehicle_type",
+    "uei",
+    "pop_state",
+    "agency",
+    "sub_agency",
+    "naics",
+    "psc",
+    "obligated",
+    "pop_end",
+    "start_fy",
+    "base_obligation_date",
+    "last_date_to_order",
+    "parent_source",
+    "parent_status",
+    "recipient_is_person"
+   ]
+  },
+  {
+   "name": "usaspending_awards__expiring_awards",
+   "rows": 57066,
+   "rows_local": 59988,
+   "about": "USAspending.gov prime contract awards: DoD, DHS and NASA in aerospace and defense NAICS, FY2024 to date: expiring_awards table",
+   "columns": [
+    "award_key",
+    "base_and_all_options",
+    "potential_end_date",
+    "funding_office",
+    "extent_competed",
+    "set_aside",
+    "number_of_offers_received",
+    "solicitation_identifier",
+    "solicitation_procedures",
+    "contract_pricing",
+    "multi_year_contract",
+    "dod_acquisition_program",
+    "business_categories",
+    "detail_enriched"
+   ]
+  },
+  {
+   "name": "usaspending_awards__naics_desc",
+   "rows": 13,
+   "rows_local": null,
+   "about": "NAICS code -> description, as given on the awards",
+   "columns": [
+    "naics",
+    "naics_desc"
+   ]
+  },
+  {
+   "name": "usaspending_awards__psc_desc",
+   "rows": 1476,
+   "rows_local": null,
+   "about": "PSC code -> description, as given on the awards",
+   "columns": [
+    "psc",
+    "psc_desc"
+   ]
+  },
+  {
+   "name": "usaspending_awards__recipients",
+   "rows": 19256,
+   "rows_local": 20659,
+   "about": "USAspending.gov prime contract awards: DoD, DHS and NASA in aerospace and defense NAICS, FY2024 to date: recipients table",
+   "columns": [
+    "recipient_key",
+    "uei",
+    "name",
+    "duns",
+    "cage",
+    "parent_uei",
+    "parent_name",
+    "business_types",
+    "parent_enriched",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "obligated_fy2024",
+    "obligated_fy2025",
+    "obligated_fy2026",
+    "obligated_fy2027_to_date",
+    "obligated_fy_total",
+    "award_count",
+    "awards_obligated_to_date",
+    "sub_agencies",
+    "agencies",
+    "top_naics",
+    "naics_list",
+    "redacted_name",
+    "rank_by_fy_obligations",
+    "parent_source",
+    "parent_status",
+    "is_person",
+    "is_person_basis"
+   ]
+  }
+ ],
+ "published_db_omits": [
+  "Privacy: only business names are published. 199,425 rows are left out because their source marks them as a person, an individual or a sole proprietor (or resolve.py found a person's name), 12,368 rows because their name does not read as a business (privacy.published states the rule), and 13,947 rows because they belong to a left-out row (an SBA borrower's loans, a recipient's awards, a left-out entity's links and acquisition scores). 31,677 trade names, 439 other name values and 30,669 name-list entries that do not read as a business are blanked or removed. Every street is published from its street number on: 8,904 street values had text before the number or a C/O or ATTN part cut off, and 2,064 street values with no street number are blank. 1 e-mail address was removed. Counts per table are in privacy.by_table and per web file in privacy.web_files.",
+  "entities: entities whose only record is an FAA registry owner of a single aircraft (mostly one-aircraft holding companies), and entities whose only record is an SBA borrower whose last loan was approved before fiscal year 2010, are left out with their owner or borrower row, their aircraft and their links; they stay in the local database. The entity street is dropped (it is the street of the entity's anchor record, which is in that record's table; join through links).",
+  "faa_registry__aircraft: only valid registrations (status V) owned by businesses. Aircraft registered to individuals or co-owned by individuals (is_person), to government bodies, and with any status other than V are left out (model counts for every aircraft are in faa_registry__models), and so are aircraft of owners left out under entities below; the owner's street, city and ZIP (the owner's city and ZIP are in faa_registry__owners) and the columns street2, serial, mfr_mdl_code, other_names, kit_mfr, kit_model, mode_s_hex, region, certification, last_action_date, airworthiness_date, is_person and person_basis are dropped.",
+  "fmcsa_census__carriers: dockets (the raw docket list; mc_number keeps the MC docket and the local database keeps every docket) and postal_code (a copy of zip5) are dropped.",
+  "gleif_lei__entities: only LEI records that are part of an entity or a candidate link, keyword hits, and the direct and ultimate parents of those (the full US file stays in the local database); raw postal and region strings, name_norm, managing_lou, conformity and validation_sources are dropped.",
+  "gleif_lei__relationships: only relationships whose child LEI is published, and none that name a sole proprietor.",
+  "links: child records (aircraft, awards, SBA loans) are not listed one by one; each follows its parent record with the parent's confidence (aircraft by faa_registry__owners name_key and state, awards by recipient UEI, loans by borrower_id); record_entity_id is given for candidate links only (for a merged link it equals entity_id).",
+  "sam_fpds_entities__entities: the street of records whose address came from Dun & Bradstreet (evs_source D&B) is left out, as D&B's licence bars bulk reuse of its name-and-address data; the full naics list and url are dropped (primary_naics is kept), and cages is given only when there is more than one CAGE code (otherwise it equals cage).",
+  "sba_loans__loans: only loans approved in fiscal year 2010 or later (sba_loans__borrowers keeps each borrower's totals and first and last approval over every year); the borrower's name, street, city and ZIP are dropped (they are in sba_loans__borrowers; join on borrower_id), and so are source_file and lender_location_id.",
+  "state_registries__entities: only registrations that are part of an entity or a candidate link; the full NY, CO, OR, CT and TX keyword-filtered files stay in the local database.",
+  "usaspending_awards__awards: only awards with at least $100,000 obligated that started in fiscal year 2021 or later (plus every award listed in expiring_awards); recipient totals in usaspending_awards__recipients cover every award. The recipient's name, state, country and parent_uei are dropped (they are in usaspending_awards__recipients; join on uei). award_id and idv_piid are dropped as they are part of award_key (CONT_AWD_<award_id>_<agency>_<idv_piid>_<agency>). The raw award description, the recipient address (it is in recipients), place-of-performance city, ZIP and country, recipient_hash, funding agency and sub-agency, last_modified, parent_name and the always-empty cage and office columns are dropped; naics_desc and psc_desc move to the lookup tables usaspending_awards__naics_desc and usaspending_awards__psc_desc.",
+  "usaspending_awards__expiring_awards: only award_key plus the columns not already in usaspending_awards__awards (join on award_key); the raw description is dropped.",
+  "usaspending_awards__recipients: recipient_hashes is dropped (the published awards carry no recipient_hash).",
+  "No indexes are shipped, to keep the file small; create them after download if needed (for example CREATE INDEX ON links(entity_id)). Postal_code duplicates of zip5 in the FMCSA tables are dropped.",
+  "Size: to keep the file at or under 44 MB, these lower-value columns are left out (the local database keeps them): usaspending_awards__awards.pop_start (the period-of-performance start; base_obligation_date and start_fy stay), usaspending_awards__expiring_awards.rank_by_obligated (re-rank on obligated if needed), faa_registry__aircraft.cert_issue_date and expiration_date, sam_fpds_entities__entities.registered_updated, and sba_loans__loans.sba_district_office, congressional_district and lender_city. entities rows are stored ordered by anchor source, state, city and name (this packs better); entity_id is the key, the rowid has no meaning."
+ ],
+ "published_db_tables": {
+  "bts_t100__airport_month": {
+   "rows_local": 29949,
+   "rows_published": 29949,
+   "columns_dropped": []
+  },
+  "bts_t100__airport_year": {
+   "rows_local": 3917,
+   "rows_published": 3917,
+   "columns_dropped": []
+  },
+  "bts_t100__carrier_year": {
+   "rows_local": 596,
+   "rows_published": 596,
+   "columns_dropped": []
+  },
+  "entities": {
+   "rows_local": 239564,
+   "rows_published": 165538,
+   "columns_dropped": [
+    "street"
+   ]
+  },
+  "faa_airports_fuel__airports": {
+   "rows_local": 3643,
+   "rows_published": 3643,
+   "columns_dropped": []
+  },
+  "faa_airports_fuel__enplanements": {
+   "rows_local": 1677,
+   "rows_published": 1677,
+   "columns_dropped": []
+  },
+  "faa_registry__aircraft": {
+   "rows_local": 319771,
+   "rows_published": 88312,
+   "columns_dropped": [
+    "serial",
+    "mfr_mdl_code",
+    "is_person",
+    "person_basis",
+    "street",
+    "street2",
+    "city",
+    "zip5",
+    "region",
+    "certification",
+    "cert_issue_date",
+    "last_action_date",
+    "airworthiness_date",
+    "expiration_date",
+    "mode_s_hex",
+    "other_names",
+    "kit_mfr",
+    "kit_model"
+   ]
+  },
+  "faa_registry__models": {
+   "rows_local": 44858,
+   "rows_published": 44858,
+   "columns_dropped": []
+  },
+  "faa_registry__owners": {
+   "rows_local": 79820,
+   "rows_published": 19505,
+   "columns_dropped": []
+  },
+  "faa_repair_stations__stations": {
+   "rows_local": 5095,
+   "rows_published": 4610,
+   "columns_dropped": []
+  },
+  "fmcsa_census__brokers": {
+   "rows_local": 27259,
+   "rows_published": 26172,
+   "columns_dropped": [
+    "postal_code"
+   ]
+  },
+  "fmcsa_census__carriers": {
+   "rows_local": 45435,
+   "rows_published": 42406,
+   "columns_dropped": [
+    "postal_code",
+    "dockets"
+   ]
+  },
+  "gleif_lei__entities": {
+   "rows_local": 390719,
+   "rows_published": 6561,
+   "columns_dropped": [
+    "name_norm",
+    "legal_postal_raw",
+    "legal_region_raw",
+    "hq_postal_raw",
+    "hq_region_raw",
+    "managing_lou",
+    "validation_sources",
+    "conformity"
+   ]
+  },
+  "gleif_lei__keyword_hits": {
+   "rows_local": 3131,
+   "rows_published": 3011,
+   "columns_dropped": []
+  },
+  "gleif_lei__relationships": {
+   "rows_local": 118272,
+   "rows_published": 952,
+   "columns_dropped": []
+  },
+  "links": {
+   "rows_local": 921268,
+   "rows_published": 217667,
+   "columns_dropped": []
+  },
+  "match_stats": {
+   "rows_local": 244,
+   "rows_published": 244,
+   "columns_dropped": []
+  },
+  "sam_fpds_entities__entities": {
+   "rows_local": 69401,
+   "rows_published": 59339,
+   "columns_dropped": [
+    "url",
+    "registered_updated",
+    "naics"
+   ]
+  },
+  "sam_fpds_entities__fpds_xcheck": {
+   "rows_local": 150,
+   "rows_published": 150,
+   "columns_dropped": []
+  },
+  "sba_loans__borrowers": {
+   "rows_local": 55079,
+   "rows_published": 30517,
+   "columns_dropped": []
+  },
+  "sba_loans__loans": {
+   "rows_local": 68180,
+   "rows_published": 39018,
+   "columns_dropped": [
+    "name",
+    "street",
+    "city",
+    "zip5",
+    "lender_city",
+    "lender_location_id",
+    "congressional_district",
+    "sba_district_office",
+    "source_file"
+   ]
+  },
+  "state_registries__entities": {
+   "rows_local": 259027,
+   "rows_published": 12895,
+   "columns_dropped": []
+  },
+  "usaspending_awards__awards": {
+   "rows_local": 432799,
+   "rows_published": 129345,
+   "columns_dropped": [
+    "award_id",
+    "idv_piid",
+    "name",
+    "recipient_hash",
+    "parent_uei",
+    "parent_name",
+    "cage",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "pop_city",
+    "pop_zip5",
+    "pop_country",
+    "office",
+    "funding_agency",
+    "funding_sub_agency",
+    "naics_desc",
+    "psc_desc",
+    "pop_start",
+    "last_modified",
+    "description"
+   ]
+  },
+  "usaspending_awards__expiring_awards": {
+   "rows_local": 59988,
+   "rows_published": 57066,
+   "columns_dropped": [
+    "award_id",
+    "idv_piid",
+    "vehicle_type",
+    "name",
+    "uei",
+    "recipient_hash",
+    "parent_uei",
+    "parent_name",
+    "cage",
+    "street",
+    "city",
+    "state",
+    "zip5",
+    "country",
+    "pop_city",
+    "pop_state",
+    "pop_zip5",
+    "pop_country",
+    "agency",
+    "sub_agency",
+    "office",
+    "funding_agency",
+    "funding_sub_agency",
+    "naics",
+    "naics_desc",
+    "psc",
+    "psc_desc",
+    "obligated",
+    "pop_start",
+    "pop_end",
+    "start_fy",
+    "base_obligation_date",
+    "last_date_to_order",
+    "last_modified",
+    "description",
+    "rank_by_obligated",
+    "parent_source",
+    "parent_status",
+    "recipient_is_person"
+   ]
+  },
+  "usaspending_awards__recipients": {
+   "rows_local": 20659,
+   "rows_published": 19256,
+   "columns_dropped": [
+    "recipient_hashes"
+   ]
+  },
+  "usaspending_awards__naics_desc": {
+   "rows_local": null,
+   "rows_published": 13,
+   "columns_dropped": []
+  },
+  "usaspending_awards__psc_desc": {
+   "rows_local": null,
+   "rows_published": 1476,
+   "columns_dropped": []
+  },
+  "resolution_meta": {
+   "rows_local": null,
+   "rows_published": 6,
+   "columns_dropped": []
+  },
+  "acq_targets": {
+   "rows_local": 112432,
+   "rows_published": 49069,
+   "columns_dropped": [
+    "name",
+    "city",
+    "state",
+    "zip5",
+    "sources",
+    "ids",
+    "links",
+    "parent",
+    "same_company_ids"
+   ]
+  }
+ },
+ "privacy": {
+  "published": "Business names only. A row's name is published when (1) it has a legal form (LLC, INC, CORP, CO, COMPANY, LTD, LP, LLP, PLLC, PC, PLC, GMBH, BANK, ASSOCIATION, PARTNERSHIP and the like, also spaced or dotted forms such as L.L.C., S.A. DE C.V. and CREDIT UNION; short forms such as N.A., AG or S.A. only as the last word and with no given name), except when its only legal form is '& CO' or 'AND COMPANY' after two to four words that are not common words, one of them a given name (a person's full name followed by '& CO.'), which is left out; or (2) it starts with a firm on a short known-firm list (firms named after their founders, such as JOHN DEERE); or (3) it has an industry word (TRUCKING, AVIATION, SERVICES and the like), none of its other words is a given name, it is not a surname plus given name or initials, it has no JR or SR, and every word that is not an industry or business word, AND, &, OF or THE, a US state name or code, a compass word (NORTH, WESTERN, ...) or a number is a common English word or a 2-4 letter all-caps acronym written without dots that is not a given name or surname; a single letter, dotted initials (J., R.D., J.B.), or SONS, DAUGHTERS, BROTHERS or BROS after a word that is not a common word reject the name; or (4) its own source lists it as a government body or public institution and it has an industry or government word. Common English words are data/public/fetch/common_words.txt: the lowercase-only entries of the system word list (/usr/share/dict/words, 2 to 13 letters), minus every word that is a capitalised entry of the system proper-names list (/usr/share/dict/propernames) and minus the screen's given names (FAA registrant given names, except ordinary words such as BLUE or ROCK that the build lists as word-like); plural -S, -ES and -IES forms of a listed word count as common words. Given names and surnames are counted from the FAA registry. Only the legal name counts for rules (1) to (4) (not text after DBA, C/O or ATTN, or in brackets), and HTML entities are decoded first. Text after a name's last legal form (such as a person's name with SOLE MBR or OWNER) is judged as its own part. Multi-party names are split and judged part by part, and one person-shaped part leaves the whole row out (no cleaned name is kept): a value is split at a role label in brackets or used as a role ((EPC), (OC), (co-borrower), 'EPC FOR', 'EPC TO'), at C/O or ATTN, at a semicolon, at AND, & or / between two parts of two or more words each (not when the second part starts with an industry or business word, so ACME TRUCKING AND EXCAVATING LLC is one party, and not between initials such as L & W), and after a comma; other bracketed text is read as a part too. A part is person-shaped when it does not pass on its own and reads as a person's name: a given name with a surname or initials, initials with a surname, FIRST & FIRST LAST, or (split at a role label) any part with no business word; a trailing professional suffix (P.E., CPA, ESQ, MD, DDS, PHD, RN, AIA) is read with the name before it. Firms named after their founders pass only through the known-firm list. CO in CO-PARTNERS is not a legal form, and a partnership whose only legal form is PARTNERSHIP is left out when its name is a person's. A 'FIRST LAST LLC' is a legal entity and is published; 'FIRST LAST', 'FIRST LAST DBA X', 'FIRST LAST TRUCKING', 'X. Y. TRANSPORT', 'FIRST S. & SONS TRUCKING' and 'FIRST LAST & CO.' are not. Trade names (every dba column) are never treated as legal entities: one is kept only when it passes (2) or (3), with any legal-form word in it ignored, and is blanked otherwise; a trade name made of 1-3 letter initials, then one word that is a given name, a surname or a word in no word list, then an industry word (MJ SURNAME LOGISTICS) is blanked too, while initials with an industry word only (JB TRUCKING) stay. Other name columns (parent names) and name lists follow (1) to (3). Streets start at the street number (such as 1810, 12A, N1234, PO BOX 5, RR 2, HWY 10 or SUITE 200). The web files get the same screen (privacy.web_files).",
+  "left_out": "Rows whose source marks a person, individual or sole proprietor; rows whose name does not pass the rule above; and rows that belong to those (loans, awards, relationships, links, entities, acquisition scores). Trade names that do not pass the industry-word and dictionary rule, and other names that do not read as a business, are blank. Text before the street number, and any C/O, ATTN, ATTENTION or CARE OF part, is cut from streets; a street with no number is blank. E-mail addresses are removed. Airline names (BTS T-100 carriers), airport names and SBA lender names are not screened; the audit below reads the airline and lender names too.",
+  "totals": {
+   "rows_left_out": 225740,
+   "rows_left_out_source_flags_a_person": 199425,
+   "rows_left_out_name_not_a_business": 12368,
+   "rows_left_out_belong_to_a_left_out_row": 13947,
+   "name_judgements": {
+    "legal_form": 467032,
+    "industry_word": 8519,
+    "non_dictionary_word": 5030,
+    "no_business_word": 3868,
+    "government_body": 2533,
+    "empty": 1286,
+    "given_name": 925,
+    "initials": 830,
+    "multi_party_person": 254,
+    "person_shape": 81,
+    "known_firm": 42,
+    "person_and_co": 42,
+    "initials_and_name": 33,
+    "personal_suffix": 8,
+    "kin_word_after_a_name": 8,
+    "person_partnership": 3
+   },
+   "trade_names_blanked": 31677,
+   "other_names_blanked": 439,
+   "name_list_entries_removed": 30669,
+   "streets_cut_to_the_number": 8904,
+   "streets_blanked": 2064,
+   "emails_removed": 1
+  },
+  "by_table": {
+   "acq_targets": {
+    "rows_local": 112432,
+    "rows_published": 49069,
+    "left_out_belongs_to_a_left_out_row": 632
+   },
+   "entities": {
+    "rows_local": 239564,
+    "rows_published": 165538,
+    "left_out_name_not_a_business": 3410,
+    "left_out_belongs_to_a_left_out_row": 4,
+    "name_judgements": {
+     "empty": 10,
+     "given_name": 292,
+     "government_body": 330,
+     "industry_word": 2493,
+     "initials": 329,
+     "initials_and_name": 16,
+     "kin_word_after_a_name": 4,
+     "known_firm": 13,
+     "legal_form": 162706,
+     "multi_party_person": 89,
+     "no_business_word": 1080,
+     "non_dictionary_word": 1532,
+     "person_and_co": 20,
+     "person_partnership": 2,
+     "person_shape": 33,
+     "personal_suffix": 3
+    },
+    "government_coded_rows": 488,
+    "trade_names_blanked": 15162,
+    "other_names_blanked": 116
+   },
+   "faa_registry__aircraft": {
+    "rows_local": 319771,
+    "rows_published": 88312,
+    "left_out_source_flags_a_person": 157858,
+    "left_out_name_not_a_business": 3287,
+    "name_judgements": {
+     "empty": 1264,
+     "given_name": 161,
+     "industry_word": 2491,
+     "initials": 43,
+     "known_firm": 4,
+     "legal_form": 85817,
+     "multi_party_person": 47,
+     "no_business_word": 810,
+     "non_dictionary_word": 958,
+     "person_shape": 4
+    },
+    "government_coded_rows": 5761
+   },
+   "faa_registry__owners": {
+    "rows_local": 79820,
+    "rows_published": 19505,
+    "left_out_source_flags_a_person": 155,
+    "left_out_name_not_a_business": 680,
+    "name_judgements": {
+     "given_name": 52,
+     "government_body": 1574,
+     "industry_word": 485,
+     "initials": 30,
+     "known_firm": 2,
+     "legal_form": 17444,
+     "multi_party_person": 6,
+     "no_business_word": 317,
+     "non_dictionary_word": 272,
+     "person_shape": 2,
+     "personal_suffix": 1
+    },
+    "government_coded_rows": 1731,
+    "name_list_entries_removed": 48
+   },
+   "faa_repair_stations__stations": {
+    "rows_local": 5095,
+    "rows_published": 4610,
+    "left_out_source_flags_a_person": 38,
+    "left_out_name_not_a_business": 447,
+    "name_judgements": {
+     "given_name": 27,
+     "industry_word": 267,
+     "initials": 23,
+     "initials_and_name": 1,
+     "known_firm": 15,
+     "legal_form": 4328,
+     "multi_party_person": 7,
+     "no_business_word": 165,
+     "non_dictionary_word": 221,
+     "person_and_co": 1,
+     "person_shape": 2
+    },
+    "trade_names_blanked": 598,
+    "streets_cut_to_the_number": 485,
+    "streets_blanked": 340
+   },
+   "fmcsa_census__brokers": {
+    "rows_local": 27259,
+    "rows_published": 26172,
+    "left_out_source_flags_a_person": 802,
+    "left_out_name_not_a_business": 285,
+    "name_judgements": {
+     "empty": 3,
+     "given_name": 26,
+     "industry_word": 490,
+     "initials": 33,
+     "initials_and_name": 3,
+     "kin_word_after_a_name": 2,
+     "legal_form": 25682,
+     "multi_party_person": 4,
+     "no_business_word": 19,
+     "non_dictionary_word": 187,
+     "person_and_co": 1,
+     "person_shape": 7
+    },
+    "trade_names_blanked": 2277,
+    "streets_cut_to_the_number": 76,
+    "streets_blanked": 17
+   },
+   "fmcsa_census__carriers": {
+    "rows_local": 45435,
+    "rows_published": 42406,
+    "left_out_source_flags_a_person": 2606,
+    "left_out_name_not_a_business": 423,
+    "name_judgements": {
+     "empty": 4,
+     "given_name": 32,
+     "industry_word": 313,
+     "initials": 44,
+     "initials_and_name": 1,
+     "kin_word_after_a_name": 1,
+     "legal_form": 42093,
+     "multi_party_person": 16,
+     "no_business_word": 144,
+     "non_dictionary_word": 171,
+     "person_and_co": 2,
+     "person_shape": 7,
+     "personal_suffix": 1
+    },
+    "government_coded_rows": 10,
+    "trade_names_blanked": 5079,
+    "streets_cut_to_the_number": 175,
+    "streets_blanked": 140
+   },
+   "gleif_lei__entities": {
+    "rows_local": 390719,
+    "rows_published": 6561,
+    "left_out_source_flags_a_person": 227,
+    "left_out_name_not_a_business": 246,
+    "name_judgements": {
+     "empty": 1,
+     "given_name": 37,
+     "government_body": 41,
+     "industry_word": 168,
+     "initials": 15,
+     "legal_form": 6352,
+     "multi_party_person": 2,
+     "no_business_word": 57,
+     "non_dictionary_word": 131,
+     "person_and_co": 2,
+     "person_shape": 1
+    },
+    "government_coded_rows": 839,
+    "trade_names_blanked": 74,
+    "name_list_entries_removed": 104,
+    "streets_cut_to_the_number": 6592,
+    "streets_blanked": 186
+   },
+   "gleif_lei__keyword_hits": {
+    "rows_local": 3131,
+    "rows_published": 3011,
+    "left_out_name_not_a_business": 120,
+    "name_judgements": {
+     "empty": 1,
+     "given_name": 20,
+     "government_body": 15,
+     "industry_word": 92,
+     "initials": 13,
+     "legal_form": 2904,
+     "multi_party_person": 1,
+     "no_business_word": 2,
+     "non_dictionary_word": 83
+    },
+    "government_coded_rows": 16,
+    "trade_names_blanked": 23,
+    "streets_cut_to_the_number": 409,
+    "streets_blanked": 12
+   },
+   "gleif_lei__relationships": {
+    "rows_local": 118272,
+    "rows_published": 952,
+    "left_out_belongs_to_a_left_out_row": 130,
+    "other_names_blanked": 78
+   },
+   "links": {
+    "rows_local": 921268,
+    "rows_published": 217667,
+    "left_out_belongs_to_a_left_out_row": 4821
+   },
+   "sam_fpds_entities__entities": {
+    "rows_local": 69401,
+    "rows_published": 59339,
+    "left_out_source_flags_a_person": 6749,
+    "left_out_name_not_a_business": 2033,
+    "name_judgements": {
+     "given_name": 153,
+     "government_body": 383,
+     "industry_word": 836,
+     "initials": 161,
+     "initials_and_name": 3,
+     "known_firm": 2,
+     "legal_form": 58118,
+     "multi_party_person": 33,
+     "no_business_word": 828,
+     "non_dictionary_word": 827,
+     "person_and_co": 16,
+     "person_shape": 11,
+     "personal_suffix": 1
+    },
+    "government_coded_rows": 564,
+    "trade_names_blanked": 8464,
+    "other_names_blanked": 24,
+    "streets_cut_to_the_number": 781,
+    "streets_blanked": 906
+   },
+   "sam_fpds_entities__fpds_xcheck": {
+    "rows_local": 150,
+    "rows_published": 150,
+    "other_names_blanked": 15
+   },
+   "sba_loans__borrowers": {
+    "rows_local": 55079,
+    "rows_published": 30517,
+    "left_out_source_flags_a_person": 12044,
+    "left_out_name_not_a_business": 773,
+    "name_judgements": {
+     "empty": 3,
+     "given_name": 55,
+     "industry_word": 524,
+     "initials": 91,
+     "initials_and_name": 9,
+     "kin_word_after_a_name": 1,
+     "known_firm": 1,
+     "legal_form": 29992,
+     "multi_party_person": 43,
+     "no_business_word": 252,
+     "non_dictionary_word": 311,
+     "person_partnership": 1,
+     "person_shape": 6,
+     "personal_suffix": 1
+    },
+    "name_list_entries_removed": 30517,
+    "streets_cut_to_the_number": 148,
+    "streets_blanked": 193
+   },
+   "sba_loans__loans": {
+    "rows_local": 68180,
+    "rows_published": 39018,
+    "left_out_source_flags_a_person": 13982,
+    "left_out_belongs_to_a_left_out_row": 863
+   },
+   "state_registries__entities": {
+    "rows_local": 259027,
+    "rows_published": 12895,
+    "left_out_source_flags_a_person": 16,
+    "left_out_name_not_a_business": 75,
+    "name_judgements": {
+     "given_name": 9,
+     "industry_word": 104,
+     "initials": 10,
+     "known_firm": 2,
+     "legal_form": 12789,
+     "multi_party_person": 1,
+     "no_business_word": 3,
+     "non_dictionary_word": 48,
+     "person_shape": 3,
+     "personal_suffix": 1
+    },
+    "streets_cut_to_the_number": 150,
+    "streets_blanked": 7
+   },
+   "usaspending_awards__awards": {
+    "rows_local": 432799,
+    "rows_published": 129345,
+    "left_out_source_flags_a_person": 3696,
+    "left_out_belongs_to_a_left_out_row": 5013
+   },
+   "usaspending_awards__expiring_awards": {
+    "rows_local": 59988,
+    "rows_published": 57066,
+    "left_out_source_flags_a_person": 438,
+    "left_out_belongs_to_a_left_out_row": 2484
+   },
+   "usaspending_awards__recipients": {
+    "rows_local": 20659,
+    "rows_published": 19256,
+    "left_out_source_flags_a_person": 814,
+    "left_out_name_not_a_business": 589,
+    "name_judgements": {
+     "given_name": 61,
+     "government_body": 190,
+     "industry_word": 256,
+     "initials": 38,
+     "known_firm": 3,
+     "legal_form": 18807,
+     "multi_party_person": 5,
+     "no_business_word": 191,
+     "non_dictionary_word": 289,
+     "person_shape": 5
+    },
+    "government_coded_rows": 278,
+    "other_names_blanked": 195,
+    "streets_cut_to_the_number": 88,
+    "streets_blanked": 263
+   }
+  },
+  "web_files": {
+   "rule": "build_db.py publish screens this file like the database: a row is dropped when its name does not read as a business (the allow-list in index.json privacy.published) or when the database row with its key (faa_cert, dot_number, uei or lei; the entity id for acquisition targets) was left out for privacy; a trade name (dba) is blanked unless it passes the industry-word and dictionary rule, other names (parent names) unless they read as a business; streets keep only the part from the street number on; HTML entities in names (&amp;, &#39;) are decoded. counts_since_fetch adds up every publish since the fetch script last wrote the file.",
+   "not_screened": "bts_t100.json, faa_airports_fuel.json, sources.json, state_registries.json: airline names, airport names, per-state counts and the Sources list (no business or person names).",
+   "totals": {
+    "rows_read_this_publish": 10985,
+    "rows_listed": 10985,
+    "rows_dropped_name_not_a_business": 58,
+    "rows_dropped_record_left_out_of_the_database": 277,
+    "trade_names_blanked": 624,
+    "other_names_blanked": 60,
+    "streets_cut_to_the_number": 202,
+    "streets_blanked": 15,
+    "html_entities_decoded": 5
+   },
+   "totals_note": "rows_read_this_publish and rows_listed are this publish; the other totals add up every publish since each fetch script last wrote its file (counts_since_fetch per file).",
+   "audit_totals": {
+    "acronym_next_to_industry_word": 144,
+    "known_firm_named_after_people": 409,
+    "legal_entity_named_like_a_person": 104,
+    "legal_entity_with_initials_next_to_industry_word": 277,
+    "legal_entity_with_non_dictionary_word_next_to_industry_word": 2673,
+    "multi_party_part_reads_like_a_person": 4,
+    "multi_party_values": 178,
+    "non_dictionary_word_next_to_industry_word": 5,
+    "values_read": 16296
+   },
+   "files": {
+    "acquisition_targets.json": {
+     "rows_before": 1882,
+     "rows_after": 1882,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 0,
+      "rows_dropped_record_left_out_of_the_database": 0,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "rows_dropped_by_segment": {},
+     "bytes": 2120857,
+     "audit": {
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 2,
+       "known_firm_named_after_people": 1,
+       "legal_entity_named_like_a_person": 22,
+       "legal_entity_with_initials_next_to_industry_word": 48,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 423,
+       "multi_party_values": 1,
+       "values_read": 1882
+      },
+      "rows.parent.name": {
+       "kind": "name",
+       "legal_entity_named_like_a_person": 2,
+       "values_read": 14
+      }
+     }
+    },
+    "faa_registry.json": {
+     "rows_before": 294,
+     "rows_after": 294,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 6,
+      "rows_dropped_record_left_out_of_the_database": 0,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 53348,
+     "audit": {
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 1,
+       "known_firm_named_after_people": 3,
+       "legal_entity_with_initials_next_to_industry_word": 3,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 58,
+       "multi_party_values": 1,
+       "values_read": 294
+      }
+     }
+    },
+    "faa_repair_stations.json": {
+     "rows_before": 3763,
+     "rows_after": 3763,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 14,
+      "rows_dropped_record_left_out_of_the_database": 206,
+      "trade_names_blanked": 442,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 202,
+      "streets_blanked": 15,
+      "html_entities_decoded": 0
+     },
+     "bytes": 765761,
+     "audit": {
+      "rows.dba": {
+       "kind": "trade_name",
+       "acronym_next_to_industry_word": 69,
+       "known_firm_named_after_people": 10,
+       "multi_party_values": 18,
+       "values_read": 386
+      },
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 36,
+       "known_firm_named_after_people": 55,
+       "legal_entity_named_like_a_person": 24,
+       "legal_entity_with_initials_next_to_industry_word": 67,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 815,
+       "multi_party_part_reads_like_a_person": 2,
+       "multi_party_values": 32,
+       "values_read": 3763
+      },
+      "rows.street": {
+       "kind": "street",
+       "values_read": 3748
+      }
+     }
+    },
+    "fmcsa_census.json": {
+     "rows_before": 494,
+     "rows_after": 494,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 0,
+      "rows_dropped_record_left_out_of_the_database": 6,
+      "trade_names_blanked": 160,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 116891,
+     "audit": {
+      "rows.dba": {
+       "kind": "trade_name",
+       "acronym_next_to_industry_word": 17,
+       "known_firm_named_after_people": 1,
+       "multi_party_values": 1,
+       "values_read": 70
+      },
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 1,
+       "known_firm_named_after_people": 1,
+       "legal_entity_named_like_a_person": 10,
+       "legal_entity_with_initials_next_to_industry_word": 16,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 104,
+       "multi_party_values": 3,
+       "values_read": 494
+      }
+     }
+    },
+    "gleif_lei.json": {
+     "rows_before": 2794,
+     "rows_after": 2794,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 0,
+      "rows_dropped_record_left_out_of_the_database": 61,
+      "trade_names_blanked": 22,
+      "other_names_blanked": 27,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 727854,
+     "audit": {
+      "rows.dba": {
+       "kind": "trade_name",
+       "acronym_next_to_industry_word": 4,
+       "multi_party_values": 2,
+       "values_read": 17
+      },
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 6,
+       "known_firm_named_after_people": 5,
+       "legal_entity_named_like_a_person": 23,
+       "legal_entity_with_initials_next_to_industry_word": 93,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 858,
+       "multi_party_part_reads_like_a_person": 1,
+       "multi_party_values": 97,
+       "non_dictionary_word_next_to_industry_word": 3,
+       "values_read": 2794
+      },
+      "rows.parent_name": {
+       "kind": "name",
+       "known_firm_named_after_people": 1,
+       "legal_entity_named_like_a_person": 1,
+       "legal_entity_with_initials_next_to_industry_word": 4,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 30,
+       "multi_party_values": 2,
+       "values_read": 158
+      },
+      "rows.ultimate_parent_name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 3,
+       "known_firm_named_after_people": 1,
+       "legal_entity_named_like_a_person": 1,
+       "legal_entity_with_initials_next_to_industry_word": 5,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 23,
+       "multi_party_values": 4,
+       "values_read": 167
+      }
+     }
+    },
+    "sam_fpds_entities.json": {
+     "rows_before": 294,
+     "rows_after": 294,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 4,
+      "rows_dropped_record_left_out_of_the_database": 2,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 11,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 65165,
+     "audit": {
+      "rows.name": {
+       "kind": "name",
+       "known_firm_named_after_people": 46,
+       "legal_entity_named_like_a_person": 1,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 38,
+       "multi_party_part_reads_like_a_person": 1,
+       "multi_party_values": 2,
+       "non_dictionary_word_next_to_industry_word": 1,
+       "values_read": 294
+      },
+      "rows.parent_name": {
+       "kind": "name",
+       "known_firm_named_after_people": 32,
+       "legal_entity_named_like_a_person": 1,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 30,
+       "values_read": 283
+      }
+     }
+    },
+    "sba_loans.json": {
+     "rows_before": 974,
+     "rows_after": 974,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 26,
+      "rows_dropped_record_left_out_of_the_database": 0,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 5
+     },
+     "bytes": 155736,
+     "audit": {
+      "rows.lender_name": {
+       "kind": "name",
+       "known_firm_named_after_people": 16,
+       "legal_entity_named_like_a_person": 2,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 4,
+       "multi_party_values": 88,
+       "non_dictionary_word_next_to_industry_word": 3,
+       "values_read": 974
+      },
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 5,
+       "known_firm_named_after_people": 1,
+       "legal_entity_named_like_a_person": 15,
+       "legal_entity_with_initials_next_to_industry_word": 41,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 224,
+       "multi_party_values": 11,
+       "values_read": 974
+      }
+     }
+    },
+    "usaspending_awards.json": {
+     "rows_before": 490,
+     "rows_after": 490,
+     "rows_dropped_name_not_a_business": 0,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 0,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 8,
+      "rows_dropped_record_left_out_of_the_database": 2,
+      "trade_names_blanked": 0,
+      "other_names_blanked": 22,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 194837,
+     "audit": {
+      "recipients_rows.name": {
+       "kind": "name",
+       "known_firm_named_after_people": 43,
+       "legal_entity_named_like_a_person": 1,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 23,
+       "multi_party_values": 1,
+       "non_dictionary_word_next_to_industry_word": 1,
+       "values_read": 195
+      },
+      "recipients_rows.parent_name": {
+       "kind": "name",
+       "known_firm_named_after_people": 29,
+       "legal_entity_named_like_a_person": 1,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 14,
+       "values_read": 186
+      },
+      "rows.name": {
+       "kind": "name",
+       "known_firm_named_after_people": 94,
+       "legal_entity_named_like_a_person": 1,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 20,
+       "multi_party_values": 3,
+       "values_read": 295
+      },
+      "rows.parent_name": {
+       "kind": "name",
+       "known_firm_named_after_people": 86,
+       "legal_entity_named_like_a_person": 1,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 13,
+       "values_read": 282
+      }
+     }
+    }
+   }
+  },
+  "acq_targets": {
+   "rows_left_out_entity_not_published": 632,
+   "size_basis_names_removed": 11,
+   "dup_of_cleared_entity_not_published": 23
+  },
+  "checks": {
+   "self_test_cases_passed": 233,
+   "enforced": "Before writing, publish reads every published name, trade name, name list and street of the database and of the screened web files again with the same rules and stops if any value does not pass; this build passed. That check uses the rules themselves, so the audit below is the independent one."
+  },
+  "audit": {
+   "method": "Every value of every published name, trade name, other name, name list and street column is read (not a sample), including airline and lender names. It uses its own test, not the allow-list: given names here are every word that is the second or third word of an individual FAA registrant at least twice (a looser list than the screen's), and surnames are FAA first words. multi_party_values: names that join parties, split the way the rule splits them (role labels such as (EPC) and (OC), C/O, AND, &, /, comma parts); multi_party_part_reads_like_a_person: those with a part whose non-business words are mostly given names or surnames with a given name, or initials next to such a word (professional suffixes such as P.E. dropped first). person_like_no_business_word: a name with no legal, business or government word whose words are mostly given names or surnames, or initials with such a word. legal_entity_named_like_a_person: a name with a legal form whose other words are all given names or surnames (for example FIRST LAST LLC); these are legal entities and are published on purpose, and the count is given so the reader can judge. known_firm_named_after_people: names that start with a firm on the build's known-firm list (firms named after their founders, published on purpose). Next to an industry word: the audit reads the raw text (DBA part included) and looks at the word on each side of every industry word (AND, &, OF, THE skipped). initials_next_to_industry_word (a single letter or dotted initials) and non_dictionary_word_next_to_industry_word (a word in no word list: not a common word, business word, US state, compass word or number) count names with no legal form and every trade name; acronym_next_to_industry_word counts 2-4 letter all-caps words in no word list (the rule allows them, so they are shown for the reader to judge); legal_entity_with_initials_next_to_industry_word and legal_entity_with_non_dictionary_word_next_to_industry_word count the same shapes in names with a legal form (legal entities, published on purpose). Government bodies coded by their source are not held to the dictionary rule, so a place name next to AIRPORT or similar is counted here as found. Lender names (sba_loans__loans.lender_name) and airline names are read but not screened: they are banks, credit unions and certificated airlines, and any count there is shown as found. Streets: not_starting_with_a_number, care_of_or_attention_left, and part_reads_like_a_person (a comma part with no digit and no street word made mostly of given names or surnames; street names that honour a person, such as a 'FIRST LAST' road with no street word, are counted too).",
+   "totals": {
+    "acronym_next_to_industry_word": 5683,
+    "initials_next_to_industry_word": 31,
+    "known_firm_named_after_people": 4472,
+    "legal_entity_named_like_a_person": 6639,
+    "legal_entity_with_initials_next_to_industry_word": 14298,
+    "legal_entity_with_non_dictionary_word_next_to_industry_word": 106167,
+    "multi_party_part_reads_like_a_person": 154,
+    "multi_party_values": 10984,
+    "non_dictionary_word_next_to_industry_word": 483,
+    "part_reads_like_a_person": 8,
+    "person_like_no_business_word": 39,
+    "values_read": 769417
+   },
+   "columns": {
+    "bts_t100__carrier_year.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 7,
+     "initials_next_to_industry_word": 6,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 140,
+     "multi_party_values": 24,
+     "non_dictionary_word_next_to_industry_word": 90,
+     "person_like_no_business_word": 4,
+     "values_read": 596
+    },
+    "bts_t100__carrier_year.carrier_name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 7,
+     "initials_next_to_industry_word": 6,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 140,
+     "multi_party_values": 24,
+     "non_dictionary_word_next_to_industry_word": 90,
+     "person_like_no_business_word": 4,
+     "values_read": 596
+    },
+    "entities.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 461,
+     "initials_next_to_industry_word": 4,
+     "known_firm_named_after_people": 376,
+     "legal_entity_named_like_a_person": 2591,
+     "legal_entity_with_initials_next_to_industry_word": 5538,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 35193,
+     "multi_party_part_reads_like_a_person": 40,
+     "multi_party_values": 997,
+     "non_dictionary_word_next_to_industry_word": 56,
+     "values_read": 165538
+    },
+    "entities.dba": {
+     "kind": "trade_name",
+     "acronym_next_to_industry_word": 1981,
+     "initials_next_to_industry_word": 1,
+     "known_firm_named_after_people": 68,
+     "legal_entity_named_like_a_person": 2,
+     "multi_party_values": 39,
+     "values_read": 9388
+    },
+    "entities.parent_uei_name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 3,
+     "known_firm_named_after_people": 99,
+     "legal_entity_named_like_a_person": 15,
+     "legal_entity_with_initials_next_to_industry_word": 6,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 387,
+     "multi_party_values": 7,
+     "values_read": 1987
+    },
+    "faa_registry__aircraft.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 212,
+     "known_firm_named_after_people": 204,
+     "legal_entity_named_like_a_person": 526,
+     "legal_entity_with_initials_next_to_industry_word": 1330,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 19210,
+     "multi_party_part_reads_like_a_person": 3,
+     "multi_party_values": 88,
+     "non_dictionary_word_next_to_industry_word": 2,
+     "values_read": 88312
+    },
+    "faa_registry__owners.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 64,
+     "initials_next_to_industry_word": 5,
+     "known_firm_named_after_people": 16,
+     "legal_entity_named_like_a_person": 201,
+     "legal_entity_with_initials_next_to_industry_word": 434,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 3408,
+     "multi_party_part_reads_like_a_person": 3,
+     "multi_party_values": 51,
+     "non_dictionary_word_next_to_industry_word": 79,
+     "values_read": 19505
+    },
+    "faa_registry__owners.name_variants": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 6,
+     "known_firm_named_after_people": 3,
+     "legal_entity_named_like_a_person": 30,
+     "legal_entity_with_initials_next_to_industry_word": 201,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 119,
+     "multi_party_part_reads_like_a_person": 2,
+     "multi_party_values": 11,
+     "values_read": 1223
+    },
+    "faa_repair_stations__stations.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 47,
+     "initials_next_to_industry_word": 1,
+     "known_firm_named_after_people": 74,
+     "legal_entity_named_like_a_person": 28,
+     "legal_entity_with_initials_next_to_industry_word": 83,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 1071,
+     "multi_party_part_reads_like_a_person": 2,
+     "multi_party_values": 99,
+     "non_dictionary_word_next_to_industry_word": 1,
+     "values_read": 4610
+    },
+    "faa_repair_stations__stations.dba": {
+     "kind": "trade_name",
+     "acronym_next_to_industry_word": 79,
+     "known_firm_named_after_people": 14,
+     "multi_party_values": 20,
+     "values_read": 424
+    },
+    "faa_repair_stations__stations.street": {
+     "kind": "street",
+     "part_reads_like_a_person": 2,
+     "values_read": 4264
+    },
+    "fmcsa_census__brokers.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 105,
+     "known_firm_named_after_people": 6,
+     "legal_entity_named_like_a_person": 309,
+     "legal_entity_with_initials_next_to_industry_word": 994,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 5492,
+     "multi_party_part_reads_like_a_person": 1,
+     "multi_party_values": 95,
+     "values_read": 26172
+    },
+    "fmcsa_census__brokers.dba": {
+     "kind": "trade_name",
+     "acronym_next_to_industry_word": 511,
+     "known_firm_named_after_people": 1,
+     "multi_party_values": 9,
+     "values_read": 1948
+    },
+    "fmcsa_census__brokers.street": {
+     "kind": "street",
+     "values_read": 26152
+    },
+    "fmcsa_census__carriers.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 52,
+     "known_firm_named_after_people": 10,
+     "legal_entity_named_like_a_person": 905,
+     "legal_entity_with_initials_next_to_industry_word": 1797,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 9675,
+     "multi_party_part_reads_like_a_person": 7,
+     "multi_party_values": 90,
+     "values_read": 42406
+    },
+    "fmcsa_census__carriers.dba": {
+     "kind": "trade_name",
+     "acronym_next_to_industry_word": 705,
+     "known_firm_named_after_people": 2,
+     "multi_party_values": 4,
+     "values_read": 2887
+    },
+    "fmcsa_census__carriers.street": {
+     "kind": "street",
+     "values_read": 42266
+    },
+    "gleif_lei__entities.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 26,
+     "known_firm_named_after_people": 24,
+     "legal_entity_named_like_a_person": 111,
+     "legal_entity_with_initials_next_to_industry_word": 145,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 1611,
+     "multi_party_part_reads_like_a_person": 1,
+     "multi_party_values": 153,
+     "non_dictionary_word_next_to_industry_word": 5,
+     "values_read": 6561
+    },
+    "gleif_lei__entities.dba": {
+     "kind": "trade_name",
+     "acronym_next_to_industry_word": 6,
+     "multi_party_values": 2,
+     "values_read": 37
+    },
+    "gleif_lei__entities.other_names": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 9,
+     "known_firm_named_after_people": 7,
+     "legal_entity_named_like_a_person": 21,
+     "legal_entity_with_initials_next_to_industry_word": 20,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 237,
+     "multi_party_part_reads_like_a_person": 1,
+     "multi_party_values": 34,
+     "values_read": 1158
+    },
+    "gleif_lei__entities.street": {
+     "kind": "street",
+     "values_read": 6532
+    },
+    "gleif_lei__entities.legal_street": {
+     "kind": "street",
+     "part_reads_like_a_person": 1,
+     "values_read": 6434
+    },
+    "gleif_lei__entities.hq_street": {
+     "kind": "street",
+     "values_read": 6531
+    },
+    "gleif_lei__keyword_hits.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 21,
+     "known_firm_named_after_people": 5,
+     "legal_entity_named_like_a_person": 25,
+     "legal_entity_with_initials_next_to_industry_word": 103,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 903,
+     "multi_party_part_reads_like_a_person": 1,
+     "multi_party_values": 120,
+     "non_dictionary_word_next_to_industry_word": 2,
+     "values_read": 3011
+    },
+    "gleif_lei__keyword_hits.dba": {
+     "kind": "trade_name",
+     "acronym_next_to_industry_word": 4,
+     "multi_party_values": 2,
+     "values_read": 19
+    },
+    "gleif_lei__keyword_hits.street": {
+     "kind": "street",
+     "values_read": 2999
+    },
+    "gleif_lei__relationships.child_name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 32,
+     "known_firm_named_after_people": 19,
+     "legal_entity_named_like_a_person": 14,
+     "legal_entity_with_initials_next_to_industry_word": 23,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 226,
+     "multi_party_values": 43,
+     "values_read": 952
+    },
+    "gleif_lei__relationships.parent_name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 6,
+     "known_firm_named_after_people": 10,
+     "legal_entity_named_like_a_person": 8,
+     "legal_entity_with_initials_next_to_industry_word": 10,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 126,
+     "multi_party_values": 13,
+     "values_read": 874
+    },
+    "sam_fpds_entities__entities.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 170,
+     "initials_next_to_industry_word": 4,
+     "known_firm_named_after_people": 288,
+     "legal_entity_named_like_a_person": 817,
+     "legal_entity_with_initials_next_to_industry_word": 877,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 11693,
+     "multi_party_part_reads_like_a_person": 27,
+     "multi_party_values": 698,
+     "non_dictionary_word_next_to_industry_word": 85,
+     "values_read": 59339
+    },
+    "sam_fpds_entities__entities.dba": {
+     "kind": "trade_name",
+     "acronym_next_to_industry_word": 926,
+     "initials_next_to_industry_word": 1,
+     "known_firm_named_after_people": 60,
+     "legal_entity_named_like_a_person": 2,
+     "multi_party_values": 20,
+     "values_read": 4956
+    },
+    "sam_fpds_entities__entities.parent_name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 2,
+     "known_firm_named_after_people": 45,
+     "legal_entity_named_like_a_person": 8,
+     "legal_entity_with_initials_next_to_industry_word": 9,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 143,
+     "multi_party_values": 7,
+     "values_read": 934
+    },
+    "sam_fpds_entities__entities.street": {
+     "kind": "street",
+     "part_reads_like_a_person": 4,
+     "values_read": 58341
+    },
+    "sam_fpds_entities__fpds_xcheck.vendor_name_fpds": {
+     "kind": "name",
+     "known_firm_named_after_people": 37,
+     "legal_entity_named_like_a_person": 1,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 17,
+     "multi_party_values": 1,
+     "values_read": 145
+    },
+    "sam_fpds_entities__fpds_xcheck.ultimate_parent_name_fpds": {
+     "kind": "name",
+     "known_firm_named_after_people": 37,
+     "legal_entity_named_like_a_person": 1,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 14,
+     "values_read": 144
+    },
+    "sam_fpds_entities__fpds_xcheck.name_usaspending": {
+     "kind": "name",
+     "known_firm_named_after_people": 37,
+     "legal_entity_named_like_a_person": 1,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 15,
+     "multi_party_values": 1,
+     "values_read": 146
+    },
+    "sba_loans__borrowers.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 120,
+     "known_firm_named_after_people": 6,
+     "legal_entity_named_like_a_person": 567,
+     "legal_entity_with_initials_next_to_industry_word": 1813,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 7592,
+     "multi_party_part_reads_like_a_person": 4,
+     "multi_party_values": 229,
+     "non_dictionary_word_next_to_industry_word": 1,
+     "values_read": 30517
+    },
+    "sba_loans__borrowers.street": {
+     "kind": "street",
+     "part_reads_like_a_person": 1,
+     "values_read": 30324
+    },
+    "sba_loans__loans.lender_name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 39,
+     "known_firm_named_after_people": 2667,
+     "legal_entity_named_like_a_person": 23,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 64,
+     "multi_party_values": 7603,
+     "non_dictionary_word_next_to_industry_word": 35,
+     "person_like_no_business_word": 31,
+     "values_read": 39018
+    },
+    "state_registries__entities.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 23,
+     "known_firm_named_after_people": 10,
+     "legal_entity_named_like_a_person": 140,
+     "legal_entity_with_initials_next_to_industry_word": 616,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 3726,
+     "multi_party_part_reads_like_a_person": 58,
+     "multi_party_values": 240,
+     "values_read": 12895
+    },
+    "state_registries__entities.street": {
+     "kind": "street",
+     "values_read": 12888
+    },
+    "usaspending_awards__recipients.name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 40,
+     "initials_next_to_industry_word": 3,
+     "known_firm_named_after_people": 208,
+     "legal_entity_named_like_a_person": 213,
+     "legal_entity_with_initials_next_to_industry_word": 233,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 3491,
+     "multi_party_part_reads_like_a_person": 3,
+     "multi_party_values": 198,
+     "non_dictionary_word_next_to_industry_word": 37,
+     "values_read": 19256
+    },
+    "usaspending_awards__recipients.parent_name": {
+     "kind": "name",
+     "acronym_next_to_industry_word": 19,
+     "known_firm_named_after_people": 139,
+     "legal_entity_named_like_a_person": 80,
+     "legal_entity_with_initials_next_to_industry_word": 66,
+     "legal_entity_with_non_dictionary_word_next_to_industry_word": 1474,
+     "multi_party_part_reads_like_a_person": 1,
+     "multi_party_values": 62,
+     "values_read": 8201
+    },
+    "usaspending_awards__recipients.street": {
+     "kind": "street",
+     "values_read": 18931
+    }
+   },
+   "note": "These counts are what the audit found in this build; they are not set to 0 by hand."
+  },
+  "local_rows_by_source_and_basis": {
+   "faa_registry.owners|name_screen_given_first": 19,
+   "faa_registry.owners|name_screen_given_name": 14,
+   "faa_registry.owners|name_screen_initial": 63,
+   "faa_registry.owners|name_screen_joint_person_names": 5,
+   "faa_registry.owners|registrant_type_individual": 43,
+   "faa_registry.owners|same_name_as_a_person_row": 11,
+   "faa_repair_stations.stations|is_person_calc": 28,
+   "faa_repair_stations.stations|name_screen_given_name": 1,
+   "faa_repair_stations.stations|name_screen_initial": 7,
+   "faa_repair_stations.stations|name_screen_joint_person_names": 1,
+   "faa_repair_stations.stations|same_name_as_a_person_row": 1,
+   "fmcsa_census.brokers|individual_flag": 774,
+   "fmcsa_census.brokers|name_screen_given_name": 1,
+   "fmcsa_census.brokers|name_screen_initial": 4,
+   "fmcsa_census.brokers|name_screen_joint_person_names": 23,
+   "fmcsa_census.carriers|individual_flag": 2507,
+   "fmcsa_census.carriers|name_screen_given_first": 21,
+   "fmcsa_census.carriers|name_screen_given_name": 8,
+   "fmcsa_census.carriers|name_screen_initial": 30,
+   "fmcsa_census.carriers|name_screen_joint_person_names": 39,
+   "fmcsa_census.carriers|same_name_as_a_person_row": 1,
+   "gleif_lei.entities|category_sole_proprietor": 224,
+   "gleif_lei.entities|same_name_as_a_person_row": 3,
+   "sam_fpds_entities.entities|name_screen_comma_name": 18,
+   "sam_fpds_entities.entities|name_screen_given_first": 11,
+   "sam_fpds_entities.entities|name_screen_given_name": 4,
+   "sam_fpds_entities.entities|name_screen_initial": 30,
+   "sam_fpds_entities.entities|name_screen_joint_person_names": 3,
+   "sam_fpds_entities.entities|same_name_as_a_person_row": 1,
+   "sam_fpds_entities.entities|sole_proprietor": 6681,
+   "sam_fpds_entities.entities|usaspending_sole_proprietorship": 1,
+   "sba_loans.borrowers|business_type_individual": 11586,
+   "sba_loans.borrowers|is_person_name": 394,
+   "sba_loans.borrowers|name_screen_given_first": 17,
+   "sba_loans.borrowers|name_screen_given_name": 13,
+   "sba_loans.borrowers|name_screen_initial": 14,
+   "sba_loans.borrowers|name_screen_joint_person_names": 15,
+   "sba_loans.borrowers|same_name_as_a_person_row": 5,
+   "state_registries.entities|name_screen_given_first": 3,
+   "state_registries.entities|name_screen_given_name": 4,
+   "state_registries.entities|name_screen_initial": 6,
+   "state_registries.entities|name_screen_joint_person_names": 2,
+   "state_registries.entities|same_name_as_a_person_row": 1,
+   "usaspending_awards.recipients|is_person": 812,
+   "usaspending_awards.recipients|name_screen_comma_name": 1,
+   "usaspending_awards.recipients|redacted_name": 1,
+   "usaspending_awards.awards|recipient_is_person": 3696,
+   "usaspending_awards.expiring_awards|recipient_is_person": 438,
+   "sba_loans.loans|business_type_individual": 13409,
+   "sba_loans.loans|is_person_name": 377,
+   "sba_loans.loans|borrower_is_person": 196,
+   "faa_registry.aircraft|owner_name_screen": 244,
+   "fmcsa_census.carriers|dba_reads_as_a_person": 167,
+   "fmcsa_census.brokers|dba_reads_as_a_person": 49,
+   "sam_fpds_entities.entities|dba_reads_as_a_person": 36,
+   "gleif_lei.entities|dba_reads_as_a_person": 36
+  }
+ },
+ "local_full_db": "<cache>/stage/atl_public.sqlite, kept outside git (every staged row, every link)",
+ "resolution": {
+  "rules": "* Only links of confidence >= 0.9 merge, and only on:\n      - a shared hard identifier: UEI, CAGE, USDOT number, MC docket, FAA certificate, LEI, state entity id (GLEIF\n        registration-authority id = state registry id) at 1.0 (a shared DUNS is not on this list: it is a\n        candidate link at 0.85, evidence 'review: same DUNS', and two different DUNS still block a merge);\n      - the exact normalised name + ZIP5 (0.9), or exact normalised name + city + state (0.9), and in both cases the\n        same legal-form class when both records state one. Names are normalised (ASCII, upper case, & -> AND,\n        punctuation out, leading THE and trailing legal forms out) but the legal form is kept as a separate class and\n        must agree. The classes are LLC, CORP (Inc, Corp, Co), LP (partnerships) and LTD (a foreign or 'limited'\n        company: names ending LTD, LIMITED, CO LTD, PLC, GMBH, SA, BV, AG, PTY LTD and the like), so 'X LTD' and\n        'X INC' or 'X LLC' never merge on name. The form a name states always wins. When the name states none, the\n        source's own form field is a hint: FAA registrant type, FMCSA business_org (Corporation means corporation, LLC\n        or Ltd; Partnership means partnership, LLC or Ltd), SBA business type (same), GLEIF legal form (and a\n        non-US GLEIF jurisdiction means LTD), and the state registry entity type.\n  * A state registry record joined only by the GLEIF registration-authority id (method stateid) is a 0.75\n    candidate, not a merge, when the registry record is inactive (dissolved, forfeited, withdrawn, merged,\n    converted out ...) or when its entity type (LLC, corporation, partnership) contradicts the GLEIF legal form.\n  * Never merged: two groups that carry different values of the same hard identifier type (UEI, USDOT, FAA\n    certificate, LEI, DUNS, or two registry records of one state). Such a link is kept as a candidate (merged=0,\n    confidence 0.6, evidence 'conflict: ...'). DUNS that FMCSA stored as numbers lost their leading zeros: 7 and 8\n    digit values are padded to 9; shorter values are not used and are counted. When SAM, USAspending or GLEIF\n    parent data says one owns the other the two stay separate entities and the child gets parent_entity_id.\n  * Place evidence for a GLEIF record is its headquarters address only. Its legal address is often a registered\n    agent's office (Wilmington or Dover DE ...) and is never used for a name join; a GLEIF record with no US\n    headquarters address joins by identifier only.\n  * Legal suffix: besides the form class, each name's suffix words are kept (INC, CORP, CO, LLC, LTD ..., with\n    INCORPORATED = INC, CORPORATION = CORP, COMPANY = CO, LIMITED = LTD, L.L.C. = LC = LLC). No name join (name +\n    ZIP5, name + city + state, or the headquarters rule below) merges two records whose names both state a suffix\n    and the suffixes differ, even at the same ZIP5 or street: 'X INC' vs 'X CORP' or 'X COMPANY' can be a parent\n    and its subsidiary, or two corporations. Such a pair is a 0.75 candidate ('review: legal suffixes differ ...').\n    A name that states no suffix may still join. A GLEIF record joins a SAM or USAspending registration on city +\n    state only when the whole name, suffix included, is identical (or a ZIP5 or street is shared). When one record\n    matches several groups, those whose record carries the same suffix are preferred and the suffix-blind ones are\n    left as candidates ('review: another record matches with the same legal suffix'); among same-suffix matches\n    that cannot both be joined, the one with the same ZIP5 and street wins ('review: another record matches with\n    the same legal suffix, ZIP5 and street'). A name with no suffix does not bridge: when a group holds a record of\n    the same name whose suffix or form differs from the joining record's, that group is left a candidate ('review:\n    the group holds a record with this name whose legal suffix or form differs'), and a record with no suffix that\n    matches two groups whose names state different suffixes joins neither ('review: matches several groups that\n    cannot be merged'). Within a name + ZIP5 (or name + city + state) group, the pairs with\n    the same suffix, ZIP5 and street are joined first, so a weaker match met earlier cannot take their place.\n  * A name join (0.9) is also refused, and kept as a 0.75 'review: ...' candidate, when:\n      - the GLEIF record is registered outside the US (its jurisdiction is not US-..);\n      - a state registry record contradicts the company's other records: it is inactive (dissolved, forfeited,\n        withdrawn, merged, converted out ...) while the other records are active (an FAA repair station on the\n        current list counts as active); or it is inactive and nothing in its own group is flagged active, so only\n        a name would link it (SBA borrowers and lapsed GLEIF records carry no active flag); or it is a domestic\n        registration in a state that none of the other records names (headquarters address, registry or GLEIF\n        jurisdiction state); or it is a domestic registration formed more than two years after the SAM business\n        start date;\n      - a company-level record (GLEIF LEI, FAA owner group, FMCSA carrier or broker, state registration) would join\n        one SAM / USAspending registration of a company that has two or more registrations under the same\n        normalised name, and that registration is not flagged as the headquarters (its UEI is the parent UEI of a\n        SAM or USAspending record, its own included). The test is waived when the two records have the same full\n        name (suffix included), ZIP5 and street and no other registration under the name shares them: that is the\n        record's own registration. Otherwise such a record joins the flagged headquarters registration instead when\n        that one is in the same state (method name+state+hq, 0.9) and the suffix rules above allow it, unless the\n        headquarters registration's full name differs from the record's while a registration with the record's\n        full name sits at its ZIP: then neither join is made and both are candidates.\n      - the GLEIF record is inactive: its entity status is INACTIVE or its LEI is RETIRED or ANNULLED (the evidence\n        says so, and says when GLEIF names a successor record, which is preferred). Such a record still joins on a\n        shared identifier.\n  * Same-name GLEIF records: when two or more active US GLEIF records with the same full name (legal suffix\n    included) have their headquarters in a state of a company's records with that name, only one may join that\n    company by name, chosen before the name joins by the evidence, in order: (1) the GLEIF creation date equals the\n    company's SAM business start date or the formation date of its domestic, active state registry record; (2) the\n    GLEIF legal-jurisdiction state equals that registry record's state (else the SAM registration's state); (3) the\n    same street and ZIP5 as a record of the company (then the same ZIP5); (4) registration ISSUED or LAPSED over\n    DUPLICATE, RETIRED or ANNULLED; (5) entity ACTIVE over INACTIVE. A record GLEIF names as another competitor's\n    successor wins over it first. Each loser is a 0.75 candidate for that company ('review: a same-name record with\n    closer evidence was preferred (...)'); when the best are tied on all five, every competitor is a candidate and\n    none joins by name.\n  * A record that would join two or more groups that cannot be merged with each other joins none of them; it is a\n    candidate for each (0.75, 'review: ...'). So is a name match whose legal forms differ (0.75).\n  * Candidate links below 0.9 never merge and never feed facts or scores: distinctive name + state (0.75, 'review'),\n    trade name (DBA) + ZIP5 (0.6, method dba+zip5, evidence 'review'; 11 of 15 checked were different companies).\n  * Each merged record's confidence is the weakest join on its strongest path from the entity's anchor record. Its\n    link method and evidence describe the join that attached the record itself (the last edge of that path, e.g.\n    stateid with the GLEIF record that carries the registry id); when a weaker join lies further up the path, the\n    evidence says so ('the path to the anchor record passes a weaker name+zip5 join (0.90)').\n\nEntity columns for scoring: the identifiers (uei, cage, dot_number, mc_number, faa_cert, lei, state_ids, ids; state_ids\nlists only the ids of state registry records merged into the entity, never a GLEIF record's registration-authority id\non its own),\ndatasets (the sources), min_conf, parent_entity_id / parent_basis, and the raw parent fields: parent_uei and\nparent_uei_name (from SAM, else USAspending, when the parent is another UEI), parent_uei_basis, is_hq (1 when the\nentity's UEI is named as a parent UEI by any SAM or USAspending record, its own included), gleif_direct_parent_lei\nand gleif_ultimate_parent_lei.",
+  "checks": {
+   "links_below_0.9_merged": 0,
+   "dba_zip5_merged": 0,
+   "entities_with_2plus_uei": 0,
+   "entities_with_2plus_dot": 0,
+   "entities_with_2plus_faa_cert": 0,
+   "entities_with_2plus_lei": 0,
+   "entities_with_2plus_duns": 0,
+   "entities_with_2plus_registry_records_in_one_state": 0,
+   "person_records_in_links": 0,
+   "entities_joining_ltd_with_inc_or_llc_by_name": 0,
+   "foreign_gleif_records_merged_by_name": 0,
+   "inactive_gleif_records_merged_by_name": 0,
+   "gleif_records_merged_by_name_against_a_closer_same_name_record": 0,
+   "name_join_chains_with_two_stated_suffixes": 0,
+   "inactive_registry_records_merged_by_name_into_active_entities": 0,
+   "inactive_registry_records_merged_by_name": 0,
+   "name_joins_without_zip_or_street_and_suffix_mismatch": 0,
+   "name_joins_with_differing_legal_suffix": 0,
+   "stateid_joins_of_inactive_or_contradicting_registry_records": 0,
+   "entities_with_2plus_duns_padded": 0
+  },
+  "entities": 239564,
+  "entities_with_parent": {
+   "usaspending_parent_uei": 424,
+   "sam_parent_uei": 117,
+   "gleif_ultimate_parent": 3,
+   "gleif_direct_parent": 18
+  },
+  "merged_records_by_band": {
+   "1.00": 260250,
+   "0.90-0.94": 20335
+  }
+ },
+ "match_stats": {
+  "summary": {
+   "merged child:owner_group": 148899,
+   "merged name+city+state": 2102,
+   "merged name+zip5": 19427,
+   "merged name+state+hq": 3,
+   "merged dot": 1668,
+   "merged mc": 1,
+   "merged stateid": 245,
+   "merged uei": 19032,
+   "merged child:borrower": 54198,
+   "merged child:recipient": 422758,
+   "candidate dba+zip5": 847,
+   "candidate name+city+state": 372,
+   "candidate name+state": 11000,
+   "candidate name+zip5": 2537,
+   "candidate mc": 45,
+   "candidate duns": 25,
+   "candidate stateid": 1,
+   "candidate cage": 1
+  },
+  "pairs": [
+   {
+    "dataset_a": "faa_registry.aircraft",
+    "dataset_b": "faa_registry.owners",
+    "method": "child:owner_group",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 13496
+   },
+   {
+    "dataset_a": "faa_registry.aircraft",
+    "dataset_b": "faa_registry.owners",
+    "method": "child:owner_group",
+    "band": "1.00",
+    "merged": 1,
+    "links": 135403
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_registry.owners",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 16
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_registry.owners",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 483
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_repair_stations.stations",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 17
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_repair_stations.stations",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 274
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 2
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 17
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 29
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 155
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 102
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 680
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 34
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+state+hq",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 3
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 565
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 18
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 124
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 187
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 2401
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 9
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 1
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 2
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 8
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 32
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 25
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 1040
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 8
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 115
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 19
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 160
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 1
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 20
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 1
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "dot",
+    "band": "1.00",
+    "merged": 1,
+    "links": 1668
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "mc",
+    "band": "1.00",
+    "merged": 1,
+    "links": 1
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 16
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 158
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 6
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 69
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 76
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 409
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 258
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 2040
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 69
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 748
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 9
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 169
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 193
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 1449
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 289
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 2333
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 83
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 1214
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 7
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 71
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 29
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 307
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "stateid",
+    "band": "1.00",
+    "merged": 1,
+    "links": 245
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 3
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 49
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 30
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 392
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 40
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 762
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "uei",
+    "band": "1.00",
+    "merged": 1,
+    "links": 19032
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 356
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 1433
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 105
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 843
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 9
+   },
+   {
+    "dataset_a": "sba_loans.loans",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "child:borrower",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 6472
+   },
+   {
+    "dataset_a": "sba_loans.loans",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "child:borrower",
+    "band": "1.00",
+    "merged": 1,
+    "links": 47726
+   },
+   {
+    "dataset_a": "state_registries.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 65
+   },
+   {
+    "dataset_a": "state_registries.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 890
+   },
+   {
+    "dataset_a": "state_registries.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+city+state",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 1
+   },
+   {
+    "dataset_a": "state_registries.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.90-0.94",
+    "merged": 1,
+    "links": 4
+   },
+   {
+    "dataset_a": "usaspending_awards.awards",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "child:recipient",
+    "band": "1.00",
+    "merged": 1,
+    "links": 422758
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_registry.owners",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_registry.owners",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 6
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_registry.owners",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 63
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_registry.owners",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 163
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_repair_stations.stations",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 11
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_repair_stations.stations",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 4
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_repair_stations.stations",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 74
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "faa_repair_stations.stations",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 21
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 5
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 24
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 14
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "gleif_lei.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 5
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 117
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 54
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 5
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 5
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 20
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 100
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 110
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 44
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 17
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "state_registries.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 582
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 152
+   },
+   {
+    "dataset_a": "faa_registry.owners",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "faa_repair_stations.stations",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 4
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "faa_repair_stations.stations",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 86
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "faa_repair_stations.stations",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+city+state",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+city+state",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 26
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 48
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 9
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 182
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 7
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 34
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 8
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 44
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 8
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "state_registries.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 13
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 4
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "state_registries.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 104
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 38
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 5
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 28
+   },
+   {
+    "dataset_a": "faa_repair_stations.stations",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 14
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 69
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 45
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.brokers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 4
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 116
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "mc",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 37
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 278
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 15
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 19
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 8
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 35
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 36
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 8
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 21
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 17
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 206
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 29
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "state_registries.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 24
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 18
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 628
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 172
+   },
+   {
+    "dataset_a": "fmcsa_census.brokers",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 5
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 162
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "duns",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 16
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "mc",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 8
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 108
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "fmcsa_census.carriers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 9
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 37
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 10
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 154
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 82
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 13
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 38
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 9
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 49
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 9
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 789
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 59
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "state_registries.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 34
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 24
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 702
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 216
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "duns",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 9
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 8
+   },
+   {
+    "dataset_a": "fmcsa_census.carriers",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "gleif_lei.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 23
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 29
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 297
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 10
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 138
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 57
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "stateid",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "gleif_lei.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "cage",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 155
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 54
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 11
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 2559
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 268
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sam_fpds_entities.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 46
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 14
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 89
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 18
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 10
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 20
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 178
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 206
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+city+state",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 41
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 23
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1334
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 306
+   },
+   {
+    "dataset_a": "sam_fpds_entities.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 49
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 6
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 6
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1325
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "sba_loans.borrowers",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 44
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "state_registries.entities",
+    "method": "dba+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 16
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 659
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 131
+   },
+   {
+    "dataset_a": "sba_loans.borrowers",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "state_registries.entities",
+    "dataset_b": "state_registries.entities",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 5
+   },
+   {
+    "dataset_a": "state_registries.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "state_registries.entities",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 2
+   },
+   {
+    "dataset_a": "usaspending_awards.recipients",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+city+state",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "usaspending_awards.recipients",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+city+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 1
+   },
+   {
+    "dataset_a": "usaspending_awards.recipients",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+state",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 4
+   },
+   {
+    "dataset_a": "usaspending_awards.recipients",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.60-0.74",
+    "merged": 0,
+    "links": 13
+   },
+   {
+    "dataset_a": "usaspending_awards.recipients",
+    "dataset_b": "usaspending_awards.recipients",
+    "method": "name+zip5",
+    "band": "0.75-0.89",
+    "merged": 0,
+    "links": 3
+   }
+  ]
+ },
+ "size_budget": {
+  "limit_bytes": 44000000,
+  "gz_bytes": 43728198,
+  "gz_bytes_without_acq_targets": 40618188,
+  "columns_left_out_for_size": {
+   "usaspending_awards__awards": [
+    "pop_start"
+   ],
+   "usaspending_awards__expiring_awards": [
+    "rank_by_obligated"
+   ],
+   "faa_registry__aircraft": [
+    "cert_issue_date",
+    "expiration_date"
+   ],
+   "sam_fpds_entities__entities": [
+    "registered_updated"
+   ],
+   "sba_loans__loans": [
+    "sba_district_office",
+    "congressional_district",
+    "lender_city"
+   ]
+  },
+  "acq_targets_cuts_tried": [
+   {
+    "cut": "rows scoring 25 or more, facts on every row",
+    "rows": 49069,
+    "acq_gz_bytes_est": 3109716,
+    "fits_estimate": true,
+    "gz_bytes": 43728198
+   }
+  ],
+  "note": "The gz must stay at or under limit_bytes (GitHub warns at 50 MB); publish stops without writing anything when it would not. acq_targets takes the first cut in acq_targets_cuts_tried that fits. acq_gz_bytes_est is measured on a copy holding only that cut, so it is an estimate (est.)."
+ },
+ "acquisition": {
+  "built": "2026-12-09",
+  "script": "data/public/fetch/score.py",
+  "reads": "entities (with parent_entity_id) and links with merged=1 from resolve.py, as they are; no re-resolution; writes only acq_targets",
+  "score_note": "Modelled fit score (est.): a weighted sum of points from public-record signals, each scored on a stated band that favours lower-middle-market add-ons (10-250 trucks, 1-50 aircraft, $1M-$100M federal obligations, recent SBA borrowing, active and 5+ years old, several sources agreeing). Platform-size companies and companies owned by a large parent are kept in the database but left out of these lists; weights per segment: mro faa_ratings 30, corroboration 18, entity_age 15, sba 12, awards 8, airport 8, fleet 5, lei 4; logistics power_units 30, corroboration 24, sba 15, entity_age 15, drivers 8, awards 4, lei 4; defense awards 40, corroboration 20, entity_age 15, faa_ratings 8, lei 8, sba 5, airport 4; fueling airport 30, corroboration 20, sba 15, entity_age 15, awards 8, faa_ratings 4, fleet 4, lei 4; leasing fleet 40, corroboration 22, entity_age 15, lei 15, sba 4, awards 4.",
+  "weights": {
+   "mro": {
+    "faa_ratings": 30,
+    "corroboration": 18,
+    "entity_age": 15,
+    "sba": 12,
+    "awards": 8,
+    "airport": 8,
+    "fleet": 5,
+    "lei": 4
+   },
+   "logistics": {
+    "power_units": 30,
+    "corroboration": 24,
+    "sba": 15,
+    "entity_age": 15,
+    "drivers": 8,
+    "awards": 4,
+    "lei": 4
+   },
+   "defense": {
+    "awards": 40,
+    "corroboration": 20,
+    "entity_age": 15,
+    "faa_ratings": 8,
+    "lei": 8,
+    "sba": 5,
+    "airport": 4
+   },
+   "fueling": {
+    "airport": 30,
+    "corroboration": 20,
+    "sba": 15,
+    "entity_age": 15,
+    "awards": 8,
+    "faa_ratings": 4,
+    "fleet": 4,
+    "lei": 4
+   },
+   "leasing": {
+    "fleet": 40,
+    "corroboration": 22,
+    "entity_age": 15,
+    "lei": 15,
+    "sba": 4,
+    "awards": 4
+   }
+  },
+  "bands": "faa_ratings (only when the certificate lists at least one rating class): 0.4 + 0.1 per rating class held (accessory, airframe, instrument, limited, powerplant, propeller, radio) + 0.1 if the FAA file's derived accessory_capable_calc flag is set, max 1. fleet: aircraft counted (jets + turboprops for leasing, so a leasing row with no jet or turboprop gets 0 fleet points; all valid registrations otherwise) 1-50 = 1, 51-150 = 0.5, 151-250 = 0.2 (over 250 aircraft, or over 150 jets and turboprops, is a platform, see size_rule). power_units (points count only the trucks on for-hire carrier records that are not marked PRIVATE PROPERTY, so a shipper's own fleet earns none, and on a broker's own census record only when it is active and a carrier record not marked shipper; the fact shows all trucks): 10-250 = 1, 251-1000 = 0.5, 1001-1500 = 0.2, 1-9 = 0.3; halved when FMCSA's own size plausibility check fails. drivers (same for-hire records): 10-300 = 1, 301-1500 = 0.5, over 1500 = 0.2, 1-9 = 0.3. awards (obligations on federal contracts first obligated FY2024 to date): $1M-$100M = 1, $100k-$1M = 0.5, $100M-$500M = 0.4, under $100k = 0.2, zero or net negative = 0 (the fact is still shown). sba (latest approval): within 5 years = 1, 5-10 = 0.6, 10-20 = 0.3, older = 0.1; halved if any loan was charged off. entity_age (only when a formation date is on file): active and 5+ years = 1, status unknown and 5+ years = 0.7, active under 5 years = 0.4, unknown under 5 = 0.3, inactive = 0. lei: issued = 1, lapsed = 0.5, else 0. airport (nearest public airport selling jet fuel; miles is a great-circle calculation from the repair station's point or the ZIP centroid, rounded to 0.1 mile, and the band uses the rounded value): 0.6 x distance band (<=5 mi 1, <=15 0.7, <=30 0.4, <=60 0.15, else 0) + 0.4 x operations band (FAA TAF FY2024 >=100k 1, >=25k 0.6, >=5k 0.3, under 5k 0.1; TAF counts at non-towered airports are FAA estimates, flagged ops_est; when TAF gives no count the operations part is left out and scores 0). corroboration (distinct public datasets with a merged record): 1 = 0, 2 = 0.5, 3 = 0.8, 4+ = 1.",
+  "fact_notes": {
+   "faa_ratings": "rating classes on the entity's FAA Part 145 certificate(s); absent when the certificate lists none",
+   "fleet": "valid (status V) FAA registrations linked to the entity's registry owner records: n = aircraft, jets_turboprops = turbojet, turbofan and turboprop aircraft among them, years_known_n = aircraft with a year of manufacture, avg_age_yrs_calc = build year minus the mean year of manufacture (a calculation, given only when at least 60% of the aircraft have a year)",
+   "power_units": "power units summed over the entity's FMCSA carrier census records (self-reported on MCS-150); records without a figure are skipped, never counted as 0. Score points count only for-hire records not marked PRIVATE PROPERTY (see score_bands). An entity with no carrier record but a broker record shows the census figures of the broker's own USDOT record; those trucks earn points only when that census record is active and is a carrier record that does not also mark a shipper (carrier/shipper/broker code S)",
+   "drivers": "total drivers summed over the same FMCSA census records (records without a figure are skipped); points count only for-hire records not marked PRIVATE PROPERTY",
+   "awards": "federal contract awards (DoD, DHS, NASA; listed aerospace/defense NAICS) linked to the entity whose base obligation is dated 2023-10-01 or later (FY2024 to date): usd = sum of the obligations to date on those awards, n = number of those awards, by_agency = the same obligations by awarding sub-agency (top 5, so by_agency never exceeds usd). Later obligations on awards that started before 2023-10-01 are not counted here",
+   "sba": "SBA 7(a)/504 loans in the kept NAICS: count, gross approval sum (USD), latest approval date, charge-offs",
+   "entity_age": "formed = a legal formation date: a domestic registration's formation date in a state registry (a foreign qualification to do business in another state is not used), else the GLEIF legal creation date, else the business start date the entity reported in SAM (self-reported); basis names the dataset. status from the domestic state registration (Texas by the Comptroller's right-to-transact code: Active only for code A; NY and OR files list active entities only), else the GLEIF entity status, else the SAM registration status (status_basis names the source)",
+   "lei": "GLEIF registration and entity status (the LEI itself is in ids)",
+   "airport": "nearest public-use airport selling jet fuel (FAA NASR): miles = great-circle distance calculated from the entity's repair-station point or ZIP centroid (not a published figure), ops = FAA TAF FY2024 operations (ops_est true when TAF gives an FAA estimate for a non-towered airport; absent when TAF gives none), enplanements = CY2025, departures_12m = BTS T-100 departures performed in the latest 12-month window",
+   "corroboration": "number of distinct public datasets with a record merged into the entity"
+  },
+  "row_notes": {
+   "parent": "the corporate parent a source names for the entity (USAspending recipient parent, SAM parent UEI or GLEIF direct/ultimate accounting-consolidation parent): name, basis (dataset) and large (true when the parent is platform-size, see size_rule P4). A company with a large parent is not ranked as an add-on",
+   "same_company_ids": "entity ids of other registrations of the same company in the same segment (see rule); only the best-linked registration is ranked, and each other one has dup_of = this id in acq_targets"
+  },
+  "segment_rules": {
+   "basis": "Segments come from PRIMARY activity only. Primary NAICS = the SAM registration's primary NAICS, the USAspending recipient's top NAICS (the code with the largest obligations), the NAICS of the SBA borrower's latest loan, or the Connecticut registry NAICS. Secondary SAM NAICS codes never count. An entity can sit in more than one segment.",
+   "mro": "an FAA Part 145 repair station certificate; or primary NAICS 336411, 336412, 336413 or 488190; or primary NAICS 811310 with an aviation word in the name.",
+   "logistics": "an FMCSA carrier record whose primary activity is for-hire freight: authorised or exempt for-hire, with power units on file, not marked PRIVATE PROPERTY (a shipper's own fleet that also holds for-hire authority does not count) and not a passenger carrier; or active FMCSA broker authority, but only when the entity is not a shipper (a shipper = it has FMCSA carrier records, none of them for-hire freight as above, and at least one marked PRIVATE PROPERTY); or primary NAICS 484xxx, 488510 or 493xxx. Never logistics: a passenger carrier, whatever authority it holds (broker authority included), when the entity has no for-hire freight carrier record: a name with COACH, BUS, BUSES, MOTORCOACH, LIMOUSINE, LIMO, SHUTTLE or CHARTER TOURS (unless the name also says FREIGHT, LOGISTICS, TRUCKING, CARGO, DELIVERY, CARTAGE, MOVING or similar); or a SAM, USAspending or SBA primary NAICS 4851xx-4855xx or 487110; or an FMCSA carrier record flagged as a passenger operator (more buses than trucks, or passengers the only cargo). Never logistics: a shipper by primary NAICS, i.e. a SAM, USAspending or SBA primary NAICS in 31-33 (manufacturing), 42 (wholesale), 44-45 (retail), 211 (oil and gas extraction), 324 (refining) or 4247 (petroleum wholesale), with no 484xxx, 488510 or 493xxx code beside it (the SAM registration's primary NAICS when there is one); its trucks haul its own goods.",
+   "defense": "Department of Defense awards are at least half of the obligations on the entity's linked contract awards; or primary NAICS 336414, 336415, 336419, 336992, 332992, 332993, 332994 or 334511.",
+   "fueling": "a fuel signal is required. (a) An FBO or into-plane name (FBO, JET CENTER, AVFUEL, INTO-PLANE); or (b) a fuel signal (a fuel word in the name: FUEL, FUELING, REFUEL, PETROLEUM, AVGAS; or primary NAICS 424710, 424720, 454310, 447190, 457110, 457120 or 457210) together with an aviation signal (an aviation word in the name, or a primary air-transport or air-support NAICS 4811xx, 4812xx, 48811x or 48819x); or (c) ground-support manufacturing (primary NAICS 333924 or 336413) with a ground-support word in the name (GROUND SUPPORT, GSE, DEICING, TUG, TOWBAR, BELT LOADER, REFUEL, HYDRANT). Primary NAICS 488190 on its own never qualifies. Never fueling: a name with FUEL CELL, FUEL SYSTEM(S), FUEL CONTROL, BLADDER (aircraft fuel-cell and fuel-system repair), AERIAL REFUELING, AIR REFUELING, TANKER (aerial-refuelling contractors) or PETROLEUM HELICOPTER(S); these can still be in mro or defense. FAA airport fuel records name no operator, so they cannot be tied to an entity; operators whose names carry none of these words are missed.",
+   "leasing": "a leasing signal is required, one of: (a) 5 or more valid registered aircraft owned (status V, not held by a person); (b) a SAM registration primary NAICS or USAspending recipient top NAICS of 532411 (aircraft leasing); (c) a SAM or USAspending primary NAICS of 522220 or 532490 with an aviation word in the name. A leasing, capital or finance word in the name is not a signal on its own, and neither is a NAICS the filer reports to a state registry. With (b) or (c) the entity is in leasing; with (a) only, it also needs a primary NAICS 532411 or 481xxx, or to be a registry owner (not a trust or trustee) of at least 2 valid jets or turboprops with an aviation or leasing word in the name. Never leasing without (b) or (c): a primary activity in manufacturing (31-33) or fuel dealing (424710, 424720, 454310, 447190, 457110, 457120, 457210) with no 481xxx or 532411 code beside it, since an aircraft maker's or fuel distributor's own fleet is not a leasing business; the activity is the SAM registration's primary NAICS when there is one (a USAspending top NAICS follows the largest contract's product code), else the other primary sources. Never leasing with fewer than 5 aircraft: a name made of a tail number (N123AB LEASE LLC) or an aircraft model (G650 LEASING LLC, KING AIR 350 LLC, PC12 LLC) and legal or leasing words only, the usual single-aircraft holding company of a private owner. Trustee registrants hide the real lessor and are left out. Never leasing: an aircraft maker, i.e. a name with AIRCRAFT MANUFACTURING/MFG/INDUSTRIES/WORKS/FACTORY/DESIGN, an AIRCRAFT name that is word for word an FAA registry manufacturer of 50 or more registered aircraft (PIPER AIRCRAFT INC), or a SAM primary NAICS 3364xx, unless a 532411 or 481xxx code sits beside it; and, without (b) or (c), an MRO firm's own fleet, i.e. an entity linked to an FAA Part 145 repair station, or whose same-name registration in the same state holds one (it is in mro).",
+   "aviation_words": "\\b(AVIATION|AVIATIONS|AIR|AIRPORT|AIRPORTS|AIRCRAFT|AERO|AEROSPACE|AERONAUTIC\\w*|JET|JETS|FBO|FLIGHT|HANGAR|HANGARS|AIRWAYS|AIRLINE|AIRLINES|AVFUEL|AVIONICS|HELICOPTER\\w*|AIRFIELD|AIRMOTIVE|AIRFRAME\\w*|AIRCARGO)\\b"
+  },
+  "size_rule": "size_band 'platform' (too large for an add-on, or not independent; kept in acq_targets, left out of the web lists) when any of: P1 federal contract obligations FY2024 to date over $500M (USAspending recipient fiscal-year totals, all linked awards); P2 more than 250 valid aircraft, or more than 150 jets and turboprops; P3 more than 1,500 power units; P4g the entity is itself a group parent: 5 or more SAM/USAspending registrations name its UEI as their parent, or it consolidates 10 or more LEI-registered US subsidiaries in GLEIF; P6 other than small, in every segment: a linked USAspending recipient's business types (or the USAspending types on its SAM record) include other_than_small_business, or the SAM registration marks its primary NAICS as not small (primary_naics_small = N, the entity's own answer against the SBA size standard for that code, which counts affiliates); size_basis names which; a P6 registration seeds the P5 name-word families only when its primary NAICS is manufacturing (31-33) and the flag comes from USAspending business types; any other P6 registration seeds only the P5 same-name rule (other registrations with the same name), and a P4 large-parent finding that rests only on such a P6 does not seed the name-word families either; P4 owned by a large parent: a parent other than the entity itself is named by USAspending (recipient parent), SAM (parent UEI), GLEIF (direct or ultimate accounting-consolidation parent) or resolve.py's parent_entity_id, and that parent is large: it is itself platform-size by P1-P3, P4g or P6, or 5 or more registrations name its UEI, or it consolidates 10 or more US LEIs, or its name matches a platform-size company (P5 rules), or it has 3 or more child registrations in the data (SAM/USAspending registrations naming its UEI) or 2 or more LEI-registered US subsidiaries it consolidates in GLEIF, or its legal name carries a listed-company or foreign-group marker (GROUP, INC.; P.L.C./PLC; N.V.; S.A.; AG; SE; GMBH; a name marker, not a confirmed listing), or the entity's own records say other than small business (the SBA counts the whole group for size); size_basis reads 'P4 subsidiary of <parent>', and a parent name that does not pass the publish name screen reads 'a parent not named here'; P5 name family (a modelled name match, not a confirmed ownership link) of any P1-P4 platform entity: the same name (legal form aside), or same-name registrations that together pass a P1-P3 threshold, or the same leading name word (4+ letters, not an English dictionary word, given name, surname or common business word; first word of at most 40 distinct names), or the same leading two words (not both dictionary words or both business words; at most 25 distinct names), or a name that starts with the full two-word name of a platform entity (e.g. FEDERAL EXPRESS); trustee registrants never seed a family. P7 brand family (a modelled name match, not a confirmed ownership link): the platform parents are every P1-P4 platform entity plus every large parent that USAspending, SAM or GLEIF names (P4), and their names also seed P5; in addition (P7a) a name whose first word is the same short or letter-and-digit brand token as a platform group parent (a platform parent that 2 or more other SAM/USAspending registrations name as parent, that consolidates 2 or more US LEIs, or that a source names as a large parent; the token is 3 letters and not an English word, or 3+ characters mixing letters and digits such as NV5 or CH2M; not a US state code, given name or surname; the first word of at most 25 distinct names) is platform in the segments where that parent's registrations are scored (so AAR aerospace sites count, an unrelated AAR trucking firm does not); (P7j) a joint venture (JV, JOINT VENTURE) whose name contains the leading two words of a platform parent, or its leading word when that word is 4+ letters that are not an English word, business word or given name, or a surname that is not itself a dictionary word (JACOBS, AECOM; not BAKER), or a brand token of a group parent as in P7a, is platform (owned in part by a platform); (P7h) HAND LIST, not from the data: a name that starts with the stem of a well-known large or listed parent whose subsidiaries and sites the sources here leave unlinked (AAR, AMERICAN AIRLINES, ATLANTIC AVIATION, BOEING, CESSNA, DELTA AIR LINES, DELTA AIRLINES, EMBRAER, FEDERAL EXPRESS, FEDEX, GE AEROSPACE, GE AVIATION, GE ENERGY, GE ENGINE, GE FLIGHT, GE HONDA, GE ON WING, GE VERNOVA, GENERAL DYNAMICS, GOODRICH, HEICO, HOME DEPOT, HONEYWELL, HOWMET, JB HUNT, L3, L3HARRIS, LUFTHANSA TECHNIK, ROLLS ROYCE, SAFRAN, SCHNEIDER LOGISTICS, SCHNEIDER NATIONAL, SIGNATURE AVIATION, SIGNATURE FLIGHT, STANDARD AERO, STANDARDAERO, TARGET, TARGET STORES, TEXTRON, TRANSDIGM, UNITED AIRLINES, UNITED LAUNCH ALLIANCE, UNITED PARCEL SERVICE, UPS, VSE AVIATION, WAL MART, WALMART, XPO; the aerospace-only stems AAR, L3, CESSNA, GOODRICH, VSE AVIATION and ATLANTIC AVIATION apply in mro, defense, fueling and leasing only; TARGET matches the exact name only). Single characters that hold a digit are one word (L-3 = L3); for the hand list every run of single letters is one word (J.B. HUNT = JB HUNT). P8 BTS T-100 traffic: in mro, defense, fueling and leasing, a registration whose name (legal form aside, 2+ words; exact match, no fuzzy matching) is the name of a carrier in BTS T-100 that in a 12-month window on file reports 1,000,000 or more passengers, 10,000 or more departures, or 100,000,000 lb or more of freight, and that owns registered aircraft or has a primary NAICS 481xxx. P9 sibling family: registrations that name the same parent UEI (SAM/USAspending), or whose names agree up to ' - ' or ' – ' (TRIUMPH ACTUATION SYSTEMS - YAKIMA with TRIUMPH ACTUATION SYSTEMS LLC), form one family; if any member is platform by P1-P8, every member is. Otherwise 'add_on'. Known gap: other very large companies with no federal awards, no large fleet or truck count, no parent or group record and no hand-list stem cannot be detected from these sources.",
+  "exclusions": {
+   "rule": "Not scored (no acq_targets row): non-profits and public bodies, found by any of: SAM business types (non-profit, foundation, educational, hospital, government, port/transit/airport authority, co-operative and similar codes: 12, 1A, 1D, 1R, 2F, 2R, 2U, 6D, 80, 86, 8B, A7, A8, BZ, C6, C7, C8, FO, G3, G5, G6, G7, G8, GW, H2, H6, HB, HK, KM, M8, MG, NG, OH, QU, QW, T4, TR, TW, UD, ZR, ZW; not applied when the same SAM record is a for-profit (2X) corporation or partnership (structure 2L/2K)); SAM tribal-ownership codes (05, 1B, 3I, 8U, XY), applied always; SAM entity structure 2A, 8H, CY or X6; USAspending business types (ability_one_program, alaskan_native_corporation_owned_firm, community_development_corporation, corporate_entity_tax_exempt, council_of_governments, educational_institution, foreign_government, foundation, government, higher_education, indian_native_american_tribal_government, international_organization, local_government, minority_serving_institution_of_higher_education, national_government, native_hawaiian_organization_owned_firm, nonprofit, private_institution_of_higher_education, public_institution_of_higher_education, regional_and_state_government, regional_organization, tribally_owned_firm, us_territory_or_possession); the non-profit types (SAM A8 and 2U; USAspending nonprofit, foundation, corporate_entity_tax_exempt) exclude wherever a linked SAM or USAspending record carries them, even beside a for-profit code; GLEIF legal form (non-profit, non-stock, bank, savings, credit union, co-operative, trust company, foundation) or GLEIF category government or international organisation; state registry entity types (TX CN/CM, CO DNC/FNC/FCOOP, CT Non-Stock and Religious, NY/OR not-for-profit, co-operative, benevolent); a name with UNIVERSITY, COLLEGE, POLYTECHNIC, INSTITUTE, ACADEMY, SCHOOL, MUSEUM, HOSPITAL, HEALTH SYSTEM, MEDICAL CENTER, CLINIC, CREDIT UNION, COOPERATIVE/CO-OP, ELECTRIC MEMBERSHIP, BANK, BANCORP, BANCSHARES, SAVINGS, TRUST COMPANY, FOUNDATION, ASSOCIATION, SOCIETY, CHURCH, MINISTRY/MINISTRIES, FELLOWSHIP, BLUE CROSS/SHIELD, SCHOOL DISTRICT, AUTOMOBILE/MOTOR/AAA CLUB, AERO/FLYING/FLYERS/AVIATION/GLIDING/SOARING/SKYDIVING CLUB, ASSOCIATION, SOCIETY or COUNCIL, EAA CHAPTER, CIVIL AIR PATROL, LIFE FLIGHT, ANGEL FLIGHT, WINGS OF HOPE, MERCY AIR/FLIGHT/MEDICAL/HEALTH/HOSPITAL/SHIPS/AIRLIFT/CORPS, CARE FLIGHT (air-medical and humanitarian flying names that hospital systems and charities use; a name match whatever the legal form, so a for-profit operator with such a name is left out too; a bare MERCY is not used, as trucking firms carry it), TRIBAL/TRIBE, RANCHERIA, PUEBLO OF or BAND OF ... INDIANS (whatever the legal form; a for-profit flight school or academy is left out too); MISSION only as MISSIONARY, MISSION AVIATION, MISSION(S) TO/OF/FELLOWSHIP/SOCIETY/BOARD/CHURCH/MINISTRY or GOSPEL/RESCUE/CHRISTIAN/BAPTIST/BIBLE/MEDICAL/WORLD/FOREIGN/HOME (and similar) MISSION(S), because a bare MISSION also names defense contractors and trucking firms; SOARING unless the name carries LLC, LP, LTD or a commercial word (AEROSPACE, SOLUTIONS, SERVICES, SYSTEMS, REPAIR...); a public authority name (TRANSPORTATION, TRANSIT, PORT, AIRPORT, TURNPIKE, HOUSING, COUNTY, CITY, STATE, REGIONAL ... AUTHORITY, AUTHORITY OF, AIRPORT COMMISSION or DISTRICT); or a public-body name (STATE OF, CITY OF, COUNTY OF, COUNTY AIRPORT, MUNICIPAL AIRPORT...) with no business legal form.",
+   "persons": "Never scored: an entity with any linked record that a source flags as a person or a sole proprietorship (FAA aircraft is_person or individual registrant, repair-station is_person_calc, FMCSA individual_flag or business organisation INDIVIDUAL, SAM sole_proprietor or structure 2J, USAspending sole_proprietorship, SBA business type INDIVIDUAL or is_person_name, GLEIF sole proprietor legal form), or whose name or trade name reads as a person's name (comma name, two joined person names, the shared given-name/surname screen, a trustee or family trust with no business word).",
+   "public_body_parent": "Not scored: an entity whose named parent (USAspending recipient parent, SAM parent, GLEIF parent or resolve.py's parent_entity_id) is a tribal, state, county or city authority or development corporation (TRIBAL/TRIBE/RANCHERIA/PUEBLO OF/BAND OF ... INDIANS, a TRIBAL, NATION, COUNTY, CITY, STATE, MUNICIPAL, PORT, ECONOMIC or COMMUNITY DEVELOPMENT CORPORATION/AUTHORITY/ENTERPRISE/COMMISSION/DISTRICT, a public authority name, or a public-body name with no business legal form); it is a public body's enterprise, not an independent company."
+  },
+  "rank_rule": "Top 500 add-on-sized companies per segment by score; ties are broken by the number of independent public datasets agreeing (more first), then the lowest link confidence (higher first), then size (awards, fleet or power units for the segment, smaller first, unknown size last), then a stable hash of the entity id; never by name. One row per company per segment: registrations with the same name (legal form aside) in the same state, with a shared UEI, LEI or named parent, or with a distinctive leading name word in any state, and registrations with the same full name (legal form included) in any state when that name is not generic (three or more words, one of them not a business word or personal name, or a word that is not an English word; two plain English words such as JET AIR are generic), FBO or jet-center names that agree up to the FBO phrase (NAPLES JET CENTER HOLDINGS = NAPLES JET CENTER) in the same state, or in any state when a word before the phrase is not generic (TOLEDO JET CENTER in two states; REGIONAL JET CENTER is generic), and in the same state a name that extends another by HOLDINGS, HOLDING, LEASING, GROUP, a number (II, 2) or 'OF <place>' are one company; also one company: registrations naming the same parent (its UEI, LEI or name); in the same state, the same first two words when one is distinctive (3+ letters; not a business word, personal name, state code or generic lead word) and either not an English word or the pair starts at most 3 distinct names, or the same distinctive first word that is not an English word (KALITTA AIR = KALITTA CHARTERS II); outside logistics, in any state, a shared leading name of 2+ words with a distinctive word that at most 3 distinct names start with and nothing after it but business words, HOLDINGS/GROUP, II-IV or numbers (GUARDIAN FLIGHT = GUARDIAN FLIGHT HOLDINGS; RED STAR AERO HOLDINGS = RED STAR AERO SERVICES), and 'X OF <place>' names of one X of 2+ words (FREEMAN HOLDINGS OF BAKERSFIELD = FREEMAN HOLDINGS OF WEST TEXAS); a trailing DBA with no trade name after it (X INC DBA, X, D/B/A) is dropped before names are compared. Only the best-linked registration (most datasets, then highest link confidence, then score) is ranked; the others' entity ids are in same_company_ids and their acq_targets rows carry dup_of. Platform-size rows are grouped the same way. Platform-size rows and every other scored row are in the database table acq_targets. The web lists hold only rows whose name, and the name of the record their entity is anchored on, pass the publish name screen (build_db.py publish), applied before the top rows are chosen.",
+  "not_scored": {
+   "persons_by_basis": {
+    "trustee_or_family_trust": 62
+   },
+   "excluded_by_first_reason": {
+    "SAM": 3275,
+    "USAspending": 26,
+    "GLEIF": 170,
+    "name marks a non-profit, club, mission, school, museum, hospital, bank, tribal body or co-operative": 2551,
+    "name marks a public body": 17,
+    "OR": 9,
+    "name marks a public authority": 12,
+    "CT": 1,
+    "CO": 10,
+    "TX": 22,
+    "NY": 9,
+    "named parent is a public body (tribal, state, county or city authority or development corporation)": 4
+   }
+  },
+  "counts": {
+   "mro": {
+    "scored": 10168,
+    "platform": 1967,
+    "add_on_companies": 7672,
+    "same_company_registrations": 529
+   },
+   "logistics": {
+    "scored": 85213,
+    "platform": 370,
+    "add_on_companies": 78516,
+    "same_company_registrations": 6327
+   },
+   "defense": {
+    "scored": 16609,
+    "platform": 4073,
+    "add_on_companies": 12256,
+    "same_company_registrations": 280
+   },
+   "fueling": {
+    "scored": 98,
+    "platform": 8,
+    "add_on_companies": 80,
+    "same_company_registrations": 10
+   },
+   "leasing": {
+    "scored": 344,
+    "platform": 30,
+    "add_on_companies": 307,
+    "same_company_registrations": 7
+   }
+  },
+  "web_file": {
+   "file": "data/public/web/acquisition_targets.json",
+   "top_n": 500,
+   "rows": 1882,
+   "bytes": 2119357,
+   "cut": {
+    "mro": {
+     "last_score": 54.0,
+     "next_score": 54.0,
+     "tied_at_cut": true,
+     "rows_at_cut_score": 5,
+     "rows_at_cut_score_listed": 2
+    },
+    "logistics": {
+     "last_score": 65.0,
+     "next_score": 65.0,
+     "tied_at_cut": true,
+     "rows_at_cut_score": 1327,
+     "rows_at_cut_score_listed": 268
+    },
+    "defense": {
+     "last_score": 69.0,
+     "next_score": 69.0,
+     "tied_at_cut": true,
+     "rows_at_cut_score": 495,
+     "rows_at_cut_score_listed": 312
+    }
+   }
+  },
+  "helper_sources": [
+   {
+    "key": "census_zcta",
+    "title": "Census Gazetteer ZCTA file 2026 (ZIP centroids)",
+    "publisher": "US Census Bureau",
+    "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip",
+    "file": "2026_Gaz_zcta_national.zip",
+    "retrieved": "2026-12-09",
+    "bytes": 952131,
+    "sha256": "f1e9046b91f6e60686a99343cb2752834c02b0764939403b331c78c017e2c54c",
+    "source_as_of": "2026-09-08",
+    "rows": 33791
+   }
+  ],
+  "checks": {
+   "score_equals_sum_of_parts_failures": 0,
+   "score_out_of_range": 0,
+   "weights_sum_to_100": true,
+   "facts_without_linked_source": 0,
+   "facts_with_empty_list_or_object": 0,
+   "zero_used_for_missing_count": 0,
+   "awards_by_agency_over_usd": 0,
+   "airport_facts_with_miles_est_key": 0,
+   "web_rows_failing_person_name_screen": 0,
+   "platform_rows_in_web_file": 0,
+   "web_rows_missing_contract_keys": 0,
+   "web_rows_per_segment": {
+    "mro": 500,
+    "logistics": 500,
+    "defense": 500,
+    "fueling": 78,
+    "leasing": 304
+   },
+   "web_rows_per_segment_target": 500,
+   "web_duplicate_entity_rows": 0,
+   "web_same_name_same_state_extra_rows": 0,
+   "web_file_bytes": 2119357,
+   "web_file_within_3mb": true,
+   "merged_links_below_0_9_used": 0,
+   "targets_without_segment_basis": 0,
+   "web_same_full_name_any_state_extra_rows": 0,
+   "web_rows_matching_hand_list": 0,
+   "web_logistics_rows_from_shippers": 0,
+   "web_fueling_rows_with_fuel_cell_or_aerial_refuelling_names": 0,
+   "web_rows_with_nonprofit_name": 0,
+   "web_rows_other_than_small": 0,
+   "web_leasing_rows_without_leasing_signal": 0,
+   "web_leasing_tail_or_model_holders_under_5_aircraft": 0,
+   "web_logistics_rows_with_passenger_name": 0,
+   "web_rows_with_trailing_dba_repeating_a_listed_name": 0,
+   "web_same_core_name_any_state_extra_rows": 0,
+   "web_rows_failing_publish_name_screen": 0,
+   "web_parent_names_failing_publish_name_screen": 0,
+   "rows_skipped_before_the_cut_by_publish_screen": {
+    "mro": 7,
+    "logistics": 1,
+    "defense": 2,
+    "fueling": 2,
+    "leasing": 3
+   },
+   "web_rows_with_bts_t100_carrier_name": 1,
+   "web_rows_with_named_parent_marked_large": 0
+  },
+  "table": "acq_targets in the published gz: 49,069 rows (rows scoring 25 or more, facts on every row). One row per scored entity and segment; score_est = 1 (the score is modelled). name, city, state and zip5 are left out (join entities on entity_id), and so are sources, ids and links. Every row has facts.",
+  "published_table": {
+   "rows": 49069,
+   "rows_local": 112432,
+   "cut": "rows scoring 25 or more, facts on every row",
+   "score_threshold": 25,
+   "facts": "every row has facts",
+   "rows_with_facts": 49069,
+   "columns": [
+    "entity_id",
+    "segment",
+    "score",
+    "score_est",
+    "rank_in_segment",
+    "size_band",
+    "size_basis",
+    "score_parts",
+    "facts",
+    "basis",
+    "min_conf",
+    "n_datasets",
+    "dup_of"
+   ],
+   "columns_left_out": [
+    "name",
+    "city",
+    "state",
+    "zip5",
+    "sources",
+    "ids",
+    "links",
+    "parent",
+    "same_company_ids"
+   ],
+   "rows_left_out": {
+    "outside_the_cut": 62716,
+    "entity_left_out_by_the_privacy_rules": 632,
+    "entity_not_published_other": 15
+   },
+   "web_rows_whose_entity_is_left_out_by_the_privacy_rules": 0,
+   "fingerprint": "49069|2039289.7000|34e97d0ca19db9ef",
+   "fingerprint_basis": "rows|total score|first 16 hex of sha256 over the sorted 'entity_id|segment|score' lines of the published acq_targets table",
+   "fingerprint_local": null
+  }
+ },
+ "db": {
+  "file": "data/public/atl_public.sqlite.gz",
+  "bytes": 43728198,
+  "sha256": "f91ccf55ea947821b1e96c7eb9b5afa377e2cf97d2ca41b01f4e20e78a58a198",
+  "sqlite_bytes": 189550592,
+  "limit_bytes": 44000000
+ }
+}

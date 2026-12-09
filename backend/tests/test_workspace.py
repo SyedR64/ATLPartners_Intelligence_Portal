@@ -50,23 +50,23 @@ def ds_enum(ws):
 
 def test_firm_leadership_reads_everything():
     ws = W.clean({'role': 'atl-managing-partner', 'connected': list(W.ROLES['atl-managing-partner']['apps'])})
-    assert names(ws) == ['firm_facts', 'query_portfolio', 'show_view', 'draft_note']
+    assert names(ws) == ['firm_facts', 'query_portfolio', 'show_view', 'query_public_data', 'draft_note']
     assert ds_enum(ws) == ['aa', 'ar', 'tr', 'tr_primes', 'sk', 'sl']
 
 
 def test_investor_relations_reads_only_the_firm_record():
-    assert names(W.clean({'role': 'atl-investor-relations'})) == ['firm_facts', 'draft_note']
+    assert names(W.clean({'role': 'atl-investor-relations'})) == ['firm_facts', 'query_public_data', 'draft_note']
 
 
 def test_company_roles_read_only_their_own_tool():
-    assert names(W.clean({'role': 'aa-technician'})) == ['query_portfolio', 'show_view', 'draft_note']
+    assert names(W.clean({'role': 'aa-technician'})) == ['query_portfolio', 'show_view', 'query_public_data', 'draft_note']
     assert ds_enum(W.clean({'role': 'aa-technician'})) == ['aa']
     assert ds_enum(W.clean({'role': 'tr-capture'})) == ['tr', 'tr_primes']
     assert names(W.clean({'role': 'sl-ceo'}))[0] == 'firm_facts'   # company CEOs also see the firm record (catalogue)
 
 
 def test_portal_without_a_role_reads_firm_wide_without_drafts():
-    assert names(None) == ['firm_facts', 'query_portfolio', 'show_view']
+    assert names(None) == ['firm_facts', 'query_portfolio', 'show_view', 'query_public_data']
 
 
 # ── scoping through /chat ───────────────────────────────────────────────────
@@ -75,7 +75,7 @@ def test_agent_request_uses_the_roles_tools_and_prompt(client, fake):
     ev = events(ask(client, agent_body('aa-bd')))
     assert ev[-1]['type'] == 'done'
     req = f.calls[0]
-    assert [t['name'] for t in req['tools']] == ['query_portfolio', 'show_view', 'draft_note']
+    assert [t['name'] for t in req['tools']] == ['query_portfolio', 'show_view', 'query_public_data', 'draft_note']
     sys0, sys1 = req['system'][0]['text'], req['system'][1]['text']
     assert 'company agent for business development at Aero Accessories' in sys0
     assert "That's outside your access as business development." in sys0
