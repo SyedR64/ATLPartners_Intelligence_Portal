@@ -26,24 +26,42 @@
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'mro' },
       { file: 'faa_repair_stations.json', label: 'FAA repair stations', cols: [['name', 'Repair station'], ['dba', 'Also known as'], ['city', 'City'], ['state', 'State'], [ratings, 'Ratings']] },
       { file: 'sba_loans.json', label: 'SBA loans', cols: [['name', 'Borrower'], ['city', 'City'], ['state', 'State'], ['program', 'Program'], ['approval_date', 'Approved'], ['gross_approval', 'Amount', usd, 1], ['jobs_supported', 'Jobs', int, 1], ['lender_name', 'Lender']] },
+      { file: 'dol_form_5500.json', label: 'Employers (Form 5500)', cols: [['name', 'Employer'], ['city', 'City'], ['state', 'State'], ['plan_year', 'Plan year'], ['active_participants_eoy', 'Active participants (≈ employees, est.)', int, 1], ['active_change', 'Change vs year before', int, 1], ['n_plans', 'Plans', int, 1]] },
+      { file: 'faa_part135_operators.json', label: 'Part 121/135 operators', cols: [['name', 'Operator'], ['cfr', 'Rule'], ['aircraft', 'Aircraft', int, 1], ['jets', 'Jets', int, 1], ['turboprops', 'Turboprops', int, 1], ['helicopters', 'Helicopters', int, 1], ['top_types', 'Top types']] },
+      { file: 'treasury_psp.json', label: 'Payroll support (Treasury)', cols: [['name', 'Company'], ['city', 'City'], ['state', 'State'], ['recipient_type', 'Type'], ['total_usd', 'Total support', usd, 1], ['first_agreement_date', 'First agreement']] },
     ],
     ar: [
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'logistics' },
       { file: 'fmcsa_census.json', label: 'FMCSA carriers', cols: [['name', 'Carrier'], ['city', 'City'], ['state', 'State'], ['power_units', 'Trucks', int, 1], ['drivers', 'Drivers', int, 1], ['mcs150_miles', 'Miles (MCS-150)', int, 1], ['mcs150_year', 'Mileage year'], ['safety_rating', 'Safety rating']] },
       { file: 'sba_loans.json', label: 'SBA loans', cols: [['name', 'Borrower'], ['city', 'City'], ['state', 'State'], ['program', 'Program'], ['approval_date', 'Approved'], ['gross_approval', 'Amount', usd, 1], ['jobs_supported', 'Jobs', int, 1]] },
+      { file: 'fmcsa_safety_activity.json', label: 'Largest fleets', cols: [['name', 'Carrier'], ['city', 'City'], ['state', 'State'], ['power_units', 'Trucks', int, 1], ['drivers', 'Drivers', int, 1], ['recent_vmt', 'Recent miles', int, 1], ['recent_vmt_year', 'Miles year'], ['bipd_coverage_usd', 'Liability cover', usd, 1], ['broker_bond_on_file', 'Broker bond', yes]] },
+      { file: 'fmcsa_all_carriers.json', label: 'For-hire carriers' },
+      { file: 'fmc_oti.json', label: 'Freight forwarders (FMC)', cols: [['name', 'Company'], ['dba', 'Also known as'], ['city', 'City'], ['state', 'State'], ['type', 'Licence type'], ['first_notice', 'First notice'], ['latest_notice', 'Latest notice']] },
+      { file: 'sba_ppp.json', label: 'PPP borrowers', cols: [['name', 'Borrower'], ['city', 'City'], ['state', 'State'], ['jobs_reported_max', 'Jobs reported', int, 1], ['loan_amount_total', 'Loans', usd, 1], ['first_approval', 'First approved']] },
+      { file: 'freight_flows.json', label: 'Freight by state', cols: [['state_name', 'State'], ['year', 'Year'], ['truck_out_value_musd', 'Truck out ($M)', int, 1], ['truck_in_value_musd', 'Truck in ($M)', int, 1], ['air_out_value_musd', 'Air out ($M)', int, 1], ['three_mode_share_pct_calc', 'Truck/air/mail share (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
+      { file: 'census_business_patterns.json', label: 'Industry employment', cols: [['industry', 'Industry'], ['year', 'Year'], ['establishments', 'Establishments', int, 1], ['employment', 'Employment', int, 1], ['avg_annual_pay_usd', 'Average pay', usd, 1], ['employment_yoy_pct', 'vs year before', pct, 1], ['firms_lt20_pct', 'Firms under 20 staff', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1]] },
     ],
     tr: [
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'defense' },
       { file: 'usaspending_awards.json', label: 'Expiring awards', cols: [['name', 'Recipient'], ['parent_name', 'Parent'], ['state', 'State'], ['sub_agency', 'Agency'], ['psc_desc', 'What'], ['obligated', 'Obligated', usd, 1], ['base_and_all_options', 'With options', usd, 1], ['pop_end', 'Ends'], ['set_aside', 'Set-aside']] },
+      { file: 'sam_opportunities.json', label: 'Open bids (SAM.gov)', cols: [['title', 'Notice'], ['type', 'Type'], ['agency', 'Agency'], ['naics', 'NAICS'], ['set_aside', 'Set-aside'], ['state', 'State'], ['posted', 'Posted'], ['deadline', 'Respond by']] },
+      { file: 'sbir_awards.json', label: 'SBIR firms', cols: [['name', 'Firm'], ['city', 'City'], ['state', 'State'], ['agencies', 'Agencies'], ['awards', 'Awards', int, 1], ['total_amount', 'Total', usd, 1], ['latest_award_year', 'Latest'], ['number_employees', 'Employees (stated)', int, 1]] },
+      { file: 'dol_form_5500.json', label: 'Employers (Form 5500)', cols: [['name', 'Employer'], ['city', 'City'], ['state', 'State'], ['plan_year', 'Plan year'], ['active_participants_eoy', 'Active participants (≈ employees, est.)', int, 1], ['active_change', 'Change vs year before', int, 1], ['n_plans', 'Plans', int, 1]] },
+      { file: 'gleif_relationships_global.json', label: 'Parent groups (GLEIF)', cols: [['parent_name', 'Parent'], ['parent_country', 'Country'], ['us_subsidiaries_nonfund', 'US subsidiaries', int, 1], ['subsidiaries_worldwide', 'Worldwide', int, 1]] },
       { file: 'usaspending_awards.json', label: 'Top recipients', table: 'recipients', cols: [['name', 'Recipient'], ['parent_name', 'Parent'], ['city', 'City'], ['state', 'State'], ['obligated_fy2025', 'FY2025', usd, 1], ['obligated_fy2026', 'FY2026', usd, 1], ['obligated_fy_total', 'FY2024 to date', usd, 1], ['award_count', 'Awards', int, 1]] },
     ],
     sk: [
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'fueling' },
       { file: 'faa_airports_fuel.json', label: 'Jet-fuel airports', cols: [['name', 'Airport'], ['icao', 'Code'], ['city', 'City'], ['state', 'State'], ['jet_grades', 'Jet fuel'], ['ops_total', 'Operations a year', int, 1], ['ops_air_carrier', 'Air carrier ops', int, 1], ['based_jet', 'Based jets', int, 1]] },
+      { file: 'state_fuel_licences.json', label: 'Fuel licence holders', cols: [['name', 'Company'], ['dba', 'Also known as'], ['city', 'City'], ['state', 'State'], ['licensed_in', 'Licensed in'], ['current_licence_types', 'Licence types'], ['aviation_fuel', 'Aviation fuel', yes]] },
+      { file: 'faa_airport_5010.json', label: 'Airport services (FAA 5010)', cols: [['name', 'Airport'], ['icao', 'Code'], ['city', 'City'], ['state', 'State'], ['jet_grades', 'Jet fuel'], ['ops_total_taf', 'Operations a year (FAA TAF)', int, 1], ['airframe_repair', 'Airframe repair'], ['powerplant_repair', 'Engine repair'], ['transient_storage', 'Storage']] },
+      { file: 'eia_jet_fuel.json', label: 'Jet fuel by state (EIA)', cols: [['state_name', 'State'], ['year', 'Year'], ['jet_fuel_million_gal_calc', 'Million gallons (calc.)', x => (n0(x) == null ? '' : n0(x).toFixed(1)), 1], ['share_of_us_pct_calc', 'Share of US (calc.)', x => (n0(x) == null ? '' : `${n0(x).toFixed(1)}%`), 1], ['yoy_pct_calc', 'vs year before (calc.)', pct, 1], ['expenditure_million_usd', 'Spend ($M)', int, 1]] },
       { file: 'bts_t100.json', label: 'Airport traffic', cols: [['airport_code', 'Code'], ['city_name', 'City'], ['state', 'State'], ['departures', 'Departures', int, 1], ['yoy_departures_pct', 'vs year before', pct, 1], ['passengers', 'Passengers', int, 1], ['freight_lbs', 'Freight (lb)', int, 1]] },
     ],
     sl: [
       { file: 'acquisition_targets.json', label: 'Acquisition targets', seg: 'leasing' },
+      { file: 'bts_carrier_stats.json', label: 'Airline size (BTS)', cols: [['carrier', 'Airline'], ['op_revenue_usd', 'Operating revenue', usd, 1], ['revenue_period', 'Revenue year'], ['employees_total', 'Employees', int, 1], ['employees_period', 'Employees year'], ['aircraft', 'Aircraft', int, 1], ['avg_aircraft_age_years', 'Average age (yrs)', x => (n0(x) == null ? '' : n0(x).toFixed(1)), 1]] },
+      { file: 'faa_part135_operators.json', label: 'Part 121/135 operators', cols: [['name', 'Operator'], ['cfr', 'Rule'], ['aircraft', 'Aircraft', int, 1], ['jets', 'Jets', int, 1], ['turboprops', 'Turboprops', int, 1], ['helicopters', 'Helicopters', int, 1], ['top_types', 'Top types']] },
       { file: 'faa_registry.json', label: 'Fleet owners', cols: [['name', 'Registered owner'], ['city', 'City'], ['state', 'State'], ['jets', 'Jets', int, 1], ['turboprops', 'Turboprops', int, 1], ['aircraft', 'All aircraft', int, 1], ['top_models', 'Top models']] },
       { file: 'bts_t100.json', label: 'Airline traffic', table: 'airlines', cols: [['name', 'Airline'], ['carrier_type', 'Type'], ['departures', 'Departures', int, 1], ['yoy_departures_pct', 'vs year before', pct, 1], ['passengers', 'Passengers', int, 1], ['load_factor_calc', 'Load factor (calc.)', x => (n0(x) == null ? '' : `${(n0(x) * (n0(x) <= 1 ? 100 : 1)).toFixed(1)}%`), 1], ['yoy_asm_calc_pct', 'Seat-miles vs year before (calc.)', pct, 1]] },
     ],
@@ -116,7 +134,7 @@
     const q = $('input').value.trim().toLowerCase();
     const cell = (r, c) => (typeof c[0] === 'function' ? c[0](r) : r[c[0]]);
     let rows = model.rows;
-    if (q) rows = rows.filter(r => ['name', 'dba', 'city', 'state', 'city_name', 'parent_name', 'airport_code', 'icao'].some(k => r[k] && String(r[k]).toLowerCase().includes(q)));
+    if (q) rows = rows.filter(r => ['name', 'dba', 'city', 'state', 'city_name', 'parent_name', 'airport_code', 'icao', 'carrier', 'title', 'agency', 'industry', 'state_name'].some(k => r[k] && String(r[k]).toLowerCase().includes(q)));
     if (sortI >= 0) { const c = model.cols[sortI]; rows = rows.slice().sort((a, b) => { const x = cell(a, c), y = cell(b, c);
       return (x == null || x === '') - (y == null || y === '') || (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * sortDir; }); }
     const shown = rows.slice(0, 500);
