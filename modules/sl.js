@@ -1,5 +1,5 @@
 /* SKY Leasing: Overview (reported facts and the tool's sample figures) and the company's tool. Shape: modules/company-links.js. */
-import { companyModule } from './company-links.js?v=20261209g';
+import { companyModule } from './company-links.js?v=20261209h';
 
 const watch = r => r.drift === 'Watch' || r.drift === 'Concern';
 export default companyModule({

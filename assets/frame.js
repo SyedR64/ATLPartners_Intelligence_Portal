@@ -7,7 +7,7 @@
 
    Usage (any depth; links are computed from this file's own URL):
      <script type="module">
-       import { Frame } from '../../assets/frame.js?v=20261209g';
+       import { Frame } from '../../assets/frame.js?v=20261209h';
        Frame.mount({ co: 'aa', persona: 'aa' });          // a company page
      </script>
      Frame.mount({ variant: 'app' });                      // app.html
@@ -50,7 +50,7 @@
      setAskState(open)   aria-expanded="true|false" on the Ask button (for a page whose handler opens its own panel).
    ═══════════════════════════════════════════════════════════════════════════ */
 
-import { Session } from './session.js?v=20261209g';
+import { Session } from './session.js?v=20261209h';
 
 /* The site lives at atlpartners-agent.vercel.app. Older addresses (GitHub Pages and the earlier Vercel name) forward there, keeping the page, query and view. */
 export const HOME = 'https://atlpartners-agent.vercel.app/';

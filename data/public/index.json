@@ -1,7 +1,7 @@
 {
  "built": "2026-12-09",
  "script": "data/public/fetch/build_db.py publish (entity resolution: data/public/fetch/resolve.py)",
- "note": "Public records only; nothing invented (a value the source does not give is null). Only business names are published, and streets only from the street number on. 226,835 rows about people or with a name that does not read as a business are left out of the database, and 934 rows of the web files. An audit that read every published name and street found, in the screened name columns of the database, 1,255 person-like names, 3,863 names that join parties (split and read part by part, as the rule does) of which 235 with a part that reads like a person's name, 959 names with initials or a word in no word list next to an industry word and no legal form (government bodies and public institutions coded by their own source, which the rule lets through, and words in brackets or after DBA, which the audit reads and the rule does not), and 5,877 names with a 2-4 letter acronym there (allowed by the rule); 39 person-like names and 227 names with initials or such a word next to an industry word in airline and lender names (not screened; banks, credit unions and airlines); 9 street values with a part that still reads like a name; and in the web files 6 names with initials or a word in no word list next to an industry word and no legal form (see privacy.audit and privacy.web_files). The acquisition score in acq_targets is modelled (est.).",
+ "note": "Public records only; nothing invented (a value the source does not give is null). Only business names are published, and streets only from the street number on. 226,835 rows about people or with a name that does not read as a business are left out of the database, and 965 rows of the web files. An audit that read every published name and street found, in the screened name columns of the database, 1,255 person-like names, 3,863 names that join parties (split and read part by part, as the rule does) of which 235 with a part that reads like a person's name, 959 names with initials or a word in no word list next to an industry word and no legal form (government bodies and public institutions coded by their own source, which the rule lets through, and words in brackets or after DBA, which the audit reads and the rule does not), and 5,877 names with a 2-4 letter acronym there (allowed by the rule); 39 person-like names and 227 names with initials or such a word next to an industry word in airline and lender names (not screened; banks, credit unions and airlines); 9 street values with a part that still reads like a name; and in the web files 6 names with initials or a word in no word list next to an industry word and no legal form (see privacy.audit and privacy.web_files). The acquisition score in acq_targets is modelled (est.).",
  "datasets": [
   {
    "key": "bts_carrier_stats",
@@ -423,6 +423,57 @@
    "licence_short": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). www.fmc.gov robots.txt ('User-agent: * / Disallow:' with nothing disallowed) allows the pages and the public JSON interface; no key, login or registration was used.",
    "refresh": "Weekly: the FMC posts an applicant notice most weeks (page: https://www.fmc.gov/licensing-and-certification/ocean-transportation-intermediary-license-status-changes/). The OTI list workbook is dated daily by the FMC but could not be fetched.",
    "provenance": "data/public/provenance/fmc_oti.json.json"
+  },
+  {
+   "key": "fmcsa_all_carriers",
+   "dataset": "fmcsa_all_carriers",
+   "title": "FMCSA interstate property carriers with 3+ power units, with operating authority status and dates",
+   "publisher": "Federal Motor Carrier Safety Administration (US DOT), via data.transportation.gov",
+   "url": "https://data.transportation.gov/resource/az4n-8mr2.csv?%24select=dot_number%2Clegal_name%2Cdba_name%2Cstatus_code%2Ccarrier_operation%2Cclassdef%2Ccarship%2Cbusiness_org_desc%2Chm_ind%2Cpower_units%2Ctruck_units%2Cbus_units%2Ctotal_drivers%2Ctotal_cdl%2Cmcs150_date%2Cmcs150_mileage%2Cmcs150_mileage_year%2Cadd_date%2Cphy_street%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country%2Cdocket1prefix%2Cdocket1%2Cdocket1_status_code%2Cdocket2prefix%2Cdocket2%2Cdocket2_status_code%2Cdocket3prefix%2Cdocket3%2Cdocket3_status_code%2Ccrgo_genfreight%2Ccrgo_household%2Ccrgo_metalsheet%2Ccrgo_motoveh%2Ccrgo_drivetow%2Ccrgo_logpole%2Ccrgo_bldgmat%2Ccrgo_mobilehome%2Ccrgo_machlrg%2Ccrgo_produce%2Ccrgo_liqgas%2Ccrgo_intermodal%2Ccrgo_passengers%2Ccrgo_oilfield%2Ccrgo_livestock%2Ccrgo_grainfeed%2Ccrgo_coalcoke%2Ccrgo_meat%2Ccrgo_garbage%2Ccrgo_usmail%2Ccrgo_chem%2Ccrgo_drybulk%2Ccrgo_coldfood%2Ccrgo_beverages%2Ccrgo_paperprod%2Ccrgo_utility%2Ccrgo_farmsupp%2Ccrgo_construct%2Ccrgo_waterwell%2Ccrgo_cargoothr&%24where=status_code%3D%27A%27%20AND%20carrier_operation%3D%27A%27%20AND%20%28classdef%20like%20%27%25AUTHORIZED%20FOR%20HIRE%25%27%20OR%20classdef%20like%20%27%25EXEMPT%20FOR%20HIRE%25%27%20OR%20classdef%20like%20%27%25PRIVATE%20PROPERTY%25%27%29%20AND%20power_units%3A%3Anumber%20%3E%3D%203&%24order=dot_number&%24limit=50000&%24offset=0",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-09",
+   "source_as_of_label": null,
+   "source_as_of_basis": "the source_as_of of sources[0]",
+   "sources": [
+    {
+     "url": "https://data.transportation.gov/resource/az4n-8mr2.csv?%24select=dot_number%2Clegal_name%2Cdba_name%2Cstatus_code%2Ccarrier_operation%2Cclassdef%2Ccarship%2Cbusiness_org_desc%2Chm_ind%2Cpower_units%2Ctruck_units%2Cbus_units%2Ctotal_drivers%2Ctotal_cdl%2Cmcs150_date%2Cmcs150_mileage%2Cmcs150_mileage_year%2Cadd_date%2Cphy_street%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country%2Cdocket1prefix%2Cdocket1%2Cdocket1_status_code%2Cdocket2prefix%2Cdocket2%2Cdocket2_status_code%2Cdocket3prefix%2Cdocket3%2Cdocket3_status_code%2Ccrgo_genfreight%2Ccrgo_household%2Ccrgo_metalsheet%2Ccrgo_motoveh%2Ccrgo_drivetow%2Ccrgo_logpole%2Ccrgo_bldgmat%2Ccrgo_mobilehome%2Ccrgo_machlrg%2Ccrgo_produce%2Ccrgo_liqgas%2Ccrgo_intermodal%2Ccrgo_passengers%2Ccrgo_oilfield%2Ccrgo_livestock%2Ccrgo_grainfeed%2Ccrgo_coalcoke%2Ccrgo_meat%2Ccrgo_garbage%2Ccrgo_usmail%2Ccrgo_chem%2Ccrgo_drybulk%2Ccrgo_coldfood%2Ccrgo_beverages%2Ccrgo_paperprod%2Ccrgo_utility%2Ccrgo_farmsupp%2Ccrgo_construct%2Ccrgo_waterwell%2Ccrgo_cargoothr&%24where=status_code%3D%27A%27%20AND%20carrier_operation%3D%27A%27%20AND%20%28classdef%20like%20%27%25AUTHORIZED%20FOR%20HIRE%25%27%20OR%20classdef%20like%20%27%25EXEMPT%20FOR%20HIRE%25%27%20OR%20classdef%20like%20%27%25PRIVATE%20PROPERTY%25%27%29%20AND%20power_units%3A%3Anumber%20%3E%3D%203&%24order=dot_number&%24limit=50000&%24offset=0",
+     "file": "census_scope_p*.csv (5 pages of SODA2 CSV, parsed while streaming)",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-09",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.transportation.gov/resource/az4n-8mr2.csv?%24select=dot_number%2Clegal_name%2Cdba_name%2Cstatus_code%2Ccarrier_operation%2Cclassdef%2Ccarship%2Cbusiness_org_desc%2Chm_ind%2Cpower_units%2Ctruck_units%2Cbus_units%2Ctotal_drivers%2Ctotal_cdl%2Cmcs150_date%2Cmcs150_mileage%2Cmcs150_mileage_year%2Cadd_date%2Cphy_street%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country%2Cdocket1prefix%2Cdocket1%2Cdocket1_status_code%2Cdocket2prefix%2Cdocket2%2Cdocket2_status_code%2Cdocket3prefix%2Cdocket3%2Cdocket3_status_code%2Ccrgo_genfreight%2Ccrgo_household%2Ccrgo_metalsheet%2Ccrgo_motoveh%2Ccrgo_drivetow%2Ccrgo_logpole%2Ccrgo_bldgmat%2Ccrgo_mobilehome%2Ccrgo_machlrg%2Ccrgo_produce%2Ccrgo_liqgas%2Ccrgo_intermodal%2Ccrgo_passengers%2Ccrgo_oilfield%2Ccrgo_livestock%2Ccrgo_grainfeed%2Ccrgo_coalcoke%2Ccrgo_meat%2Ccrgo_garbage%2Ccrgo_usmail%2Ccrgo_chem%2Ccrgo_drybulk%2Ccrgo_coldfood%2Ccrgo_beverages%2Ccrgo_paperprod%2Ccrgo_utility%2Ccrgo_farmsupp%2Ccrgo_construct%2Ccrgo_waterwell%2Ccrgo_cargoothr&%24where=dot_number%20in%20%28222%2C2321%2C8287%2C8294%2C9640%2C13059%2C14566%2C15100%2C20106%2C21331%2C22423%2C29609%2C33094%2C34867%2C35207%2C39279%2C39354%2C41008%2C42389%2C49922%2C50039%2C55292%2C55787%2C57438%2C59556%2C61678%2C62164%2C63040%2C64160%2C68033%2C70228%2C70751%2C70892%2C74520%2C76331%2C76483%2C76600%2C77890%2C81405%2C82577%2C84386%2C86809%2C87679%2C87809%2C87844%2C92687%2C94106%2C96609%2C100351%2C104247%2C104901%2C105213%2C105271%2C105287%2C105878%2C107080%2C107815%2C108728%2C113459%2C113661%2C123758%2C124419%2C124813%2C124933%2C126693%2C129069%2C133959%2C134545%2C135649%2C136403%2C142035%2C146009%2C146455%2C146970%2C152559%2C156402%2C158040%2C162452%2C164025%2C164112%2C164794%2C166179%2C167586%2C172096%2C179548%2C181563%2C183986%2C184236%2C185796%2C190356%2C190799%2C191507%2C192748%2C193397%2C193628%2C198824%2C198877%2C203133%2C205701%2C205708%2C206564%2C208043%2C208049%2C210140%2C211144%2C211986%2C213195%2C213387%2C214438%2C214807%2C215575%2C216007%2C218479%2C222454%2C225115%2C226673%2C231407%2C234320%2C234604%2C236068%2C236434%2C242188%2C243774%2C244333%2C248249%2C249058%2C249659%2C250343%2C250424%2C250578%2C253494%2C253770%2C255139%2C256282%2C257293%2C258843%2C259134%2C260165%2C260686%2C260847%2C262230%2C262822%2C264133%2C265199%2C265801%2C266456%2C267529%2C267710%2C268154%2C268887%2C268962%2C271387%2C272738%2C273408%2C273897%2C277100%2C278487%2C279180%2C279478%2C279535%2C281044%2C281364%2C281483%2C281650%2C281716%2C281871%2C281902%2C282003%2C282017%2C282129%2C282200%2C282256%2C282289%2C282295%2C282443%2C282529%2C284536%2C284558%2C284683%2C285073%2C285415%2C286600%2C288102%2C288843%2C289848%2C289913%2C291025%2C291146%2C291362%2C291633%2C291864%2C292008%2C292485%2C292508%2C293155%2C293965%2C294115%2C294603%2C294704%2C295362%2C295648%2C295758%2C295913%2C296329%2C297386%2C298586%2C298907%2C299404%2C300881%2C301076%2C302090%2C302316%2C305230%2C307872%2C308472%2C309482%2C311230%2C313251%2C314163%2C314927%2C315450%2C317384%2C318223%2C318239%2C318974%2C322273%2C325497%2C326025%2C326053%2C328103%2C331594%2C334207%2C335870%2C341205%2C347210%2C354020%2C358321%2C364571%2C364880%2C364980%2C369105%2C369262%2C370555%2C371364%2C371790%2C373669%2C376216%2C376799%2C377681%2C378765%2C383339%2C384937%2C385723%2C389056%2C391192%2C392472%2C399584%2C401811%2C418775%2C422454%2C423242%2C424866%2C425389%2C427884%2C430351%2C430702%2C434104%2C437780%2C438639%2C439508%2C440015%2C442074%2C442740%2C443622%2C448745%2C450475%2C451545%2C451689%2C454561%2C454977%2C456454%2C456768%2C457380%2C457606%2C457866%2C458597%2C460019%2C465434%2C466546%2C467571%2C468675%2C469172%2C469296%2C469425%2C469756%2C469789%2C471438%2C472579%2C475318%2C476543%29&%24limit=50000",
+     "file": "census_entity_key_lookup_p*.csv (77 pages of SODA2 CSV, parsed while streaming)",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-09",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.transportation.gov/resource/6eyk-hxee.csv?%24select=docket_number%2Cdot_number%2Ccommon_stat%2Ccontract_stat%2Cbroker_stat%2Ccommon_app_pend%2Ccontract_app_pend%2Cbroker_app_pend%2Cproperty_chk%2Chhg_chk%2Cpassenger_chk%2Cprivate_auth_chk&%24where=dot_number%20%21%3D%20%2700000000%27&%24order=%3Aid&%24limit=50000&%24offset=0",
+     "file": "legacy_authority_p*.csv (35 pages of SODA2 CSV, parsed while streaming)",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-05-14",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.transportation.gov/resource/9mw4-x3tu.csv?%24select=dot_number%2Cmod_col_1%2Corig_served_date&%24where=original_action_desc%3D%27GRANTED%27%20AND%20dot_number%20%21%3D%20%2700000000%27%20AND%20orig_served_date%20IS%20NOT%20NULL&%24order=%3Aid&%24limit=50000&%24offset=0",
+     "file": "authority_history_granted_p*.csv (32 pages of SODA2 CSV, parsed while streaming)",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-05-14",
+     "source_as_of_label": null
+    },
+    {
+     "url": "https://data.transportation.gov/resource/inys-ebih.csv?%24select=usdot_number%2Cop_auth_type%2Cop_auth_status&%24where=op_auth_status%20in%20%28%27Active%27%2C%27Pending%27%29&%24order=%3Aid&%24limit=50000&%24offset=0",
+     "file": "motus_authority_active_pending_p*.csv (4 pages of SODA2 CSV, parsed while streaming)",
+     "retrieved": "2026-12-09",
+     "source_as_of": "2026-12-09",
+     "source_as_of_label": null
+    }
+   ],
+   "licence_short": "No licence text published: data.transportation.gov metadata license = None, Common Core Rights = public. US federal government data (17 U.S.C. 105).",
+   "refresh": "census and Motus: daily. 6eyk-hxee and 9mw4-x3tu: frozen by the publisher on 2026-05-14 (no longer updated). Re-run weekly for census changes.",
+   "provenance": "data/public/provenance/fmcsa_all_carriers.json.json"
   },
   {
    "key": "fmcsa_census",
@@ -3387,11 +3438,11 @@
    "rule": "build_db.py publish screens this file like the database: a row is dropped when its name does not read as a business (the allow-list in index.json privacy.published) or when the database row with its key (faa_cert, dot_number, uei or lei; the entity id for acquisition targets) was left out for privacy; a trade name (dba) is blanked unless it passes the industry-word and dictionary rule, other names (parent names) unless they read as a business; streets keep only the part from the street number on; HTML entities in names (&amp;, &#39;) are decoded. counts_since_fetch adds up every publish since the fetch script last wrote the file.",
    "not_screened": "bts_t100.json, faa_airports_fuel.json, faa_airport_5010.json, bts_carrier_stats.json, eia_jet_fuel.json, freight_flows.json, census_business_patterns.json, sources.json, state_registries.json: airline names, airport names, per-state counts and the Sources list (no business or person names).",
    "totals": {
-    "rows_read_this_publish": 25399,
-    "rows_listed": 25399,
-    "rows_dropped_name_not_a_business": 657,
+    "rows_read_this_publish": 27399,
+    "rows_listed": 27368,
+    "rows_dropped_name_not_a_business": 688,
     "rows_dropped_record_left_out_of_the_database": 277,
-    "trade_names_blanked": 994,
+    "trade_names_blanked": 1574,
     "other_names_blanked": 188,
     "streets_cut_to_the_number": 202,
     "streets_blanked": 15,
@@ -3399,15 +3450,15 @@
    },
    "totals_note": "rows_read_this_publish and rows_listed are this publish; the other totals add up every publish since each fetch script last wrote its file (counts_since_fetch per file).",
    "audit_totals": {
-    "acronym_next_to_industry_word": 246,
-    "known_firm_named_after_people": 449,
-    "legal_entity_named_like_a_person": 351,
-    "legal_entity_with_initials_next_to_industry_word": 543,
-    "legal_entity_with_non_dictionary_word_next_to_industry_word": 5849,
-    "multi_party_part_reads_like_a_person": 11,
-    "multi_party_values": 418,
+    "acronym_next_to_industry_word": 299,
+    "known_firm_named_after_people": 454,
+    "legal_entity_named_like_a_person": 388,
+    "legal_entity_with_initials_next_to_industry_word": 593,
+    "legal_entity_with_non_dictionary_word_next_to_industry_word": 6244,
+    "multi_party_part_reads_like_a_person": 12,
+    "multi_party_values": 428,
     "non_dictionary_word_next_to_industry_word": 6,
-    "values_read": 30774
+    "values_read": 32961
    },
    "files": {
     "acquisition_targets.json": {
@@ -3430,7 +3481,7 @@
       "html_entities_decoded": 0
      },
      "rows_dropped_by_segment": {},
-     "bytes": 2262308,
+     "bytes": 2296255,
      "audit": {
       "rows.name": {
        "kind": "name",
@@ -3635,6 +3686,47 @@
        "multi_party_part_reads_like_a_person": 1,
        "multi_party_values": 56,
        "values_read": 1481
+      }
+     }
+    },
+    "fmcsa_all_carriers.json": {
+     "rows_before": 2000,
+     "rows_after": 1969,
+     "rows_dropped_name_not_a_business": 31,
+     "rows_dropped_record_left_out_of_the_database": 0,
+     "trade_names_blanked": 580,
+     "other_names_blanked": 0,
+     "streets_cut_to_the_number": 0,
+     "streets_blanked": 0,
+     "html_entities_decoded": 0,
+     "counts_since_fetch": {
+      "rows_dropped_name_not_a_business": 31,
+      "rows_dropped_record_left_out_of_the_database": 0,
+      "trade_names_blanked": 580,
+      "other_names_blanked": 0,
+      "streets_cut_to_the_number": 0,
+      "streets_blanked": 0,
+      "html_entities_decoded": 0
+     },
+     "bytes": 307791,
+     "audit": {
+      "rows.dba": {
+       "kind": "trade_name",
+       "acronym_next_to_industry_word": 48,
+       "known_firm_named_after_people": 1,
+       "multi_party_values": 4,
+       "values_read": 218
+      },
+      "rows.name": {
+       "kind": "name",
+       "acronym_next_to_industry_word": 5,
+       "known_firm_named_after_people": 4,
+       "legal_entity_named_like_a_person": 37,
+       "legal_entity_with_initials_next_to_industry_word": 50,
+       "legal_entity_with_non_dictionary_word_next_to_industry_word": 395,
+       "multi_party_part_reads_like_a_person": 1,
+       "multi_party_values": 6,
+       "values_read": 1969
       }
      }
     },
@@ -6731,7 +6823,7 @@
  },
  "size_budget": {
   "limit_bytes": 47000000,
-  "gz_bytes": 46591492,
+  "gz_bytes": 46789302,
   "gz_bytes_without_acq_targets": 43048068,
   "columns_left_out_for_size": {
    "usaspending_awards__awards": [
@@ -6757,9 +6849,9 @@
    {
     "cut": "rows scoring 25 or more, facts on every row",
     "rows": 49069,
-    "acq_gz_bytes_est": 3542518,
+    "acq_gz_bytes_est": 3740354,
     "fits_estimate": true,
-    "gz_bytes": 46591492
+    "gz_bytes": 46789302
    }
   ],
   "note": "The gz must stay at or under limit_bytes (GitHub warns at 50 MB); publish stops without writing anything when it would not. acq_targets takes the first cut in acq_targets_cuts_tried that fits. acq_gz_bytes_est is measured on a copy holding only that cut, so it is an estimate (est.)."
@@ -6906,7 +6998,7 @@
    "file": "data/public/web/acquisition_targets.json",
    "top_n": 500,
    "rows": 1881,
-   "bytes": 2260808,
+   "bytes": 2294755,
    "cut": {
     "mro": {
      "last_score": 53.8,
@@ -6967,7 +7059,7 @@
    "web_rows_per_segment_target": 500,
    "web_duplicate_entity_rows": 0,
    "web_same_name_same_state_extra_rows": 0,
-   "web_file_bytes": 2260808,
+   "web_file_bytes": 2294755,
    "web_file_within_3mb": true,
    "merged_links_below_0_9_used": 0,
    "targets_without_segment_basis": 0,
@@ -7040,9 +7132,9 @@
  },
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 46591492,
-  "sha256": "280646aaf2889bf9f43583433e63aa41369b0ced89a516ea5324b5e88a751ea6",
-  "sqlite_bytes": 206962688,
+  "bytes": 46789302,
+  "sha256": "856db86c7952b358e6bc88d70d510671ee1d8fe938ffc844551cedf4a9d08b41",
+  "sqlite_bytes": 208785408,
   "limit_bytes": 47000000
  }
 }

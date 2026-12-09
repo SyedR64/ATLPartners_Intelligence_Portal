@@ -803,8 +803,8 @@ def main():
             "person screen leans on the name test; person-named carriers outside the US (CA/MX) are screened with US "
             "name lists and some may remain.",
             "No revenue, freight spend, lanes, NAICS or shipper relationships are published by FMCSA.",
-            "Safety ratings, inspections and crash data exist in the census and SAFER but are deliberately not staged "
-            "in this dataset.",
+            "Only fleet, registration, mileage and operating-authority fields are staged; other census and "
+            "SAFER fields are not read.",
             "Intrastate-only carriers, passenger operators and carriers under 3 power units are outside the scope "
             "filter unless their USDOT is already in the layer's entity keys.",
             "%d entity-key USDOT numbers were not found in the census at all." % (len(missing) - len(found)),

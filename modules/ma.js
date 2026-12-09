@@ -7,9 +7,9 @@
    The page computes nothing: it sorts, filters and picks a segment.
    Test hook (local only): #/ma/overview?acq=<url of a contract-shaped file>, honoured only when this page and that URL are
    both on a local development host; sources.json is read from the same folder. */
-import { EST, SAMPLE, field } from './copy.js?v=20261209g';
+import { EST, SAMPLE, field } from './copy.js?v=20261209h';
 
-const injectCss = () => { if (!document.getElementById('css-ma')) { const l = document.createElement('link'); l.id = 'css-ma'; l.rel = 'stylesheet'; l.href = 'modules/ma.css?v=20261209g'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-ma')) { const l = document.createElement('link'); l.id = 'css-ma'; l.rel = 'stylesheet'; l.href = 'modules/ma.css?v=20261209h'; document.head.appendChild(l); } };
 
 const REAL = 'data/public/web/acquisition_targets.json';
 const REAL_SOURCES = 'data/public/web/sources.json';

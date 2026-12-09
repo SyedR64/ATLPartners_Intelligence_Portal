@@ -2,8 +2,8 @@
  "built": "2026-12-09",
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 46591492,
-  "sha256": "280646aaf2889bf9f43583433e63aa41369b0ced89a516ea5324b5e88a751ea6"
+  "bytes": 46789302,
+  "sha256": "856db86c7952b358e6bc88d70d510671ee1d8fe938ffc844551cedf4a9d08b41"
  },
  "datasets": [
   {
@@ -95,10 +95,18 @@
    "source_as_of": "2026-12-03"
   },
   {
+   "key": "fmcsa_all_carriers",
+   "title": "FMCSA interstate property carriers with 3+ power units, with operating authority status and dates",
+   "publisher": "Federal Motor Carrier Safety Administration (US DOT), via data.transportation.gov",
+   "url": "https://data.transportation.gov/d/az4n-8mr2",
+   "retrieved": "2026-12-09",
+   "source_as_of": "2026-12-09"
+  },
+  {
    "key": "fmcsa_census",
    "title": "FMCSA motor carrier census (active interstate for-hire carriers >= 10 power units) and active broker authority",
    "publisher": "Federal Motor Carrier Safety Administration (US DOT), published on data.transportation.gov",
-   "url": "https://data.transportation.gov/resource/az4n-8mr2.json?%24select=dot_number%2Clegal_name%2Cdba_name%2Cstatus_code%2Ccarrier_operation%2Cclassdef%2Ccarship%2Cbusiness_org_desc%2Cdun_bradstreet_no%2Chm_ind%2Cpower_units%2Ctruck_units%2Cbus_units%2Ctotal_drivers%2Ctotal_cdl%2Cfleetsize%2Cmcs150_date%2Cmcs150_mileage%2Cmcs150_mileage_year%2Cadd_date%2Csafety_rating%2Csafety_rating_date%2Cphy_street%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country%2Cdocket1prefix%2Cdocket1%2Cdocket1_status_code%2Cdocket2prefix%2Cdocket2%2Cdocket2_status_code%2Cdocket3prefix%2Cdocket3%2Cdocket3_status_code%2Ccrgo_cargoothr_desc%2Ccrgo_genfreight%2Ccrgo_household%2Ccrgo_metalsheet%2Ccrgo_motoveh%2Ccrgo_drivetow%2Ccrgo_logpole%2Ccrgo_bldgmat%2Ccrgo_mobilehome%2Ccrgo_machlrg%2Ccrgo_produce%2Ccrgo_liqgas%2Ccrgo_intermodal%2Ccrgo_passengers%2Ccrgo_oilfield%2Ccrgo_livestock%2Ccrgo_grainfeed%2Ccrgo_coalcoke%2Ccrgo_meat%2Ccrgo_garbage%2Ccrgo_usmail%2Ccrgo_chem%2Ccrgo_drybulk%2Ccrgo_coldfood%2Ccrgo_beverages%2Ccrgo_paperprod%2Ccrgo_utility%2Ccrgo_farmsupp%2Ccrgo_construct%2Ccrgo_waterwell%2Ccrgo_cargoothr&%24where=status_code%3D%27A%27%20AND%20carrier_operation%3D%27A%27%20AND%20classdef%20like%20%27%25AUTHORIZED%20FOR%20HIRE%25%27%20AND%20power_units%3A%3Anumber%20%3E%3D%2010&%24order=dot_number&%24limit=50000&%24offset=0",
+   "url": "https://data.transportation.gov/d/az4n-8mr2",
    "retrieved": "2026-12-08",
    "source_as_of": "2026-12-08"
   },
@@ -106,7 +114,7 @@
    "key": "fmcsa_safety_activity",
    "title": "FMCSA carrier fleet, recent mileage and insurance on file",
    "publisher": "Federal Motor Carrier Safety Administration (US DOT), published on data.transportation.gov",
-   "url": "https://data.transportation.gov/resource/fx4q-ay7w.csv?%24select=dot_number%2C%20count%28%2A%29%20as%20n%2C%20max%28insp_date%29%20as%20last%2C%20max%28insp_carrier_name%29%20as%20nm%2C%20max%28insp_carrier_state%29%20as%20st&%24order=dot_number&%24limit=50000&%24offset=0&%24where=insp_date%20%3E%3D%20%2720241207%27&%24group=dot_number",
+   "url": "https://data.transportation.gov/d/fx4q-ay7w",
    "retrieved": "2026-12-09",
    "source_as_of": "2026-12-06"
   },
