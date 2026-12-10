@@ -2,33 +2,33 @@
  "built": "2026-12-09",
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 33095190,
-  "sha256": "43e1d99faa0eaf40d009cc33834b84fa6e20b5c68f804ead12a677068ea44193"
+  "bytes": 33131461,
+  "sha256": "b4f33d70f41f03b3a295e6d7abca3bc4893aa6b002ed6f76f2894b79537578fb"
  },
  "trade_db": {
   "file": "data/public/atl_trade.sqlite.gz",
-  "bytes": 5605521,
-  "sha256": "7e8d2b6ac7f8a52b65b9d23327ff64fa7175a9bc19bcbb83c8a12110a676e8d4"
+  "bytes": 5605552,
+  "sha256": "dbf56ae02c35cfa9e7022b60ac5c0fe5a6b2c8d3cee5ba01776c8c2109dde55e"
  },
  "leads_db": {
   "file": "data/public/atl_leads.sqlite.gz",
-  "bytes": 27538620,
-  "sha256": "0443e6704279aa0d58e4aafe295a81c69d4bcd842cdd3110355ae24545fd0860"
+  "bytes": 27565433,
+  "sha256": "00901f4dc71b6677508a637ecbec67d79d26eebb53887017f761efa5c234a40d"
  },
  "carriers_db": {
   "file": "data/public/atl_carriers.sqlite.gz",
-  "bytes": 11548222,
-  "sha256": "3bf2f0e10a1aa6e956b3f4245bca9bbac73043b317bb88c53cd16c2b5baee47c"
+  "bytes": 11556886,
+  "sha256": "1c8f48cda4c4d04e60e604a524bc059ac64598645688910555165b30b44aea2f"
  },
  "subawards_db": {
   "file": "data/public/atl_subawards.sqlite.gz",
-  "bytes": 15880781,
-  "sha256": "1f77f0e8cf9819795502729cfe9dbc4065cf6b4681cbcf788465b83af986a7ed"
+  "bytes": 15880813,
+  "sha256": "bc06926e6e6aa605bbf106d57f44e6251e188eaa36bf6252608426e6bd2744b1"
  },
  "registry_db": {
   "file": "data/public/atl_registry.sqlite.gz",
-  "bytes": 27142414,
-  "sha256": "3c4c7c90ad1b2aef5cc263452087d61b4f062f80b2e21d86eb5fff3cba3fbb1c"
+  "bytes": 27226588,
+  "sha256": "83dfded9276b1361f0c623cd94d1d189a774241b67ae3a97d9a6d3a9de5d0b4d"
  },
  "datasets": [
   {
@@ -598,7 +598,8 @@
     "full_time_employees",
     "part_time_employees",
     "total_employees",
-    "fte_employees"
+    "fte_employees",
+    "org_signal"
    ]
   },
   {
@@ -628,7 +629,8 @@
     "youngest_year_of_manufacture",
     "avg_age_years",
     "oldest_age_years",
-    "youngest_age_years"
+    "youngest_age_years",
+    "org_signal"
    ]
   },
   {
@@ -659,7 +661,8 @@
     "op_revenue_pacific_scheduled_usd",
     "op_revenue_domestic_charter_usd",
     "op_revenue_international_charter_usd",
-    "components_sum_matches_total"
+    "components_sum_matches_total",
+    "org_signal"
    ]
   },
   {
@@ -848,7 +851,8 @@
     "gleif_direct_parent_lei",
     "gleif_ultimate_parent_lei",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ]
   },
   {
@@ -1002,7 +1006,8 @@
     "name_key_in_layer",
     "match",
     "match_weak",
-    "as_of"
+    "as_of",
+    "org_signal"
    ]
   },
   {
@@ -1055,7 +1060,8 @@
     "individual",
     "cert_date",
     "fsdo",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ]
   },
   {
@@ -1090,7 +1096,8 @@
     "individual",
     "individual_basis",
     "match",
-    "match_on"
+    "match_on",
+    "org_signal"
    ]
   },
   {
@@ -1218,7 +1225,8 @@
     "entity_creation_date",
     "direct_parent_lei",
     "ultimate_parent_lei",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -1270,7 +1278,8 @@
     "match",
     "as_of",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ]
   },
   {
@@ -1328,7 +1337,8 @@
     "cage_in_sam_cages",
     "name_usaspending",
     "parent_uei_usaspending",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -1363,7 +1373,8 @@
     "award_amount",
     "link",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ]
   },
   {
@@ -1404,7 +1415,8 @@
     "match",
     "individual",
     "individual_basis",
-    "as_of"
+    "as_of",
+    "org_signal"
    ]
   },
   {
@@ -1434,7 +1446,8 @@
     "lon",
     "sos_file_number",
     "tx_right_to_transact_code",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -1458,7 +1471,8 @@
     "as_of",
     "match",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ]
   },
   {
@@ -1482,7 +1496,8 @@
     "parent_source",
     "parent_status",
     "recipient_is_person",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -1504,7 +1519,8 @@
     "dod_acquisition_program",
     "business_categories",
     "detail_enriched",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -1561,7 +1577,8 @@
     "parent_status",
     "is_person",
     "is_person_basis",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -1647,7 +1664,8 @@
     "census_mcs150_date",
     "census_business_org",
     "individual_flag",
-    "individual"
+    "individual",
+    "org_signal"
    ],
    "db": "registry"
   },
@@ -1686,7 +1704,8 @@
     "borrower_id",
     "is_person_name",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "registry"
   },
@@ -1714,7 +1733,8 @@
     "street_variants",
     "chargeoffs",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "registry"
   },
@@ -1756,7 +1776,8 @@
     "is_person_basis",
     "individual",
     "individual_basis",
-    "cage_source"
+    "cage_source",
+    "org_signal"
    ],
    "db": "registry"
   },
@@ -1790,7 +1811,8 @@
     "country",
     "status_code",
     "fractional",
-    "individual"
+    "individual",
+    "org_signal"
    ],
    "db": "registry"
   },
@@ -1816,7 +1838,8 @@
     "other",
     "fractional",
     "top_models",
-    "individual"
+    "individual",
+    "org_signal"
    ],
    "db": "registry"
   },
@@ -1875,7 +1898,8 @@
     "data_year",
     "as_of",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "trade"
   },
@@ -2214,7 +2238,8 @@
     "match",
     "match_key",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "trade"
   },
@@ -2245,7 +2270,8 @@
     "individual",
     "individual_basis",
     "receiver_individual",
-    "receiver_individual_basis"
+    "receiver_individual_basis",
+    "org_signal"
    ],
    "db": "trade"
   },
@@ -2275,7 +2301,8 @@
     "aircraft_basis",
     "exporter_name_key",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "trade"
   },
@@ -2313,7 +2340,8 @@
     "match",
     "match_key",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "trade"
   },
@@ -2409,7 +2437,8 @@
     "month",
     "as_of",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "trade"
   },
@@ -2479,7 +2508,8 @@
     "individual",
     "individual_basis",
     "operator_individual",
-    "operator_individual_basis"
+    "operator_individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2507,7 +2537,8 @@
     "esop_standalone_any",
     "esop_plan_name_any",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2545,7 +2576,8 @@
     "rcra_ids",
     "tri_ids",
     "name_restored_recurring",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2614,7 +2646,8 @@
     "registry_id",
     "naics_list",
     "active",
-    "match_basis"
+    "match_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2646,7 +2679,8 @@
     "active",
     "active_site_flags",
     "name_restored_recurring",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2664,7 +2698,8 @@
     "violations_without_return_to_compliance_date",
     "enforcement_count",
     "enforcement_last_date",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2702,7 +2737,8 @@
     "year",
     "chemicals_reported",
     "name_restored_company",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2723,7 +2759,8 @@
     "chemicals_reported",
     "form_a_chemicals",
     "dioxin_gram_rows_converted",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2761,7 +2798,8 @@
     "atrm_usd",
     "description",
     "fuel_farm",
-    "equipment"
+    "equipment",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2813,7 +2851,8 @@
     "first_added_date",
     "latest_added_date",
     "latest_action_date",
-    "name_variants"
+    "name_variants",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2856,7 +2895,8 @@
     "component_model",
     "component_name",
     "component_part_number",
-    "discrepancy_short"
+    "discrepancy_short",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2895,7 +2935,8 @@
     "abstract",
     "html_url",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2919,7 +2960,8 @@
     "close_date",
     "html_url",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2945,7 +2987,8 @@
     "abstract",
     "html_url",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -2983,7 +3026,8 @@
     "catalog",
     "individual",
     "individual_basis",
-    "manufacturer_individual"
+    "manufacturer_individual",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -3005,7 +3049,8 @@
     "top_orbits",
     "country",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -3031,7 +3076,8 @@
     "source_file",
     "individual",
     "individual_basis",
-    "alt_name_individual"
+    "alt_name_individual",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -3053,7 +3099,8 @@
     "state",
     "source",
     "source_dataset",
-    "as_of"
+    "as_of",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -3075,7 +3122,8 @@
     "state",
     "source",
     "source_dataset",
-    "as_of"
+    "as_of",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -3118,7 +3166,8 @@
     "awardee_parse",
     "link",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -3153,13 +3202,14 @@
     "record_created_date",
     "documents_url",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
   {
    "name": "usaspending_contract_end_dates__contracts",
-   "rows": 60214,
+   "rows": 60251,
    "about": "USAspending federal prime contracts in aerospace, defense, electronics and metal NAICS whose period of performance ends between 90 days ago and 24 months ahead: name (holder), recipient_uei, city, state, agency, sub_agency, naics, psc, amou",
    "columns": [
     "award_id",
@@ -3179,7 +3229,10 @@
     "pop_end_date",
     "base_obligation_date",
     "last_modified_date",
-    "description"
+    "description",
+    "individual",
+    "individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -3214,7 +3267,8 @@
     "keywords_matched",
     "keyword_in_description",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -3245,7 +3299,8 @@
     "grant_date",
     "individual",
     "individual_basis",
-    "dba_individual"
+    "dba_individual",
+    "org_signal"
    ],
    "db": "leads"
   },
@@ -3274,7 +3329,8 @@
     "action",
     "action_date",
     "power_units",
-    "drivers"
+    "drivers",
+    "org_signal"
    ],
    "db": "carriers"
   },
@@ -3304,7 +3360,8 @@
     "action_date",
     "power_units",
     "drivers",
-    "diligence"
+    "diligence",
+    "org_signal"
    ],
    "db": "carriers"
   },
@@ -3337,7 +3394,8 @@
     "usd_fy2027",
     "prime_awards",
     "prime_naics_top",
-    "agencies"
+    "agencies",
+    "org_signal"
    ],
    "db": "subawards"
   },
@@ -3370,7 +3428,8 @@
     "amount_usd",
     "action_date",
     "fiscal_year",
-    "description"
+    "description",
+    "org_signal"
    ],
    "db": "subawards"
   }

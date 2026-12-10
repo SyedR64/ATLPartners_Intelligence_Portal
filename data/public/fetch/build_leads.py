@@ -27,6 +27,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_db  # noqa: E402
+import org_signal  # noqa: E402
 
 HOME = os.path.expanduser("~")
 STAGE = os.path.join(HOME, "ATL", "public-data-cache", "stage")
@@ -132,6 +133,9 @@ class Leads:
         if individual is None:
             individual = 0 if org else int(self.is_individual(name))
         individual = int(bool(individual))
+        if individual and org_signal.org_signal(name):     # a company-form word or business DBA clears the flag
+            individual = 0
+            self.flagged["cleared_by_org_signal"] += 1
         self.flagged[individual] += 1
         self.rows[co].append({"portco": co, "kind": kind, "name": name, "individual": individual, "why": why, "size": size,
                               "size_value": size_value, "trigger_date": iso(trigger_date), "trigger": trigger,
@@ -349,7 +353,9 @@ def near_plants(L, co, company_label, naics_prefixes, why, centres):
         dist = "under 1 mile" if d < 1 else "%d mile%s" % (round(d), "" if round(d) == 1 else "s")
         L.add(co, "account", "epa_echo_facilities", r.get("name"), "%s, %s from %s (%s)" % (why, dist, company_label, plant),
               ("; ".join(bits)[:1].upper() + "; ".join(bits)[1:]) if bits else None, None, None, None, r.get("city"), r.get("state"),
-              key=r.get("registry_id"), sort=(rank, -d))
+              key=r.get("registry_id"), sort=(rank, -d),
+              # TRI reporting applies only to plants with 10 or more full-time employees: an organisation signal
+              org=bool(r.get("tri_ids") or r.get("tri_reporter")) or None)
 
 
 def recipes(L):
