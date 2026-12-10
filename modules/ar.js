@@ -1,5 +1,5 @@
 /* Arrive Logistics: Overview (reported facts and the tool's sample figures) and the company's tool. Shape: modules/company-links.js. */
-import { companyModule } from './company-links.js?v=20261210a';
+import { companyModule } from './company-links.js?v=20261210b';
 
 export default companyModule({
   id: 'ar', name: 'Arrive Logistics', tag: 'Freight', tagline: 'Freight brokerage and truckload services',

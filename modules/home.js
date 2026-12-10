@@ -4,11 +4,11 @@
    date and a source) or the role catalogue (data/agent/catalog.json, built from the same file and the tools); tool figures
    carry the sample chip. Where Broad Sky shows fund marks, revenue or EBITDA, ATL has none on file, so the home shows what
    ATL has (regulatory AUM, companies, deals). The 'agent' view is the shell worker's, unchanged. */
-import { embedView } from './embed.js?v=20261210a';
-import { Session } from '../assets/session.js?v=20261210a';
-import { SAMPLE, EST } from './copy.js?v=20261210a';
+import { embedView } from './embed.js?v=20261210b';
+import { Session } from '../assets/session.js?v=20261210b';
+import { SAMPLE, EST } from './copy.js?v=20261210b';
 
-const injectCss = () => { if (!document.getElementById('css-home')) { const l = document.createElement('link'); l.id = 'css-home'; l.rel = 'stylesheet'; l.href = 'modules/home.css?v=20261210a'; document.head.appendChild(l); } };
+const injectCss = () => { if (!document.getElementById('css-home')) { const l = document.createElement('link'); l.id = 'css-home'; l.rel = 'stylesheet'; l.href = 'modules/home.css?v=20261210b'; document.head.appendChild(l); } };
 
 const APPROVALS_KEY = 'atl-os-approvals';   // drafts the agent made that wait for the person's OK (assets/agent.js writes it)
 const AGENT = '#/home/agent';
@@ -101,6 +101,13 @@ function dayHTML(role, { list = role.home?.list || [], title = role.home?.list_t
   return `<section class="hm-sec" aria-labelledby="${id}"><div class="sys-sec-head"><h2 id="${id}">${h(title)}</h2><p>${list.length} ${plural(list.length, 'item')}</p></div>
     <ul class="sys-day">${list.map(x => `<li><button type="button" class="sys-day-item" data-ask="${h(x.prompt || x.title)}" aria-label="Ask about ${h(x.title)}"><time>${h(x.time)}</time><b>${h(x.title)}</b><span>${h(x.where)}</span>${x.chip ? itemChip(x.chip) : ''}<span class="sys-day-ask" aria-hidden="true">Ask →</span></button></li>`).join('')}</ul></section>`;
 }
+
+/* The film on the firm home: one player below the companies. Nothing loads until play is pressed (preload none, a poster
+   still). The file is a 1080p web copy; every person in it is invented, which the line under it says. */
+const FILM = `<section class="hm-sec hm-film" aria-labelledby="hm-film-h"><div class="sys-sec-head"><h2 id="hm-film-h">The film</h2><span class="hm-sub">1 min 13 s</span></div>
+      <video class="hm-film-v" controls playsinline preload="none" poster="film/atl_birdie.jpg" aria-label="ATL Partners, one day with Birdie: a film of 1 minute 13 seconds"><source src="film/atl_birdie.mp4" type="video/mp4"></video>
+      <p class="sys-src hm-src">Every person in the film is invented. Company logos belong to their owners.</p>
+    </section>`;
 
 /* ── the facts the firm home reads from data/firm.json ── */
 function portfolio(firm) {
@@ -224,6 +231,7 @@ async function firmHome(ctx, role, live) {
       <p class="sys-src hm-src" data-src>${ui.source('ATL Partners portfolio and news pages', firm.firm?.website ? `${firm.firm.website}/portfolio/` : null, asOf)}; regulatory AUM from ${aum?.source ? `<a href="${h(aum.source)}" target="_blank" rel="noopener">SEC Form ADV</a>` : 'SEC Form ADV'}, filed ${h(dayTxt(aum?.filed))}. <a href="#/pe/overview">Private equity</a> · <a href="#/deal/overview">Deal record</a></p>
       <p class="sys-src hm-src" data-method>Flagged: deals announced in the last ${RECENT_DAYS} days, and current companies held ${WINDOW_YRS} years or more (the typical exit window) or within a year of it. Years held run from the announced investment date to the as-of date; a year-only date reads "about". No revenue, EBITDA or fund marks are on file for ATL, so none are shown. Results reported counts the monthly company results connected to this page: none yet.</p>
     </section>
+    ${FILM}
     ${pillHTML(role)}</div>`;
   wire(el);
   const body = el.querySelector('.hm-cos-body');
