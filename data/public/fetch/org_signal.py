@@ -24,13 +24,23 @@ FORM = set(resolve.LEGAL) | {"INCORPORATED", "CORPORATION", "COMPANY", "LIMITED"
                              "AS", "ASA", "SE", "PTE", "BHD", "SDN", "SRO", "SPZOO", "LLLP", "PLLC"}
 # organisation types no person's name carries (a museum, club or church is never a sole proprietor's own name)
 ORG_TYPE = {"MUSEUM", "ASSOCIATION", "ASSN", "FOUNDATION", "SOCIETY", "CLUB", "CHURCH", "UNIVERSITY", "COLLEGE",
-            "INSTITUTE", "AUTHORITY", "COOPERATIVE", "COOP", "FEDERATION", "SCHOOL", "HOSPITAL"}
-FORM |= ORG_TYPE
+            "INSTITUTE", "AUTHORITY", "COOPERATIVE", "COOP", "FEDERATION", "SCHOOL", "HOSPITAL",
+            # government bodies; SHERIFF and COUNTY alone are left out: SHERIFF is also a surname ("SHERIFF CHRISTOPHER J")
+            # and sole proprietors trade as "Orange County Electronics Service"; COUNTY counts only as "COUNTY OF"
+            "DEPT", "DEPARTMENT", "COMMISSION", "DISTRICT"}
+GOV_PHRASE = re.compile(r"\b(?:CITY|COUNTY|TOWN|VILLAGE|STATE|TOWNSHIP|BOROUGH) OF\b")
+# foreign company forms, written as one word; the ones that read like initials or a word count only as the last token
+FOREIGN = {"SRL", "SARL", "NV", "BV", "PLC", "PTY", "AG", "GMBH", "SPA", "SAS", "KK", "OY", "AB", "SA", "SL"}
+FORM |= ORG_TYPE | FOREIGN
+# the same forms written with dots (S.P.A., S.R.L., N.V., A.G., K.K.), counted only as the whole last token of the name,
+# so dotted initials inside a person's name do not trip them
+DOTTED_END = re.compile(r"(?:^|[\s,])((?:[A-Z]\.){2,4}[A-Z]?)\s*$")
+DOTTED_FORMS = FOREIGN | {"LP", "LLP", "LLC", "PC", "PA", "LC"}
 # letters that are also initials: counted only when written as one word or with dots (LP, L.P.), not "L P"
 SPLIT_INITIALS = {"LP": r"\bL\.P\b", "LLP": r"\bL\.L\.P\b", "PC": r"\bP\.C\b", "PA": r"\bP\.A\b",
                   "LC": r"\bL\.C\b", "NA": r"\bN\.A\b"}
 # "CO" and "NA" are too often initials or a state code inside a person's name to count on their own
-FORM_WEAK = {"CO", "NA", "PA", "AS", "AB", "SA", "SE", "PC", "LC"}
+FORM_WEAK = {"CO", "NA", "PA", "AS", "AB", "SA", "SE", "PC", "LC", "AG", "NV", "BV", "SL", "OY", "KK"}
 BUSINESS = set(getattr(resolve, "BUSINESS_WORDS", ()))
 # bases that are a source's own declaration (not the name test)
 DECLARED = re.compile(r"business_type_individual|individual_flag|registrant_type_individual|registrant_type|"
@@ -53,6 +63,11 @@ def form_word(s):
 
     def written(w):      # LP as one word or dotted (LP, L.P.), never two separate initials (L P)
         return w not in SPLIT_INITIALS or re.search(r"\b%s\b" % w, raw) or re.search(SPLIT_INITIALS[w], raw)
+    m = DOTTED_END.search(raw.rstrip(" ."+chr(39)) + ("." if raw.rstrip().endswith(".") else ""))
+    if m and m.group(1).replace(".", "") in DOTTED_FORMS:
+        return m.group(1).replace(".", "")
+    if GOV_PHRASE.search(raw):
+        return GOV_PHRASE.search(raw).group(0)
     for w in t:
         if w in FORM and w not in FORM_WEAK and written(w):
             return w

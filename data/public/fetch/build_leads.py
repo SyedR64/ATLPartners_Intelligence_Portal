@@ -150,6 +150,11 @@ class Leads:
         """A name made only of given names and surnames (JOHN GARCIA, GARCIA J, JOHN GARCIA & CO): a person trading
         under their own name. Any other word (AVIATION, FOODS, MUSEUM, HOLDINGS ...) makes it an organisation. Errs
         toward organisation, so the flag is precise rather than complete."""
+        # a standalone number of two or more digits (PHILLIP 66, MCDONNELL DOUGLAS B-98) is a brand or a plant, not part
+        # of a person's name; this is the leads name test only (no source here declares a sole proprietor). Single digits
+        # and ordinals stay out: FAA owners such as "RIDGEWAY BEATA 1" and "SCHUMMER WALTER A 3RD" are people.
+        if re.search(r"(?<![A-Z0-9])\d{2,}(?![A-Z0-9])", str(name).upper()):
+            return False
         raw = re.findall(r"[A-Z]+", str(name).upper())
         toks = [w for w in raw if len(w) > 1 and w not in self.FILLER]
         # a person has a first name or an initial: two surnames (PRATT & WHITNEY) read as a firm
