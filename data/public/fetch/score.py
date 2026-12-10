@@ -46,6 +46,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_db  # noqa: E402
+import org_signal  # noqa: E402
 import resolve  # noqa: E402
 from build_db import log, has_table, table_cols  # noqa: E402
 
@@ -894,6 +895,20 @@ class PersonScreen:
             if rest and self.rd.person_name(" ".join(rest)):
                 return "trustee_or_family_trust"
         return None
+
+
+def org_ids(ent):
+    x = jl(ent["ids"]) or {}
+    return {"lei": ent["lei"], "uei": ent["uei"], "cage": ent["cage"], "duns": x.get("duns") if isinstance(x, dict) else None,
+            "state_registration": ent["state_ids"]}
+
+
+def org_sizes(facts):
+    """Sizes from facts for org_signal: employees (est.), power units, aircraft, federal contracts."""
+    def n(k):
+        v = facts.get(k)
+        return v.get("n") if isinstance(v, dict) else v
+    return {"employees": n("employees_est"), "power_units": n("power_units"), "aircraft": n("fleet"), "contracts": n("awards")}
 
 
 def source_person_flag(v):
@@ -2770,6 +2785,7 @@ def main():
     views_all, views = {}, {}
     excl_n, person_n = collections.Counter(), collections.Counter()
     indiv = {}                        # entity id -> why it reads as a person (scored, flagged individual = 1)
+    org_clear, org_n = {}, collections.Counter()   # entity id -> organisation signal that cleared its flag
     for eid, ent in ents.items():
         v = build_view(ent, lk.get(eid, {}), data)
         names = [x for x in (ent["name"], ent["dba"]) if x]
@@ -2799,6 +2815,12 @@ def main():
         for x in names:
             pb = pb or screen.basis(x)
         if pb:
+            ow = org_signal.org_signal(ent["name"], ent["dba"], pb, org_ids(ent), org_sizes(facts))
+            if ow:
+                org_clear[eid] = ow
+                org_n[ow.split(" ")[0] if not ow.startswith("company") else "company-form word"] += 1
+                pb = None
+        if pb:
             person_n[pb] += 1
             indiv[eid] = pb
         why = exclusion(v, names)
@@ -2809,6 +2831,11 @@ def main():
             continue
         views[eid] = (v, facts, frac, src)
     log("persons scored and flagged individual:", dict(person_n), "excluded:", sum(excl_n.values()))
+    log("individual flags cleared by an organisation signal:", len(org_clear), dict(org_n))
+    # keep entities in step: an entity whose flag a size fact cleared here is cleared there too
+    conn.executemany("UPDATE entities SET individual=0, org_signal=? WHERE entity_id=? AND individual=1",
+                     [(w, e) for e, w in org_clear.items()])
+    conn.commit()
 
     people = frozenset(screen.rd.given) | frozenset(screen.rd.surnames)
     words = load_words()
@@ -2964,6 +2991,8 @@ def main():
         for t in targets])
     conn.execute("CREATE INDEX IF NOT EXISTS ix_acq_seg ON acq_targets(segment, score)")
     conn.execute("CREATE INDEX IF NOT EXISTS ix_acq_entity ON acq_targets(entity_id)")
+    # marks "scored since the last resolve" for build_db publish (resolve.py recreates _resolve_meta)
+    conn.execute("INSERT OR REPLACE INTO _resolve_meta VALUES ('acq_targets_scored_after_resolve', 'true')")
     # one employee estimate per scored company (excluded entities are not scored, so never listed)
     conn.execute("DROP TABLE IF EXISTS size_estimates")
     conn.execute("CREATE TABLE size_estimates (entity_id TEXT PRIMARY KEY, employees_est INTEGER, est INTEGER, "

@@ -24,42 +24,43 @@
   }
  ],
  "requests": {
-  "requests": 706,
-  "bytes": 87413509,
+  "requests": 93,
+  "bytes": 11224095,
   "retries": 0
  },
  "source_as_of": "2026-12-07",
  "source_as_of_note": "True as-of = newest transaction action date (on or before the retrieval date) in these NAICS filters, from spending_by_transaction (per NAICS: {\"3364\": \"2026-12-07\", \"336992\": \"2026-12-03\", \"3329\": \"2026-12-07\", \"332710\": \"2026-12-04\", \"332811\": \"2026-07-29\", \"332812\": \"2026-12-03\", \"332813\": \"2026-12-01\", \"3345\": \"2026-12-07\", \"3344\": \"2026-12-02\", \"3341\": \"2026-12-07\", \"541330\": \"2026-12-07\", \"541715\": \"2026-12-07\"}). Newest award Last Modified Date among kept rows: 2026-12-07 (0 rows carry a later, future-dated value). USAspending's own last load date: 2026-12-09. DoD contract actions are published with a 90-day delay, so DoD awards are complete only to about 90 days before the as-of.",
  "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api). No key, login or registration was used.",
- "refresh": "USAspending loads FPDS contract data daily. A scheduled refresh (weekly is enough: the window moves by days) re-runs this script with the default --retrieved (today); this run made 706 requests.",
- "filters": "Award types A, B, C, D (BPA call, purchase order, delivery order, definitive contract; IDV master vehicles excluded); every awarding agency; NAICS 3364, 336992, 3329, 332710, 332811, 332812, 332813, 3345, 3344, 3341, 541330, 541715; obligated to date >= 100,000 USD; award-search time_period 2016-10-01 to the retrieval date (the award has a transaction since FY2017); current period-of-performance end from 2026-09-10 (retrieval date minus 90 days) to 2028-12-09 (plus 24 months). The search API cannot filter on the end date, so each NAICS x amount band was read sorted by End Date descending until it passed below the window. Dropped: 37 person-name recipients, 10 placeholder recipient names. Fuel PSCs (4930) are not targeted here (see usaspending_refueler_awards).",
+ "refresh": "USAspending loads FPDS contract data daily. A scheduled refresh (weekly is enough: the window moves by days) re-runs this script with the default --retrieved (today); this run made 93 requests.",
+ "filters": "Award types A, B, C, D (BPA call, purchase order, delivery order, definitive contract; IDV master vehicles excluded); every awarding agency; NAICS 3364, 336992, 3329, 332710, 332811, 332812, 332813, 3345, 3344, 3341, 541330, 541715; obligated to date >= 100,000 USD; award-search time_period 2016-10-01 to the retrieval date (the award has a transaction since FY2017); current period-of-performance end from 2026-09-10 (retrieval date minus 90 days) to 2028-12-09 (plus 24 months). The search API cannot filter on the end date, so each NAICS x amount band was read sorted by End Date descending until it passed below the window. Dropped: 10 placeholder recipient names (MULTIPLE RECIPIENTS and the like). Awards to individuals are kept and flagged (37 rows, see person_rule). Fuel PSCs (4930) are not targeted here (see usaspending_refueler_awards).",
  "tables": {
   "contracts": {
    "rows_source": 60261,
-   "rows_kept": 60214,
-   "gz_bytes": 8870022,
+   "rows_kept": 60251,
+   "gz_bytes": 8959584,
+   "individual_rows": 37,
    "level": "one row per prime award (generated_internal_id)",
-   "upcoming_rows": 46429,
-   "ended_in_last_90_days_rows": 13785,
+   "upcoming_rows": 46457,
+   "ended_in_last_90_days_rows": 13794,
    "by_agency": {
-    "Department of Defense": 44448,
-    "Department of Veterans Affairs": 4160,
-    "National Aeronautics and Space Administration": 2025,
-    "Department of Homeland Security": 1766,
+    "Department of Defense": 44460,
+    "Department of Veterans Affairs": 4162,
+    "National Aeronautics and Space Administration": 2026,
+    "Department of Homeland Security": 1768,
     "Department of Transportation": 1578,
-    "Department of Health and Human Services": 1565,
-    "Department of the Interior": 944,
-    "Department of Agriculture": 706,
+    "Department of Health and Human Services": 1566,
+    "Department of the Interior": 950,
+    "Department of Agriculture": 710,
     "General Services Administration": 637,
-    "Department of Commerce": 581,
+    "Department of Commerce": 582,
     "Department of Justice": 542,
-    "Department of State": 321,
+    "Department of State": 325,
     "Environmental Protection Agency": 245,
-    "Department of Energy": 217,
-    "Department of the Treasury": 181,
+    "Department of Energy": 219,
+    "Department of the Treasury": 182,
     "Social Security Administration": 61,
     "Department of Labor": 30,
-    "Smithsonian Institution": 29,
+    "Smithsonian Institution": 30,
     "Nuclear Regulatory Commission": 24,
     "National Science Foundation": 21,
     "Agency for International Development": 15,
@@ -117,7 +118,9 @@
     "days_to_end": "pop_end_date minus the retrieval date, in days (negative = already ended)",
     "base_obligation_date": "date of the base award obligation",
     "last_modified_date": "USAspending Last Modified Date (date part)",
-    "description": "award description as published, trimmed to 160 characters"
+    "description": "award description as published, trimmed to 160 characters",
+    "individual": "1 when the recipient is an individual or sole proprietor (person_rule), else 0; the row is kept as published",
+    "individual_basis": "reason individual is 1 (usaspending_placeholder_individual, initial, given_name, given_first, surname_comma_given, two_name_words); null otherwise"
    }
   }
  },
@@ -131,22 +134,28 @@
   "award_key"
  ],
  "summary": {
-  "contracts": 60214,
-  "upcoming": 46429,
-  "distinct_recipient_names": 9048,
-  "distinct_recipient_ueis": 9533,
+  "contracts": 60251,
+  "upcoming": 46457,
+  "distinct_recipient_names": 9074,
+  "distinct_recipient_ueis": 9559,
   "web_rows": 500,
-  "obligated_usd_total": 781182733523
+  "obligated_usd_total": 781215167517
  },
- "person_rule": "A recipient name is treated as a private person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants) plus the exim_authorizations two-word supplement, tested on US or blank-country recipients; USAspending's placeholders 'REDACTED DUE TO PII' and 'PRIVATE INDIVIDUAL' count too. Such awards are not staged. No contact names, emails or phone numbers are requested from the API.",
- "person_rows_dropped": 37,
- "person_reasons": {
+ "person_rule": "Rows are kept and flagged, never dropped or blanked: individual = 1 when the recipient name reads as a private person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants) plus the exim_authorizations two-word supplement, tested on US or blank-country recipients, or when the name is USAspending's placeholder 'REDACTED DUE TO PII' or 'PRIVATE INDIVIDUAL'; individual_basis gives the reason. Name, city, state and ZIP are staged as published. No contact names, emails or phone numbers are requested from the API.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "contracts": 37,
+  "web": 0
+ },
+ "individual_basis_counts": {
   "initial": 13,
   "surname_comma_given": 2,
   "given_name": 14,
   "given_first": 8
  },
+ "raw": "kept under raw/usaspending_contract_end_dates/slices/ (gzip JSON lines, in-window rows of every page)",
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: awards whose recipient is an individual (a person-shaped name, or USAspending's PII placeholder) are staged with name, city, state and ZIP as released and flagged individual = 1 (37 rows). Filter individual = 0 for organisations only.",
   "Awards below 100,000 USD obligated to date are not kept (about a million small purchase orders in these NAICS since FY2022 would otherwise swamp the table); re-run with --min-usd 0 to keep them.",
   "pop_end_date is the current end with exercised options only. The ceiling (base_and_all_options), the potential end date with all options and the last date to order are only on each award's detail record (GET /api/v2/awards/<id>/), not fetched here for every row; usaspending_awards fetches them for its largest expiring DoD/DHS/NASA awards.",
   "IDV master vehicles (IDIQs, GWACs, BPAs) are excluded; their orders are in as delivery orders and BPA calls.",

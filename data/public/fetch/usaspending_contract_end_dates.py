@@ -4,7 +4,7 @@ period-of-performance end falls between 90 days ago and 24 months ahead (recompe
 
 Source
     USAspending.gov API v2 (U.S. Department of the Treasury, Bureau of the Fiscal Service), https://api.usaspending.gov
-    No key or login; User-Agent "ATL-public-data/1.0"; one request at a time, at least MIN_INTERVAL s apart, with
+    No key or login; generic User-Agent "public-data-fetch/1.0"; one request at a time, at least MIN_INTERVAL s apart, with
     backoff on 403/429/5xx (the API sits behind an Akamai edge that answers 403 to bursts). Endpoints used:
       GET  /api/v2/awards/last_updated/               the publisher's load date
       POST /api/v2/search/spending_by_award/          award rows (prime award summaries), 100 per page,
@@ -22,14 +22,20 @@ Filters
     has no end-date filter, so each NAICS x amount-band slice is read sorted by End Date descending and paging stops at
     the first page that reaches below the window; a slice that would pass the API's 50,000-row offset cap is split
     into narrower amount bands. Rows are de-duplicated on generated_internal_id (bands share their edges).
-    Awards whose recipient name reads as a private person's name, or is a USAspending placeholder, are dropped.
+    Awards whose recipient name is a USAspending placeholder for many recipients (MULTIPLE RECIPIENTS, ...) are
+    dropped. Awards to individuals and sole proprietors are kept as published and flagged: individual = 1 when the
+    recipient name reads as a private person's name (shared screen, see person_basis) or is USAspending's placeholder
+    for an individual (REDACTED DUE TO PII, PRIVATE INDIVIDUAL); individual_basis gives the reason. Filter
+    individual = 0 for organisations only.
 
 Outputs
     stage <stage-dir>/contracts.jsonl.gz   one row per award (generated_internal_id), soonest end first
     web   data/public/web/usaspending_contract_end_dates.json   the 500 soonest upcoming ends (pop_end_date >= the
-          retrieval date) among awards with at least WEB_MIN_USD obligated
+          retrieval date) among awards with at least WEB_MIN_USD obligated, individuals included (individual column)
     prov  data/public/provenance/usaspending_contract_end_dates.json
-    Raw API pages go to <raw-dir> (resumable per slice) and are deleted at the end unless --keep-raw.
+    Raw API rows go to <raw-dir>/slices/*.jsonl.gz (gzip JSON lines of the in-window rows of each page; resumable
+    per slice) and are deleted at the end unless --keep-raw. A finished slice already on disk is re-used, so a run
+    over a kept raw folder rebuilds stage, web and provenance without new award requests.
 
 Usage
     python3 data/public/fetch/usaspending_contract_end_dates.py [--raw-dir DIR] [--stage-dir DIR]
@@ -51,7 +57,7 @@ import urllib.request
 
 DATASET = "usaspending_contract_end_dates"
 API = "https://api.usaspending.gov/api/v2/"
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 HOME = os.path.expanduser("~")
 FETCH_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
@@ -339,10 +345,6 @@ def main():
             stats["placeholder_name"] += 1
             continue
         basis = person_basis(name, country, given, surnames)
-        if basis:
-            stats["person_name"] += 1
-            reasons[basis] += 1
-            continue
         naics = r.get("NAICS") or {}
         psc = r.get("PSC") or {}
         end = iso(r.get("End Date"))
@@ -350,6 +352,9 @@ def main():
         if amt is None or amt < a.min_usd:
             stats["below_min_usd"] += 1
             continue
+        if basis:
+            stats["individual"] += 1
+            reasons[basis] += 1
         out.append({
             "award_key": k,
             "award_id": clean(r.get("Award ID")),
@@ -374,13 +379,15 @@ def main():
             "base_obligation_date": iso(r.get("Base Obligation Date")),
             "last_modified_date": iso(r.get("Last Modified Date")),
             "description": trim(r.get("Description")),
+            "individual": 1 if basis else 0,
+            "individual_basis": basis,
         })
     out.sort(key=lambda r: (r["pop_end_date"] or "9999", -(r["amount_usd"] or 0), r["award_key"]))
     stage_path = os.path.join(a.stage_dir, "contracts.jsonl.gz")
     write_jsonl(stage_path, out)
     gz_bytes = os.path.getsize(stage_path)
-    log("stage contracts: %d rows, %d bytes gz (person %d, placeholder %d)"
-        % (len(out), gz_bytes, stats["person_name"], stats["placeholder_name"]))
+    log("stage contracts: %d rows, %d bytes gz (individual %d kept and flagged, placeholder %d dropped)"
+        % (len(out), gz_bytes, stats["individual"], stats["placeholder_name"]))
 
     newest_action, per_naics_action = newest_action_date(retrieved)
     mods = [r["last_modified_date"] for r in out if r["last_modified_date"]]
@@ -393,7 +400,7 @@ def main():
     pick = [r for r in upcoming if (r["amount_usd"] or 0) >= WEB_MIN_USD][:WEB_N]
     names = collections.Counter(r["name"] for r in out)
     cols = ["name", "recipient_uei", "city", "state", "award_id", "agency", "sub_agency", "naics", "psc", "amount_usd",
-            "start_date", "pop_end_date", "description"]
+            "start_date", "pop_end_date", "description", "individual"]
     web = {
         "dataset": DATASET,
         "title": "Federal prime contracts ending soon: aerospace, defense, electronics and metal NAICS (USAspending.gov snapshot)",
@@ -407,7 +414,8 @@ def main():
                  "at least %s USD in the whole window. amount_usd = dollars obligated to date, not the ceiling. An end "
                  "date is the contract's current end, not a recompete decision: options or extensions can move it. "
                  "Newest transaction action date in these filters: %s; DoD publishes contract actions with a 90-day "
-                 "delay. Awards to individuals are left out."
+                 "delay. Awards to individuals and sole proprietors are included as published and marked "
+                 "individual = 1 (filter individual = 0 for organisations only)."
                  % (", ".join(NAICS_KEEP), lo_date, hi_date, len(pick), retrieved, format(WEB_MIN_USD, ","),
                     len(out), format(a.min_usd, ","), source_as_of)),
         "cols": cols,
@@ -452,13 +460,15 @@ def main():
                     "time_period %s to the retrieval date (the award has a transaction since FY2017); current "
                     "period-of-performance end from %s (retrieval date minus %d days) to %s (plus %d months). The "
                     "search API cannot filter on the end date, so each NAICS x amount band was read sorted by End Date "
-                    "descending until it passed below the window. Dropped: %d person-name recipients, %d placeholder "
-                    "recipient names. Fuel PSCs (4930) are not targeted here (see usaspending_refueler_awards)."
+                    "descending until it passed below the window. Dropped: %d placeholder recipient names (MULTIPLE "
+                    "RECIPIENTS and the like). Awards to individuals are kept and flagged (%d rows, see person_rule). "
+                    "Fuel PSCs (4930) are not targeted here (see usaspending_refueler_awards)."
                     % (", ".join(NAICS_KEEP), format(a.min_usd, ","), SEARCH_START, lo_date, DAYS_BACK, hi_date,
-                       MONTHS_AHEAD, stats["person_name"], stats["placeholder_name"])),
+                       MONTHS_AHEAD, stats["placeholder_name"], stats["individual"])),
         "tables": {
             "contracts": {
                 "rows_source": len(by_key), "rows_kept": len(out), "gz_bytes": gz_bytes,
+                "individual_rows": stats["individual"],
                 "level": "one row per prime award (generated_internal_id)",
                 "upcoming_rows": len(upcoming), "ended_in_last_90_days_rows": len(out) - len(upcoming),
                 "by_agency": dict(by_agency.most_common()),
@@ -481,6 +491,8 @@ def main():
                     "base_obligation_date": "date of the base award obligation",
                     "last_modified_date": "USAspending Last Modified Date (date part)",
                     "description": "award description as published, trimmed to 160 characters",
+                    "individual": "1 when the recipient is an individual or sole proprietor (person_rule), else 0; the row is kept as published",
+                    "individual_basis": "reason individual is 1 (usaspending_placeholder_individual, initial, given_name, given_first, surname_comma_given, two_name_words); null otherwise",
                 },
             },
         },
@@ -488,15 +500,24 @@ def main():
         "summary": {"contracts": len(out), "upcoming": len(upcoming), "distinct_recipient_names": len(names),
                     "distinct_recipient_ueis": len({r["recipient_uei"] for r in out if r["recipient_uei"]}),
                     "web_rows": len(pick), "obligated_usd_total": round(sum(r["amount_usd"] or 0 for r in out))},
-        "person_rule": ("A recipient name is treated as a private person's name under the shared screen "
-                        "sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle "
-                        "initial or common given name/surname counted from the FAA registry's individual registrants) "
-                        "plus the exim_authorizations two-word supplement, tested on US or blank-country recipients; "
-                        "USAspending's placeholders 'REDACTED DUE TO PII' and 'PRIVATE INDIVIDUAL' count too. Such awards "
-                        "are not staged. No contact names, emails or phone numbers are requested from the API."),
-        "person_rows_dropped": stats["person_name"],
-        "person_reasons": dict(reasons),
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked: individual = 1 when the recipient name "
+                        "reads as a private person's name under the shared screen sam_fpds_entities.person_name_basis "
+                        "(letters only, 2-4 words, no business word, and a middle initial or common given name/surname "
+                        "counted from the FAA registry's individual registrants) plus the exim_authorizations two-word "
+                        "supplement, tested on US or blank-country recipients, or when the name is USAspending's "
+                        "placeholder 'REDACTED DUE TO PII' or 'PRIVATE INDIVIDUAL'; individual_basis gives the reason. "
+                        "Name, city, state and ZIP are staged as published. No contact names, emails or phone numbers are "
+                        "requested from the API."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"contracts": stats["individual"], "web": sum(r["individual"] for r in pick)},
+        "individual_basis_counts": dict(reasons),
+        "raw": ("kept under raw/%s/slices/ (gzip JSON lines, in-window rows of every page)" % DATASET) if a.keep_raw
+               else "deleted after staging (run with --keep-raw to keep)",
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: awards whose recipient is an individual "
+            "(a person-shaped name, or USAspending's PII placeholder) are staged with name, city, state and ZIP as "
+            "released and flagged individual = 1 (%d rows). Filter individual = 0 for organisations only."
+            % stats["individual"],
             "Awards below %s USD obligated to date are not kept (about a million small purchase orders in these "
             "NAICS since FY2022 would otherwise swamp the table); re-run with --min-usd 0 to keep them."
             % format(a.min_usd, ","),
@@ -522,7 +543,7 @@ def main():
         shutil.rmtree(a.raw_dir, ignore_errors=True)
         log("raw folder deleted")
     print(json.dumps({"contracts": len(out), "gz_bytes": gz_bytes, "upcoming": len(upcoming),
-                      "person_dropped": stats["person_name"], "distinct_recipient_names": len(names),
+                      "individual": stats["individual"], "distinct_recipient_names": len(names),
                       "web_rows": len(pick), "source_as_of": source_as_of, "newest_last_modified": newest_mod,
                       "publisher_updated": publisher_updated, "requests": _stats}))
 

@@ -2,7 +2,7 @@
    five tools' sample data (Apr 2026) except the weather row, which reads NOAA's live alert counts. Market feeds the
    portal does not have (flight hours, freight rates, defense budgets, airport budgets, lease rates) are listed as
    "Not on file" so the gaps are visible, never filled with made-up numbers. */
-import { SAMPLE, LIVE } from './copy.js?v=20261209m';
+import { SAMPLE, LIVE } from './copy.js?v=20261209n';
 
 const TOOLS_AS_OF = 'Apr 2026';
 const CO = {

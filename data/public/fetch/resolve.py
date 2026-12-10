@@ -2027,6 +2027,7 @@ def main():
     link_rows = []
     parent_n = collections.Counter()
     ind_n = collections.Counter()
+    org_n = collections.Counter()
     for root, eid in eid_of_root.items():
         members = comps[root]
         mrecs = [recs[i] for i in members]
@@ -2089,6 +2090,19 @@ def main():
         # else the first such record's
         pers = [r for r in sorted(mrecs, key=lambda r: (r is not top, r.order())) if r.extra.get("person")]
         indiv = 1 if len(pers) == len(mrecs) else 0
+        ind_basis = "%s.%s:%s" % (pers[0].ds, pers[0].tbl, pers[0].extra["person"]) if indiv else None
+        # a clear organisation signal (company-form word, business DBA, or for name-test flags an LEI, UEI, CAGE,
+        # DUNS or state business registration) clears the flag; the row stays, individual_basis says what read as a
+        # person and org_signal says what cleared it
+        org_why = None
+        if indiv:
+            import org_signal as _osig
+            org_why = _osig.org_signal(top.name, top.dba, ind_basis, {
+                "lei": ids.get("lei"), "uei": ids.get("uei"), "cage": ids.get("cage"), "duns": ids.get("duns"),
+                "state_registration": state_ids})
+            if org_why:
+                indiv = 0
+                org_n[org_why.split(" ")[0] if not org_why.startswith("company") else "company-form word"] += 1
         ind_n[indiv] += 1
         ent_rows.append((eid, top.name, top.dba, top.street, top.city, top.state, z, lat, lon, geo,
                          (ids.get("uei") or [None])[0], (ids.get("cage") or [None])[0], (ids.get("dot") or [None])[0],
@@ -2103,12 +2117,12 @@ def main():
                          "|".join(forms) or None, parent, pbasis, "%s.%s" % (top.ds, top.tbl),
                          json.dumps(sorted({r.ds for r in mrecs})), len(mrecs), min_conf,
                          puei, pname, pubasis, is_hq, gdp if gdp != (ids.get("lei") or [None])[0] else None,
-                         gup if gup != (ids.get("lei") or [None])[0] else None, indiv,
-                         "%s.%s:%s" % (pers[0].ds, pers[0].tbl, pers[0].extra["person"]) if indiv else None))
+                         gup if gup != (ids.get("lei") or [None])[0] else None, indiv, ind_basis, org_why))
         for r in mrecs:
             link_rows.append((eid, r.ds, r.tbl, r.rid, meth[r.i], round(conf[r.i], 2), 1,
                               link_evidence(recs, r.i, conf, meth, via, weak), eid))
-    log("entities:", len(ent_rows), "with parent_entity_id:", dict(parent_n), "individual=1:", ind_n[1])
+    log("entities:", len(ent_rows), "with parent_entity_id:", dict(parent_n), "individual=1:", ind_n[1],
+        "flags cleared by an organisation signal:", sum(org_n.values()), dict(org_n))
 
     # candidate links (never merged)
     cbest = {}
@@ -2178,8 +2192,8 @@ def main():
                  "parent_entity_id TEXT, parent_basis TEXT, anchor_source TEXT, datasets TEXT, n_records INTEGER, "
                  "min_conf REAL, parent_uei TEXT, parent_uei_name TEXT, parent_uei_basis TEXT, is_hq INTEGER, "
                  "gleif_direct_parent_lei TEXT, gleif_ultimate_parent_lei TEXT, individual INTEGER, "
-                 "individual_basis TEXT)")
-    conn.executemany("INSERT INTO entities VALUES (%s)" % ",".join("?" * 33), ent_rows)
+                 "individual_basis TEXT, org_signal TEXT)")
+    conn.executemany("INSERT INTO entities VALUES (%s)" % ",".join("?" * 34), ent_rows)
     conn.execute("CREATE TABLE links (entity_id TEXT, dataset TEXT, tbl TEXT, rid INTEGER, method TEXT, "
                  "confidence REAL, merged INTEGER, evidence TEXT, record_entity_id TEXT)")
     conn.executemany("INSERT INTO links VALUES (?,?,?,?,?,?,?,?,?)", link_rows)

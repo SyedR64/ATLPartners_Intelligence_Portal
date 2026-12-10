@@ -1514,6 +1514,10 @@ def resolve_meta(conn):
 def acq_is_stale(conn, meta):
     if not has_table(conn, "acq_targets"):
         return True
+    # score.py marks _resolve_meta after it writes acq_targets; resolve.py recreates _resolve_meta, so the marker means
+    # "scored since the last resolve" (the fingerprint alone misreads a rescore that leaves every score unchanged)
+    if meta.get("acq_targets_scored_after_resolve"):
+        return False
     c, s, m = conn.execute("SELECT count(*), total(score), max(rowid) FROM acq_targets").fetchone()
     return "%d|%.4f|%s" % (c, s, m) == meta.get("acq_targets_fingerprint_at_resolve")
 
@@ -2136,7 +2140,11 @@ def publish_extra(db, index_path=INDEX_PATH, gz_path=None):
         keep = [c for c in (rule.get("keep") or cols) if c in cols and c not in rule.get("drop", [])]
         where = ("WHERE " + rule["where"]) if rule.get("where") else ""
         pub.execute('CREATE TABLE "%s" (%s)' % (t, ", ".join('"%s"' % c for c in keep)))
-        pub.execute('INSERT INTO "%s" SELECT %s FROM src."%s" s %s' % (t, ", ".join('s."%s"' % c for c in keep), t, where))
+        pub.execute('INSERT INTO "%s" (rowid, %s) SELECT s.rowid, %s FROM src."%s" s %s' % (
+            t, ", ".join('"%s"' % c for c in keep), ", ".join('s."%s"' % c for c in keep), t, where))
+        n_c, _by, _ex = clear_org_flags(pub, t)
+        if n_c:
+            log("org signals %-40s cleared %6d  e.g. %s" % (t, n_c, "; ".join("%s (%s)" % (e[0], e[1]) for e in _ex[:2])))
         ncols = [] if (t.partition("__")[0] not in TRADE_NAMED or db != "trade") else [
             c for c in keep if c in TRADE_NAME_COLS or (c.endswith("_name") and c.startswith(("importer", "receiver", "exporter", "company", "trader")))]
         primary = next((c for c in ("name", "exporter", "importer", "trader", "company") if c in ncols), None)
@@ -2270,6 +2278,20 @@ def publish(built, out_dir=None, without_acq=False):
             omit_texts.append(rule["text"])
         pub.commit()
         log("copied %-42s (%d local rows, %d flagged individual)" % (t, n_local, n_ind))
+
+    # organisation signals clear individual flags (flagged, never dropped; org_signal.py)
+    org_total, org_by = 0, collections.Counter()
+    for t in list(report):
+        n_c, by, ex = clear_org_flags(pub, t)
+        if n_c:
+            report[t]["individual_cleared_by_org_signal"] = n_c
+            report[t]["individual_rows"] = pub.execute('SELECT count(*) FROM main."%s" WHERE individual=1' % t).fetchone()[0]
+            org_total += n_c
+            org_by.update(by)
+            log("org signals %-40s cleared %6d, still flagged %6d  e.g. %s" % (t, n_c, report[t]["individual_rows"],
+                                                                               "; ".join("%s (%s)" % (e[0], e[1]) for e in ex[:2])))
+    pub.commit()
+    log("individual flags cleared by an organisation signal at publish:", org_total, dict(org_by))
 
     # lookup tables for award descriptions
     for code, desc in (("naics", "naics_desc"), ("psc", "psc_desc")):
@@ -2450,6 +2472,101 @@ def publish(built, out_dir=None, without_acq=False):
     if not out_dir:
         for db in EXTRA_DBS:
             publish_extra(db, index_path)
+
+
+# Organisation signals clear an individual flag at publish (flagged, never dropped; see org_signal.py). Columns read
+# per table when present; a cleared row keeps individual_basis and gains org_signal (why it was cleared).
+ORG_NAME_COLS = ("name", "legal_name", "legal_business_name", "owner", "awardee", "recipient_name", "borrower_name",
+                 "company", "company_name", "trader", "trader_name", "importer", "importer_name", "exporter",
+                 "exporter_name", "operator", "operator_name", "applicant", "applicant_name", "carrier_name", "vendor",
+                 "holder", "holder_name", "sponsor", "sponsor_name", "manufacturer", "registrant", "parent_name")
+ORG_DBA_COLS = ("dba", "dba_name", "trade_name", "doing_business_as", "alt_name")
+ORG_ID_COLS = {"lei": ("lei", "lei_code"), "uei": ("uei", "recipient_uei", "awardee_uei", "uei_sam", "sub_uei"),
+               "cage": ("cage", "cage_code"), "duns": ("duns", "duns_number")}
+ORG_SIZE_COLS = {"employees": ("employees", "employee_count", "number_of_employees", "jobs_reported", "jobs"),
+                 "power_units": ("power_units", "nbr_power_unit", "total_power_units", "census_power_units"),
+                 "aircraft": ("aircraft_count", "n_aircraft", "fleet_size"),
+                 "contracts": ("n_awards", "award_count", "contracts")}
+# dataset-level size facts: TRI reporting applies only to facilities with 10 or more full-time employees
+ORG_TABLE_SIZE = {"epa_tri_facilities__": ("employees", 10)}
+_ORG_KEYS = {}
+
+
+def _org_key(s):
+    """The whole name as tokens (form words kept), so JOHN SMITH never matches JOHN SMITH INC."""
+    import org_signal as _o
+    return " ".join(_o.tokens(s)) or None
+
+
+def org_entity_keys(pub, schema="src"):
+    """Name and DBA keys of registered organisations (cached per publish): entities not flagged individual whose
+    legal name carries a company-form word (its name and DBA count), or that carry an LEI. An entity registered under a
+    person's own name with only a UEI does not count (sole proprietors register in SAM under their own names)."""
+    import org_signal as _o
+    if schema in _ORG_KEYS:
+        return _ORG_KEYS[schema]
+    keys = set()
+    if pub.execute("SELECT 1 FROM %s.sqlite_master WHERE name='entities'" % schema).fetchone():
+        for n, d, lei in pub.execute("SELECT name, dba, lei FROM %s.entities WHERE coalesce(individual,0)=0" % schema):
+            if not (lei or _o.form_word(n)):
+                continue
+            for x in (n, d):
+                k = _org_key(x) if x else None
+                if k and " " in k:          # one-word keys (SMITH, JOHNSON) are too often a surname alone
+                    keys.add(k)
+    _ORG_KEYS[schema] = keys
+    return keys
+
+
+def clear_org_flags(pub, t, schema="main", src="src"):
+    """Sets individual = 0 (and org_signal) on rows of the published table t that carry a clear organisation signal.
+    Returns (rows cleared, Counter by signal, up to 6 examples)."""
+    import org_signal as _o
+    cols = [r[1] for r in pub.execute('PRAGMA %s.table_info("%s")' % (schema, t))]
+    if "individual" not in cols:
+        return 0, collections.Counter(), []
+    if "org_signal" not in cols:
+        pub.execute('ALTER TABLE %s."%s" ADD COLUMN org_signal TEXT' % (schema, t))
+    name_c = [c for c in ORG_NAME_COLS if c in cols]
+    dba_c = [c for c in ORG_DBA_COLS if c in cols]
+    id_c = {k: [c for c in v if c in cols] for k, v in ORG_ID_COLS.items()}
+    size_c = {k: [c for c in v if c in cols] for k, v in ORG_SIZE_COLS.items()}
+    tsize = next((v for p, v in ORG_TABLE_SIZE.items() if t.startswith(p)), None)
+    basis_c = "individual_basis" if "individual_basis" in cols else None
+    ds, _, tbl = t.partition("__")
+    linked = {}
+    if tbl and pub.execute("SELECT 1 FROM %s.sqlite_master WHERE name='links'" % src).fetchone():
+        # a link counts only when the entity itself shows an organisation signal (an org_signal, an LEI or a
+        # company-form word in its legal name), not merely because one of its records carries no person flag
+        linked = {rid: (0 if (osig or lei or _o.form_word(n)) else 1) for rid, osig, lei, n in pub.execute(
+            "SELECT l.rid, e.org_signal, e.lei, e.name FROM %s.links l JOIN %s.entities e ON e.entity_id=l.entity_id "
+            "WHERE l.dataset=? AND l.tbl=? AND l.merged=1 AND coalesce(e.individual,0)=0" % (src, src), (ds, tbl))}
+    want = ["rowid"] + sorted(set(name_c + dba_c + sum(id_c.values(), []) + sum(size_c.values(), []) +
+                                  ([basis_c] if basis_c else [])))
+    out, n_by, ex = [], collections.Counter(), []
+    for row in pub.execute('SELECT %s FROM %s."%s" WHERE individual=1' % (", ".join('"%s"' % c for c in want), schema, t)):
+        r = dict(zip(want, row))
+        name = next((r[c] for c in name_c if r.get(c)), None)
+        dba = next((r[c] for c in dba_c if r.get(c)), None)
+        basis = r.get(basis_c) if basis_c else None
+        sizes = {k: next((r[c] for c in v if r.get(c) not in (None, "")), None) for k, v in size_c.items()}
+        if tsize:
+            sizes[tsize[0]] = max(float(sizes.get(tsize[0]) or 0), tsize[1])
+        ids = {k: next((r[c] for c in v if r.get(c)), None) for k, v in id_c.items()}
+        why = _o.org_signal(name, dba, basis, ids, sizes)
+        if not why and linked.get(r["rowid"]) == 0:
+            why = "linked to an organisation entity"
+        # (a name match to a registered organisation is not used: common trade names such as B&B TRUCKING match an
+        # unrelated LLC, which would clear an owner-operator's flag)
+        if why:
+            out.append((why, r["rowid"]))
+            n_by[why.split(" ")[0] if not why.startswith(("company", "name of", "linked")) else
+                 " ".join(why.split(" ")[:2])] += 1
+            if len(ex) < 6:
+                ex.append((name, why, basis))
+    if out:
+        pub.executemany('UPDATE %s."%s" SET individual=0, org_signal=? WHERE rowid=?' % (schema, t), out)
+    return len(out), n_by, ex
 
 
 def person_sql_pub(pub, t):

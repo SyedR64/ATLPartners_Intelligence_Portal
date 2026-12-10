@@ -1,7 +1,7 @@
 {
  "built": "2026-12-09",
  "script": "data/public/fetch/build_db.py publish (entity resolution: data/public/fetch/resolve.py)",
- "note": "Public records only; nothing invented (a value the source does not give is null). Registrant records are published as the publisher releases them, persons and sole proprietors included; 190,504 published rows carry individual = 1 (filter on individual = 0 for organisations only). The large registrant tables are in a second file, atl_registry.sqlite.gz (registry_db), loaded on first use. E-mail addresses are removed from every text value. The name allow-list now only counts: 177,247 names in the database do not read as a business under it (privacy.by_table; an independent audit is in privacy.audit). The acquisition score in acq_targets is modelled (est.).",
+ "note": "Public records only; nothing invented (a value the source does not give is null). Registrant records are published as the publisher releases them, persons and sole proprietors included; 169,424 published rows carry individual = 1 (filter on individual = 0 for organisations only). The large registrant tables are in a second file, atl_registry.sqlite.gz (registry_db), loaded on first use. E-mail addresses are removed from every text value. The name allow-list now only counts: 177,247 names in the database do not read as a business under it (privacy.by_table; an independent audit is in privacy.audit). The acquisition score in acq_targets is modelled (est.).",
  "datasets": [
   {
    "key": "bts_carrier_stats",
@@ -2441,7 +2441,7 @@
     }
    ],
    "licence_short": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api).",
-   "refresh": "USAspending loads FPDS contract data daily. A scheduled refresh (weekly is enough: the window moves by days) re-runs this script with the default --retrieved (today); this run made 706 requests.",
+   "refresh": "USAspending loads FPDS contract data daily. A scheduled refresh (weekly is enough: the window moves by days) re-runs this script with the default --retrieved (today); this run made 93 requests.",
    "provenance": "data/public/provenance/usaspending_contract_end_dates.json.json"
   },
   {
@@ -2604,7 +2604,8 @@
     "full_time_employees",
     "part_time_employees",
     "total_employees",
-    "fte_employees"
+    "fte_employees",
+    "org_signal"
    ]
   },
   {
@@ -2635,7 +2636,8 @@
     "youngest_year_of_manufacture",
     "avg_age_years",
     "oldest_age_years",
-    "youngest_age_years"
+    "youngest_age_years",
+    "org_signal"
    ]
   },
   {
@@ -2667,7 +2669,8 @@
     "op_revenue_pacific_scheduled_usd",
     "op_revenue_domestic_charter_usd",
     "op_revenue_international_charter_usd",
-    "components_sum_matches_total"
+    "components_sum_matches_total",
+    "org_signal"
    ]
   },
   {
@@ -2863,7 +2866,8 @@
     "gleif_direct_parent_lei",
     "gleif_ultimate_parent_lei",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ]
   },
   {
@@ -2939,7 +2943,8 @@
     "ops_military",
     "ops_date",
     "ops_year",
-    "as_of"
+    "as_of",
+    "org_signal"
    ]
   },
   {
@@ -3068,7 +3073,8 @@
     "name_key_in_layer",
     "match",
     "match_weak",
-    "as_of"
+    "as_of",
+    "org_signal"
    ]
   },
   {
@@ -3123,7 +3129,8 @@
     "individual",
     "cert_date",
     "fsdo",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ]
   },
   {
@@ -3159,7 +3166,8 @@
     "individual",
     "individual_basis",
     "match",
-    "match_on"
+    "match_on",
+    "org_signal"
    ]
   },
   {
@@ -3260,7 +3268,8 @@
     "direct_parent_lei",
     "ultimate_parent_lei",
     "keywords",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -3296,7 +3305,8 @@
     "entity_creation_date",
     "direct_parent_lei",
     "ultimate_parent_lei",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -3350,7 +3360,8 @@
     "match",
     "as_of",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ]
   },
   {
@@ -3412,7 +3423,8 @@
     "cage_in_sam_cages",
     "name_usaspending",
     "parent_uei_usaspending",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -3448,7 +3460,8 @@
     "award_amount",
     "link",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ]
   },
   {
@@ -3491,7 +3504,8 @@
     "match",
     "individual",
     "individual_basis",
-    "as_of"
+    "as_of",
+    "org_signal"
    ]
   },
   {
@@ -3522,7 +3536,8 @@
     "lon",
     "sos_file_number",
     "tx_right_to_transact_code",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -3547,7 +3562,8 @@
     "as_of",
     "match",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ]
   },
   {
@@ -3572,7 +3588,8 @@
     "parent_source",
     "parent_status",
     "recipient_is_person",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -3595,7 +3612,8 @@
     "dod_acquisition_program",
     "business_categories",
     "detail_enriched",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -3655,7 +3673,8 @@
     "parent_status",
     "is_person",
     "is_person_basis",
-    "individual"
+    "individual",
+    "org_signal"
    ]
   },
   {
@@ -3703,10 +3722,11 @@
     "passenger_operator",
     "pu_plausible",
     "individual_flag",
-    "individual"
+    "individual",
+    "org_signal"
    ],
    "rows_local": 45435,
-   "individual_rows": 2606
+   "individual_rows": 0
   },
   {
    "name": "fmcsa_census__brokers",
@@ -3744,10 +3764,11 @@
     "census_mcs150_date",
     "census_business_org",
     "individual_flag",
-    "individual"
+    "individual",
+    "org_signal"
    ],
    "rows_local": 27259,
-   "individual_rows": 802
+   "individual_rows": 664
   },
   {
    "name": "sba_loans__loans",
@@ -3785,10 +3806,11 @@
     "borrower_id",
     "is_person_name",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "rows_local": 68180,
-   "individual_rows": 6891
+   "individual_rows": 6185
   },
   {
    "name": "sba_loans__borrowers",
@@ -3815,10 +3837,11 @@
     "street_variants",
     "chargeoffs",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "rows_local": 55079,
-   "individual_rows": 5709
+   "individual_rows": 5078
   },
   {
    "name": "sam_fpds_entities__entities",
@@ -3859,10 +3882,11 @@
     "is_person_basis",
     "individual",
     "individual_basis",
-    "cage_source"
+    "cage_source",
+    "org_signal"
    ],
    "rows_local": 69401,
-   "individual_rows": 6754
+   "individual_rows": 1372
   },
   {
    "name": "faa_registry__aircraft",
@@ -3895,10 +3919,11 @@
     "country",
     "status_code",
     "fractional",
-    "individual"
+    "individual",
+    "org_signal"
    ],
    "rows_local": 319771,
-   "individual_rows": 147578
+   "individual_rows": 147390
   },
   {
    "name": "faa_registry__owners",
@@ -3923,10 +3948,11 @@
     "other",
     "fractional",
     "top_models",
-    "individual"
+    "individual",
+    "org_signal"
    ],
    "rows_local": 79820,
-   "individual_rows": 34
+   "individual_rows": 14
   },
   {
    "name": "bts_supply_chain_freight_indicators__indicators",
@@ -3988,7 +4014,8 @@
     "data_year",
     "as_of",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 7,
    "other_names_not_read_as_a_business": 0
@@ -4351,7 +4378,8 @@
     "match",
     "match_key",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 1,
    "other_names_not_read_as_a_business": 0
@@ -4384,7 +4412,8 @@
     "individual",
     "individual_basis",
     "receiver_individual",
-    "receiver_individual_basis"
+    "receiver_individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 534
@@ -4416,7 +4445,8 @@
     "aircraft_basis",
     "exporter_name_key",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 195,
    "other_names_not_read_as_a_business": 0
@@ -4456,7 +4486,8 @@
     "match",
     "match_key",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 63,
    "other_names_not_read_as_a_business": 0
@@ -4560,7 +4591,8 @@
     "month",
     "as_of",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 33,
    "other_names_not_read_as_a_business": 0
@@ -4634,7 +4666,8 @@
     "individual",
     "individual_basis",
     "operator_individual",
-    "operator_individual_basis"
+    "operator_individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -4664,7 +4697,8 @@
     "esop_standalone_any",
     "esop_plan_name_any",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -4704,7 +4738,8 @@
     "rcra_ids",
     "tri_ids",
     "name_restored_recurring",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -4773,7 +4808,8 @@
     "federal_case_count",
     "federal_case_last_date",
     "federal_case_penalties_usd",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -4796,7 +4832,8 @@
     "registry_id",
     "naics_list",
     "active",
-    "match_basis"
+    "match_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -4830,7 +4867,8 @@
     "active",
     "active_site_flags",
     "name_restored_recurring",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -4850,7 +4888,8 @@
     "violations_without_return_to_compliance_date",
     "enforcement_count",
     "enforcement_last_date",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -4890,7 +4929,8 @@
     "year",
     "chemicals_reported",
     "name_restored_company",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -4913,7 +4953,8 @@
     "chemicals_reported",
     "form_a_chemicals",
     "dioxin_gram_rows_converted",
-    "source_as_of"
+    "source_as_of",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -4953,7 +4994,8 @@
     "atrm_usd",
     "description",
     "fuel_farm",
-    "equipment"
+    "equipment",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5009,7 +5051,8 @@
     "first_added_date",
     "latest_added_date",
     "latest_action_date",
-    "name_variants"
+    "name_variants",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5054,7 +5097,8 @@
     "component_model",
     "component_name",
     "component_part_number",
-    "discrepancy_short"
+    "discrepancy_short",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5097,7 +5141,8 @@
     "abstract",
     "html_url",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5123,7 +5168,8 @@
     "close_date",
     "html_url",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5151,7 +5197,8 @@
     "abstract",
     "html_url",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5191,7 +5238,8 @@
     "catalog",
     "individual",
     "individual_basis",
-    "manufacturer_individual"
+    "manufacturer_individual",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5215,7 +5263,8 @@
     "top_orbits",
     "country",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5243,7 +5292,8 @@
     "source_file",
     "individual",
     "individual_basis",
-    "alt_name_individual"
+    "alt_name_individual",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5267,7 +5317,8 @@
     "state",
     "source",
     "source_dataset",
-    "as_of"
+    "as_of",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5291,7 +5342,8 @@
     "state",
     "source",
     "source_dataset",
-    "as_of"
+    "as_of",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5336,7 +5388,8 @@
     "awardee_parse",
     "link",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5373,14 +5426,15 @@
     "record_created_date",
     "documents_url",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
   },
   {
    "name": "usaspending_contract_end_dates__contracts",
-   "rows": 60214,
+   "rows": 60251,
    "db": "leads",
    "about": "USAspending federal prime contracts in aerospace, defense, electronics and metal NAICS whose period of performance ends between 90 days ago and 24 months ahead: name (holder), recipient_uei, city, state, agency, sub_agency, naics, psc, amount_usd, start_date, pop_end_date",
    "columns": [
@@ -5401,7 +5455,10 @@
     "pop_end_date",
     "base_obligation_date",
     "last_modified_date",
-    "description"
+    "description",
+    "individual",
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5438,7 +5495,8 @@
     "keywords_matched",
     "keyword_in_description",
     "individual",
-    "individual_basis"
+    "individual_basis",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5471,7 +5529,8 @@
     "grant_date",
     "individual",
     "individual_basis",
-    "dba_individual"
+    "dba_individual",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5502,7 +5561,8 @@
     "action",
     "action_date",
     "power_units",
-    "drivers"
+    "drivers",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5534,7 +5594,8 @@
     "action_date",
     "power_units",
     "drivers",
-    "diligence"
+    "diligence",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5569,7 +5630,8 @@
     "usd_fy2027",
     "prime_awards",
     "prime_naics_top",
-    "agencies"
+    "agencies",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
@@ -5604,14 +5666,15 @@
     "amount_usd",
     "action_date",
     "fiscal_year",
-    "description"
+    "description",
+    "org_signal"
    ],
    "names_not_read_as_a_business": 0,
    "other_names_not_read_as_a_business": 0
   }
  ],
  "published_db_omits": [
-  "Owner decision, 2026-12-09: registrant records are published as the publisher releases them, sole proprietors and individual registrants included (name, registered address, phone); nothing is left out, blanked or masked because a name reads as a person. 190,504 published rows carry individual = 1 (a person or sole proprietor, from the source's own flag or resolve.py's person-name reading); filter on individual = 0 for organisations only. Compliance and enforcement tables (names ending _diligence, faa_quarterly_enforcement) leave individuals out, and the screening list is not published. 3 e-mail addresses were removed. Counts per table are in privacy.by_table.",
+  "Owner decision, 2026-12-09: registrant records are published as the publisher releases them, sole proprietors and individual registrants included (name, registered address, phone); nothing is left out, blanked or masked because a name reads as a person. 169,424 published rows carry individual = 1 (a person or sole proprietor, from the source's own flag or resolve.py's person-name reading); filter on individual = 0 for organisations only. Compliance and enforcement tables (names ending _diligence, faa_quarterly_enforcement) leave individuals out, and the screening list is not published. 3 e-mail addresses were removed. Counts per table are in privacy.by_table.",
   "ca_cbsa_border_wait_times__snapshot: left out. CBSA site terms ask for prior written permission before commercial redistribution; staged locally only, not published until that permission is on file.",
   "census_business_patterns__cbp_county: county detail stays in the local database (state-level SUSB and QCEW are published).",
   "census_business_patterns__susb_state: stays in the local database (QCEW state and county employment by NAICS is published).",
@@ -5712,7 +5775,7 @@
   "entities": {
    "rows_local": 260373,
    "rows_published": 183553,
-   "individual_rows": 14425,
+   "individual_rows": 6783,
    "columns_dropped": [
     "street"
    ]
@@ -5744,7 +5807,7 @@
   "faa_registry__aircraft": {
    "rows_local": 319771,
    "rows_published": 239199,
-   "individual_rows": 147578,
+   "individual_rows": 147390,
    "columns_dropped": [
     "serial",
     "mfr_mdl_code",
@@ -5761,6 +5824,7 @@
     "kit_mfr",
     "kit_model"
    ],
+   "individual_cleared_by_org_signal": 188,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "faa_registry__models": {
@@ -5772,39 +5836,44 @@
   "faa_registry__owners": {
    "rows_local": 79820,
    "rows_published": 20241,
-   "individual_rows": 34,
+   "individual_rows": 14,
    "columns_dropped": [],
+   "individual_cleared_by_org_signal": 20,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "faa_repair_stations__stations": {
    "rows_local": 5095,
    "rows_published": 5095,
-   "individual_rows": 28,
-   "columns_dropped": []
+   "individual_rows": 25,
+   "columns_dropped": [],
+   "individual_cleared_by_org_signal": 3
   },
   "fmc_oti__oti_applicants": {
    "rows_local": 3089,
    "rows_published": 3089,
-   "individual_rows": 27,
-   "columns_dropped": []
+   "individual_rows": 23,
+   "columns_dropped": [],
+   "individual_cleared_by_org_signal": 4
   },
   "fmcsa_census__brokers": {
    "rows_local": 27259,
    "rows_published": 27259,
-   "individual_rows": 802,
+   "individual_rows": 664,
    "columns_dropped": [
     "postal_code"
    ],
+   "individual_cleared_by_org_signal": 138,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "fmcsa_census__carriers": {
    "rows_local": 45435,
    "rows_published": 45435,
-   "individual_rows": 2606,
+   "individual_rows": 0,
    "columns_dropped": [
     "postal_code",
     "dockets"
    ],
+   "individual_cleared_by_org_signal": 2606,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "freight_flows__border_crossings": {
@@ -5822,7 +5891,7 @@
   "gleif_lei__entities": {
    "rows_local": 390719,
    "rows_published": 6852,
-   "individual_rows": 5,
+   "individual_rows": 0,
    "columns_dropped": [
     "name_norm",
     "legal_postal_raw",
@@ -5832,7 +5901,8 @@
     "managing_lou",
     "validation_sources",
     "conformity"
-   ]
+   ],
+   "individual_cleared_by_org_signal": 5
   },
   "gleif_lei__keyword_hits": {
    "rows_local": 3131,
@@ -5867,13 +5937,14 @@
   "sam_fpds_entities__entities": {
    "rows_local": 69401,
    "rows_published": 69401,
-   "individual_rows": 6754,
+   "individual_rows": 1372,
    "columns_dropped": [
     "street",
     "url",
     "registered_updated",
     "naics"
    ],
+   "individual_cleared_by_org_signal": 5382,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "sam_fpds_entities__fpds_xcheck": {
@@ -5899,14 +5970,15 @@
   "sba_loans__borrowers": {
    "rows_local": 55079,
    "rows_published": 37022,
-   "individual_rows": 5709,
+   "individual_rows": 5078,
    "columns_dropped": [],
+   "individual_cleared_by_org_signal": 631,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "sba_loans__loans": {
    "rows_local": 68180,
    "rows_published": 46888,
-   "individual_rows": 6891,
+   "individual_rows": 6185,
    "columns_dropped": [
     "name",
     "street",
@@ -5918,6 +5990,7 @@
     "sba_district_office",
     "source_file"
    ],
+   "individual_cleared_by_org_signal": 706,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "size_estimates": {
@@ -5931,8 +6004,9 @@
   "state_fuel_licences__holders": {
    "rows_local": 7872,
    "rows_published": 7872,
-   "individual_rows": 1029,
-   "columns_dropped": []
+   "individual_rows": 1028,
+   "columns_dropped": [],
+   "individual_cleared_by_org_signal": 1
   },
   "state_registries__entities": {
    "rows_local": 259027,
@@ -5949,7 +6023,7 @@
   "usaspending_awards__awards": {
    "rows_local": 432799,
    "rows_published": 135439,
-   "individual_rows": 1081,
+   "individual_rows": 98,
    "columns_dropped": [
     "award_id",
     "idv_piid",
@@ -5974,7 +6048,8 @@
     "pop_start",
     "last_modified",
     "description"
-   ]
+   ],
+   "individual_cleared_by_org_signal": 983
   },
   "usaspending_awards__expiring_awards": {
    "rows_local": 59988,
@@ -6025,10 +6100,11 @@
   "usaspending_awards__recipients": {
    "rows_local": 20659,
    "rows_published": 20659,
-   "individual_rows": 814,
+   "individual_rows": 135,
    "columns_dropped": [
     "recipient_hashes"
-   ]
+   ],
+   "individual_cleared_by_org_signal": 679
   },
   "usaspending_awards__naics_desc": {
    "rows_local": null,
@@ -6051,7 +6127,7 @@
   "acq_targets": {
    "rows_local": 126060,
    "rows_published": 51787,
-   "individual_rows": 2242,
+   "individual_rows": 150,
    "columns_dropped": [
     "name",
     "city",
@@ -6070,28 +6146,26 @@
   "published": "Owner decision, 2026-12-09: registrant records (FAA registry, FMCSA census, SAM, USAspending, SBA, GLEIF, state registries, FAA repair stations and the other datasets) are published as the publisher releases them, including sole proprietors and individual registrants (name, registered address, phone). Nothing is dropped, blanked or masked because a name reads as a person; rows carry individual (0/1) so lists can be narrowed to organisations. Exceptions: compliance and enforcement tables (names ending _diligence, faa_quarterly_enforcement, EPA facilities_diligence) leave individuals out; screening_list (an exclusion list) is not published; no team roster, leadership or officer names are added. E-mail addresses are removed from every text value.",
   "individual": {
    "rule": "individual = 1 when the row's source flags a person, individual or sole proprietor (FAA registrant type 1 or is_person, repair-station is_person_calc, FMCSA individual_flag, SAM sole_proprietor, structure 2J or is_person, USAspending is_person or redacted_name, SBA business type INDIVIDUAL or is_person_name, GLEIF SOLE_PROPRIETOR), or resolve.py reads the row's name as a person's name or the row belongs to such a row (a person's awards, loans, aircraft). entities.individual = 1 when every record merged into the entity reads as a person; acq_targets.individual = 1 when any linked record or name of the scored entity does.",
-   "rows": 190504,
+   "rows": 169424,
    "rows_by_table": {
-    "acq_targets": 2242,
-    "entities": 14425,
+    "acq_targets": 150,
+    "entities": 6783,
     "faa_airport_5010__airports": 16,
     "faa_part135_operators__operators": 20,
-    "faa_registry__aircraft": 147578,
-    "faa_registry__owners": 34,
-    "faa_repair_stations__stations": 28,
-    "fmc_oti__oti_applicants": 27,
-    "fmcsa_census__brokers": 802,
-    "fmcsa_census__carriers": 2606,
-    "gleif_lei__entities": 5,
-    "sam_fpds_entities__entities": 6754,
-    "sba_loans__borrowers": 5709,
-    "sba_loans__loans": 6891,
-    "state_fuel_licences__holders": 1029,
+    "faa_registry__aircraft": 147390,
+    "faa_registry__owners": 14,
+    "faa_repair_stations__stations": 25,
+    "fmc_oti__oti_applicants": 23,
+    "fmcsa_census__brokers": 664,
+    "sam_fpds_entities__entities": 1372,
+    "sba_loans__borrowers": 5078,
+    "sba_loans__loans": 6185,
+    "state_fuel_licences__holders": 1028,
     "state_registries__entities": 2,
     "treasury_psp__companies": 3,
-    "usaspending_awards__awards": 1081,
+    "usaspending_awards__awards": 98,
     "usaspending_awards__expiring_awards": 438,
-    "usaspending_awards__recipients": 814
+    "usaspending_awards__recipients": 135
    }
   },
   "allow_list": {
@@ -6129,12 +6203,12 @@
    "acq_targets": {
     "rows_local": 126060,
     "rows_published": 51787,
-    "individual_rows": 2242
+    "individual_rows": 150
    },
    "entities": {
     "rows_local": 260373,
     "rows_published": 183553,
-    "individual_rows": 14425,
+    "individual_rows": 6783,
     "name_judgements": {
      "empty": 18,
      "given_name": 727,
@@ -6182,7 +6256,7 @@
    "faa_registry__aircraft": {
     "rows_local": 319771,
     "rows_published": 239199,
-    "individual_rows": 147578,
+    "individual_rows": 147390,
     "name_judgements": {
      "empty": 3752,
      "given_name": 299,
@@ -6204,7 +6278,7 @@
    "faa_registry__owners": {
     "rows_local": 79820,
     "rows_published": 20241,
-    "individual_rows": 34,
+    "individual_rows": 14,
     "name_judgements": {
      "given_name": 55,
      "government_body": 1576,
@@ -6225,7 +6299,7 @@
    "faa_repair_stations__stations": {
     "rows_local": 5095,
     "rows_published": 5095,
-    "individual_rows": 28,
+    "individual_rows": 25,
     "name_judgements": {
      "given_name": 27,
      "industry_word": 267,
@@ -6246,7 +6320,7 @@
    "fmc_oti__oti_applicants": {
     "rows_local": 3089,
     "rows_published": 3089,
-    "individual_rows": 27,
+    "individual_rows": 23,
     "name_judgements": {
      "given_name": 1,
      "industry_word": 44,
@@ -6263,7 +6337,7 @@
    "fmcsa_census__brokers": {
     "rows_local": 27259,
     "rows_published": 27259,
-    "individual_rows": 802,
+    "individual_rows": 664,
     "name_judgements": {
      "empty": 3,
      "given_name": 28,
@@ -6285,7 +6359,6 @@
    "fmcsa_census__carriers": {
     "rows_local": 45435,
     "rows_published": 45435,
-    "individual_rows": 2606,
     "name_judgements": {
      "empty": 4,
      "given_name": 52,
@@ -6311,7 +6384,6 @@
    "gleif_lei__entities": {
     "rows_local": 390719,
     "rows_published": 6852,
-    "individual_rows": 5,
     "name_judgements": {
      "empty": 1,
      "given_name": 37,
@@ -6374,7 +6446,7 @@
    "sam_fpds_entities__entities": {
     "rows_local": 69401,
     "rows_published": 69401,
-    "individual_rows": 6754,
+    "individual_rows": 1372,
     "name_judgements": {
      "given_name": 167,
      "government_body": 383,
@@ -6404,7 +6476,7 @@
    "sba_loans__borrowers": {
     "rows_local": 55079,
     "rows_published": 37022,
-    "individual_rows": 5709,
+    "individual_rows": 5078,
     "name_judgements": {
      "empty": 11,
      "given_name": 468,
@@ -6428,12 +6500,12 @@
    "sba_loans__loans": {
     "rows_local": 68180,
     "rows_published": 46888,
-    "individual_rows": 6891
+    "individual_rows": 6185
    },
    "state_fuel_licences__holders": {
     "rows_local": 7872,
     "rows_published": 7872,
-    "individual_rows": 1029,
+    "individual_rows": 1028,
     "name_judgements": {
      "empty": 1,
      "given_name": 22,
@@ -6488,7 +6560,7 @@
    "usaspending_awards__awards": {
     "rows_local": 432799,
     "rows_published": 135439,
-    "individual_rows": 1081
+    "individual_rows": 98
    },
    "usaspending_awards__expiring_awards": {
     "rows_local": 59988,
@@ -6498,7 +6570,7 @@
    "usaspending_awards__recipients": {
     "rows_local": 20659,
     "rows_published": 20659,
-    "individual_rows": 814,
+    "individual_rows": 135,
     "name_judgements": {
      "given_name": 62,
      "government_body": 190,
@@ -6521,29 +6593,29 @@
    "rule": "build_db.py publish reads this file like the database (owner decision, 2026-12-09: registrant records are published as the publisher releases them): no row is dropped and no name or street is blanked or cut; HTML entities in names (&amp;, &#39;) are decoded; a file keyed by faa_cert, dot_number, uei or lei gets an individual column (1 when the published database row with that key is a person or sole proprietor). The counts are what the name allow-list would not read as a business; they are a report, not a filter.",
    "not_read": "bts_t100.json, faa_airports_fuel.json, faa_airport_5010.json, bts_carrier_stats.json, eia_jet_fuel.json, freight_flows.json, census_business_patterns.json, sources.json, state_registries.json, census_port_hs6_imports_monthly.json, census_port_hs6_exports_monthly.json, cbp_border_wait_times.json, bts_supply_chain_freight_indicators.json, imf_portwatch_daily_ports.json, stb_ep724_rail_service.json, bts_tsi_freight.json, faa_cy_all_cargo_airports.json: airline names, airport names, per-state counts and the Sources list.",
    "totals": {
-    "rows_read_this_publish": 69324,
-    "rows_listed": 69324,
-    "names_not_read_as_a_business": 3457,
+    "rows_read_this_publish": 69330,
+    "rows_listed": 69330,
+    "names_not_read_as_a_business": 3463,
     "trade_names_not_read_as_a_trade_name": 3634,
     "other_names_not_read_as_a_business": 148,
     "streets_not_starting_at_a_number": 235,
-    "html_entities_decoded": 2,
-    "rows_flagged_individual": 1276
+    "html_entities_decoded": 1,
+    "rows_flagged_individual": 1231
    },
    "audit_totals": {
     "acronym_next_to_industry_word": 1588,
-    "initials_next_to_industry_word": 222,
+    "initials_next_to_industry_word": 223,
     "known_firm_named_after_people": 1113,
     "legal_entity_named_like_a_person": 680,
     "legal_entity_with_initials_next_to_industry_word": 970,
     "legal_entity_with_non_dictionary_word_next_to_industry_word": 10873,
     "multi_party_part_reads_like_a_person": 303,
     "multi_party_values": 2870,
-    "non_dictionary_word_next_to_industry_word": 3829,
+    "non_dictionary_word_next_to_industry_word": 3831,
     "not_starting_with_a_number": 214,
     "part_reads_like_a_person": 5,
     "person_like_no_business_word": 1806,
-    "values_read": 80241
+    "values_read": 80247
    },
    "files": {
     "acquisition_targets.json": {
@@ -6554,15 +6626,11 @@
      "other_names_not_read_as_a_business": 2,
      "streets_not_starting_at_a_number": 0,
      "html_entities_decoded": 0,
-     "rows_flagged_individual": 41,
+     "rows_flagged_individual": 1,
      "individual_rows_by_segment": {
-      "defense": 7,
-      "fueling": 3,
-      "leasing": 3,
-      "logistics": 14,
-      "mro": 14
+      "leasing": 1
      },
-     "bytes": 2580425,
+     "bytes": 2580373,
      "not_accepted_by_the_allow_list": {
       "acquisition_targets.json:rows.name": 16,
       "acquisition_targets.json:rows.parent.name": 2
@@ -6747,7 +6815,7 @@
      "trade_names_not_read_as_a_trade_name": 0,
      "other_names_not_read_as_a_business": 0,
      "streets_not_starting_at_a_number": 0,
-     "html_entities_decoded": 1,
+     "html_entities_decoded": 0,
      "rows_flagged_individual": 13,
      "bytes": 255675,
      "not_accepted_by_the_allow_list": {},
@@ -7456,7 +7524,7 @@
      "other_names_not_read_as_a_business": 0,
      "streets_not_starting_at_a_number": 0,
      "html_entities_decoded": 0,
-     "rows_flagged_individual": 19,
+     "rows_flagged_individual": 18,
      "bytes": 567023,
      "not_accepted_by_the_allow_list": {},
      "audit": {
@@ -7585,7 +7653,7 @@
      "other_names_not_read_as_a_business": 0,
      "streets_not_starting_at_a_number": 0,
      "html_entities_decoded": 1,
-     "rows_flagged_individual": 9,
+     "rows_flagged_individual": 5,
      "bytes": 457118,
      "not_accepted_by_the_allow_list": {},
      "audit": {
@@ -7926,29 +7994,29 @@
      }
     },
     "usaspending_contract_end_dates.json": {
-     "rows_before": 494,
-     "rows_after": 494,
-     "names_not_read_as_a_business": 0,
+     "rows_before": 500,
+     "rows_after": 500,
+     "names_not_read_as_a_business": 6,
      "trade_names_not_read_as_a_trade_name": 0,
      "other_names_not_read_as_a_business": 0,
      "streets_not_starting_at_a_number": 0,
      "html_entities_decoded": 0,
      "rows_flagged_individual": 0,
-     "bytes": 133258,
+     "bytes": 136023,
      "not_accepted_by_the_allow_list": {},
      "audit": {
       "rows.name": {
        "kind": "name",
        "acronym_next_to_industry_word": 2,
-       "initials_next_to_industry_word": 1,
+       "initials_next_to_industry_word": 2,
        "known_firm_named_after_people": 43,
        "legal_entity_named_like_a_person": 3,
        "legal_entity_with_initials_next_to_industry_word": 6,
        "legal_entity_with_non_dictionary_word_next_to_industry_word": 84,
        "multi_party_part_reads_like_a_person": 1,
        "multi_party_values": 11,
-       "non_dictionary_word_next_to_industry_word": 4,
-       "values_read": 494
+       "non_dictionary_word_next_to_industry_word": 6,
+       "values_read": 500
       }
      }
     },
@@ -8046,7 +8114,7 @@
    }
   },
   "acq_targets": {
-   "individual_rows": 2242,
+   "individual_rows": 150,
    "dup_of_cleared_entity_not_published": 1
   },
   "checks": {
@@ -8766,7 +8834,7 @@
    "entities_with_2plus_duns": 0,
    "entities_with_2plus_registry_records_in_one_state": 0,
    "person_records_in_links": 21586,
-   "entities_individual": 20669,
+   "entities_individual": 13489,
    "entities_joining_ltd_with_inc_or_llc_by_name": 0,
    "foreign_gleif_records_merged_by_name": 0,
    "inactive_gleif_records_merged_by_name": 0,
@@ -10776,8 +10844,8 @@
  },
  "size_budget": {
   "limit_bytes": 47000000,
-  "gz_bytes": 33095190,
-  "gz_bytes_without_acq_targets": 28385279,
+  "gz_bytes": 33131461,
+  "gz_bytes_without_acq_targets": 28425886,
   "columns_left_out_for_size": {
    "usaspending_awards__awards": [
     "pop_start"
@@ -10803,9 +10871,9 @@
    {
     "cut": "rows scoring 25 or more, facts on every row",
     "rows": 51787,
-    "acq_gz_bytes_est": 4709915,
+    "acq_gz_bytes_est": 4705835,
     "fits_estimate": true,
-    "gz_bytes": 33095190
+    "gz_bytes": 33131461
    }
   ],
   "note": "The gz must stay at or under limit_bytes (GitHub warns at 50 MB); publish stops without writing anything when it would not. acq_targets takes the first cut in acq_targets_cuts_tried that fits. acq_gz_bytes_est is measured on a copy holding only that cut, so it is an estimate (est.)."
@@ -10916,23 +10984,21 @@
   "individual": {
    "rule": "persons and sole proprietors are scored; their rows carry individual = 1",
    "entities_by_basis": {
-    "sam_fpds_entities sole proprietor": 6445,
-    "sam_fpds_entities sole proprietorship": 39,
-    "sba_loans individual borrower": 11623,
-    "comma_name": 11,
-    "joint_person_names": 81,
-    "given_name": 79,
-    "given_first": 125,
-    "fmcsa_census carrier individual": 1918,
-    "fmcsa_census broker individual": 719,
-    "initial": 180,
-    "trustee_or_family_trust": 62,
-    "faa_registry individual registrant": 43,
-    "faa_repair_stations is_person_calc": 28,
-    "faa_registry aircraft is_person": 28
+    "sam_fpds_entities sole proprietor": 1172,
+    "comma_name": 10,
+    "joint_person_names": 42,
+    "given_first": 40,
+    "given_name": 31,
+    "initial": 81,
+    "faa_repair_stations is_person_calc": 25,
+    "fmcsa_census broker individual": 628,
+    "trustee_or_family_trust": 58,
+    "faa_registry aircraft is_person": 19,
+    "faa_registry individual registrant": 2,
+    "sba_loans individual borrower": 10637
    },
-   "acq_targets_rows": 13950,
-   "web_rows": 41
+   "acq_targets_rows": 10488,
+   "web_rows": 1
   },
   "counts": {
    "mro": {
@@ -11018,7 +11084,7 @@
    "zero_used_for_missing_count": 0,
    "awards_by_agency_over_usd": 0,
    "airport_facts_with_miles_est_key": 0,
-   "web_individual_rows": 41,
+   "web_individual_rows": 1,
    "web_parent_names_reading_as_a_person": 0,
    "platform_rows_in_web_file": 0,
    "web_rows_missing_contract_keys": 0,
@@ -11049,7 +11115,7 @@
    "web_same_core_name_any_state_extra_rows": 0,
    "web_rows_name_not_read_as_a_business": 16,
    "web_parent_names_not_read_as_a_business": 2,
-   "acq_targets_individual_rows": 13950,
+   "acq_targets_individual_rows": 10488,
    "web_rows_with_bts_t100_carrier_name": 1,
    "web_rows_with_named_parent_marked_large": 0
   },
@@ -11093,7 +11159,7 @@
     "outside_the_cut": 74258,
     "entity_not_published": 15
    },
-   "individual_rows": 2242,
+   "individual_rows": 150,
    "fingerprint": "51787|2147939.1000|9e3bcb33daa60e36",
    "fingerprint_basis": "rows|total score|first 16 hex of sha256 over the sorted 'entity_id|segment|score' lines of the published acq_targets table",
    "fingerprint_local": "126060|2653296.8000|126060"
@@ -11101,47 +11167,47 @@
  },
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 33095190,
-  "sha256": "43e1d99faa0eaf40d009cc33834b84fa6e20b5c68f804ead12a677068ea44193",
-  "sqlite_bytes": 166031360,
+  "bytes": 33131461,
+  "sha256": "b4f33d70f41f03b3a295e6d7abca3bc4893aa6b002ed6f76f2894b79537578fb",
+  "sqlite_bytes": 166436864,
   "limit_bytes": 47000000
  },
  "registry_db": {
   "file": "data/public/atl_registry.sqlite.gz",
-  "bytes": 27142414,
-  "sha256": "3c4c7c90ad1b2aef5cc263452087d61b4f062f80b2e21d86eb5fff3cba3fbb1c",
-  "sqlite_bytes": 91086848,
+  "bytes": 27226588,
+  "sha256": "83dfded9276b1361f0c623cd94d1d189a774241b67ae3a97d9a6d3a9de5d0b4d",
+  "sqlite_bytes": 91828224,
   "limit_bytes": 30000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
  },
  "trade_db": {
   "file": "data/public/atl_trade.sqlite.gz",
-  "bytes": 5605521,
-  "sha256": "7e8d2b6ac7f8a52b65b9d23327ff64fa7175a9bc19bcbb83c8a12110a676e8d4",
+  "bytes": 5605552,
+  "sha256": "dbf56ae02c35cfa9e7022b60ac5c0fe5a6b2c8d3cee5ba01776c8c2109dde55e",
   "sqlite_bytes": 27955200,
   "limit_bytes": 15000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
  },
  "leads_db": {
   "file": "data/public/atl_leads.sqlite.gz",
-  "bytes": 27538620,
-  "sha256": "0443e6704279aa0d58e4aafe295a81c69d4bcd842cdd3110355ae24545fd0860",
-  "sqlite_bytes": 99373056,
+  "bytes": 27565433,
+  "sha256": "00901f4dc71b6677508a637ecbec67d79d26eebb53887017f761efa5c234a40d",
+  "sqlite_bytes": 99512320,
   "limit_bytes": 30000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
  },
  "carriers_db": {
   "file": "data/public/atl_carriers.sqlite.gz",
-  "bytes": 11548222,
-  "sha256": "3bf2f0e10a1aa6e956b3f4245bca9bbac73043b317bb88c53cd16c2b5baee47c",
-  "sqlite_bytes": 42250240,
+  "bytes": 11556886,
+  "sha256": "1c8f48cda4c4d04e60e604a524bc059ac64598645688910555165b30b44aea2f",
+  "sqlite_bytes": 42258432,
   "limit_bytes": 15000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
  },
  "subawards_db": {
   "file": "data/public/atl_subawards.sqlite.gz",
-  "bytes": 15880781,
-  "sha256": "1f77f0e8cf9819795502729cfe9dbc4065cf6b4681cbcf788465b83af986a7ed",
+  "bytes": 15880813,
+  "sha256": "bc06926e6e6aa605bbf106d57f44e6251e188eaa36bf6252608426e6bd2744b1",
   "sqlite_bytes": 122728448,
   "limit_bytes": 20000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
