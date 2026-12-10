@@ -2,8 +2,8 @@
  "built": "2026-12-09",
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 33131461,
-  "sha256": "b4f33d70f41f03b3a295e6d7abca3bc4893aa6b002ed6f76f2894b79537578fb"
+  "bytes": 33131293,
+  "sha256": "45e4e4a5e4585f00614f4d254659bcc5572a029d133d3086ce2573dbcb6ea05b"
  },
  "trade_db": {
   "file": "data/public/atl_trade.sqlite.gz",
@@ -12,13 +12,13 @@
  },
  "leads_db": {
   "file": "data/public/atl_leads.sqlite.gz",
-  "bytes": 27565433,
-  "sha256": "00901f4dc71b6677508a637ecbec67d79d26eebb53887017f761efa5c234a40d"
+  "bytes": 27565471,
+  "sha256": "adb4514bdc7663cf17e577f09e8d8e7a54fe3cf96659936c239df36cd52350b3"
  },
  "carriers_db": {
   "file": "data/public/atl_carriers.sqlite.gz",
-  "bytes": 11556886,
-  "sha256": "1c8f48cda4c4d04e60e604a524bc059ac64598645688910555165b30b44aea2f"
+  "bytes": 11556660,
+  "sha256": "992affeea11be7d283ae6061208fc0c7ccf4e649a3d7f9822391c3e980df1f3a"
  },
  "subawards_db": {
   "file": "data/public/atl_subawards.sqlite.gz",
@@ -27,8 +27,8 @@
  },
  "registry_db": {
   "file": "data/public/atl_registry.sqlite.gz",
-  "bytes": 27226588,
-  "sha256": "83dfded9276b1361f0c623cd94d1d189a774241b67ae3a97d9a6d3a9de5d0b4d"
+  "bytes": 27226978,
+  "sha256": "fd3a2bad92a00340c2d33d384c73718f3911d8fe67ea7b890bddc73ee37b0f66"
  },
  "datasets": [
   {
