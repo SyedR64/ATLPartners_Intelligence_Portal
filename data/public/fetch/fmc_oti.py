@@ -12,15 +12,17 @@ Sources (Federal Maritime Commission, no key, no login, User-Agent "ATL-public-d
        type oti-update), read through the site's public JSON interface:
        https://www.fmc.gov/wp-json/wp/v2/oti-update?per_page=100&page=N&_fields=id,date,modified,slug,link,title,content
        Each notice lists, per applicant, the company name (with its d/b/a trade names and the OTI type it applies for,
-       NVO and/or OFF), its business address, its officers and the application type. Officer lines are people and are
-       never parsed or stored; the free-text application type is reduced to fixed categories (it can quote a person's
-       name, e.g. an added qualifying individual) and is never stored as text.
+       NVO and/or OFF), its business address, its officers and the application type. Officer lines are not part of the
+       applicant record and are not parsed into the stage table; the free-text application type is reduced to fixed
+       categories and is not stored as text (the raw pages, kept with --keep-raw, hold both as published).
 
 Filters (part B)
     * Every applicant block of every notice is read (all notices are logistics: NAICS 488510, freight transportation
       arrangement, so no sector filter is needed; the stage table carries naics_est = "488510").
-    * Not staged: blocks whose legal name (before any d/b/a) is blank, or reads as an individual's name under the shared
-      screen sam_fpds_entities.person_name_basis (counted, never stored).
+    * Not staged: blocks whose legal name (before any d/b/a) is blank.
+    * Individuals are kept as published and flagged: individual = 1 when the legal name (before any d/b/a) reads as a
+      person's name under the shared screen sam_fpds_entities.person_name_basis or this dataset's 'no_business_word'
+      supplement (person_basis()); individual_basis gives the reason. Trade names and renamed_to stay as published.
     * One row per company: blocks are grouped on resolve.nm(name) + zip5 (or + country text when there is no US ZIP);
       the address, trade names and OTI type come from the latest notice; dates and application kinds span all notices.
 
@@ -28,7 +30,8 @@ Outputs
     stage  <cache>/stage/fmc_oti/oti_applicants.jsonl.gz   (and otis.jsonl.gz only if part A downloads)
     web    data/public/web/fmc_oti.json        US applicants: the 1,500 with the most recent notice, listed by state then name
     prov   data/public/provenance/fmc_oti.json
-    Raw JSON pages go to <cache>/raw/fmc_oti/ and are deleted after staging (no sample is kept: the pages name officers).
+    Raw JSON pages go to <cache>/raw/fmc_oti/ gzip-compressed (oti_update_pageN.json.gz) and are deleted after
+    staging unless --keep-raw.
 
 Usage
     python3 data/public/fetch/fmc_oti.py [--raw-dir DIR] [--stage-dir DIR] [--keep-raw]
@@ -304,9 +307,8 @@ def parse_oti_list(data, given, surnames, keys):
         legal, dbas = split_dba(name)
         basis = person_basis(legal, given, surnames)
         if basis:
-            stats["person_name"] += 1
-            stats["person_" + basis] += 1
-            continue
+            stats["individual"] += 1
+            stats["individual_" + basis] += 1
         country = (d.get("country") or "").strip() or None
         us = (country or "").upper() in ("", "US", "USA", "UNITED STATES", "UNITED STATES OF AMERICA")
         st = (d.get("state") or "").strip().upper()
@@ -330,6 +332,7 @@ def parse_oti_list(data, given, surnames, keys):
             "ff_bond_amount": money(d.get("ff_bond_amount")),
             "ff_bond_effective_date": excel_date(d.get("ff_bond_effective_date")),
             "as_of": as_of,
+            "individual": 1 if basis else 0, "individual_basis": basis,
         }
         row["name_key"] = resolve.nm(legal)
         row["match"] = match_keys(keys, row["name_key"], row["zip5"], row["state"])
@@ -452,8 +455,8 @@ def fetch_notices(raw_dir):
             raise RuntimeError("notices page %d answered HTTP %s" % (page, status))
         hl = {k.lower(): v for k, v in hdr.items()}
         total_pages = int(hl.get("x-wp-totalpages") or 1)
-        fn = "oti_update_page%d.json" % page
-        with open(os.path.join(raw_dir, fn), "wb") as f:
+        fn = "oti_update_page%d.json.gz" % page
+        with gzip.open(os.path.join(raw_dir, fn), "wb") as f:
             f.write(body)
         batch = json.loads(body.decode("utf-8"))
         posts.extend(batch)
@@ -559,25 +562,16 @@ def main():
             if is_blank_or_redacted(b["name"]):
                 stats["blank_name"] += 1
                 continue
-            basis = person_basis(b["name"], given, surnames)
-            if basis:
-                stats["person_name"] += 1
-                person_reasons[basis] += 1
-                continue
-            if b["renamed_to"] and (person_basis(split_dba(b["renamed_to"])[0], given, surnames)
-                                    or is_blank_or_redacted(b["renamed_to"])):
+            if b["renamed_to"] and is_blank_or_redacted(b["renamed_to"]):
                 b["renamed_to"] = None
-                stats["renamed_to_screened_out"] += 1
-            kept_tn = [t for t in b["trade_names"] if not person_basis(t, given, surnames)]
-            stats["trade_names_screened_out"] += len(b["trade_names"]) - len(kept_tn)
-            b["trade_names"] = kept_tn
+                stats["renamed_to_blank"] += 1
             b["notice_date"] = nd
             b["posted"] = posted
             b["notice_url"] = p.get("link")
             b["name_key"] = resolve.nm(b["name"])
             blocks.append(b)
-    log("notices: %d posts, %d applicant blocks, %d kept, %d person names dropped, %d blank"
-        % (len(posts), stats["blocks"], len(blocks), stats["person_name"], stats["blank_name"]))
+    log("notices: %d posts, %d applicant blocks, %d kept, %d blank"
+        % (len(posts), stats["blocks"], len(blocks), stats["blank_name"]))
 
     groups = collections.OrderedDict()
     for b in sorted(blocks, key=lambda x: (x["notice_date"], x["posted"])):
@@ -597,6 +591,9 @@ def main():
                 if t not in trade:
                     trade.append(t)
         ren = next((b["renamed_to"] for b in reversed(bs) if b["renamed_to"]), None)
+        basis = person_basis(last["name"], given, surnames)
+        if basis:
+            person_reasons[basis] += 1
         row = {
             "name": last["name"], "dba": trade[0] if trade else None, "trade_names": trade,
             "street": last["street"], "city": last["city"], "state": last["state"], "zip5": last["zip5"],
@@ -612,6 +609,7 @@ def main():
             "notice_url": last["notice_url"],
             "as_of": last["notice_date"], "year": int(last["notice_date"][:4]),
             "name_key": last["name_key"],
+            "individual": 1 if basis else 0, "individual_basis": basis,
         }
         row["match"] = match_keys(keys, row["name_key"], row["zip5"], row["state"])
         row["match_on"] = "name" if row["match"] else None
@@ -626,7 +624,8 @@ def main():
     write_jsonl(os.path.join(a.stage_dir, "oti_applicants.jsonl.gz"), rows)
     match_counts = collections.Counter(r["match"] or "none" for r in rows)
     match_on = collections.Counter(r["match_on"] for r in rows if r["match"])
-    log("oti_applicants: %d companies; matches %s" % (len(rows), dict(match_counts)))
+    n_ind = sum(r["individual"] for r in rows)
+    log("oti_applicants: %d companies (%d individual); matches %s" % (len(rows), n_ind, dict(match_counts)))
 
     # ---- web file: US applicants, the WEB_MAX with the most recent notice, listed by state then name
     us = [r for r in rows if r["country"] == "US" and r["state"]]
@@ -647,11 +646,14 @@ def main():
                  "service applied for (NVOCC = non-vessel-operating common carrier, OFF = ocean freight forwarder). "
                  "A notice is an application, not proof the licence was issued. The FMC's licensed-OTI list itself "
                  "could not be fetched (the host refuses this layer's client), so companies licensed before mid-2021 "
-                 "with no later filing are missing. People (individual applicants and officers) are excluded."
-                 % (oldest_post, latest_post, len(us), len(pick))),
-        "cols": ["name", "dba", "city", "state", "type", "first_notice", "latest_notice", "latest_application"],
+                 "with no later filing are missing. Individual applicants are listed as published and flagged "
+                 "individual = 1 (%d rows here); filter individual = 0 for organisations only."
+                 % (oldest_post, latest_post, len(us), len(pick), sum(r["individual"] for r in pick))),
+        "cols": ["name", "dba", "city", "state", "type", "first_notice", "latest_notice", "latest_application",
+                 "individual"],
         "rows": [[r["name"], r["dba"], r["city"], r["state"], r["oti_type"], r["first_notice_date"],
-                  r["last_notice_date"], "; ".join(kind_label.get(k, k) for k in r["latest_application_kinds"])]
+                  r["last_notice_date"], "; ".join(kind_label.get(k, k) for k in r["latest_application_kinds"]),
+                  r["individual"]]
                  for r in pick],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
@@ -693,7 +695,7 @@ def main():
             "last_notice_date": "ISO date of the company's latest notice",
             "n_notices": "number of notices naming the company",
             "renamed_to": "the new company name quoted in a 'Name Change to' or 'License Transfer to' application, "
-                          "when it does not read as a person's name; else null",
+                          "as published; else null",
             "notice_url": "public URL of the latest notice",
             "as_of": "ISO date of the latest notice (= last_notice_date)",
             "year": "year of the latest notice",
@@ -701,10 +703,16 @@ def main():
             "match": "first entity key the row matches: name_zip5 (name_key|zip5) then name_state (name_key|state) in "
                      "entity_keys.json.gz, tried on the legal name and then each trade name; null if none",
             "match_on": "'name' or 'dba': which name produced the match",
+            "individual": "1 when the legal name reads as a person's name (person_rule), else 0; derived, not in "
+                          "the source",
+            "individual_basis": "why individual is 1: the shared screen's reason (initial, given_name, given_first, "
+                                "...) or 'no_business_word'; null when 0",
         },
+        "individual_rows": n_ind,
     }
     if list_rows:
         tables["otis"] = {"rows_source": list_stats["rows_source"], "rows_kept": len(list_rows),
+                          "individual_rows": list_stats["individual"],
                           "fields": {k: "see parse_oti_list() in the script" for k in list_rows[0]}}
     prov = {
         "dataset": DATASET,
@@ -721,30 +729,36 @@ def main():
                    "dated daily by the FMC but could not be fetched." % NOTICES_PAGE,
         "filters": ("Part A (OTI_List.xlsx): not fetched, see gaps. Part B: every applicant block of every "
                     "oti-update notice (%d notices, %d blocks) is read; no sector filter because every OTI is a "
-                    "logistics company (NAICS 488510). Not staged: %d blocks whose legal name reads as a person's "
-                    "name and %d with a blank name. Officer lines are skipped while parsing and never stored. Kept "
+                    "logistics company (NAICS 488510). Not staged: %d blocks with a blank name. Individual applicants "
+                    "are kept and flagged (person_rule). Officer lines are not parsed into the stage table. Kept "
                     "blocks are grouped to one row per company on name_key + zip5 (or + country text)."
-                    % (len(posts), stats["blocks"], stats["person_name"], stats["blank_name"])),
+                    % (len(posts), stats["blocks"], stats["blank_name"])),
         "tables": tables,
         "keys": ["name", "name_key", "dba", "street", "city", "state", "zip5", "country"],
         "match_counts": {"oti_applicants": dict(match_counts), "match_on": dict(match_on),
                          "entity_keys_built": keys["built"]},
         "part_a_check": list_result,
-        "person_rule": ("A block is not staged when its legal name (before any d/b/a) is blank or reads as an "
-                        "individual's name under the shared screen sam_fpds_entities.person_name_basis (letters "
-                        "only, 2-4 words, no business word, and a middle initial or a common given name/surname "
-                        "counted from the FAA registry's individual registrants), plus this dataset's supplement 'no_business_word' "
-                        "(letters only, 2-4 words and no business word from the shared list, dotted legal forms or "
-                        "fmc_oti.OTI_WORDS: an applicant named without any entity or trade word is an individual "
-                        "applying in their own name; %d of the dropped names were caught only by this supplement). Trade names and renamed_to values "
-                        "that read as a person's name are dropped from kept rows. Officer and qualifying-individual "
-                        "names are never read into any field." % person_reasons.get("no_business_word", 0)),
-        "person_rows_dropped": stats["person_name"],
-        "person_reasons": dict(person_reasons),
-        "rows_dropped": {"person_name": stats["person_name"], "blank_name": stats["blank_name"]},
-        "values_screened_out": {"trade_names": stats["trade_names_screened_out"],
-                                "renamed_to": stats["renamed_to_screened_out"]},
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked for being a person: every row carries "
+                        "individual (0/1) and individual_basis. individual = 1 when the legal name (before any d/b/a) "
+                        "reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis "
+                        "(letters only, 2-4 words, no business word, and a middle initial or a common given "
+                        "name/surname counted from the FAA registry's individual registrants), or under this "
+                        "dataset's supplement 'no_business_word' (letters only, 2-4 words and no business word from "
+                        "the shared list, dotted legal forms or fmc_oti.OTI_WORDS: an applicant named without any "
+                        "entity or trade word is an individual applying in their own name; %d rows flagged only by "
+                        "this supplement). Name, trade names, street and renamed_to stay as published. Filter "
+                        "individual = 0 to narrow a list to organisations. Officer and qualifying-individual names "
+                        "are not applicant fields and are not parsed into the stage table."
+                        % person_reasons.get("no_business_word", 0)),
+        "person_rows_dropped": 0,
+        "individual_rows": {"oti_applicants": n_ind},
+        "individual_reasons": dict(person_reasons),
+        "rows_dropped": {"blank_name": stats["blank_name"]},
         "gaps": gaps + [
+            "Includes sole proprietors and individual registrants as published: applicants whose legal name reads "
+            "as a person's name are staged with their name, trade names, street, city, state and ZIP as the FMC "
+            "published them, flagged individual = 1 (%d of %d rows; %d web rows). Filter individual = 0 for "
+            "organisations only." % (n_ind, len(rows), sum(r["individual"] for r in pick)),
             "Part B is not the licensed population: a notice records an application (new licence, QI change, "
             "added services, name change, transfer). It does not say whether the licence was granted, and OTIs "
             "licensed before the first notice (%s) that filed nothing since are absent. Registered foreign NVOCCs "
@@ -773,7 +787,7 @@ def main():
     if not a.keep_raw:
         shutil.rmtree(a.raw_dir, ignore_errors=True)
         log("raw folder deleted")
-    print(json.dumps({"oti_applicants": len(rows), "blocks": stats["blocks"], "person_dropped": stats["person_name"],
+    print(json.dumps({"oti_applicants": len(rows), "blocks": stats["blocks"], "individual": n_ind,
                       "blank": stats["blank_name"], "match": dict(match_counts), "match_on": dict(match_on),
                       "web_rows": len(pick), "list_status": status, "us_rows": len(us)}))
 

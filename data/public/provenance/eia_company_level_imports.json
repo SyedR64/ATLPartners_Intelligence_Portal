@@ -117,11 +117,13 @@
  "source_as_of_note": "Data month of the newest file (2026-09, September 2026); the files cover 2025-10 to 2026-09. The newest month was found by probing the archive path downward from the current month: 2026-12 HTTP 404, 2026-11 HTTP 404, 2026-10 HTTP 404, 2026-09 HTTP 200.",
  "licence": "EIA content is in the public domain and may be reused freely (https://www.eia.gov/about/copyrights_reuse.php). No key, login or registration was used.",
  "refresh": "Monthly: EIA posts each month's file about two months after the data month (September 2026 data was released 30 November 2026). Re-running the script finds the newest month and refetches the 12-month window (13 to 20 requests, under a minute).",
- "filters": "Every published row of the 12 monthly files is staged (all products), except 0 rows whose importer name reads as a person's name. 0 receiving-company names that read as a person's name were blanked on their rows. LINE_NUM, PCOMP_SITEID and GCTRY_CODE are not staged. jet_fuel = PROD_NAME contains 'Jet Fuel'. 2342 rows name EIA's placeholder receiver 'UNKNOWN PROCESSOR-<state>': kept as published, but they get no name key and no company row.",
+ "filters": "Every published row of the 12 monthly files is staged (all products); importer and receiving-company names that read as a person's name are kept and flagged (person_rule: 0 rows with an individual importer, 0 with an individual receiver). LINE_NUM, PCOMP_SITEID and GCTRY_CODE are not staged. jet_fuel = PROD_NAME contains 'Jet Fuel'. 2342 rows name EIA's placeholder receiver 'UNKNOWN PROCESSOR-<state>': kept as published, but they get no name key and no company row.",
  "tables": {
   "imports": {
    "rows_source": 18252,
    "rows_kept": 18252,
+   "individual_rows": 0,
+   "receiver_individual_rows": 0,
    "level": "one row per published row: importer x product x port of entry x origin country x receiving site, per month",
    "fields": {
     "period": "data month, 'YYYY-MM' (from RPT_PERIOD, an Excel month-end date)",
@@ -138,16 +140,21 @@
     "quantity_kbbl": "quantity imported, thousand barrels (QUANTITY)",
     "sulfur_pct": "sulfur content, percent (SULFUR; 0 when not reported)",
     "api_gravity": "API gravity (APIGRAVITY; 0 when not reported)",
-    "receiver": "receiving company (PCOMP_RNAM), mostly published for crude oil; null when blank or when it reads as a person's name",
+    "receiver": "receiving company (PCOMP_RNAM) as published, mostly published for crude oil; null when blank",
     "receiver_name_key": "resolve.nm(receiver); null for EIA's placeholder receivers 'UNKNOWN PROCESSOR-<state>' (kept as published in receiver, no company row)",
     "receiver_site": "receiving site name (PCOMP_SNAM), e.g. a refinery",
     "receiver_state": "2-letter state of the receiving site (PCOMP_STAT)",
-    "receiver_padd": "PADD of the receiving site (PCOMP_PADD)"
+    "receiver_padd": "PADD of the receiving site (PCOMP_PADD)",
+    "individual": "1 when the importer name reads as a person's name (person_rule), else 0; derived, not in the source",
+    "individual_basis": "why individual is 1: the shared screen's reason, 'surname_comma_given' or 'two_name_words'; null when 0",
+    "receiver_individual": "1 when the receiver name reads as a person's name (person_rule), else 0",
+    "receiver_individual_basis": "why receiver_individual is 1; null when 0"
    }
   },
   "companies": {
    "rows_source": 257,
    "rows_kept": 257,
+   "individual_rows": 0,
    "level": "one row per distinct normalised company name (resolve.nm) appearing as importer of record and/or receiving company in the 12 months",
    "fields": {
     "name": "most frequent published spelling",
@@ -174,7 +181,9 @@
     "latest_jet_fuel_period": "last month with jet fuel, else null",
     "source_as_of": "data month of the newest file",
     "match": "basis of the first entity key matched in entity_keys.json.gz: 'name_state' (name_key|state for each receiving-site state) or, for importers only (the file gives no importer address), 'name_unique' (the name_key appears in exactly one name_state key); null if none",
-    "match_key": "the matched entity key (name_key|state), null if none"
+    "match_key": "the matched entity key (name_key|state), null if none",
+    "individual": "1 when name reads as a person's name (person_rule), else 0; derived, not in the source",
+    "individual_basis": "why individual is 1; null when 0"
    }
   }
  },
@@ -196,15 +205,14 @@
   },
   "entity_keys_built": "2026-12-09"
  },
- "person_rule": "An importer or receiving-company name is treated as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or a common given name/surname counted from the FAA registry's individual registrants), applied as in fmc_oti, plus this layer's narrow supplement for two-word names with no business word ('surname_comma_given', 'two_name_words'). A flagged name is kept when it is the leading words of another name in the files that carries a business word (the short form of a business, e.g. 'KINDER MORGAN' beside 'KINDER MORGAN ENERGY PRTNR LP'; 1 names). Rows whose importer reads as a person's name are not staged; receiver names that do are blanked. Receiving-site names (PCOMP_SNAM) are plant locations such as 'PORT ARTHUR' or 'LAKE CHARLES' and are not screened (the shared screen reads several place names as a person's name).",
+ "person_rule": "Rows are kept and flagged, never dropped or blanked for being a person. An importer or receiving-company name is flagged as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or a common given name/surname counted from the FAA registry's individual registrants), applied as in fmc_oti, plus this layer's narrow supplement for two-word names with no business word ('surname_comma_given', 'two_name_words'). A flagged name is kept when it is the leading words of another name in the files that carries a business word (the short form of a business, e.g. 'KINDER MORGAN' beside 'KINDER MORGAN ENERGY PRTNR LP'; 1 names) and left at 0. imports rows carry individual / individual_basis for the importer and receiver_individual / receiver_individual_basis for the receiver; companies rows carry individual / individual_basis. Names stay as published. Filter individual = 0 to narrow a list to organisations. Receiving-site names (PCOMP_SNAM) are plant locations such as 'PORT ARTHUR' or 'LAKE CHARLES' and are not screened (the shared screen reads several place names as a person's name).",
  "person_rows_dropped": 0,
- "person_reasons": {},
- "rows_dropped": {
-  "importer_person_name": 0
+ "individual_rows": {
+  "imports": 0,
+  "imports_receiver": 0,
+  "companies": 0
  },
- "values_screened_out": {
-  "receiver": 0
- },
+ "individual_reasons": {},
  "names_kept_as_business_short_form": 1,
  "summary": {
   "months": [
@@ -230,6 +238,7 @@
   "web_rows": 22
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: importer and receiver names that read as a person's name are staged as EIA released them, flagged individual = 1 (imports: 0 rows with an individual importer, 0 with an individual receiver; companies: 0 of 257). Filter individual = 0 for organisations only.",
   "EIA publishes company-level imports without estimated volumes and with some data withheld, so the totals here do not add to EIA's national petroleum import aggregates.",
   "Petroleum only (crude oil and petroleum products, including jet fuel). Sustainable aviation fuel and other renewable fuels are not shown separately.",
   "Imports only: domestic refinery output, pipeline movements and exports are not in this source.",

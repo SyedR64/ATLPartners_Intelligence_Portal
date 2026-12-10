@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """epa_echo_facilities: EPA ECHO facility list, metal-finishing / machining / aerospace / metals NAICS (weekly snapshot).
 
-Source (US EPA, Enforcement and Compliance History Online; no key, no login, User-Agent "ATL-public-data/1.0")
+Source (US EPA, Enforcement and Compliance History Online; no key, no login, User-Agent "public-data-fetch/1.0")
     ECHO Exporter, one zip holding ECHO_EXPORTER.csv (about 3.2 million facilities, 133 columns, refreshed weekly):
         https://echo.epa.gov/files/echodownloads/echo_exporter.zip
     Column descriptions: https://echo.epa.gov/tools/data-downloads/echo-exporter-summary (data-downloads page:
@@ -16,8 +16,14 @@ Filters
       3399xx other miscellaneous manufacturing, 488190 other support activities for air transport (aircraft MRO),
       481xxx air transportation. 4- and 5-digit codes count when every 6-digit code under them is a target
       (e.g. 33271, 3328, 48819); see naics_target().
-    * Names that read as a person's name are not staged (counted only); for 'PERSON DBA TRADE NAME' only the trade
-      name is kept. Street addresses, the ECHO report URL, demographic fields and federal case ids are never staged.
+    * Every matched facility is staged with its name and street as published (owner decision 2026-12-09), sole
+      proprietors and individual registrants included. individual = 1 when the person test (screen_name / person_flag)
+      reads the registrant as a person: the whole name reads as a person's name, or the owner part of 'OWNER DBA TRADE
+      NAME' does; a person-like name that recurs at 3+ sites or in 2+ states is read as a company (individual = 0).
+      trade_name holds the part after DBA. Only rows with a blank name are left out. The ECHO report URL, demographic
+      fields and federal case ids are not staged.
+    * facilities_diligence (compliance history) leaves out individual = 1 rows: individuals stay out of compliance and
+      enforcement tables.
 
 Outputs
     stage  <cache>/stage/epa_echo_facilities/facilities.jsonl.gz            one row per kept facility (no compliance data)
@@ -26,7 +32,8 @@ Outputs
     stage  <cache>/stage/epa_echo_facilities/portfolio_sites.jsonl.gz       portfolio companies' own plants (any NAICS)
     web    data/public/web/epa_echo_facilities.json   account map (no compliance data), at most 3,000 rows
     prov   data/public/provenance/epa_echo_facilities.json
-    The raw zip goes to <cache>/raw/epa_echo_facilities/ and is deleted after staging unless --keep-raw.
+    The raw zip goes to <cache>/raw/epa_echo_facilities/ and is deleted after staging unless --keep-raw. With
+    --keep-raw a zip already on disk whose size matches the server's Content-Length is reused (no download).
 
 Usage
     python3 data/public/fetch/epa_echo_facilities.py [--raw-dir DIR] [--stage-dir DIR] [--keep-raw]
@@ -51,7 +58,7 @@ import urllib.request
 import zipfile
 
 DATASET = "epa_echo_facilities"
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 HOME = os.path.expanduser("~")
 FETCH_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
@@ -232,14 +239,39 @@ CO_RX = re.compile(r"\s+(?:C/O|ATTN:?|ATTENTION)\s+.*$", re.I)
 
 
 PERSON_RULE = (
-    "Organisation names only. A name is screened with the shared person-name screen (sam_fpds_entities."
+    "Rows are kept and flagged, never dropped, blanked or renamed (owner decision 2026-12-09): the name, trade name "
+    "and street are staged as published, sole proprietors and individual registrants included, and individual = 1 "
+    "marks a registrant the person test reads as a person. The test is the shared person-name screen (sam_fpds_entities."
     "person_name_basis, given names and surnames counted from the FAA registry's individual registrants, plus the "
-    "two-word supplement in exim_authorizations.person_basis). The screen is skipped for names holding an industrial "
-    "or trade word (EXTRA_BUSINESS in epa_echo_facilities: plating, foundry, machinery, mfg ...), a legal form "
-    "written with spaces at the end ('L P') or a single hyphenated token ('CURTISS-WRIGHT'). 'C/O' and 'ATTN' "
-    "tails are cut. A name that reads as a person's name is not staged; for 'OWNER DBA TRADE NAME' whose owner reads "
-    "as a person only the trade name is kept. A name that reads as a person but recurs at 3+ sites or in 2+ states is "
-    "kept as a company name (e.g. a two-surname company). No contacts, emails, phones or street addresses are stored.")
+    "two-word supplement in exim_authorizations.person_basis), skipped for names holding an industrial or trade word "
+    "(EXTRA_BUSINESS in epa_echo_facilities: plating, foundry, machinery, mfg ...), a legal form written with spaces at "
+    "the end ('L P') or a single hyphenated token ('CURTISS-WRIGHT'); 'C/O' and 'ATTN' tails are ignored for the test "
+    "only. individual = 1 when the whole name reads as a person's name, or when the owner part of 'OWNER DBA TRADE "
+    "NAME' does (a sole proprietor trading under a name); individual_basis gives the screen's reason. A whole name that "
+    "reads as a person but recurs at 3+ sites or in 2+ states is read as a company (individual = 0, "
+    "name_restored_recurring = true). Compliance and enforcement tables (*_diligence) leave individual = 1 rows out.")
+
+
+def person_flag(name, given, surnames):
+    """The person test behind the individual flag. Returns (basis or None, whole_name): basis is the screen's reason
+    when the registrant reads as a person ('blank' for an empty name); whole_name is True when the whole published
+    name (not only the owner part of 'OWNER DBA TRADE NAME') reads as a person, the case the recurrence rule may
+    overturn. 'OWNER DBA TRADE' whose trade part alone reads as a person is an organisation (basis None)."""
+    kept, basis, trade_only = screen_name(name, given, surnames)
+    if basis == "blank":
+        return "blank", True
+    if kept is None:
+        return basis, True
+    if trade_only and basis and basis.startswith("dba_owner_"):
+        return basis, False
+    return None, False
+
+
+def trade_name_of(name):
+    """The part after DBA in 'OWNER DBA TRADE NAME' (C/O and ATTN tails cut), else None."""
+    n = CO_RX.sub("", (name or "").strip()).strip(" ,;-")
+    parts = DBA_RX.split(n, maxsplit=1)
+    return (parts[1].strip(" ,;-") or None) if len(parts) == 2 else None
 
 
 def screen_name(name, given, surnames):
@@ -292,6 +324,7 @@ def download(url, dest, ds=DATASET, expect_bytes=None):
     if expect_bytes and os.path.exists(dest) and os.path.getsize(dest) == expect_bytes:
         log("raw present: %s" % os.path.basename(dest), ds)
     else:
+        time.sleep(10)  # echo.epa.gov robots.txt asks for Crawl-delay: 10 (the HEAD came just before)
         for i in range(5):
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -465,7 +498,7 @@ def main():
     cap = max(x for x in (file_date, member_date) if x)  # dates beyond the file date are data errors
     f = io.TextIOWrapper(z.open(MEMBER), encoding="latin-1", newline="")
     rd = csv.DictReader(f)
-    need = ["REGISTRY_ID", "FAC_NAME", "FAC_CITY", "FAC_STATE", "FAC_ZIP", "FAC_COUNTY", "FAC_LAT", "FAC_LONG",
+    need = ["REGISTRY_ID", "FAC_NAME", "FAC_STREET", "FAC_CITY", "FAC_STATE", "FAC_ZIP", "FAC_COUNTY", "FAC_LAT", "FAC_LONG",
             "FAC_ACTIVE_FLAG", "FAC_NAICS_CODES", "FAC_SIC_CODES", "CAA_NAICS", "CWA_NAICS", "RCRA_NAICS",
             "AIR_FLAG", "NPDES_FLAG", "RCRA_FLAG", "TRI_FLAG", "GHG_FLAG", "RCRA_IDS", "TRI_IDS", "FAC_FEDERAL_FLG",
             "FAC_MAJOR_FLAG"] + [c for _, c, _ in DILIGENCE_COLS]
@@ -480,7 +513,7 @@ def main():
     max_date = None
     group_counts = collections.Counter()
 
-    def add(rec, name, trade_only, codes, naics, restored):
+    def add(rec, name, basis, codes, naics):
         nonlocal max_date
         state = (rec["FAC_STATE"] or "").strip().upper() or None
         for c in date_cols:
@@ -490,8 +523,9 @@ def main():
         rid = rec["REGISTRY_ID"].strip()
         group_counts[naics_group(naics)] += 1
         facilities.append({
-            "registry_id": rid, "name": name, "name_key": resolve.nm(name),
-            "city": clean(rec["FAC_CITY"]), "county": clean(rec["FAC_COUNTY"]), "state": state,
+            "registry_id": rid, "name": name, "name_key": resolve.nm(name), "trade_name": trade_name_of(name),
+            "individual": 1 if basis else 0, "individual_basis": basis,
+            "street": clean(rec["FAC_STREET"]), "city": clean(rec["FAC_CITY"]), "county": clean(rec["FAC_COUNTY"]), "state": state,
             "zip5": zip5(rec["FAC_ZIP"]), "lat": coord(rec["FAC_LAT"], -90, 90),
             "lon": coord(rec["FAC_LONG"], -180, 180),
             "naics": naics, "naics_list": codes, "naics_group": naics_group(naics),
@@ -505,11 +539,10 @@ def main():
             "tri_reporter": rec["TRI_FLAG"].strip().upper() == "Y",
             "ghg_reporter": rec["GHG_FLAG"].strip().upper() == "Y",
             "rcra_ids": split_codes_raw(rec["RCRA_IDS"]), "tri_ids": split_codes_raw(rec["TRI_IDS"]),
-            "name_trade_only": trade_only,
-            "name_restored_recurring": restored,
+            "name_restored_recurring": False,  # set below
             "source_as_of": None,  # filled below
         })
-        d = {"registry_id": rid, "name": name, "state": state}
+        d = {"registry_id": rid, "name": name, "state": state, "individual": 0}
         for fld, col, kind in DILIGENCE_COLS:
             v = conv(rec[col], kind)
             if kind == "date" and v and v > cap:
@@ -517,7 +550,7 @@ def main():
             d[fld] = v
         diligence.append(d)
 
-    name_rows, name_states, held = collections.Counter(), collections.defaultdict(set), []
+    name_rows, name_states, whole_name_person = collections.Counter(), collections.defaultdict(set), []
 
     for rec in rd:
         stats["rows_source"] += 1
@@ -529,7 +562,9 @@ def main():
             precise_term_hits.append({"name": raw_name, "city": clean(rec["FAC_CITY"]), "state": state,
                                       "naics": split_codes(rec["FAC_NAICS_CODES"])})
         if comp:
-            sites.append({"company": comp, "name": raw_name, "city": clean(rec["FAC_CITY"]), "state": state,
+            sb, _ = person_flag(raw_name, given, surnames)
+            sites.append({"company": comp, "name": raw_name, "individual": 1 if sb and sb != "blank" else 0,
+                          "street": clean(rec["FAC_STREET"]), "city": clean(rec["FAC_CITY"]), "state": state,
                           "zip5": zip5(rec["FAC_ZIP"]), "lat": coord(rec["FAC_LAT"], -90, 90),
                           "lon": coord(rec["FAC_LONG"], -180, 180), "registry_id": rec["REGISTRY_ID"].strip(),
                           "naics_list": split_codes(rec["FAC_NAICS_CODES"]),
@@ -540,36 +575,44 @@ def main():
         if not naics:
             continue
         stats["naics_match"] += 1
-        name, pbasis, trade_only = screen_name(raw_name, given, surnames)
+        pbasis, whole = person_flag(raw_name, given, surnames)
+        if pbasis == "blank":  # a placeholder with no name: not a registrant record
+            stats["blank_name"] += 1
+            continue
         nk = raw_name.upper()
         name_rows[nk] += 1
         name_states[nk].add(state)
-        if not name:
-            held.append((rec, codes, naics, pbasis))
-            continue
-        if trade_only:
-            stats["dba_trade_name_kept"] += 1
-            person_reasons[pbasis] += 1
-        add(rec, name, trade_only, codes, naics, False)
-    # a name that reads as a person but recurs at 3+ facilities or in 2+ states is a company (e.g. ROCKWELL COLLINS)
-    for rec, codes, naics, pbasis in held:
-        nk = (rec["FAC_NAME"] or "").strip().upper()
-        if pbasis != "blank" and (name_rows[nk] >= 3 or len(name_states[nk]) >= 2):
+        if trade_name_of(raw_name):
+            stats["dba_rows"] += 1
+        if pbasis and whole:
+            whole_name_person.append((len(facilities), nk))
+        add(rec, raw_name, pbasis, codes, naics)
+    # a whole name that reads as a person but recurs at 3+ facilities or in 2+ states is a company (e.g. ROCKWELL
+    # COLLINS): individual = 0
+    for i, nk in whole_name_person:
+        if name_rows[nk] >= 3 or len(name_states[nk]) >= 2:
+            r = facilities[i]
+            r["individual"], r["individual_basis"], r["name_restored_recurring"] = 0, None, True
             stats["restored_recurring_name"] += 1
-            add(rec, (rec["FAC_NAME"] or "").strip(), False, codes, naics, True)
-        else:
-            stats["person_or_blank"] += 1
-            person_reasons[pbasis] += 1
-    held.clear()
+    whole_name_person.clear()
+    for r in facilities:
+        if r["individual"]:
+            person_reasons[r["individual_basis"]] += 1
+    stats["individual"] = sum(r["individual"] for r in facilities)
+    stats["dba_owner_individual"] = sum(1 for r in facilities if r["individual"]
+                                        and (r["individual_basis"] or "").startswith("dba_owner_"))
+    # compliance history: individuals stay out (owner rule); every other kept facility has a row
+    diligence = [d for d, r in zip(diligence, facilities) if not r["individual"]]
     z.close()
     source_as_of = min(max_date or cap, cap)
     for r in facilities:
         r["source_as_of"] = source_as_of
     for r in diligence:
         r["source_as_of"] = source_as_of
-    log("facilities: %d kept of %d (NAICS match %d, person/blank %d, trade name kept %d, recurring name kept %d); "
-        "as-of %s" % (len(facilities), stats["rows_source"], stats["naics_match"], stats["person_or_blank"],
-                      stats["dba_trade_name_kept"], stats["restored_recurring_name"], source_as_of))
+    log("facilities: %d kept of %d (NAICS match %d, blank name %d, individual %d, DBA rows %d, recurring person-like "
+        "names read as companies %d); diligence %d; as-of %s"
+        % (len(facilities), stats["rows_source"], stats["naics_match"], stats["blank_name"], stats["individual"],
+           stats["dba_rows"], stats["restored_recurring_name"], len(diligence), source_as_of))
     sites.sort(key=lambda r: (r["company"], r["state"] or "", r["city"] or "", r["name"]))
     log("portfolio sites: %d" % len(sites))
 
@@ -603,10 +646,12 @@ def main():
                  "each group facilities in more EPA programs first; at most %d rows "
                  "(%d listed of %d kept facilities, %d with coordinates). naics is the facility's first listed code "
                  "when it is in the list, else its first code that is. Location is city/ZIP level with ECHO's "
-                 "coordinates; no street. Names that read as a person's name are left out."
+                 "coordinates (the street is in the stage table). Includes sole proprietors and individual "
+                 "registrants as published; individual = 1 marks a name that reads as a person or sole proprietor."
                  % (file_date or member_date, source_as_of, WEB_MAX, len(pick), len(facilities), len(mapped))),
-        "cols": ["name", "city", "state", "zip5", "naics", "lat", "lon"],
-        "rows": [[r["name"], r["city"], r["state"], r["zip5"], r["naics"], r["lat"], r["lon"]] for r in pick],
+        "cols": ["name", "city", "state", "zip5", "naics", "lat", "lon", "individual"],
+        "rows": [[r["name"], r["city"], r["state"], r["zip5"], r["naics"], r["lat"], r["lon"], r["individual"]]
+                 for r in pick],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as fh:
         json.dump(web, fh, ensure_ascii=False, separators=(",", ":"))
@@ -634,21 +679,30 @@ def main():
                    "weekly run after Monday picks up the new file.",
         "filters": ("Kept: facilities with at least one NAICS code (FAC_NAICS_CODES plus the CAA, CWA and RCRA program "
                     "NAICS lists) in the target list (prefixes %s; also the coarse codes %s). %d of %d rows matched; "
-                    "%d were not staged because the name was blank or read as a person's name; for %d 'OWNER DBA "
-                    "TRADE NAME' rows only the trade name was kept; %d names that read as a person but recur at 3 "
-                    "or more facilities or in 2 or more states were kept as company names. Street address, county FIPS, census block, "
-                    "demographic fields, the ECHO report URL and federal case ids are never staged."
+                    "%d with a blank name were left out. Every other matched row is staged with its name and street "
+                    "as published: %d carry individual = 1 (%d of them 'OWNER DBA TRADE NAME' rows whose owner reads "
+                    "as a person; %d rows carry a DBA and its trade_name); %d names that read as a person but recur at "
+                    "3 or more facilities or in 2 or more states are read as companies (individual = 0). "
+                    "facilities_diligence leaves the %d individual = 1 rows out. County FIPS, census block, "
+                    "demographic fields, the ECHO report URL and federal case ids are not staged."
                     % (", ".join(NAICS_PREFIXES), ", ".join(sorted(NAICS_COARSE_OK)), stats["naics_match"],
-                       stats["rows_source"], stats["person_or_blank"], stats["dba_trade_name_kept"],
-                       stats["restored_recurring_name"])),
+                       stats["rows_source"], stats["blank_name"], stats["individual"], stats["dba_owner_individual"],
+                       stats["dba_rows"], stats["restored_recurring_name"], stats["individual"])),
         "tables": {
             "facilities": {
                 "rows_source": stats["rows_source"], "rows_kept": len(facilities), "gz_bytes": gz_size(p_fac),
+                "individual_rows": stats["individual"],
                 "level": "one row per ECHO facility (REGISTRY_ID) in the target NAICS list; no compliance data",
                 "fields": {
                     "registry_id": "EPA Facility Registry Service id (REGISTRY_ID); joins TRI 'FRS ID'",
-                    "name": "facility name as published (trade name only when the owner part read as a person)",
+                    "name": "FAC_NAME as published (the whole 'OWNER DBA TRADE NAME' when it has one)",
                     "name_key": "resolve.nm(name)",
+                    "trade_name": "the part of FAC_NAME after DBA / D/B/A, else null",
+                    "individual": "1 when the person test reads the registrant as a person or sole proprietor (see "
+                                  "person_rule), else 0",
+                    "individual_basis": "the person screen's reason when individual = 1 (e.g. given_first, initial, "
+                                        "dba_owner_given_name), else null",
+                    "street": "FAC_STREET as published",
                     "city": "FAC_CITY", "county": "FAC_COUNTY", "state": "FAC_STATE (2-letter)",
                     "zip5": "first 5 digits of FAC_ZIP", "lat": "FAC_LAT, decimal degrees (5 dp)",
                     "lon": "FAC_LONG, decimal degrees (5 dp)",
@@ -663,20 +717,21 @@ def main():
                     "tri_reporter": "TRI_FLAG", "ghg_reporter": "GHG_FLAG",
                     "rcra_ids": "RCRAInfo handler ids (join epa_rcra_generators.handlers.handler_id)",
                     "tri_ids": "TRI facility ids (join epa_tri_facilities.facilities.trifd)",
-                    "name_trade_only": "true when the published name was 'OWNER DBA TRADE NAME' and only the trade name "
-                                       "was kept",
                     "name_restored_recurring": "true when the name reads as a person's but recurs at 3+ facilities or "
-                                               "in 2+ states, so it is kept as a company name",
+                                               "in 2+ states, so it is read as a company (individual = 0)",
                     "source_as_of": "dataset as-of date",
                 },
             },
             "facilities_diligence": {
                 "rows_kept": len(diligence), "gz_bytes": gz_size(p_dil), "flagged": "diligence", "sensitive": True,
-                "level": "one row per facility in 'facilities': EPA inspection, informal/formal action, penalty and "
+                "individual_rows": 0, "individual_rows_left_out": stats["individual"],
+                "level": "one row per facility in 'facilities' with individual = 0 (individuals stay out of "
+                         "compliance tables): EPA inspection, informal/formal action, penalty and "
                          "compliance-status counts and dates, all programs and per program (CAA air, CWA water, "
                          "RCRA waste, SDWA drinking water) plus federal case counts; no narrative, no case ids. "
                          "Never used in web files, titles or notes.",
-                "fields": dict([("registry_id", "REGISTRY_ID"), ("name", "as in facilities"), ("state", "FAC_STATE")]
+                "fields": dict([("registry_id", "REGISTRY_ID"), ("name", "as in facilities"), ("state", "FAC_STATE"),
+                                ("individual", "always 0 (individual = 1 facilities are left out)")]
                                + [(fld, "%s (%s)" % (col, {"int": "count", "usd": "US dollars", "date": "ISO date",
                                                             "text": "code/status as published"}[k]))
                                   for fld, col, k in DILIGENCE_COLS]
@@ -684,9 +739,12 @@ def main():
             },
             "portfolio_sites": {
                 "rows_kept": len(sites), "gz_bytes": gz_size(p_sites),
+                "individual_rows": sum(r["individual"] for r in sites),
                 "level": "portfolio companies' own plants found by name in the whole ECHO register (any NAICS); "
                          "the centre list for 'within driving distance'",
-                "fields": {"company": "portfolio company", "name": "facility name as published", "city": "FAC_CITY",
+                "fields": {"company": "portfolio company", "name": "facility name as published",
+                           "individual": "1 when the name reads as a person (person_rule), else 0",
+                           "street": "FAC_STREET", "city": "FAC_CITY",
                            "state": "FAC_STATE", "zip5": "FAC_ZIP first 5", "lat": "FAC_LAT", "lon": "FAC_LONG",
                            "registry_id": "REGISTRY_ID", "naics_list": "FAC_NAICS_CODES",
                            "active": "FAC_ACTIVE_FLAG = Y", "match_basis": "which name rule matched"},
@@ -704,11 +762,19 @@ def main():
         "keys": ["registry_id", "name", "name_key", "city", "state", "zip5", "lat", "lon", "naics", "rcra_ids",
                  "tri_ids"],
         "summary": {"facilities": len(facilities), "active": act, "with_coordinates": len(mapped),
-                    "web_rows": len(pick), "portfolio_sites": len(sites)},
+                    "web_rows": len(pick), "web_individual_rows": sum(r["individual"] for r in pick),
+                    "portfolio_sites": len(sites)},
         "person_rule": PERSON_RULE,
-        "person_rows_dropped": stats["person_or_blank"],
-        "person_reasons": {k: v for k, v in person_reasons.items() if k},
+        "person_rows_dropped": 0,
+        "individual_rows": {"facilities": stats["individual"], "facilities_diligence": 0,
+                            "portfolio_sites": sum(r["individual"] for r in sites)},
+        "individual_reasons": {k: v for k, v in person_reasons.items() if k},
+        "blank_name_rows_dropped": stats["blank_name"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published (name, trade name and street); "
+            "individual = 1 marks them (%d facilities) so lists can be narrowed to organisations. The flag comes "
+            "from a name screen and can misread a few names either way. facilities_diligence leaves them out."
+            % stats["individual"],
             "ECHO lists regulated facilities, so plants outside every EPA program are missing; NAICS codes are "
             "self-reported or program-assigned, often missing (many facilities carry SIC only) and sometimes stale.",
             "ECHO does not mark a primary NAICS code; 'naics' is the first listed code when it is a target, else the "
@@ -732,7 +798,7 @@ def main():
         log("raw folder deleted")
     print(json.dumps({"facilities": len(facilities), "diligence": len(diligence), "portfolio_sites": len(sites),
                       "web_rows": len(pick), "source_as_of": source_as_of, "file_date": file_date,
-                      "person_dropped": stats["person_or_blank"], "gz": {"facilities": gz_size(p_fac),
+                      "person_dropped": 0, "individual": stats["individual"], "gz": {"facilities": gz_size(p_fac),
                       "facilities_diligence": gz_size(p_dil), "portfolio_sites": gz_size(p_sites)}}))
 
 

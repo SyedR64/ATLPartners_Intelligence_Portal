@@ -33,11 +33,11 @@
  "landing_url": "https://sam.gov/data-services/Contract%20Opportunities/datagov?privacy=Public",
  "licence": "Public federal data on SAM.gov Data Services (object metadata privacy=Public); U.S. Government work, not subject to U.S. copyright (17 U.S.C. 105). SAM.gov terms of use: https://sam.gov/about/terms-of-use (not read in full).",
  "refresh": "current file nightly; fiscal-year archive files rewritten periodically (last 2026-12-06)",
- "filters": "Every row of each file is streamed and a notice is kept when (a) NaicsCode starts with 3364, 4811, 4812, 4881, 484, 4885, 4931, 492, 48832 or 48833 or equals one of 336992 332992 332993 332994 334511 334220 333924 811310 811219 424710 424720 454310 447190 457110 457120 457210 532411 522220 532490 541330 541715 541712 561210; or (b) ClassificationCode (PSC) starts with 15, 16, 17, 28, 29, J015, J016, J017, J028, J029, K015, K016, L015, L016, V1 or V2 (aircraft, airframe and aircraft components, ground handling equipment, engines and engine accessories, their maintenance/modification/technical support, transport of things and travel); or (c) it is an award notice whose parsed awardee name + ZIP5 or name + state is a resolved entity key. Files are read in the order current, current-FY archive, prior-FY archive and a notice id already kept or dropped is skipped later. Award notices whose awardee reads as a person's name are not staged. awards holds the kept award notices whose awardee is a company name (not blank or a placeholder).",
+ "filters": "Every row of each file is streamed and a notice is kept when (a) NaicsCode starts with 3364, 4811, 4812, 4881, 484, 4885, 4931, 492, 48832 or 48833 or equals one of 336992 332992 332993 332994 334511 334220 333924 811310 811219 424710 424720 454310 447190 457110 457120 457210 532411 522220 532490 541330 541715 541712 561210; or (b) ClassificationCode (PSC) starts with 15, 16, 17, 28, 29, J015, J016, J017, J028, J029, K015, K016, L015, L016, V1 or V2 (aircraft, airframe and aircraft components, ground handling equipment, engines and engine accessories, their maintenance/modification/technical support, transport of things and travel); or (c) it is an award notice whose parsed awardee name + ZIP5 or name + state is a resolved entity key. Files are read in the order current, current-FY archive, prior-FY archive and a notice id already kept is skipped later. Award notices are kept whatever the awardee is; individual flags an awardee that reads as a person. awards holds the kept award notices whose awardee is named (not blank or a placeholder).",
  "tables": {
   "notices": {
    "rows_source": 480093,
-   "rows_kept": 99281,
+   "rows_kept": 99393,
    "fields": {
     "notice_id": "SAM.gov notice id (NoticeId, 32 hex characters); unique per row of this table",
     "title": "notice title as published (Title)",
@@ -71,26 +71,30 @@
     "awardee_country": "awardee country code parsed from Awardee",
     "link": "public sam.gov page for the notice (Link)",
     "kept_by": "which filter kept the row: naics, psc, entity, joined with +",
-    "source_file": "source file name the row came from"
+    "source_file": "source file name the row came from",
+    "individual": "1 when the parsed awardee name reads as a person's name (see person_rule), else 0; 0 on notices with no awardee. The row is kept as published either way",
+    "individual_basis": "why individual is 1: initial, given_name, given_first (sam_fpds_entities.person_name_basis) or plain_name_unmatched; null when individual is 0"
    },
+   "individual_rows": 112,
    "kept_by_counts": {
     "naics+entity": 3067,
     "entity": 10419,
-    "naics+psc": 27152,
-    "psc": 14574,
-    "naics": 42849,
+    "naics+psc": 27163,
+    "psc": 14597,
+    "naics": 42927,
     "naics+psc+entity": 979,
     "psc+entity": 241
    },
    "rows_by_source_file": {
-    "ContractOpportunitiesFullCSV.csv": 17137,
-    "FY2027_archived_opportunities.csv": 6336,
-    "FY2026_archived_opportunities.csv": 75808
+    "ContractOpportunitiesFullCSV.csv": 17141,
+    "FY2027_archived_opportunities.csv": 6342,
+    "FY2026_archived_opportunities.csv": 75910
    }
   },
   "awards": {
-   "rows_source": 29193,
-   "rows_kept": 28662,
+   "rows_source": 29305,
+   "rows_kept": 28774,
+   "individual_rows": 112,
    "fields": {
     "notice_id": "SAM.gov notice id of the award notice (joins notices.notice_id)",
     "name": "awardee company name parsed from Awardee",
@@ -117,22 +121,24 @@
     "notice_type": "notice type",
     "title": "notice title",
     "kept_by": "naics, psc, entity joined with +",
-    "source_file": "source file name"
+    "source_file": "source file name",
+    "individual": "1 when the awardee name reads as a person's name (see person_rule), else 0; kept as published",
+    "individual_basis": "initial, given_name, given_first or plain_name_unmatched; null when individual is 0"
    },
    "match_counts": {
     "name_zip5": 14100,
-    "None": 13956,
+    "None": 14068,
     "name_state": 606
    },
-   "name_key_known": 26140,
+   "name_key_known": 26151,
    "awardee_parse_counts": {
-    "name_city": 12470,
-    "name_street_city": 2935,
-    "name_street": 877,
-    "name_only": 12266,
-    "unsplit": 114
+    "name_city": 12500,
+    "name_street_city": 2949,
+    "name_street": 878,
+    "name_only": 12329,
+    "unsplit": 118
    },
-   "rows_source_note": "rows_source here = kept notices flagged is_award (person rows already removed)"
+   "rows_source_note": "rows_source here = kept notices flagged is_award; rows_kept leaves out award notices whose awardee is blank or a placeholder"
   }
  },
  "keys": [
@@ -143,9 +149,13 @@
   "psc"
  ],
  "entity_keys_built": "2026-12-09",
- "person_rule": "Award notices whose parsed awardee name reads as an individual's name (sam_fpds_entities.person_name_basis with given names and surnames counted from the FAA registry stage table), or that is two or three plain words with no business or legal-form word and no entity-key match (basis plain_name_unmatched; catches 'LAST, FIRST' and given names the FAA-derived list lacks, at the cost of some short company names), are dropped from both tables before staging; only counts are kept. Contact-person columns, the contracting office street address and Description are never staged.",
- "person_rows_dropped": 112,
- "person_basis_counts": {
+ "person_rule": "Rows are kept as published and flagged, never dropped or blanked (owner decision 2026-12-09). individual = 1 on a notice and its awards row when the parsed awardee name reads as an individual's name (sam_fpds_entities.person_name_basis with given names and surnames counted from the FAA registry stage table), or is two or three plain words with no business or legal-form word and no entity-key match (basis plain_name_unmatched; catches 'LAST, FIRST' and given names the FAA-derived list lacks, at the cost of some short company names); individual_basis gives the reason. The contracting-officer contact columns, the contracting office street address and Description are not the awardee record and are never staged.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "notices": 112,
+  "awards": 112
+ },
+ "individual_basis_counts": {
   "initial": 8,
   "plain_name_unmatched": 67,
   "given_name": 31,
@@ -156,19 +166,19 @@
    "rows": 73040,
    "kept_candidate": 17141,
    "awardee_blank_or_placeholder": 34,
-   "person_dropped": 4
+   "individual": 4
   },
   "FY2027_archived_opportunities.csv": {
    "rows": 29622,
    "kept_candidate": 6342,
    "dup_notice": 13,
    "awardee_blank_or_placeholder": 29,
-   "person_dropped": 6
+   "individual": 6
   },
   "FY2026_archived_opportunities.csv": {
    "rows": 377431,
    "kept_candidate": 75910,
-   "person_dropped": 102,
+   "individual": 102,
    "awardee_blank_or_placeholder": 215,
    "dup_notice": 14
   }
@@ -180,9 +190,9 @@
   "rule": "open solicitation-type notices in the sector NAICS/PSC with response deadline >= retrieved, nearest deadline first, max 1500"
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: award notices whose awardee is a person are staged with the awardee name and any street, city, state and ZIP the Awardee text carries, flagged individual=1 (owner decision 2026-12-09). The awardee field has no business-type column, so the flag rests on the name screen alone: a person whose name the screen does not recognise stays individual=0, and a short company name can be flagged (plain_name_unmatched). Filter individual=0 for organisations only.",
   "No awardee UEI, CAGE or DUNS in the public extract: awards.uei is always null and matching uses the parsed awardee name + ZIP5 / state only. Joining award_number to USAspending PIID would add the UEI (not done here).",
   "Awardee is free text. In the archived and older rows it is often the name alone (no address), which gives no ZIP or state to match on; name_key_known flags a name-only hit for triage.",
-  "The awardee field has no business-type column, so sole proprietors are found only by the shared name screen; a person whose name the screen does not recognise could remain in the stage awards table (never in the web file).",
   "Description text and point-of-contact columns are deliberately not staged.",
   "Only the most recent complete fiscal year archive and the current partial-year archive are read; FY2020-FY2025 archives (about 1.1 GB each) are listed keyless and can be added with --archive-fy.",
   "The SAM.gov Get Opportunities API (which carries more fields) needs an API key and was not used."

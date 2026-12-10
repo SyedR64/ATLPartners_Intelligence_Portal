@@ -32,7 +32,7 @@
  "source_as_of_note": "Newest transaction action date (on or before the retrieval date) among awards in these filters, from spending_by_transaction. Newest award Last Modified Date: 2026-12-07; newest period-of-performance start: 2026-12-03; USAspending's own last load date: 2026-12-09. DoD contract actions are published with a 90-day delay.",
  "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105); USAspending code and data are published as CC0-1.0 (https://github.com/fedspendingtransparency/usaspending-api). No key, login or registration was used.",
  "refresh": "USAspending loads FPDS contract data daily (DoD with a 90-day publication delay). A scheduled refresh re-runs this script (about 55 requests, under a minute of API time).",
- "filters": "Award types A, B, C, D (BPA call, purchase order, delivery order, definitive contract; IDV master vehicles excluded); USAspending award-search time_period 2023-10-01 to the retrieval date (an award is in when it has a transaction on or after the start and was signed on or before the end). Kept: every award under PSC 4930, plus awards under PSC 2320 or 3805 found by the API keyword search (each of 'refuel', 'refueler', 'refuelers', 'fuel truck', 'fuel trucks' run separately and unioned; the API matches the keyword in the description and other text fields, so keyword_in_description says whether the description itself mentions it). Dropped: 3 awards whose recipient name reads as a private person's name, 12 placeholder recipient names.",
+ "filters": "Award types A, B, C, D (BPA call, purchase order, delivery order, definitive contract; IDV master vehicles excluded); USAspending award-search time_period 2023-10-01 to the retrieval date (an award is in when it has a transaction on or after the start and was signed on or before the end). Kept: every award under PSC 4930, plus awards under PSC 2320 or 3805 found by the API keyword search (each of 'refuel', 'refueler', 'refuelers', 'fuel truck', 'fuel trucks' run separately and unioned; the API matches the keyword in the description and other text fields, so keyword_in_description says whether the description itself mentions it). Dropped: 12 placeholder recipient names (MULTIPLE RECIPIENTS and the like). Awards to individuals are kept and flagged (3 rows, see person_rule).",
  "query_counts": {
   "psc_4930": 3693,
   "kw_refuel": 99,
@@ -44,11 +44,12 @@
  "tables": {
   "awards": {
    "rows_source": 3807,
-   "rows_kept": 3792,
-   "gz_bytes": 257949,
+   "rows_kept": 3795,
+   "gz_bytes": 260996,
+   "individual_rows": 3,
    "level": "one row per prime award (generated_internal_id)",
    "by_match_basis": {
-    "psc_4930": 3678,
+    "psc_4930": 3681,
     "psc_2320_3805_keyword": 114
    },
    "fields": {
@@ -76,7 +77,9 @@
     "description": "award description as published, trimmed to 160 characters",
     "match_basis": "psc_4930, or psc_2320_3805_keyword (PSC 2320/3805 found by keyword)",
     "keywords_matched": "the keywords whose API search returned the award (null for PSC 4930 only)",
-    "keyword_in_description": "true when the description itself mentions refuel or fuel truck"
+    "keyword_in_description": "true when the description itself mentions refuel or fuel truck",
+    "individual": "1 when the recipient is an individual or sole proprietor (person_rule), else 0; the row is kept as published",
+    "individual_basis": "reason individual is 1 (usaspending_placeholder_individual, initial, given_name, given_first, surname_comma_given, two_name_words); null otherwise"
    }
   }
  },
@@ -90,12 +93,12 @@
   "award_key"
  ],
  "summary": {
-  "awards": 3792,
-  "psc_4930": 3678,
+  "awards": 3795,
+  "psc_4930": 3681,
   "keyword_awards": 114,
   "keyword_awards_with_description_match": 56,
-  "distinct_recipient_names": 383,
-  "web_rows": 3792,
+  "distinct_recipient_names": 384,
+  "web_rows": 3795,
   "top_recipients_by_awards": [
    [
     "ATLANTIC DIVING SUPPLY, INC.",
@@ -139,12 +142,18 @@
    ]
   ]
  },
- "person_rule": "A recipient name is treated as a private person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants) plus the exim_authorizations two-word supplement, tested on US or blank-country recipients; USAspending's placeholders 'REDACTED DUE TO PII' and 'PRIVATE INDIVIDUAL' count too. Such awards are not staged. No contact names, emails or phone numbers are requested from the API.",
- "person_rows_dropped": 3,
- "person_reasons": {
+ "person_rule": "Rows are kept and flagged, never dropped or blanked: individual = 1 when the recipient name reads as a private person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants) plus the exim_authorizations two-word supplement, tested on US or blank-country recipients, or when the name is USAspending's placeholder 'REDACTED DUE TO PII' or 'PRIVATE INDIVIDUAL'; individual_basis gives the reason. Name, city, state and ZIP are staged as published. No contact names, emails or phone numbers are requested from the API.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "awards": 3,
+  "web": 3
+ },
+ "individual_basis_counts": {
   "given_first": 3
  },
+ "raw": "kept under raw/usaspending_refueler_awards/ (one gzip JSON lines file per query)",
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: awards whose recipient is an individual (a person-shaped name, or USAspending's PII placeholder) are staged with name, city, state and ZIP as released and flagged individual = 1 (3 rows). Filter individual = 0 for organisations only.",
   "PSC 4930 is fuel dispensing and lubrication equipment of every kind (pumps, nozzles, hose reels, fuel dispensers, some refueling trucks); it is not limited to aircraft refuelers. Use match_basis and the description to separate refuelers.",
   "The API keyword search also matches recipient names, so every PSC 2320/3805 award to SkyMark Refuelers LLC is returned (including e.g. septic pump trucks); keyword_in_description separates awards whose description mentions refuel or fuel truck.",
   "The keyword leg depends on the API's text search; refueler orders coded under other PSCs (e.g. 2330 trailers or 4930 itself) or described without the word 'refuel' or 'fuel truck' are missed.",

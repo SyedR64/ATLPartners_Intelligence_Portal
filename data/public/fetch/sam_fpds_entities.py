@@ -14,7 +14,11 @@ Outputs (per data/public/CONTRACT.md):
   stage  <stage-dir>/entities.jsonl.gz      one row per UEI (SAM public record, or USAspending recipient with no SAM record)
   stage  <stage-dir>/fpds_xcheck.jsonl.gz   FPDS ATOM CAGE / ultimate-parent cross-check for the top-N recipients
   data/public/provenance/sam_fpds_entities.json and data/public/web/sam_fpds_entities.json
-The raw monthly zip (about 150 MB) is deleted after the stage files are written unless --keep-raw is given.
+The raw monthly zip (about 150 MB, already compressed) is deleted after the stage files are written unless --keep-raw
+is given.
+Individuals and sole proprietors are kept as published (owner decision 2026-12-09): every entity row carries
+individual (0/1) and individual_basis, from the same person test as is_person / is_person_basis (kept for code that
+reads them); no name, DBA, street, city, ZIP or URL is blanked, and the web counts and top list include them.
 
 Usage: python3 sam_fpds_entities.py [--raw-dir DIR] [--stage-dir DIR] [--recipients PATH] [--fpds-n 150]
                                     [--keep-raw] [--skip-download]
@@ -24,7 +28,7 @@ import argparse, collections, datetime, gzip, hashlib, io, json, os, re, sys, ti
 import urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 DS = "sam_fpds_entities"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # data/public
 CACHE = os.path.expanduser("~/ATL/public-data-cache")
@@ -295,15 +299,15 @@ def build_entity(p, rec):
         "cages": [clean(p[3])] if clean(p[3]) else [],
         "_eft": clean(p[2]),  # EFT indicator (col 3): set on extra rows an entity has for other sites / payment locations
         "name": clean(p[11]),
-        "dba": None if sole else clean(p[12]),
+        "dba": clean(p[12]),
         "parent_uei": r.get("parent_uei") if r else None,
         "parent_name": r.get("parent_name") if r else None,
-        "street": None if sole else clean(" ".join(x for x in (p[15].strip(), p[16].strip()) if x)),
-        "city": None if sole else clean(p[17]),
+        "street": clean(" ".join(x for x in (p[15].strip(), p[16].strip()) if x)),
+        "city": clean(p[17]),
         "state": clean(p[18]) if country == "USA" else None,
-        "zip5": None if sole else (p[19].strip()[:5] if country == "USA" and re.match(r"\d{5}", p[19].strip()) else None),
+        "zip5": p[19].strip()[:5] if country == "USA" and re.match(r"\d{5}", p[19].strip()) else None,
         "country": country,
-        "url": None if sole else clean(p[26]),
+        "url": clean(p[26]),
         "entity_structure": structure,
         "sole_proprietor": sole,
         "purpose_of_registration": clean(p[6]),
@@ -389,7 +393,8 @@ def write_jsonl(path, rows):
 
 def refresh_entities(ents, rec, xcheck, given, surnames):
     """Bring parent, obligations and USAspending business types up to date from the usaspending_awards recipients table,
-    keep the FPDS ATOM ultimate parent where USAspending has none, then set is_person and drop an individual's address."""
+    keep the FPDS ATOM ultimate parent where USAspending has none, then flag individuals (individual / is_person).
+    The record is kept as published: nothing is blanked for an individual."""
     fpds = {x["uei"]: (x["ultimate_parent_uei_fpds"], x["ultimate_parent_name_fpds"]) for x in xcheck if x.get("ultimate_parent_uei_fpds")}
     for e in ents:
         r = rec.get(e["uei"])
@@ -407,9 +412,8 @@ def refresh_entities(ents, rec, xcheck, given, surnames):
         basis = person_basis(e.get("name"), e.get("entity_structure"), e.get("business_types_usaspending"), given, surnames, e.get("country"))
         e["is_person"] = bool(basis)
         e["is_person_basis"] = basis
-        if basis:
-            for k in ("street", "city", "zip5", "dba", "url"):
-                e[k] = None
+        e["individual"] = 1 if basis else 0
+        e["individual_basis"] = basis
 
 
 def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, fpds_n, fpds_rows_source):
@@ -418,6 +422,9 @@ def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, 
     given, surnames = load_given_names(FAA_AIRCRAFT)
     log("name lists: %d given names, %d surnames" % (len(given), len(surnames)))
     refresh_entities(ents, rec, xcheck, given, surnames)
+    ind_by_uei = {e["uei"]: e["individual"] for e in ents}
+    for x in xcheck:
+        x["individual"] = ind_by_uei.get(x["uei"], 0)
     n_rec = len(rec)
     n_ent = write_jsonl(os.path.join(STAGE, "entities.jsonl.gz"), ents)
     n_x = write_jsonl(os.path.join(STAGE, "fpds_xcheck.jsonl.gz"), xcheck)
@@ -427,8 +434,6 @@ def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, 
         out = []
         bt, st, sba, struct = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
         for e in rows:
-            if e["is_person"]:
-                continue
             for b in e["business_types"]:
                 bt[b] += 1
             for s in e["sba_certifications"]:
@@ -437,8 +442,9 @@ def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, 
                 st[e["state"]] += 1
             if e["entity_structure"]:
                 struct[e["entity_structure"]] += 1
-        total = sum(1 for e in rows if not e["is_person"])
-        out.append([name, "total", "all", "Entities (individuals and sole proprietors excluded)", total])
+        out.append([name, "total", "all", "Entities (individuals and sole proprietors included)", len(rows)])
+        out.append([name, "individual", "1", "Individuals and sole proprietors (individual=1)",
+                    sum(e["individual"] for e in rows)])
         for k, v in sorted(bt.items(), key=lambda x: -x[1]):
             out.append([name, "business_type", k, BUSINESS_TYPES.get(k), v])
         for k, v in sorted(sba.items(), key=lambda x: -x[1]):
@@ -451,20 +457,21 @@ def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, 
     ind = [e for e in ents if e["industry_match"]]
     rcp = [e for e in ents if e["in_usaspending"] and e["source"] == "sam_public_extract"]
     rows = pop_rows("aero_defense_registrants", ind) + pop_rows("usaspending_recipients", rcp)
-    topr = sorted([e for e in rcp if not e["is_person"] and e["evs_source"] != "D&B"], key=lambda e: -(e["obligated_fy_total"] or 0))[:300]
+    topr = sorted([e for e in rcp if e["evs_source"] != "D&B"], key=lambda e: -(e["obligated_fy_total"] or 0))[:300]
     web = {
         "dataset": DS, "title": "Federal contractor registrations (SAM.gov public extract) in aerospace and defense NAICS, and USAspending recipients",
         "source_url": "https://sam.gov/data-services/Entity%20Registration/Public%20V2", "retrieved": extract_retrieved,
         "source_as_of": iso(re.search(r"(\d{8})\.ZIP$", fname, re.I).group(1)),
         "note": ("aero_defense_registrants = active SAM registrations for all awards with any of NAICS 336411-336415, 336419, 334511, 334220, 488190, 811310, "
                  "or primary NAICS 541330 / 541715. usaspending_recipients = recipients in usaspending_awards that have a SAM public record. "
-                 "Individuals and sole proprietors (is_person: SAM structure 2J, USAspending sole-proprietorship category, or a person-shaped name) are excluded from counts and from top_recipients. "
+                 "Individuals and sole proprietors are included in the counts and in top_recipients as published; individual = 1 marks them (SAM structure 2J, USAspending sole-proprietorship category, or a person-shaped name), and the 'individual' rows give their count. "
                  "parent_uei/parent_name = ultimate parent from USAspending's recipient profile or FPDS (the SAM extract has no hierarchy); blank = none listed or not fetched. Business type codes decoded only where the extract layout defines them. "
                  "top_recipients = the 300 recipients with the largest FY2024-FY2027 obligations; records whose name and address come from D&B are left out."),
         "cols": ["population", "dimension", "key", "label", "entities"], "rows": rows,
-        "top_recipients": {"cols": ["uei", "cage", "name", "parent_uei", "parent_name", "city", "state", "primary_naics", "business_types", "obligated_fy_total"],
+        "top_recipients": {"cols": ["uei", "cage", "name", "parent_uei", "parent_name", "city", "state", "primary_naics", "business_types", "obligated_fy_total",
+                                    "individual"],
                            "rows": [[e["uei"], e["cage"], e["name"], e["parent_uei"], e["parent_name"], e["city"], e["state"], e["primary_naics"],
-                                     e["business_types"], e["obligated_fy_total"]] for e in topr]},
+                                     e["business_types"], e["obligated_fy_total"], e["individual"]] for e in topr]},
     }
     wpath = os.path.join(ROOT, "web", DS + ".json")
     with open(wpath, "w") as f:
@@ -484,6 +491,7 @@ def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, 
         "sole_proprietors": sum(1 for e in ents if e["sole_proprietor"]),
         "is_person": sum(1 for e in ents if e["is_person"]),
         "is_person_by_basis": dict(collections.Counter(e["is_person_basis"] for e in ents if e["is_person"])),
+        "individual_rows": sum(e["individual"] for e in ents),
         "evs_source_dnb": sum(1 for e in ents if e["evs_source"] == "D&B"),
         "fpds_cage_compared": sum(1 for x in xcheck if x["cage_match"] is not None), "fpds_cage_agree": sum(1 for x in xcheck if x["cage_match"]), "fpds_cage_in_sam_cages": sum(1 for x in xcheck if x["cage_in_sam_cages"]),
     }
@@ -511,7 +519,7 @@ def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, 
         "filters": ("Kept: (a) every SAM public record whose UEI is a recipient in usaspending_awards (any status, active or expired in the last 6 months); "
                     "(b) every active (SAM extract code A) registration for all awards (purpose Z2 or Z5) with any NAICS in %s or primary NAICS in %s. "
                     "USAspending recipients with no SAM public record are kept with source=usaspending_recipient_only. "
-                    "Individuals (is_person: sole proprietors with entity structure 2J, USAspending sole-proprietorship category, or a person-shaped name with no business word) keep only uei, cage, name, state, country, NAICS and types; street, city, zip, DBA and URL are dropped. "
+                    "Individuals and sole proprietors are kept as published with every field (name, DBA, street, city, ZIP, URL), flagged individual=1 (entity structure 2J, USAspending sole-proprietorship category, or a person-shaped name with no business word). "
                     "Points of contact, mailing address, fiscal-year-end, credit-card flag, EFT indicator, debt and exclusion flags are never read." %
                     (sorted(CORE_NAICS), sorted(PRIMARY_ONLY_NAICS))),
         "tables": {
@@ -527,7 +535,9 @@ def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, 
                 "is_person": ("derived: true when the entity is an individual or sole proprietor: SAM entity structure 2J, USAspending business categories "
                               "sole proprietorship/individual, or a person-shaped legal name with no business word (US records; person_name_basis in the script: "
                               "a middle initial beside two longer words, or words that are common given names/surnames counted from the FAA registry's individual "
-                              "registrants). Street, city, zip, DBA and URL are null on these rows and they are never shown in web files"),
+                              "registrants). Kept for code that reads it; same test as individual. Rows are kept as published"),
+                "individual": "1 when is_person is true (individual or sole proprietor), else 0; the row keeps every published field either way",
+                "individual_basis": "same as is_person_basis",
                 "is_person_basis": "which rule set is_person: sam_sole_proprietorship, usaspending_sole_proprietorship, person_name_initial, person_name_given_name or person_name_given_first; null otherwise", "purpose_of_registration": "col 7: Z1 federal assistance, Z2 all awards, Z3 IGT only, Z4, Z5",
                 "sam_status": "col 6: A active, E expired (kept 6 months)", "registered_initial": "col 8", "registered_expires": "col 9", "registered_updated": "col 10",
                 "entity_start_date": "col 25", "business_types": "col 32 codes, ~ separated (decode via BUSINESS_TYPES in the script; examples 8W woman-owned small, QF SDVOSB, MF manufacturer)",
@@ -540,9 +550,26 @@ def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, 
                 "uei": "recipient UEI", "cage_fpds": "cageCode in the newest FPDS ATOM entry (modified since 2025-10-01) for that vendor UEI", "cage_sam": "CAGE in SAM public extract",
                 "cage_match": "true/false when both present (FPDS CAGE equals the SAM main-row CAGE)", "cage_in_sam_cages": "true/false: FPDS CAGE is any of the UEI's SAM CAGEs", "ultimate_parent_uei_fpds": "ultimateParentUEI of that award", "ultimate_parent_name_fpds": "its name",
                 "vendor_name_fpds": "UEILegalBusinessName", "signed_date_fpds": "signed date of that action",
-                "name_usaspending": "recipient name in usaspending_awards", "parent_uei_usaspending": "parent UEI in usaspending_awards when the cross-check ran (then filled for the top 1000 recipients only)", "modified_fpds": "FPDS last-modified stamp of the entry used (newest entry with a CAGE, modified since 2025-10-01)"}}},
+                "name_usaspending": "recipient name in usaspending_awards",
+                "individual": "individual flag of the entity row with this UEI (0 when there is none)", "parent_uei_usaspending": "parent UEI in usaspending_awards when the cross-check ran (then filled for the top 1000 recipients only)", "modified_fpds": "FPDS last-modified stamp of the entry used (newest entry with a CAGE, modified since 2025-10-01)"}}},
         "keys": ["uei", "cage", "cages", "name", "dba", "parent_uei", "street", "city", "state", "zip5", "naics"],
+        "person_rule": ("Rows are kept as published and flagged, never dropped or blanked (owner decision 2026-12-09). "
+                        "individual = 1 (and is_person true, kept for code that reads it) when SAM entity structure is "
+                        "2J (sole proprietorship), the USAspending business categories say sole proprietorship or "
+                        "individual, or the legal name reads as a person's name under person_name_basis (US records, no "
+                        "business word; a middle initial, or common given names / surnames counted from the FAA "
+                        "registry's individual registrants); individual_basis gives the reason. Points of contact are "
+                        "never read for any record."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"entities": counts["individual_rows"], "fpds_xcheck": sum(x["individual"] for x in xcheck),
+                            "web_top_recipients": sum(e["individual"] for e in topr)},
+        "individual_basis_counts": counts["is_person_by_basis"],
         "gaps": [
+            ("Includes sole proprietors and individual registrants as published: their legal name, DBA, physical street, "
+             "city, ZIP and website are staged as SAM releases them and they are counted and listed in the web file, "
+             "flagged individual=1 (owner decision 2026-12-09). usaspending_recipient_only rows carry the address the "
+             "usaspending_awards stage gives, which that fetcher may still mask for individuals. Filter individual=0 for "
+             "organisations only."),
             ("The SAM public monthly extract used here needs no key and no login: it is fetched through the public download endpoint behind the "
              "SAM.gov Data Services page (sam.gov/data-services, Entity Registration > Public V2). What does need a key (a SAM.gov Public API Key, "
              "free with a SAM.gov account): the Entity Management API (api.sam.gov/entity-information/v1..v4), the documented Entity Extracts "
@@ -553,7 +580,7 @@ def finish(ents, xcheck, cnt, rec, fname, zbytes, zsha, hdr, extract_retrieved, 
              "not in the public extract. parent_uei is taken from usaspending_awards (USAspending recipient profiles: top 1000 recipients and every "
              "recipient with at least 1 million USD obligated) and the FPDS ATOM cross-check: %d of %d entities have one."
              % (counts["with_parent_uei"], len(ents))),
-            ("is_person uses SAM entity structure 2J, USAspending business categories (only where a recipient profile was fetched) and a "
+            ("individual / is_person use SAM entity structure 2J, USAspending business categories (only where a recipient profile was fetched) and a "
              "name-shape test; an individual registered under a name with a business word, or a name outside the common given-name/surname lists, "
              "can still be missed. %d entities are flagged (%s)." % (counts["is_person"], counts["is_person_by_basis"])),
             "SAM.gov Contract Awards API (api.sam.gov/contract-awards/v1/search, replaces the FPDS ATOM feed) needs a key; FPDS ATOM was still answering on 2026-12-08 but is announced for retirement.",

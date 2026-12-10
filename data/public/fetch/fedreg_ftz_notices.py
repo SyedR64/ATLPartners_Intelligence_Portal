@@ -18,16 +18,18 @@ Filters
       service-area expansions, new zones) name no company and are dropped (counted).
     * Parsed from the title: ftz_number (zone, from 'Foreign-Trade Zone (FTZ) 26' or 'Subzone 18F'), subzone,
       company `name`, `activity` (the parenthesised products), `city` and `state` (the last 'City, State' segment).
-    * Person screen: the shared sam_fpds_entities.person_name_basis on the company name; a name that reads as a
-      person's is not staged (counted).
+    * Person flag: the shared sam_fpds_entities.person_name_basis on the company name. Every notice is kept as
+      published; individual = 1 (reason in individual_basis) when the name reads as a person's.
 
 Outputs
     <stage-dir>/notices.jsonl.gz         one row per kept notice
     data/public/web/fedreg_ftz_notices.json   every kept notice, newest first
     data/public/provenance/fedreg_ftz_notices.json
+    <cache>/raw/fedreg_ftz_notices/page_NNN.json.gz   with --keep-raw: each API page as served (gzip)
 
 Usage
     python3 data/public/fetch/fedreg_ftz_notices.py [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--years 5]
+        [--keep-raw]
 """
 import argparse
 import collections
@@ -49,6 +51,7 @@ FETCH_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
 CACHE = os.path.join(HOME, "ATL", "public-data-cache")
 DEFAULT_STAGE = os.path.join(CACHE, "stage", DATASET)
+RAW_DIR = os.path.join(CACHE, "raw", DATASET)
 FAA_AIRCRAFT = os.path.join(CACHE, "stage", "faa_registry", "aircraft.jsonl.gz")
 WEB_PATH = os.path.join(REPO, "data", "public", "web", DATASET + ".json")
 PROV_PATH = os.path.join(REPO, "data", "public", "provenance", DATASET + ".json")
@@ -95,8 +98,9 @@ def log(msg):
     print("[%s] %s" % (DATASET, msg), file=sys.stderr, flush=True)
 
 
-def http_json(url, tries=5, timeout=120):
-    """GET JSON with the plain client name, <= 1 request/s, backoff on 429/403/5xx and network errors."""
+def http_json(url, tries=5, timeout=120, raw_path=None):
+    """GET JSON with the plain client name, <= 1 request/s, backoff on 429/403/5xx and network errors. With raw_path
+    the bytes as served are also written there (gzip)."""
     for i in range(tries):
         wait = MIN_GAP_S - (time.time() - _last[0])
         if wait > 0:
@@ -105,7 +109,12 @@ def http_json(url, tries=5, timeout=120):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.loads(r.read().decode("utf-8"))
+                body = r.read()
+            if raw_path:
+                with gzip.open(raw_path + ".part", "wb") as g:
+                    g.write(body)
+                os.replace(raw_path + ".part", raw_path)
+            return json.loads(body.decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code not in (403, 429) and e.code < 500:
                 raise RuntimeError("HTTP %s for %s" % (e.code, url))
@@ -122,10 +131,10 @@ def api_url(since):
     return API + "?" + urllib.parse.urlencode(q)
 
 
-def fetch_all(since):
+def fetch_all(since, raw_dir=None):
     url, out, count, pages = api_url(since), [], None, 0
     while url:
-        d = http_json(url)
+        d = http_json(url, raw_path=os.path.join(raw_dir, "page_%03d.json.gz" % (pages + 1)) if raw_dir else None)
         pages += 1
         if count is None:
             count = d.get("count")
@@ -249,14 +258,18 @@ def main():
     ap.add_argument("--stage-dir", default=DEFAULT_STAGE)
     ap.add_argument("--retrieved", default=dt.date.today().isoformat(), help="retrieval date (ISO); default today")
     ap.add_argument("--years", type=int, default=5)
+    ap.add_argument("--keep-raw", action="store_true",
+                    help="keep each API page as served (gzip) under <cache>/raw/%s/" % DATASET)
     a = ap.parse_args()
+    if a.keep_raw:
+        os.makedirs(RAW_DIR, exist_ok=True)
     os.makedirs(a.stage_dir, exist_ok=True)
     today = dt.date.fromisoformat(a.retrieved)
     since = dt.date(today.year - a.years, today.month, min(today.day, 28)).isoformat()
 
     given, surnames = sfe.load_given_names(FAA_AIRCRAFT)
     log("person screen: %d given names, %d surnames" % (len(given), len(surnames)))
-    results, count, pages = fetch_all(since)
+    results, count, pages = fetch_all(since, RAW_DIR if a.keep_raw else None)
     log("API count %s, %d results in %d pages" % (count, len(results), pages))
 
     stats = collections.Counter()
@@ -276,12 +289,12 @@ def main():
             k = re.sub(r"\d+[A-Z]?", "#", title.split(";")[1].strip() if ";" in title else title)[:60]
             dropped_kinds[k] += 1
             continue
+        basis = None
         if p["name"]:
             basis = sfe.person_name_basis(p["name"], given, surnames)
             if basis:
-                stats["person_name"] += 1
+                stats["individual_rows"] += 1
                 person_reasons[basis] += 1
-                continue
         else:
             stats["no_company_parsed"] += 1
         docket = None
@@ -308,6 +321,8 @@ def main():
             "title": title,
             "abstract": abstract,
             "html_url": x.get("html_url"),
+            "individual": 1 if basis else 0,
+            "individual_basis": basis,
         })
         stats["kept"] += 1
         stats["negative"] += p["negative"]
@@ -315,9 +330,9 @@ def main():
     as_of = max(r["publication_date"] for r in rows)
     first = min(r["publication_date"] for r in rows)
     by_action = collections.Counter(r["action"] for r in rows)
-    log("kept %d of %d (%s to %s); negatives %d; zone-level/other dropped %d; person dropped %d; no company %d"
+    log("kept %d of %d (%s to %s); negatives %d; zone-level/other dropped %d; individual flagged %d; no company %d"
         % (len(rows), len(results), first, as_of, stats["negative"], stats["zone_level_or_other"],
-           stats["person_name"], stats["no_company_parsed"]))
+           stats["individual_rows"], stats["no_company_parsed"]))
 
     stage_path = os.path.join(a.stage_dir, "notices.jsonl.gz")
     write_jsonl(stage_path, rows)
@@ -337,9 +352,9 @@ def main():
                  "city and state are parsed from the title. Zone-level notices (grantee designations, site "
                  "reorganizations) are left out. Snapshot retrieved %s." % (first, as_of, len(rows), a.retrieved)),
         "cols": ["publication_date", "action", "negative", "name", "activity", "city", "state", "ftz_number",
-                 "subzone", "html_url"],
+                 "subzone", "html_url", "individual"],
         "rows": [[r["publication_date"], r["action"], r["negative"], r["name"], r["activity"], r["city"], r["state"],
-                  r["ftz_number"], r["subzone"], r["html_url"]] for r in rows],
+                  r["ftz_number"], r["subzone"], r["html_url"], r["individual"]] for r in rows],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
@@ -365,12 +380,14 @@ def main():
                     "production authority applications, subzone applications/approvals and subzone expansions, plus "
                     "their negatives (not authorized, withdrawals, denials: %d, flagged negative=true). Dropped: %d "
                     "zone-level or other notices (grantee designations, Alternative Site Framework reorganizations "
-                    "and expansions, new zones), %d whose company name reads as a person's."
+                    "and expansions, new zones). Notices whose company name reads as a person's are kept and "
+                    "flagged individual = 1 (%d)."
                     % (since, len(results), len(rows), stats["negative"], stats["zone_level_or_other"],
-                       stats["person_name"])),
+                       stats["individual_rows"])),
         "tables": {
             "notices": {
                 "rows_source": len(results), "rows_kept": len(rows), "gz_bytes": gz,
+                "individual_rows": stats["individual_rows"],
                 "level": "one row per notice",
                 "fields": {
                     "document_number": "Federal Register document number",
@@ -393,6 +410,9 @@ def main():
                     "title": "title as published",
                     "abstract": "summary as published, when given",
                     "html_url": "Federal Register page of the notice",
+                    "individual": "1 when the company name reads as a person's name under the shared screen "
+                                  "sam_fpds_entities.person_name_basis, else 0; the notice and name are kept either way",
+                    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null",
                 },
             },
         },
@@ -400,12 +420,19 @@ def main():
         "summary": {"kept": len(rows), "by_action": dict(by_action), "negatives": stats["negative"],
                     "no_company_parsed": stats["no_company_parsed"],
                     "dropped_kinds_top": dropped_kinds.most_common(15)},
-        "person_rule": ("sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the parsed company "
-                        "name; a notice whose company reads as a person's name is not staged. %d dropped."
-                        % stats["person_name"]),
-        "person_rows_dropped": stats["person_name"],
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked, for being a person (owner decision "
+                        "2026-12-09). sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the "
+                        "parsed company name; individual = 1 when it reads as a person's name (reason in "
+                        "individual_basis), and the notice is staged as published. %d flagged. Filter individual = 0 "
+                        "for organisations only." % stats["individual_rows"]),
+        "person_rows_dropped": 0,
+        "individual_rows": {"notices": stats["individual_rows"]},
         "person_reasons": dict(person_reasons),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: a notice whose company name reads as "
+            "a person's name is kept with its name, city and state and flagged individual = 1 (%d rows). The flag is "
+            "a name-shape test, so it can miss individuals and flag a firm named after a person; filter "
+            "individual = 0 for organisations." % stats["individual_rows"],
             "Company, products and location are parsed from free-text titles whose punctuation varies (semicolons "
             "or commas between parts); a few rows keep part of the location in name or miss the products.",
             "Notices say a company proposes or is authorized to produce in a zone; they give no volumes, values or "
@@ -421,7 +448,7 @@ def main():
         f.write("\n")
     print(json.dumps({"kept": len(rows), "gz_bytes": gz, "source_as_of": as_of, "first": first,
                       "negatives": stats["negative"], "zone_level": stats["zone_level_or_other"],
-                      "person_dropped": stats["person_name"], "no_company": stats["no_company_parsed"],
+                      "individual_rows": stats["individual_rows"], "no_company": stats["no_company_parsed"],
                       "by_action": dict(by_action)}))
 
 

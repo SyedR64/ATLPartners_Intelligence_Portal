@@ -25,10 +25,10 @@
  "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no named open licence",
  "licence": "No licence text on the ADIP public portal or with the workbook; US federal government work (17 U.S.C. 105), free public download with no key or registration; FAA web policies at https://www.faa.gov/web_policies. robots.txt at adip.faa.gov disallows only /myAccess.",
  "refresh": "ADIP republishes the workbook with each 28-day NASR cycle (this build: effective 2026-11-26)",
- "filters": "Airports sheet only, one row per facility. Kept: every US facility (state or US territory) of every facility type and status that is not a person row (see person_rule). Dropped: blank or redacted names; 144 facilities outside the US (Canada, Bahamas, Marshall Islands, Micronesia, Palau and others listed by the FAA); person rows. All facilities are aviation landing facilities (airport operations, NAICS 4881 in the layer's sector list), so no further sector filter applies. Owner, manager, phone and radio columns are never staged.",
- "person_rule": "Rows that are people are not staged. (1) Private-use facilities (Use PR) that are privately owned (Ownership PR) are kept only when the Owner text carries an organisation word (shared BUSINESS_WORDS, legal forms, or public-body/institution words such as TOWN, PARISH, PORT, AIRPORT, SHERIFF, TRIBE, MEDICAL, HOSP); owners that are blank, read as a person's name under the shared screen (sam_fpds_entities.person_name_basis with FAA-registry given names and surnames), are a personal trust or estate (LIVING, REVOCABLE, FAMILY, ESTATE, TRUSTEE ... with no legal form) or carry no organisation word are treated as an individual's private landing strip or helipad and dropped. (2) The shared name screen runs on the name of every remaining privately owned facility (Ownership PR, public or private use); names with an aviation-facility or geographic word (MUNI, FLD, MEML, RGNL, INTL, AIRPORT, LAKE, ISLAND, PORT ...) count as place names; other flagged names are dropped. Facilities owned by a public body or the military (Ownership PU, MA, MN, MR, CG) cannot be an individual's record: they are kept whatever the owner text, and their names (often memorials to public figures) are not screened. Public-use privately owned facilities are kept whatever the owner text when their name passes. The Owner text is read in memory only and never stored.",
- "person_rows_dropped": 7452,
- "person_rows_dropped_by_reason": {
+ "filters": "Airports sheet only, one row per facility. Kept: every US facility (state or US territory) of every facility type and status, including facilities registered to individuals (flagged individual = 1, see person_rule). Dropped: blank or redacted names; 144 facilities outside the US (Canada, Bahamas, Marshall Islands, Micronesia, Palau and others listed by the FAA). All facilities are aviation landing facilities (airport operations, NAICS 4881 in the layer's sector list), so no further sector filter applies. The Owner name is staged as published; owner address and phone, manager, FSS phone and radio columns are not staged for any facility.",
+ "person_rule": "Rows are kept and flagged, never dropped or blanked: individual = 1 (with individual_basis) when the registrant reads as a person or sole proprietor. (1) Private-use facilities (Use PR) that are privately owned (Ownership PR) are flagged unless the Owner text carries an organisation word (shared BUSINESS_WORDS, legal forms, or public-body/institution words such as TOWN, PARISH, PORT, AIRPORT, SHERIFF, TRIBE, MEDICAL, HOSP): owners that are blank, read as a person's name under the shared screen (sam_fpds_entities.person_name_basis with FAA-registry given names and surnames), are a personal trust or estate (LIVING, REVOCABLE, FAMILY, ESTATE, TRUSTEE ... with no legal form) or carry no organisation word are flagged as an individual's private landing strip or helipad. (2) Otherwise the shared name screen runs on the name of every privately owned facility (Ownership PR, public or private use); names with an aviation-facility or geographic word (MUNI, FLD, MEML, RGNL, INTL, AIRPORT, LAKE, ISLAND, PORT ...) count as place names; other hits are flagged. Facilities owned by a public body or the military (Ownership PU, MA, MN, MR, CG) are never flagged. The Owner name is staged as published in owner.",
+ "person_rows_dropped": 0,
+ "individual_basis_counts": {
   "facility_name_given_first": 31,
   "facility_name_given_name": 12,
   "facility_name_initial": 17,
@@ -40,26 +40,27 @@
  "tables": {
   "airports": {
    "rows_source": 19451,
-   "rows_kept": 11855,
+   "rows_kept": 19307,
    "rows_dropped": {
     "non_us": 144,
     "name_blank_or_redacted": 0,
-    "person_rows": 7452
+    "person_rows": 0
    },
+   "individual_rows": 7452,
    "rows_by_facility_type": {
-    "AIRPORT": 6912,
-    "HELIPORT": 4609,
-    "SEAPLANE BASE": 293,
-    "GLIDERPORT": 28,
-    "ULTRALIGHT": 10,
-    "BALLOONPORT": 3
+    "AIRPORT": 12868,
+    "HELIPORT": 5720,
+    "SEAPLANE BASE": 563,
+    "ULTRALIGHT": 108,
+    "GLIDERPORT": 36,
+    "BALLOONPORT": 12
    },
    "rows_by_use": {
-    "PR": 6849,
-    "PU": 5006
+    "PR": 14285,
+    "PU": 5022
    },
-   "rows_public_use_jet_fuel_operational": 2281,
-   "rows_in_faa_airports_fuel": 3639,
+   "rows_public_use_jet_fuel_operational": 2282,
+   "rows_in_faa_airports_fuel": 3643,
    "fields": {
     "site_no": "NASR site number (Site Id without the '*<type>' suffix); joins faa_airports_fuel.site_no",
     "site_id": "ADIP Site Id as published, e.g. '00103.*A' (suffix = facility type letter)",
@@ -68,6 +69,9 @@
     "name": "facility name as published (Name)",
     "name_key": "resolve.nm(name), the layer's normalised matching name",
     "match": "first entity key the row matches: 'name_state' or null (no UEI/DOT/CAGE/ZIP in the source)",
+    "owner": "facility owner as published (Owner), including individuals; null when blank",
+    "individual": "1 when the registrant reads as a person or sole proprietor (person_rule), else 0",
+    "individual_basis": "the test that set individual: private_use_owner_person_name, private_use_owner_personal_trust_or_estate, private_use_owner_no_organisation_word, private_use_owner_blank, facility_name_initial, facility_name_given_name, facility_name_given_first; null when individual = 0",
     "facility_type": "AIRPORT, HELIPORT, SEAPLANE BASE, ULTRALIGHT, GLIDERPORT, BALLOONPORT (Facility Type)",
     "city": "associated city (City)",
     "county": "county (County)",
@@ -130,13 +134,13 @@
   }
  },
  "match_counts": {
-  "name_state": 117,
+  "name_state": 196,
   "uei": 0,
   "dot": 0,
   "cage": 0,
   "name_zip5": 0
  },
- "match_note": "Facility names matched against the layer's name_state keys. Informational only (not staged): 445 kept facilities have an Owner text that is an organisation name whose resolve.nm plus state is a name_state entity key.",
+ "match_note": "Facility names matched against the layer's name_state keys. Informational only (not staged): 468 kept facilities have an Owner text that is an organisation name whose resolve.nm plus state is a name_state entity key.",
  "keys": [
   "faa_id (FAA location id; joins faa_airports_fuel.faa_id, NASR ARPT_ID, TAF locid)",
   "site_no (NASR SITE_NO; joins faa_airports_fuel.site_no)",
@@ -144,11 +148,12 @@
   "name + state (name_key|state against entity_keys name_state)",
   "lat/lon"
  ],
- "joins": "faa_airports_fuel (stage <cache>/stage/faa_airports_fuel/airports.jsonl.gz) covers public-use operational US airports with fuel or TAF operations; join on faa_id (or site_no). 3639 of the 11855 kept 5010 facilities have a faa_airports_fuel row. 5010 adds heliports, seaplane bases, private-use facilities owned by organisations, closed facilities, oxygen, transient storage, NPIAS role/hub, FAR 139 class, medical use and military joint use.",
+ "joins": "faa_airports_fuel (stage <cache>/stage/faa_airports_fuel/airports.jsonl.gz) covers public-use operational US airports with fuel or TAF operations; join on faa_id (or site_no). 3643 of the 19307 kept 5010 facilities have a faa_airports_fuel row. 5010 adds heliports, seaplane bases, private-use facilities (organisations and individuals), closed facilities, oxygen, transient storage, NPIAS role/hub, FAR 139 class, medical use and military joint use.",
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: 7452 facilities (mostly private-use strips and helipads) are registered to a person and carry individual = 1, with the owner name as the FAA publishes it. Filter individual = 0 for organisations only; the flag is a name-shape test and can miss or over-flag.",
   "Based aircraft (single, multi, jet, helicopter, glider, military, ultralight) and annual operations (commercial, commuter, air taxi, GA local, GA itinerant, military) and Operations Date are blank for every facility in this workbook (populated counts are in the field notes); use the FAA Terminal Area Forecast figures in faa_airports_fuel instead (the web file does so).",
   "No FBO or fuel-seller company names, no fuel prices and no fuel volumes (gallons) anywhere in the 5010 record; fuel grades only say what is available.",
-  "Owner and Manager names, addresses and phones exist in the source but are deliberately not staged; owner organisation names therefore cannot join entities from this table.",
+  "The Owner name is staged (owner) but owner address and phone and the Manager columns are not; owner is not used for entity matching here.",
   "Fuel Available is populated for very few facilities (see source); Other Services and Transient Storage are FAA code lists, not free text.",
   "No NAICS, UEI, CAGE, DOT or ZIP for facilities, so name_state is the only entity key that can match.",
   "Runways, Airport Remarks and Airport Schedules sheets are not read (runway length is already in faa_airports_fuel; remarks are free text)."

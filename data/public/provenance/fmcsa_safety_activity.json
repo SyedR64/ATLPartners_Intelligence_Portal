@@ -4,30 +4,30 @@
  "publisher": "Federal Motor Carrier Safety Administration (US DOT), published on data.transportation.gov",
  "sources": [
   {
-   "url": "https://data.transportation.gov/resource/fx4q-ay7w.csv?%24select=dot_number%2C%20count%28%2A%29%20as%20n%2C%20max%28insp_date%29%20as%20last%2C%20max%28insp_carrier_name%29%20as%20nm%2C%20max%28insp_carrier_state%29%20as%20st&%24order=dot_number&%24limit=50000&%24offset=0&%24where=insp_date%20%3E%3D%20%2720241207%27&%24group=dot_number",
-   "file": "inspections_24m_by_dot.csv pages (12 pages, streamed and parsed in memory, not kept)",
+   "url": "https://data.transportation.gov/resource/fx4q-ay7w.csv?%24select=dot_number%2C%20count%28%2A%29%20as%20n%2C%20max%28insp_date%29%20as%20last%2C%20max%28insp_carrier_name%29%20as%20nm%2C%20max%28insp_carrier_state%29%20as%20st&%24order=dot_number&%24limit=50000&%24offset=0&%24where=insp_date%20%3E%3D%20%2720241208%27&%24group=dot_number",
+   "file": "inspections_24m_by_dot.csv pages (12 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/inspections_24m_by_dot_p*.csv)",
    "retrieved": "2026-12-09",
-   "bytes": 31149442,
-   "sha256": "eb22418d3202a6551d2d9e36f02cdec7c8ef2ad8bb1616531ab5b86736ba5bda",
-   "rows": 571187,
+   "bytes": 31163462,
+   "sha256": "bc5c66aff0207506de9796d2a5beb4c51c527486f6d207540b9ff1f0a5a918b9",
+   "rows": 571436,
    "dataset_id": "fx4q-ay7w",
-   "source_as_of": "2026-12-06",
-   "note": "Vehicle Inspection File grouped by dot_number over inspection dates 2024-12-07 to 2026-12-06 (latest inspection date in the file; dataset rows updated 2026-12-09)."
+   "source_as_of": "2026-12-07",
+   "note": "Vehicle Inspection File grouped by dot_number over inspection dates 2024-12-08 to 2026-12-07 (latest inspection date in the file; dataset rows updated 2026-12-09)."
   },
   {
-   "url": "https://data.transportation.gov/resource/fx4q-ay7w.csv?%24select=dot_number%2C%20count%28%2A%29%20as%20n&%24order=dot_number&%24limit=50000&%24offset=0&%24where=insp_date%20%3E%3D%20%2720241207%27%20AND%20insp_level_id%20in%20%28%271%27%2C%272%27%2C%275%27%2C%276%27%29&%24group=dot_number",
-   "file": "vehicle_level_inspections_24m_by_dot.csv pages (10 pages, streamed and parsed in memory, not kept)",
+   "url": "https://data.transportation.gov/resource/fx4q-ay7w.csv?%24select=dot_number%2C%20count%28%2A%29%20as%20n&%24order=dot_number&%24limit=50000&%24offset=0&%24where=insp_date%20%3E%3D%20%2720241208%27%20AND%20insp_level_id%20in%20%28%271%27%2C%272%27%2C%275%27%2C%276%27%29&%24group=dot_number",
+   "file": "vehicle_level_inspections_24m_by_dot.csv pages (10 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/vehicle_level_inspections_24m_by_dot_p*.csv)",
    "retrieved": "2026-12-09",
-   "bytes": 6693140,
-   "sha256": "5835ec46e11c5a7d1ccc8aac8164f63c95b6a2945e23a1bde88ff9586deb07a3",
-   "rows": 477757,
+   "bytes": 6696660,
+   "sha256": "362cd25c757ac1b0dccaff43a6f143418fd17f864012607f91617a68327195ef",
+   "rows": 478005,
    "dataset_id": "fx4q-ay7w",
-   "source_as_of": "2026-12-06",
+   "source_as_of": "2026-12-07",
    "note": "Same window, inspection levels 1, 2, 5 and 6 only (the levels that examine the vehicle)."
   },
   {
    "url": "https://data.transportation.gov/resource/h9zy-gjn8.csv?%24select=dot_number%2Cinsp_total%2Cdriver_insp_total%2Cvehicle_insp_total&%24order=dot_number&%24limit=50000&%24offset=0",
-   "file": "sms_c_passproperty.csv pages (30 pages, streamed and parsed in memory, not kept)",
+   "file": "sms_c_passproperty.csv pages (30 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/sms_c_passproperty_p*.csv)",
    "retrieved": "2026-12-09",
    "bytes": 32040864,
    "sha256": "612b1a9a155a11d491a9945d34fe55fd44f38cc1028aa8263dd7bd521477db3d",
@@ -38,7 +38,7 @@
   },
   {
    "url": "https://data.transportation.gov/resource/4y6x-dmck.csv?%24select=dot_number%2Cinsp_total%2Cdriver_insp_total%2Cvehicle_insp_total&%24order=dot_number&%24limit=50000&%24offset=0",
-   "file": "sms_ab_passproperty.csv pages (14 pages, streamed and parsed in memory, not kept)",
+   "file": "sms_ab_passproperty.csv pages (14 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/sms_ab_passproperty_p*.csv)",
    "retrieved": "2026-12-09",
    "bytes": 14950021,
    "sha256": "da0c63cde2a4d326b92b0e483103c75cb34c1f7b0bc23a00863ae7608c083a7d",
@@ -49,7 +49,7 @@
   },
   {
    "url": "https://data.transportation.gov/resource/kjg3-diqy.csv?%24select=dot_number%2Clegal_name%2Cdba_name%2Ccarrier_operation%2Chm_flag%2Cpc_flag%2Cphy_street%2Cphy_city%2Cphy_state%2Cphy_zip%2Cphy_country%2Cmcs150_date%2Cadd_date%2Cnbr_power_unit%2Cdriver_total%2Crecent_mileage%2Crecent_mileage_year%2Cprivate_only%2Cauthorized_for_hire%2Cexempt_for_hire%2Cprivate_property%2Cprivate_passenger_business%2Cprivate_passenger_nonbusiness%2Cus_mail%2Cfederal_government%2Cstate_government%2Clocal_government%2Cindian_tribe&%24order=dot_number&%24limit=50000&%24offset=0",
-   "file": "sms_census.csv pages (43 pages, streamed and parsed in memory, not kept)",
+   "file": "sms_census.csv pages (43 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/sms_census_p*.csv)",
    "retrieved": "2026-12-09",
    "bytes": 510493512,
    "sha256": "60ea6384253949b100bb6e89521214908d009af516b6d19402b31a371dc68c14",
@@ -60,18 +60,18 @@
   },
   {
    "url": "https://data.transportation.gov/resource/az4n-8mr2.csv?%24select=dot_number&%24order=dot_number&%24limit=50000&%24offset=0&%24where=business_org_desc%3D%27INDIVIDUAL%27",
-   "file": "company_census_individual_dots.csv pages (5 pages, streamed and parsed in memory, not kept)",
+   "file": "company_census_individual_dots.csv pages (5 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/company_census_individual_dots_p*.csv)",
    "retrieved": "2026-12-09",
    "bytes": 1944028,
    "sha256": "5d0aeff35664a812c82a6d6fe5e9e88db6462c0424d0c8429e9f0964af06cc46",
    "rows": 216773,
    "dataset_id": "az4n-8mr2",
    "source_as_of": "2026-12-09",
-   "note": "Company Census File: only the USDOT numbers whose business organisation is INDIVIDUAL (used to drop sole proprietors; nothing else read)."
+   "note": "Company Census File: only the USDOT numbers whose business organisation is INDIVIDUAL (used to flag sole proprietors; nothing else read)."
   },
   {
    "url": "https://data.transportation.gov/resource/c5y8-a4uz.csv?%24select=docket_number%2Cusdot_number%2Cins_form_code%2Cins_type_code%2Cins_class_code%2Cmax_cov_amount%2Cunderl_lim_amount%2Ceffective_date%2Cinsurance_company_name&%24order=%3Aid&%24limit=50000&%24offset=0",
-   "file": "motus_insur.csv pages (4 pages, streamed and parsed in memory, not kept)",
+   "file": "motus_insur.csv pages (4 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/motus_insur_p*.csv)",
    "retrieved": "2026-12-09",
    "bytes": 20205532,
    "sha256": "b54bb73c5eaa27e9d4bb7bd32fc204c0746d4c29dac3c13736b948369c1b45f6",
@@ -82,7 +82,7 @@
   },
   {
    "url": "https://data.transportation.gov/resource/3uet-3z4i.csv?%24select=docket_number%2Cusdot_number%2Cins_form_code%2Cfiling_status_reason%2Cins_type_code%2Cins_type_desc%2Cins_class_code%2Ceffective_date%2Cunderl_lim_amount%2Cmax_cov_amount%2Ccancl_effective_date%2Cinsurance_company_name&%24order=%3Aid&%24limit=50000&%24offset=0",
-   "file": "motus_inshist.csv pages (3 pages, streamed and parsed in memory, not kept)",
+   "file": "motus_inshist.csv pages (3 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/motus_inshist_p*.csv)",
    "retrieved": "2026-12-09",
    "bytes": 14123346,
    "sha256": "4240b9dc8c8063a5dc57a0518f8dfa60ed83f03f29ab27d92de7ce321bc20b9c",
@@ -93,7 +93,7 @@
   },
   {
    "url": "https://data.transportation.gov/resource/ypjt-5ydn.csv?%24select=prefix_docket_number%2Cins_type_code%2Cins_class_code%2Cmax_cov_amount%2Cunderl_lim_amount%2Ceffective_date%2Cins_form_code%2Cname_company&%24order=%3Aid&%24limit=50000&%24offset=0",
-   "file": "legacy_insur.csv pages (10 pages, streamed and parsed in memory, not kept)",
+   "file": "legacy_insur.csv pages (10 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/legacy_insur_p*.csv)",
    "retrieved": "2026-12-09",
    "bytes": 41329953,
    "sha256": "1f0bd614d94c8b72b225c8183964396932a00c340aab0adb405200522500ad4f",
@@ -104,7 +104,7 @@
   },
   {
    "url": "https://data.transportation.gov/resource/6eyk-hxee.csv?%24select=docket_number%2Cdot_number&%24order=%3Aid&%24limit=50000&%24offset=0",
-   "file": "legacy_carrier_docket_dot.csv pages (38 pages, streamed and parsed in memory, not kept)",
+   "file": "legacy_carrier_docket_dot.csv pages (38 pages, streamed and parsed in memory, kept as raw/fmcsa_safety_activity/legacy_carrier_docket_dot_p*.csv)",
    "retrieved": "2026-12-09",
    "bytes": 41754042,
    "sha256": "cd7670ae6f9089d3669cbe995ffae0c33e9372f7edc9210c4787eb7fa5295861",
@@ -116,25 +116,32 @@
  ],
  "licence": "No licence text published: data.transportation.gov metadata license = None for every dataset used; US federal government data (public domain under 17 U.S.C. 105). Dataset pages: https://data.transportation.gov/d/4y6x-dmck , /d/h9zy-gjn8 , /d/kjg3-diqy , /d/fx4q-ay7w , /d/az4n-8mr2 , /d/c5y8-a4uz , /d/3uet-3z4i , /d/ypjt-5ydn , /d/6eyk-hxee .",
  "refresh": "SMS files (4y6x-dmck, h9zy-gjn8, kjg3-diqy): monthly snapshot (this run: 2026-11-13). Vehicle Inspection File, Company Census and Motus insurance files: daily. Legacy insurance and carrier files: frozen 2026-05-14. Re-run monthly after the SMS snapshot.",
- "filters": "Universe: USDOT numbers in entity_keys.json.gz (dot set, 63445) plus USDOTs with >= 5 inspections in the 24 months 2024-12-07 to 2026-12-06, by either the Vehicle Inspection File count or SMS insp_total (225042 candidates). Dropped and not staged: USDOTs the Company Census marks business_org_desc = INDIVIDUAL, names that read as a person's name (person_rule), blank or redacted names, and passenger carriers (SMS census pc_flag) that match no entity key (bus and coach operators are outside the five sectors). Candidates with no census, SMS or inspection record get no activity row but may have insurance rows. Activity drop counts: {\"census_individual\": 3380, \"dba_nulled_person_or_redacted\": 780, \"passenger_carrier_no_entity_match\": 1432, \"person_name_given_first\": 1990, \"person_name_given_name\": 2650, \"person_name_initial\": 2824}. Insurance: every Motus current and history filing whose USDOT survived the screen; legacy (frozen) filings only for dockets that have no row in either Motus file, mapped to USDOT through the legacy carrier file; exact duplicate rows dropped (7513). Never requested: SMS BASIC measures, inspections-with-violation counts, acute/critical indicators, driver and vehicle out-of-service counts, inspection violation and out-of-service totals, crash data, census phone/fax/e-mail/mailing address, insurance policy numbers. Web file: see its note.",
- "person_rule": "A USDOT is not staged at all when the Company Census marks it business_org_desc = INDIVIDUAL (sole proprietor), or when its name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common US given names/surnames counted from the FAA registry's individual registrants). The name tested is the SMS census legal name, else the fmcsa_census stage name, else the inspection-report carrier name; a USDOT with none of these is dropped as blank. Insurance rows follow the same screen (no row for a dropped USDOT). A dba or insurer name that reads as a person's name is set to null. Counts are in person_rows_dropped (by reason); no dropped name is stored anywhere.",
- "person_rows_dropped": 10844,
- "person_rows_dropped_by_reason": {
-  "census_individual": 3380,
-  "person_name_initial": 2824,
-  "person_name_given_name": 2650,
-  "person_name_given_first": 1990
+ "filters": "Universe: USDOT numbers in entity_keys.json.gz (dot set, 63445) plus USDOTs with >= 5 inspections in the 24 months 2024-12-08 to 2026-12-07, by either the Vehicle Inspection File count or SMS insp_total (225232 candidates). Dropped and not staged: blank or redacted names and passenger carriers (SMS census pc_flag) that match no entity key (bus and coach operators are outside the five sectors). Sole proprietors and individual registrants are kept as published and flagged individual = 1 (person_rule). Candidates with no census, SMS or inspection record get no activity row but may have insurance rows. Activity drop counts: {\"passenger_carrier_no_entity_match\": 1536}. Insurance: every Motus current and history filing whose USDOT has a usable name; legacy (frozen) filings only for dockets that have no row in either Motus file, mapped to USDOT through the legacy carrier file; exact duplicate rows dropped (7616). Never requested: SMS BASIC measures, inspections-with-violation counts, acute/critical indicators, driver and vehicle out-of-service counts, inspection violation and out-of-service totals, crash data, census phone/fax/e-mail/mailing address, insurance policy numbers. Web file: see its note.",
+ "person_rule": "Rows are kept and flagged, never dropped or masked, for being a person. individual = 1 when the Company Census marks the USDOT business_org_desc = INDIVIDUAL (sole proprietor), else when its name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common US given names/surnames counted from the FAA registry's individual registrants); individual_basis gives the reason. The name tested is the SMS census legal name, else the fmcsa_census stage name, else the inspection-report carrier name; a USDOT with none of these is dropped as blank. Insurance rows carry the flag of their USDOT. Name, dba, street and insurer name stay as published. Filter individual = 0 to narrow a list to organisations.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "activity": 10752,
+  "insurance": 6785
  },
- "insurer_names_nulled_person_screen": 1,
+ "individual_rows_by_basis": {
+  "activity": {
+   "census_individual": 3336,
+   "person_name_initial": 2790,
+   "person_name_given_name": 2645,
+   "person_name_given_first": 1981
+  }
+ },
+ "dba_nulled_redacted": 91,
  "tables": {
   "activity": {
-   "rows_source": 225042,
-   "rows_source_note": "candidate USDOTs (entity keys plus 5+ inspections); inputs: 571187 USDOTs with inspections in the window (5714197 inspection records), 2132941 USDOTs in the SMS PassProperty files, 2132941 SMS census rows read",
-   "rows_kept": 193853,
+   "rows_source": 225232,
+   "rows_source_note": "candidate USDOTs (entity keys plus 5+ inspections); inputs: 571436 USDOTs with inspections in the window (5720058 inspection records), 2132941 USDOTs in the SMS PassProperty files, 2132941 SMS census rows read",
+   "rows_kept": 204783,
+   "individual_rows": 10752,
    "fields": {
     "dot_number": "USDOT number, string without leading zeros (all sources' dot_number / usdot_number)",
     "name": "carrier legal name (SMS census legal_name; else the fmcsa_census stage name; else the carrier name on the latest inspection report, max(insp_carrier_name))",
-    "dba": "doing-business-as name (SMS census dba_name); null when it reads as a person's name",
+    "dba": "doing-business-as name as published (SMS census dba_name); null when blank, 0 or redacted",
     "street": "physical street (SMS census phy_street)",
     "city": "physical city (phy_city)",
     "state": "physical state, 2-letter (phy_state; inspection report state when no census record)",
@@ -143,6 +150,8 @@
     "name_key": "resolve.nm(name)",
     "match": "first entity key matched: dot, name_zip5, name_state, or null",
     "name_source": "sms_census, fmcsa_census_stage or inspection_report",
+    "individual": "1 when the registrant is a sole proprietor or individual (Company Census business_org_desc INDIVIDUAL, else a name that reads as a person's name under sam_fpds_entities.person_name_basis), else 0. Rows are kept as published either way",
+    "individual_basis": "reason for individual = 1: census_individual, person_name_initial, person_name_given_first or person_name_given_name; null when individual = 0",
     "carrier_operation": "SMS census carrier_operation code: A interstate, B intrastate hazmat, C intrastate non-hazmat",
     "carrier_operation_desc": "plain-English label of carrier_operation",
     "hm_flag": "hazardous-materials carrier flag (hm_flag)",
@@ -176,20 +185,21 @@
   "insurance": {
    "rows_source": 762715,
    "rows_source_note": "Motus current 190795 + Motus history 103936 + legacy 467984 rows read",
-   "rows_kept": 197770,
+   "rows_kept": 204731,
+   "individual_rows": 6785,
    "rows_kept_by_source": {
-    "motus_current": 71910,
-    "legacy_frozen": 80045,
-    "motus_history": 45815
+    "motus_current": 74021,
+    "legacy_frozen": 83761,
+    "motus_history": 46949
    },
    "rows_kept_by_status": {
-    "active": 71278,
-    "active_or_pending_as_of_freeze": 80045,
-    "name_change": 144,
-    "replaced": 25970,
-    "cancelled": 19560,
-    "pending": 632,
-    "ended": 141
+    "active": 73370,
+    "active_or_pending_as_of_freeze": 83761,
+    "name_change": 149,
+    "replaced": 26613,
+    "cancelled": 20040,
+    "pending": 651,
+    "ended": 147
    },
    "fields": {
     "dot_number": "USDOT number (Motus usdot_number; legacy rows via the legacy carrier file docket -> dot_number)",
@@ -199,13 +209,15 @@
     "zip5": "carrier ZIP5",
     "name_key": "resolve.nm(name)",
     "match": "first entity key matched: dot, name_zip5, name_state, or null",
+    "individual": "same as activity.individual for the carrier's USDOT",
+    "individual_basis": "same as activity.individual_basis",
     "type": "BIPD (liability), cargo, surety_bond (BMC-84) or trust_fund (BMC-85), from ins_type_code",
-    "type_code": "ins_type_code as published (1 BIPD, 2 cargo, 3 surety, 4 trust fund)",
+    "type_code": "ins_type_code as published (1 BIPD, 2 cargo, 3 surety, 4 trust fund); for Motus history rows with a blank code, taken from ins_type_desc (e.g. 'BIPD CANCELLATION' -> 1)",
     "form_code": "filing form, e.g. BMC-91X, BMC-91, BMC-34, BMC-84, BMC-85 (legacy codes prefixed BMC-)",
     "coverage_class": "primary or excess (ins_class_code P / E); null when blank",
     "coverage_usd": "maximum coverage in US dollars (max_cov_amount; legacy file publishes thousands of dollars and is multiplied by 1,000; 0 or blank -> null)",
     "underlying_limit_usd": "underlying limit for excess layers, US dollars (underl_lim_amount; 0 -> null)",
-    "insurer": "insurance or surety company name (insurance_company_name / name_company); not the carrier",
+    "insurer": "insurance or surety company name as published (insurance_company_name / name_company); not the carrier",
     "effective_date": "policy effective date (ISO)",
     "status": "active (on file, effective), pending (on file, effective date after retrieval), cancelled, replaced, name_change, ended (Motus history without a reason), or active_or_pending_as_of_freeze (legacy file, as of 2026-05-14)",
     "end_date": "cancellation effective date for history rows (cancl_effective_date, ISO)",
@@ -216,22 +228,22 @@
  },
  "match_counts": {
   "activity_rows_by_match": {
-   "none": 145505,
-   "dot": 44527,
-   "name_zip5": 2613,
-   "name_state": 1208
+   "none": 156282,
+   "dot": 44532,
+   "name_zip5": 2720,
+   "name_state": 1249
   },
   "insurance_dots_by_match": {
-   "dot": 58812,
-   "none": 75500,
-   "name_zip5": 1378,
-   "name_state": 766
+   "dot": 58817,
+   "none": 80805,
+   "name_zip5": 1466,
+   "name_state": 802
   },
   "insurance_rows_by_match": {
-   "dot": 86202,
-   "none": 108464,
-   "name_zip5": 1971,
-   "name_state": 1133
+   "dot": 86212,
+   "none": 115234,
+   "name_zip5": 2095,
+   "name_state": 1190
   }
  },
  "keys": [
@@ -245,6 +257,7 @@
   "city"
  ],
  "gaps": [
+  "Includes sole proprietors and individual registrants as published (name, dba, physical street, city, state, ZIP); 10752 of 204783 activity rows and 6785 of 204731 insurance rows carry individual = 1. Phone, fax, e-mail and mailing-address columns are not requested for any row.",
   "SMS 'average power units' and 'carrier segment' are not in the published SMS PassProperty or SMS census files on data.transportation.gov; power_units is the registration figure (nbr_power_unit) from the SMS census instead.",
   "The task's insurance id ypjt-5ydn is the legacy L&I file, frozen 2026-05-14 ('will no longer be updated'); current filings come from the Motus file c5y8-a4uz instead, with legacy rows only for dockets not yet in Motus. Legacy rows may be stale (cancelled since the freeze); they carry source = legacy_frozen and as_of 2026-05-14.",
   "Legacy file publishes coverage in thousands of dollars and gives 00000 for cargo and bond rows, so legacy cargo/bond coverage_usd is null.",
@@ -253,5 +266,5 @@
   "Activity counts from the SMS and vehicle files are kept in the local database only; the published layer carries fleet, recent mileage, liability cover and broker bond figures, and none of it is scored."
  ],
  "script": "data/public/fetch/fmcsa_safety_activity.py",
- "api_calls": 185
+ "api_calls": 181
 }

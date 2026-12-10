@@ -6,7 +6,7 @@
  "sources": [
   {
    "url": "https://comptroller.texas.gov/economy/development/prop-tax/jeti/current-agreements.php",
-   "file": "current-agreements.html",
+   "file": "current-agreements.html.gz",
    "retrieved": "2026-12-09",
    "bytes": 90009,
    "sha256": "02cb537dce6b736cbe708c2e13acf5e57e0ead37f70109e61415aef4fc009891",
@@ -14,7 +14,7 @@
   },
   {
    "url": "https://api.comptroller.texas.gov/open-data/v1/tables/jeti",
-   "file": "jeti_open_data.json",
+   "file": "jeti_open_data.json.gz",
    "retrieved": "2026-12-09",
    "bytes": 85862,
    "sha256": "0505912e90af2c03e3143edb3320d73ad29c043039497a8605d7ce377bfc3465",
@@ -22,7 +22,7 @@
   },
   {
    "url": "https://www2.census.gov/geo/docs/reference/codes2020/cou/st48_tx_cou2020.txt",
-   "file": "st48_tx_cou2020.txt",
+   "file": "st48_tx_cou2020.txt.gz",
    "retrieved": "2026-12-09",
    "bytes": 9882,
    "sha256": "c6db038bc0fab0a141e57892fcfbce6d1c0e47ae888bdb0be0e9437af0ecc0ec",
@@ -39,12 +39,13 @@
  "source_as_of_note": "Newest posted date of any application, agreement or report document (2026-12-08); the agreements page itself carries no date.",
  "licence": "Texas Comptroller: 'Information on CPA's sites is public domain and may be copied and used as permitted by law, with the exception of pictures, official symbols, and registered service marked names and logos' (https://comptroller.texas.gov/about/policies/privacy.php). robots.txt allows /economy/. No key, login or registration was used.",
  "refresh": "Irregular: rows are added as applications are filed and agreements executed (several a month in 2026). Re-running the script makes 3 requests (page, API, county codes) and rewrites every file; diff on application_number to find new applications and new executed agreements.",
- "filters": "All applications in the open-data API plus any application number on the current agreements page (0 page-only rows). Applicants whose name reads as a person's name would be dropped (0).",
+ "filters": "All applications in the open-data API plus any application number on the current agreements page (0 page-only rows). Applicants whose name reads as a person's name are kept and flagged individual = 1 (0).",
  "tables": {
   "agreements": {
    "rows_source": 42,
    "rows_kept": 42,
-   "gz_bytes": 2805,
+   "gz_bytes": 2826,
+   "individual_rows": 0,
    "level": "one row per JETI application number (several numbers can be phases of one project)",
    "fields": {
     "application_number": "JETI application number, e.g. J0002",
@@ -71,7 +72,9 @@
     "biennial_reports": "number of biennial compliance reports posted",
     "latest_document_date": "newest posted date of any document for the application",
     "record_created_date": "date the API record was created (UTC date of createdAt)",
-    "documents_url": "Comptroller page listing the posted documents"
+    "documents_url": "Comptroller page listing the posted documents",
+    "individual": "1 when the applicant name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis, else 0; the row and name are kept either way",
+    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null"
    }
   }
  },
@@ -90,10 +93,14 @@
   "no_district_county": 1,
   "executed_without_agreement_document": 0
  },
- "person_rule": "The applicant name is screened with the shared sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry's individual registrants); a person-like applicant would not be staged. Contact names and emails in the posted PDFs are never read.",
+ "person_rule": "Rows are kept and flagged, never dropped or blanked, for being a person (owner decision 2026-12-09). The applicant name is tested with the shared sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry's individual registrants); individual = 1 when it reads as a person's name (reason in individual_basis), and the row is staged as published. 0 flagged. Filter individual = 0 for organisations only. Contact names and emails in the posted PDFs are never read (not fetched).",
  "person_rows_dropped": 0,
+ "individual_rows": {
+  "agreements": 0
+ },
  "person_reasons": {},
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: an applicant whose name reads as a person's name is kept and flagged individual = 1 (0 rows). The flag is a name-shape test, so it can miss individuals and flag a firm named after a person; filter individual = 0 for organisations.",
   "No project city or street is published in the table or API; the site address is only inside the posted application PDFs, which are not parsed. district_county stands in for location.",
   "Investment, limitation and jobs are published only for executed agreements; pending applications carry only applicant, district and dates.",
   "Dates are document posted dates, not signing dates.",

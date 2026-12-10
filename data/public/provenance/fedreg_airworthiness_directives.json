@@ -23,7 +23,8 @@
   "ads": {
    "rows_source": 658,
    "rows_kept": 655,
-   "gz_bytes": 123967,
+   "gz_bytes": 124564,
+   "individual_rows": 0,
    "level": "one row per AD final rule document",
    "fields": {
     "document_number": "Federal Register document number",
@@ -41,7 +42,9 @@
     "docket": "regulations.gov docket (e.g. FAA-2026-15288)",
     "project_identifier": "FAA project identifier (e.g. AD-2026-00143-E, MCAI-...)",
     "abstract": "summary as published (affected models, reason, required action)",
-    "html_url": "Federal Register page of the rule (full text, applicability, compliance times)"
+    "html_url": "Federal Register page of the rule (full text, applicability, compliance times)",
+    "individual": "1 when the parsed TC holder name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis, else 0; the row and name are kept either way",
+    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null"
    }
   }
  },
@@ -105,9 +108,13 @@
    "appliance": 8
   }
  },
- "person_rule": "sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the parsed TC holder name; a name that reads as a person's is blanked. 0 blanked.",
+ "person_rule": "Rows are kept and flagged, never dropped or blanked, for being a person (owner decision 2026-12-09). sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the parsed TC holder name; individual = 1 when it reads as a person's name (reason in individual_basis), and the name stays as published. 0 flagged. Filter individual = 0 for organisations only.",
  "person_rows_dropped": 0,
+ "individual_rows": {
+  "ads": 0
+ },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: a TC holder name that reads as a person's name is kept and flagged individual = 1 (0 rows), not blanked. The flag is a name-shape test, so it can miss individuals and flag a firm named after a person; filter individual = 0 for organisations.",
   "Titles name the airframe, engine or appliance type-certificate holder, never the operators, owners or repair stations who must comply; fleet exposure needs the FAA registry (make/model) and the AD text.",
   "Applicability (models, serial ranges) and compliance times are in the document body, not API fields; only the abstract is staged.",
   "Covers final rules only: proposed ADs (NPRMs) and emergency ADs sent directly to owners before Federal Register publication are not included. The FAA Dynamic Regulatory System is not used (it refused an automated client in research).",

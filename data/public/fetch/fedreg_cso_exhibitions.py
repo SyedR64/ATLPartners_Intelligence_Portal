@@ -27,16 +27,18 @@ Filters
       to be "of cultural significance". One stage row per (notice, venue); a notice with no venue found keeps one row
       with name null.
     * Person screen: the shared sam_fpds_entities.person_name_basis on the venue name, skipped when the name holds an
-      institution word (museum, gallery, library, foundation, ...; museums are often named after people). A venue that
-      still reads as a person's name is not staged (counted).
+      institution word (museum, gallery, library, foundation, ...; museums are often named after people). Every venue
+      is kept as published; one that still reads as a person's name gets individual = 1 (reason in individual_basis).
 
 Outputs
     <stage-dir>/notices.jsonl.gz          one row per notice x venue
     data/public/web/fedreg_cso_exhibitions.json   last 10 years, newest first
     data/public/provenance/fedreg_cso_exhibitions.json
+    <cache>/raw/fedreg_cso_exhibitions/page_NNN.json.gz   with --keep-raw: each API page as served (gzip)
 
 Usage
     python3 data/public/fetch/fedreg_cso_exhibitions.py [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--web-years 10]
+        [--keep-raw]
 """
 import argparse
 import collections
@@ -58,6 +60,7 @@ FETCH_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
 CACHE = os.path.join(HOME, "ATL", "public-data-cache")
 DEFAULT_STAGE = os.path.join(CACHE, "stage", DATASET)
+RAW_DIR = os.path.join(CACHE, "raw", DATASET)
 FAA_AIRCRAFT = os.path.join(CACHE, "stage", "faa_registry", "aircraft.jsonl.gz")
 WEB_PATH = os.path.join(REPO, "data", "public", "web", DATASET + ".json")
 PROV_PATH = os.path.join(REPO, "data", "public", "provenance", DATASET + ".json")
@@ -98,8 +101,9 @@ def log(msg):
     print("[%s] %s" % (DATASET, msg), file=sys.stderr, flush=True)
 
 
-def http_json(url, tries=5, timeout=120):
-    """GET JSON with the plain client name, <= 1 request/s, backoff on 429/403/5xx and network errors."""
+def http_json(url, tries=5, timeout=120, raw_path=None):
+    """GET JSON with the plain client name, <= 1 request/s, backoff on 429/403/5xx and network errors. With raw_path
+    the bytes as served are also written there (gzip)."""
     for i in range(tries):
         wait = MIN_GAP_S - (time.time() - _last[0])
         if wait > 0:
@@ -108,7 +112,12 @@ def http_json(url, tries=5, timeout=120):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.loads(r.read().decode("utf-8"))
+                body = r.read()
+            if raw_path:
+                with gzip.open(raw_path + ".part", "wb") as g:
+                    g.write(body)
+                os.replace(raw_path + ".part", raw_path)
+            return json.loads(body.decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code not in (403, 429) and e.code < 500:
                 raise RuntimeError("HTTP %s for %s" % (e.code, url))
@@ -126,10 +135,10 @@ def api_url():
     return API + "?" + urllib.parse.urlencode(q)
 
 
-def fetch_all():
+def fetch_all(raw_dir=None):
     url, out, count, pages = api_url(), [], None, 0
     while url:
-        d = http_json(url)
+        d = http_json(url, raw_path=os.path.join(raw_dir, "page_%03d.json.gz" % (pages + 1)) if raw_dir else None)
         pages += 1
         if count is None:
             count = d.get("count")
@@ -273,13 +282,17 @@ def main():
     ap.add_argument("--stage-dir", default=DEFAULT_STAGE)
     ap.add_argument("--retrieved", default=dt.date.today().isoformat(), help="retrieval date (ISO); default today")
     ap.add_argument("--web-years", type=int, default=10)
+    ap.add_argument("--keep-raw", action="store_true",
+                    help="keep each API page as served (gzip) under <cache>/raw/%s/" % DATASET)
     a = ap.parse_args()
+    if a.keep_raw:
+        os.makedirs(RAW_DIR, exist_ok=True)
     os.makedirs(a.stage_dir, exist_ok=True)
     today = dt.date.fromisoformat(a.retrieved)
 
     given, surnames = sfe.load_given_names(FAA_AIRCRAFT)
     log("person screen: %d given names, %d surnames" % (len(given), len(surnames)))
-    results, count, pages = fetch_all()
+    results, count, pages = fetch_all(RAW_DIR if a.keep_raw else None)
     log("API count %s, %d results in %d pages" % (count, len(results), pages))
 
     stats = collections.Counter()
@@ -305,10 +318,9 @@ def main():
         for v in vs:
             basis = person_venue(v["name"], given, surnames)
             if basis:
-                stats["person_venue_dropped"] += 1
+                stats["individual_rows"] += 1
                 person_reasons[basis] += 1
-                continue
-            kept.append(v)
+            kept.append(dict(v, individual=1 if basis else 0, individual_basis=basis))
         if vs:
             stats["notices_with_venue"] += 1
         if any(v["open_date"] for v in vs):
@@ -322,19 +334,21 @@ def main():
         }
         if not kept:
             rows.append(dict(base, venue_seq=None, venue_count=0, name=None, name_key=None, city=None, state=None,
-                             open_date=None, close_date=None, html_url=x.get("html_url")))
+                             open_date=None, close_date=None, html_url=x.get("html_url"), individual=0,
+                             individual_basis=None))
             continue
         for i, v in enumerate(kept, 1):
             rows.append(dict(base, venue_seq=i, venue_count=len(kept), name=v["name"], name_key=resolve.nm(v["name"]),
                              city=v["city"], state=v["state"], open_date=v["open_date"], close_date=v["close_date"],
-                             html_url=x.get("html_url")))
+                             html_url=x.get("html_url"), individual=v["individual"],
+                             individual_basis=v["individual_basis"]))
     rows.sort(key=lambda r: (r["publication_date"] or "", r["document_number"] or "", -(r["venue_seq"] or 0)),
               reverse=True)
     as_of = max(r["publication_date"] for r in rows)
     first = min(r["publication_date"] for r in rows)
-    log("notices %d (%s to %s), %d with a venue, %d with dates; %d stage rows; %d venues dropped by person screen"
+    log("notices %d (%s to %s), %d with a venue, %d with dates; %d stage rows; %d venues flagged individual"
         % (stats["notices"], first, as_of, stats["notices_with_venue"], stats["notices_with_dates"], len(rows),
-           stats["person_venue_dropped"]))
+           stats["individual_rows"]))
 
     stage_path = os.path.join(a.stage_dir, "notices.jsonl.gz")
     write_jsonl(stage_path, rows)
@@ -361,9 +375,9 @@ def main():
                  "tour are the stronger lead. Snapshot retrieved %s." %
                  (cutoff, as_of, len(pick), len(recent), recent_v, a.retrieved)),
         "cols": ["publication_date", "exhibition", "name", "city", "state", "open_date", "close_date", "notice_kind",
-                 "html_url"],
+                 "html_url", "individual"],
         "rows": [[r["publication_date"], r["exhibition"], r["name"], r["city"], r["state"], r["open_date"],
-                  r["close_date"], r["notice_kind"], r["html_url"]] for r in pick],
+                  r["close_date"], r["notice_kind"], r["html_url"], r["individual"]] for r in pick],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
@@ -394,6 +408,7 @@ def main():
         "tables": {
             "notices": {
                 "rows_source": len(results), "rows_kept": len(rows), "notices": stats["notices"], "gz_bytes": gz,
+                "individual_rows": stats["individual_rows"],
                 "level": "one row per notice x venue",
                 "fields": {
                     "document_number": "Federal Register document number",
@@ -409,6 +424,9 @@ def main():
                     "open_date": "ISO date the display opens at this venue ('from on or about'), when stated",
                     "close_date": "ISO date the display closes at this venue ('until on or about'), when stated",
                     "html_url": "Federal Register page of the notice",
+                    "individual": "1 when the venue name (with no institution word) reads as a person's name under "
+                                  "the shared screen, else 0; the row and venue are kept either way",
+                    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null",
                 },
             },
         },
@@ -419,11 +437,19 @@ def main():
         "person_rule": ("sam_fpds_entities.person_name_basis (the layer's shared screen) is run on each venue name "
                         "unless the name holds an institution word (museum, gallery, library, foundation, center, "
                         "university, ...), because museums are often named after people (e.g. a founder's name + "
-                        "'Museum'). A venue that reads as a person's name is not staged. %d dropped."
-                        % stats["person_venue_dropped"]),
-        "person_rows_dropped": stats["person_venue_dropped"],
+                        "'Museum'). Rows are kept and flagged, never dropped, for being a person (owner decision "
+                        "2026-12-09): a venue that reads as a person's name is staged as published with "
+                        "individual = 1 (reason in individual_basis). %d flagged. Filter individual = 0 for "
+                        "organisations only." % stats["individual_rows"]),
+        "person_rows_dropped": 0,
+        "individual_rows": {"notices": stats["individual_rows"]},
         "person_reasons": dict(person_reasons),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: a venue whose name reads as a "
+            "person's name (e.g. a private collection or residence) is kept with its city and state and flagged "
+            "individual = 1 (%d rows), not dropped. The flag is a name-shape test, so it can miss individuals and "
+            "flag an institution named after a person; filter individual = 0 for organisations."
+            % stats["individual_rows"],
             "Fine art and museum loans only: the notices cover objects borrowed from abroad for which immunity from "
             "seizure was sought, not domestic tours, private sales, gallery or auction shipments.",
             "Venues and dates come from the abstract only. Notices since about 2020 name the venue(s) but give no "
@@ -443,7 +469,7 @@ def main():
         f.write("\n")
     print(json.dumps({"notices": stats["notices"], "rows": len(rows), "gz_bytes": gz, "source_as_of": as_of,
                       "first": first, "with_venue": stats["notices_with_venue"],
-                      "with_dates": stats["notices_with_dates"], "person_dropped": stats["person_venue_dropped"],
+                      "with_dates": stats["notices_with_dates"], "individual_rows": stats["individual_rows"],
                       "web_rows": len(pick), "not_cso": stats["not_cso_notice"]}))
 
 

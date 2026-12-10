@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """exim_authorizations: Export-Import Bank of the United States authorizations, US exporters (FY2007 to date).
 
-Source (Export-Import Bank of the United States, no key, no login, User-Agent "ATL-public-data/1.0", <= 1 request/s)
+Source (Export-Import Bank of the United States, no key, no login, generic User-Agent "public-data-fetch/1.0",
+        <= 1 request/s)
     The bank's "Authorizations" dataset on data.gov, one CSV of every authorization since 1 October 2006:
         https://img.exim.gov/s3fs-public/dataset/vbhv-d8am/data-gov_fyYY-qN.csv
     The file name changes every quarter. The script reads the data.gov catalog page
@@ -18,16 +19,20 @@ Source (Export-Import Bank of the United States, no key, no login, User-Agent "A
 
 Filters
     * Kept: rows with a named US primary exporter (not 'N/A' or 'Multiple - Exporters', state code a US state or
-      territory). Rows whose exporter name reads as a person's name are not staged (counted, never stored).
+      territory). Exporters named as individuals or sole proprietors are kept as published and flagged:
+      individual = 1 when the exporter name reads as a person's name (person_basis); individual_basis gives the
+      reason. Filter individual = 0 for organisations only.
     * aircraft_related = NAICS/SIC code starts with 3364 (aerospace product and parts manufacturing) or the product
       description mentions aircraft, aviation, helicopter, engine, airframe or avionics.
 
 Outputs
     stage  <cache>/stage/exim_authorizations/authorizations.jsonl.gz  one row per authorization (US exporter)
     stage  <cache>/stage/exim_authorizations/exporters.jsonl.gz       one row per exporter name + state
-    web    data/public/web/exim_authorizations.json   aircraft-related exporters ranked by aircraft-related approvals
+    web    data/public/web/exim_authorizations.json   aircraft-related exporters ranked by aircraft-related approvals,
+                                                       with individual
     prov   data/public/provenance/exim_authorizations.json
-    The raw CSV goes to <cache>/raw/exim_authorizations/ and is deleted after staging unless --keep-raw.
+    The raw CSV goes to <cache>/raw/exim_authorizations/<file>.csv.gz (gzip of the exact bytes served; sha256 in
+    provenance is of the uncompressed bytes) and is deleted after staging unless --keep-raw.
 
 Usage
     python3 data/public/fetch/exim_authorizations.py [--raw-dir DIR] [--stage-dir DIR] [--keep-raw]
@@ -49,7 +54,7 @@ import urllib.error
 import urllib.request
 
 DATASET = "exim_authorizations"
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 HOME = os.path.expanduser("~")
 FETCH_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
@@ -261,7 +266,7 @@ def main():
         if status != 200 or not body:
             raise SystemExit("could not download %s (HTTP %s)" % (url, status))
     fn = url.rsplit("/", 1)[1]
-    with open(os.path.join(a.raw_dir, fn), "wb") as f:
+    with gzip.open(os.path.join(a.raw_dir, fn + ".gz"), "wb") as f:
         f.write(body)
     log("downloaded %d bytes" % len(body))
     try:
@@ -300,9 +305,8 @@ def main():
             continue
         basis = person_basis(exporter, given, surnames)
         if basis:
-            stats["person_name"] += 1
+            stats["individual"] += 1
             person_reasons[basis] += 1
-            continue
         code = na(rec.get("Primary Export Product NAICS/SIC code"))
         desc = na(rec.get("Product Description"))
         by_code = bool(code and code.startswith("3364"))
@@ -329,11 +333,13 @@ def main():
             "aircraft_related": by_code or by_desc,
             "aircraft_basis": "naics_3364" if by_code else ("description" if by_desc else None),
             "exporter_name_key": name_key(exporter),
+            "individual": 1 if basis else 0,
+            "individual_basis": basis,
         })
         deal_of.append((rec.get("Deal Number") or "").strip() or None)
-    log("authorizations: %d kept of %d (no named exporter %d, not US %d, person %d)"
+    log("authorizations: %d kept of %d (no named exporter %d, not US %d; individual %d kept and flagged)"
         % (len(rows), stats["rows_source"], stats["no_named_exporter"], stats["exporter_not_us"],
-           stats["person_name"]))
+           stats["individual"]))
 
     # ---- exporters: one row per exporter name_key + state
     grp = collections.OrderedDict()
@@ -345,11 +351,14 @@ def main():
                           "approved": 0, "air_approved": 0, "disbursed": 0, "small": 0, "cancelled": 0,
                           "declined": 0, "dates": [], "air_dates": [], "fys": set(), "programs": collections.Counter(),
                           "countries": collections.Counter(), "products": collections.Counter(),
-                          "air_products": collections.Counter(), "codes": collections.Counter()}
+                          "air_products": collections.Counter(), "codes": collections.Counter(),
+                          "ind_basis": None}
         live = r["decision"] == "approved" and not r["deal_cancelled"]
         dkey = deal or ("row", id(r))
         g["n"] += 1
         g["deals"].add(dkey)
+        if r["individual"] and not g["ind_basis"]:
+            g["ind_basis"] = r["individual_basis"]
         g["names"].append((r["decision_date"] or "", r["exporter"]))
         if r["exporter_city"]:
             g["cities"].append((r["decision_date"] or "", r["exporter_city"]))
@@ -408,6 +417,8 @@ def main():
             "naics_sic": top(g["codes"], 3),
             "source_as_of": max_decision,
             "match": basis, "match_key": mkey,
+            "individual": 1 if g["ind_basis"] else 0,
+            "individual_basis": g["ind_basis"],
         })
     exporters.sort(key=lambda r: (-r["approved_usd"], r["name_key"] or "", r["state"]))
     match_counts = collections.Counter(r["match"] or "none" for r in exporters)
@@ -434,12 +445,14 @@ def main():
                  "%d rows (%d listed, of %d such exporters). approved_usd and aircraft_approved_usd sum approved "
                  "authorizations that were not cancelled; deals counts the exporter's distinct deals of any product. "
                  "Covers only exports the bank financed, insured or guaranteed, not all US exports. Products are "
-                 "the most frequent aircraft-related product descriptions. Names that read as a person's name are "
-                 "left out." % (first_fy, max_decision, WEB_MAX, len(pick), len(air))),
+                 "the most frequent aircraft-related product descriptions. Exporters named as individuals or sole "
+                 "proprietors are included as published and marked individual = 1 (filter individual = 0 for "
+                 "organisations only)." % (first_fy, max_decision, WEB_MAX, len(pick), len(air))),
         "cols": ["name", "city", "state", "deals", "approved_usd", "aircraft_deals", "aircraft_approved_usd",
-                 "latest_decision", "products"],
+                 "latest_decision", "products", "individual"],
         "rows": [[r["name"], r["city"], r["state"], r["deals"], r["approved_usd"], r["aircraft_deals"],
-                  r["aircraft_approved_usd"], r["latest_decision"], "; ".join(r["aircraft_products"])] for r in pick],
+                  r["aircraft_approved_usd"], r["latest_decision"], "; ".join(r["aircraft_products"]),
+                  r["individual"]] for r in pick],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
@@ -447,6 +460,7 @@ def main():
 
     # ---- provenance
     air_rows = [r for r in rows if r["aircraft_related"]]
+    n_ind_exp = sum(r["individual"] for r in exporters)
     basis_counts = collections.Counter(r["aircraft_basis"] for r in air_rows)
     engine_only = sum(1 for r in air_rows if r["aircraft_basis"] == "description"
                       and not re.search(r"\b(aircraft|aviation|helicopters?|airframes?|avionics)\b",
@@ -467,14 +481,15 @@ def main():
         "refresh": "Quarterly: the bank replaces the CSV each quarter under a new name (data-gov_fyYY-qN.csv). "
                    "Re-running the script finds the newest name from the data.gov catalog page and by probing the "
                    "next quarter names (4 to 5 requests, about 20 MB).",
-        "filters": ("Kept: rows with a named US primary exporter. Not staged: %d rows with no named exporter "
-                    "('N/A' or 'Multiple - Exporters'), %d rows whose exporter is outside the US, %d rows whose "
-                    "exporter name reads as a person's name. Lender, applicant, borrower (foreign buyer), source of "
-                    "repayment, deal number and unique identifier columns are never staged."
-                    % (stats["no_named_exporter"], stats["exporter_not_us"], stats["person_name"])),
+        "filters": ("Kept: rows with a named US primary exporter, individuals included (%d rows whose exporter name "
+                    "reads as a person's name are kept and flagged individual = 1). Not staged: %d rows with no named "
+                    "exporter ('N/A' or 'Multiple - Exporters'), %d rows whose exporter is outside the US. Lender, "
+                    "applicant, borrower (foreign buyer), source of repayment, deal number and unique identifier "
+                    "columns are never staged."
+                    % (stats["individual"], stats["no_named_exporter"], stats["exporter_not_us"])),
         "tables": {
             "authorizations": {
-                "rows_source": stats["rows_source"], "rows_kept": len(rows),
+                "rows_source": stats["rows_source"], "rows_kept": len(rows), "individual_rows": stats["individual"],
                 "level": "one row per authorization with a named US primary exporter",
                 "fields": {
                     "fiscal_year": "US federal fiscal year of the authorization (Fiscal Year)",
@@ -499,10 +514,12 @@ def main():
                                         "aircraft, aviation, helicopter(s), engine(s), airframe(s) or avionics",
                     "aircraft_basis": "'naics_3364' or 'description' (null when not aircraft-related)",
                     "exporter_name_key": "resolve.nm(exporter) after moving a trailing ', The'",
+                    "individual": "1 when the exporter name reads as a person's name (person_rule), else 0; the row is kept as published",
+                    "individual_basis": "reason individual is 1 (initial, given_name, given_first, surname_comma_given, two_name_words); null otherwise",
                 },
             },
             "exporters": {
-                "rows_source": len(grp), "rows_kept": len(exporters),
+                "rows_source": len(grp), "rows_kept": len(exporters), "individual_rows": n_ind_exp,
                 "level": "one row per exporter name_key + state",
                 "fields": {
                     "name": "exporter name as published on its latest decision",
@@ -531,6 +548,8 @@ def main():
                     "source_as_of": "latest decision date in the file",
                     "match": "'name_state' when name_key|state is an entity key in entity_keys.json.gz, else null",
                     "match_key": "the matched entity key (name_key|state), else null",
+                    "individual": "1 when its authorizations are individual = 1, else 0",
+                    "individual_basis": "individual_basis of those authorizations; null otherwise",
                 },
             },
         },
@@ -542,19 +561,26 @@ def main():
                           "note": "rows flagged only because the description mentions an engine include non-aircraft "
                                   "engines (e.g. 'Other Engine Equipment Manufacturing'); aircraft_basis tells them "
                                   "apart from NAICS 3364 rows"},
-        "person_rule": ("An exporter name is treated as a person's name under the shared screen "
-                        "sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle "
-                        "initial or a common given name/surname counted from the FAA registry's individual "
-                        "registrants), applied as in fmc_oti, plus this layer's narrow supplement for two-word names "
-                        "with no business word ('surname_comma_given', 'two_name_words'). Such rows are not staged. "
-                        "The shared screen also drops a few businesses named after their founder."),
-        "person_rows_dropped": stats["person_name"],
-        "person_reasons": dict(person_reasons),
-        "rows_dropped": {"no_named_exporter": stats["no_named_exporter"], "exporter_not_us": stats["exporter_not_us"],
-                         "person_name": stats["person_name"]},
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked: individual = 1 when the exporter name "
+                        "reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters "
+                        "only, 2-4 words, no business word, and a middle initial or a common given name/surname counted "
+                        "from the FAA registry's individual registrants), applied as in fmc_oti, plus this layer's "
+                        "narrow supplement for two-word names with no business word ('surname_comma_given', "
+                        "'two_name_words'); individual_basis gives the reason. Name, city and state are staged as "
+                        "published. The screen also flags a few businesses named after their founder."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"authorizations": stats["individual"], "exporters": n_ind_exp,
+                            "web": sum(r["individual"] for r in pick)},
+        "individual_basis_counts": dict(person_reasons),
+        "rows_dropped": {"no_named_exporter": stats["no_named_exporter"], "exporter_not_us": stats["exporter_not_us"]},
+        "raw": ("kept under raw/%s/%s.gz (gzip of the CSV as served)" % (DATASET, fn)) if a.keep_raw
+               else "deleted after staging (run with --keep-raw to keep)",
         "summary": {"authorizations_kept": len(rows), "aircraft_related_rows": len(air_rows),
                     "exporters": len(exporters), "aircraft_exporters": len(air), "web_rows": len(pick)},
         "gaps": gaps + [
+            "Includes sole proprietors and individual registrants as published: exporters named as a person are "
+            "staged with name, city and state as the bank released them and flagged individual = 1 (%d authorizations, "
+            "%d exporters). Filter individual = 0 for organisations only." % (stats["individual"], n_ind_exp),
             "Covers only exports the bank financed, insured or guaranteed, not all US exports; most US aerospace "
             "exports never pass through the bank.",
             "The file name changes every quarter (data-gov_fyYY-qN.csv); the script finds it from the data.gov "
@@ -582,7 +608,7 @@ def main():
         shutil.rmtree(a.raw_dir, ignore_errors=True)
         log("raw folder deleted")
     print(json.dumps({"authorizations": len(rows), "rows_source": stats["rows_source"],
-                      "person_dropped": stats["person_name"], "exporters": len(exporters),
+                      "individual": stats["individual"], "exporters": len(exporters),
                       "aircraft_exporters": len(air), "match": dict(match_counts), "air_match": dict(air_match),
                       "web_rows": len(pick), "source_as_of": max_decision, "file": url}))
 

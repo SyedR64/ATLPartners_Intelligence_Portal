@@ -2362,13 +2362,8 @@ INDIVIDUALS_MASKED = {
     "faa_registry": "Individual registrants are included and flagged, but their street, street2 and other names are "
                     "still masked from the last fetch: the FAA registry download refused this client, so it is not yet "
                     "re-fetched.",
-    "sam_fpds_entities": "Sole proprietors are included and flagged; their street, dba and web address are still "
-                         "blanked at fetch until the re-fetch.",
     "usaspending_awards": "Sole-proprietor recipients are included and flagged; their street is still blanked at "
                           "fetch until the re-fetch.",
-    "faa_repair_stations": "Individual certificate holders are included and flagged; their agency phone is still "
-                           "blanked at fetch until the re-fetch.",
-    "state_registries_ext": "Care-of and person prefixes are still cut from street values at fetch until the re-fetch.",
 }
 
 
@@ -2386,19 +2381,22 @@ def individuals_status(k):
     """(status, text) for one dataset: included / masked / screened / by_design / none."""
     if k in INDIVIDUALS_BY_DESIGN:
         return "by_design", INDIVIDUALS_BY_DESIGN[k]
-    if k in INDIVIDUALS_INCLUDED:
-        return "included", "Includes sole proprietors and individual registrants as published, flagged individual=1."
-    if k in INDIVIDUALS_MASKED:
-        return "masked", INDIVIDUALS_MASKED[k]
-    if k in NO_REGISTRANTS:
-        return "none", "Statistics, airports or airlines: no registrant screen applies."
-    if k == "state_registries":
-        return "none", "No person screen at fetch: entity records as published (agent and officer names are not requested)."
     try:
         with open(os.path.join(PROV_DIR, k + ".json")) as fh:
             prov = json.load(fh)
     except (OSError, ValueError):
         prov = {}
+    if k in INDIVIDUALS_MASKED:
+        return "masked", INDIVIDUALS_MASKED[k]
+    gaps = prov.get("gaps") or []
+    marked = any(isinstance(g, str) and g.startswith("Includes sole proprietors") for g in gaps)
+    refetched = (marked or "individual_rows" in prov) and not (prov.get("person_rows_dropped") or 0)
+    if k in INDIVIDUALS_INCLUDED or refetched:
+        return "included", "Includes sole proprietors and individual registrants as published, flagged individual=1."
+    if k in NO_REGISTRANTS:
+        return "none", "Statistics, airports or airlines: no registrant screen applies."
+    if k == "state_registries":
+        return "none", "No person screen at fetch: entity records as published (agent and officer names are not requested)."
     dropped = prov.get("person_rows_dropped") or 0
     if isinstance(dropped, dict):
         dropped = sum(v for v in dropped.values() if isinstance(v, (int, float)))

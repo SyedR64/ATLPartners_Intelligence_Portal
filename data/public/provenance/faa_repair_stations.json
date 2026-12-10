@@ -21,14 +21,14 @@
       "sha256": "f1e9046b91f6e60686a99343cb2752834c02b0764939403b331c78c017e2c54c",
       "source_as_of": "2026-09-08",
       "note": "US Census Bureau 2026 Gazetteer ZCTA file (33791 ZCTAs); source_as_of is the server Last-Modified date of the zip.",
-      "retrieved": "2026-12-08",
+      "retrieved": "2026-12-09",
       "source_as_of_note": "server Last-Modified date of the zip"
     }
   ],
   "licence_short": "US federal government work (public domain, 17 U.S.C. 105); no explicit licence published",
   "licence": "No explicit licence published; US federal government work (public domain, 17 U.S.C. 105); see https://www.faa.gov/web_policies . Census Gazetteer files are likewise US government works.",
   "refresh": "Whole-list snapshot; dashboard shows 'Data updated 12/7/2026'. Snapshots seen 2026-10-05, 2026-10-26 and 2026-12-07 suggest weekly to monthly updates; plan a monthly manual export.",
-  "filters": "All 5096 data rows of the crosstab were read. 0 rows had no Cert_No and were dropped. 1 duplicate Cert_No row(s) dropped, first occurrence kept (UA2R206L: the same certificate listed at two addresses). Stage keeps all 5095 certificates (US and foreign). Web file keeps the 3983 US certificates (Country 'UNITED STATES') whose holder is not named as an individual (28 US certificates with is_person_calc true are left out), sorted by state, city, name. Columns Accountable Manager, Liaison (with their phones and emails), Agency Email and the unheaded trailing column are discarded at read time and never stored; agency_phone is blanked in stage where is_person_calc is true.",
+  "filters": "All 5096 data rows of the crosstab were read. 0 rows had no Cert_No and were dropped. 1 duplicate Cert_No row(s) dropped, first occurrence kept (UA2R206L: the same certificate listed at two addresses). Stage keeps all 5095 certificates (US and foreign). Web file keeps all 4011 US certificates (Country 'UNITED STATES'), including 28 held by individuals (individual = 1), sorted by state, city, name. Columns Accountable Manager, Liaison (with their phones and emails), Agency Email and the unheaded trailing column are discarded at read time for every row; name, dba, street and agency_phone are kept as published for every certificate, individuals included.",
   "tables": {
     "stations": {
       "rows_source": 5096,
@@ -37,6 +37,7 @@
       "rows_foreign": 1084,
       "rows_person_calc": 28,
       "rows_us_person_calc": 28,
+      "individual_rows": 28,
       "us_accessory_capable_calc": 2121,
       "us_accessory_basis_calc_counts": {
         "accessory": 317,
@@ -58,7 +59,7 @@
         ],
         "encoding": "utf-16"
       },
-      "stage_path": "<cache>/stage/faa_repair_stations/stations.jsonl.gz",
+      "stage_path": "~/ATL/public-data-cache/stage/faa_repair_stations/stations.jsonl.gz",
       "fields": {
         "faa_cert": "FAA air agency (repair station) certificate number, 8 chars; source Cert_No; unique key",
         "faa_designator": "4-char FAA designator; source DSGN_CODE",
@@ -75,7 +76,7 @@
         "lat": "latitude, decimal degrees: Census ZCTA internal point for zip5 (US only), else null; approximate (ZIP-level, not the station's own location)",
         "lon": "longitude, decimal degrees: Census ZCTA internal point for zip5 (US only), else null; approximate",
         "geo_precision": "'zip' when lat/lon come from the ZCTA centroid, else null",
-        "agency_phone": "station's business phone; source Agency Phone Number (stage only, not in web file); null where is_person_calc is true",
+        "agency_phone": "station's phone as published; source Agency Phone Number (stage only, not in web file), including certificates held by individuals",
         "r_accessory": "source Rating - Accessory (e.g. 'Class 1, Class 2, Class 3', 'Limited')",
         "r_airframe": "source Rating - Airframe",
         "r_instrument": "source Rating - Instrument",
@@ -86,7 +87,8 @@
         "bilateral": "source Bilateral Agreements (EASA, United Kingdom, TCCA (Canada), Brazil, Singapore)",
         "accessory_capable_calc": "DERIVED here (not an FAA field): true when r_accessory has Class 1/2/3, or r_instrument, r_propeller or r_radio is set (class or Limited)",
         "accessory_basis_calc": "DERIVED here (not an FAA field): comma list of which of accessory/instrument/propeller/radio set accessory_capable_calc; null when none",
-        "is_person_calc": "DERIVED here (not an FAA field): true when the holder name reads as an individual's ('LAST, FIRST M.', 'FIRST M. LAST', or two-three plain name words with a different DBA) and carries no legal-form or trade word; such rows are not in the web file",
+        "is_person_calc": "DERIVED here (not an FAA field): true when the holder name reads as an individual's ('LAST, FIRST M.', 'FIRST M. LAST', or two-three plain name words with a different DBA) and carries no legal-form or trade word; such rows are kept whole in stage and web",
+        "individual": "1 when is_person_calc is true (holder is an individual or sole proprietor), else 0",
         "cert_date": "always null: certificate issue date is not published in this list",
         "fsdo": "always null: the overseeing FSDO/office is not published in this list",
         "source_as_of": "publisher snapshot date; source Update_Date (m/d/yyyy -> ISO)"
@@ -95,8 +97,8 @@
   },
   "web": {
     "path": "data/public/web/faa_repair_stations.json",
-    "rows": 3983,
-    "bytes": 821968,
+    "rows": 4011,
+    "bytes": 835774,
     "cols": [
       "faa_cert",
       "name",
@@ -116,14 +118,19 @@
       "r_radio",
       "bilateral",
       "accessory_capable_calc",
-      "accessory_basis_calc"
+      "accessory_basis_calc",
+      "individual"
     ],
-    "rule": "all US certificates except those held by individuals (is_person_calc)"
+    "individual_rows": 28,
+    "rule": "all US certificates, individuals included and flagged (individual)"
   },
+  "person_rule": "Rows are kept and flagged, never dropped or blanked: is_person_calc / individual = 1 when the holder name reads as an individual's ('LAST, FIRST M.', 'FIRST M. LAST', or two-three plain name words with a different DBA) and carries no legal-form or trade word (person_name in the script). Name, dba, street and agency_phone stay as published for those rows, and they are in the web file with individual = 1.",
+  "person_rows_dropped": 0,
   "derived": [
     "accessory_capable_calc",
     "accessory_basis_calc",
     "is_person_calc",
+    "individual",
     "lat/lon (ZIP centroid, geo_precision zip)"
   ],
   "keys": [
@@ -138,6 +145,7 @@
     "country"
   ],
   "gaps": [
+    "Includes sole proprietors and individual registrants as published: 28 certificates (28 US) are held by individuals and carry individual = 1 with their name, DBA, address and phone as the FAA publishes them. Filter individual = 0 for firms only.",
     "No scriptable bulk download: the only current official export is the Tableau dashboard on explore.dot.gov, which refuses non-browser clients (HTTP 403); the legacy av-info.faa.gov repair.zip returns 503. Each refresh needs one manual browser export (about a minute) saved to the raw folder.",
     "Certificate issue date is not published in the list: cert_date is null for every row.",
     "Overseeing FSDO / certificate-holding office is not published: fsdo is null for every row.",
@@ -146,7 +154,7 @@
     "No headcount, revenue, ownership/parent company, capability list (operations specifications) or active/inactive flag in this list; multi-site groups appear as separate certificates.",
     "13 certificate(s) have a blank Country (most also have no address). They are kept in stage with country null and are NOT treated as US, so they are not in the web file, even where city/ZIP suggest Puerto Rico or the US mainland: the country is not inferred.",
     "The list has no holder-type field, so certificates held by individuals are found from the shape of the published name (is_person_calc): 28 in all, 28 of them US. The screen can miss an individual whose name looks like a firm's, or flag a firm whose name looks like a person's.",
-    "Named individuals (Accountable Manager, Liaison) and agency emails are deliberately not stored.",
+    "Accountable Manager and Liaison (named staff contacts, with their phones and emails) and agency emails are not stored for any certificate.",
     "Foreign stations (1084) are in the stage table only, not in the web file."
   ],
   "script": "data/public/fetch/faa_repair_stations.py"

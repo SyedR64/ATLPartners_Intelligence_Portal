@@ -11,11 +11,13 @@ Source
     PA  Registered Businesses in PA, Current by County (Pennsylvania Department of State, data.pa.gov xvd7-5r2c)
         SODA CSV pages https://data.pa.gov/resource/xvd7-5r2c.csv, 50,000 rows a page, $order=:id, <= 1 request/s.
         Only entity columns are requested ($select); the officer columns (party_type, last/middle/first name) are never
-        requested. The dataset has one row per officer, so rows are grouped per filing_number. Streamed, not saved.
+        requested. The dataset has one row per officer, so rows are grouped per filing_number. Streamed; with
+        --keep-raw each page is also saved to <cache>/raw/pa_pages/NNNN.csv.gz and reused on a later run.
     VA  Virginia State Corporation Commission entity files on data.virginia.gov (CKAN, no key):
-        llc.csv (about 420 MB, streamed and filtered while reading, never saved), corp.xlsx, lp.xlsx, bt.xlsx
-        (downloaded to <cache>/raw/, read with zipfile + xml.etree iterparse, then deleted).
+        llc.csv (about 420 MB, streamed and filtered while reading; with --keep-raw downloaded to <cache>/raw/ first),
+        corp.xlsx, lp.xlsx, bt.xlsx (downloaded to <cache>/raw/, read with zipfile + xml.etree iterparse).
         The registered-agent columns (RA-*) are skipped while reading; the Officer file is never fetched.
+        The CKAN metadata API (/api/) is not called: data.virginia.gov's robots.txt disallows /api/.
 
 Filters (per state; the keyword rule is imported from state_registries.py so the two stay identical)
     1. Whole-word keyword: the name is split into tokens on any non-letter/non-digit character and an entity is a
@@ -26,16 +28,17 @@ Filters (per state; the keyword rule is imported from state_registries.py so the
     3. Status: all statuses are kept, as in state_registries.py (IA and PA publish active/current lists only; VA files
        carry ACTIVE, PENDINACT and INACTIVE records). VA rows whose StatusReason is 'Rejected' are dropped: they are
        filings the SCC rejected, never entities.
-    4. People: kept candidates whose name reads as a person's name (sam_fpds_entities.person_name_basis with given
-       names and surnames counted from the FAA registry stage table) are not staged; blank or redacted names are
-       dropped. Counts only, never names, go to provenance.
+    4. People: kept candidates are staged as published. individual = 1 when the name reads as a person's name
+       (sam_fpds_entities.person_name_basis with given names and surnames counted from the FAA registry stage table),
+       with the reason in individual_basis. Blank or redacted names are dropped. Street lines are kept as published.
     5. De-duplicated within each state on the registry id (PA: one row per officer -> one row per filing_number;
        VA: the same EntityID in two files keeps the first, LLC file read first).
 
 Outputs
     stage  <cache>/stage/state_registries_ext/entities.jsonl.gz (same columns as state_registries entities plus
-           name_key, match, kept_by, status_reason, status_date, va_industry_code, county, lat, lon)
-    web    data/public/web/state_registries_ext.json  counts by state x keyword (no entity rows)
+           name_key, match, kept_by, status_reason, status_date, va_industry_code, county, lat, lon, individual,
+           individual_basis)
+    web    data/public/web/state_registries_ext.json  counts by state x keyword, with an individual count (no entity rows)
     prov   data/public/provenance/state_registries_ext.json
 
 Usage
@@ -256,53 +259,12 @@ def iso_any(v):
     return None
 
 
-# ---------- street lines: care-of and person-name prefixes are removed ----------
-ADDR_START = re.compile(r"\b(?:\d|P\s*\.?\s*O\s*\.?\s*BOX\b|BOX\b|POST OFFICE BOX\b)", re.I)
-CARE_OF = re.compile(r"^\s*(?:C\s*/\s*[O0]|ATTN\b|ATTENTION\b|IN CARE OF\b)", re.I)
-SCRUB = collections.Counter()
-_GIVEN = [frozenset(), frozenset()]
+# ---------- street lines: kept as published (both lines joined) ----------
 
 
-ADDR_WORDS = set("""SUITE STE BLDG BUILDING FLOOR FL UNIT APT ROOM RM DEPT DEPARTMENT HWY HIGHWAY ROUTE RT RTE RD ROAD
-STREET ST AVE AVENUE BLVD DR DRIVE LN LANE WAY CT COURT PL PLACE PKWY PARKWAY CENTER CENTRE PLAZA TOWER TOWERS PARK HALL
-CAMPUS NORTH SOUTH EAST WEST N S E W NE NW SE SW ONE TWO THREE FOUR FIVE SIX MAIL MAILING PHYSICAL PO BOX RR RURAL HC
-COUNTY CO STATE US INTERSTATE AIRPORT TERMINAL HANGAR INDUSTRIAL CORPORATE EXECUTIVE OFFICE OFFICES SQUARE MALL
-CIRCLE CIR TRAIL TRL PIKE TURNPIKE FARM RANCH NUMBER NO""".split())
-
-
-def scrub_line(v, st):
-    """Return the street line without a care-of prefix or a name-like prefix before the house number or PO box
-    (counted in SCRUB[st]); a line with no number that is a care-of or reads as a person's name is dropped."""
-    v = s(v)
-    if not v:
-        return None
-    m = ADDR_START.search(v)
-    pre = (v[:m.start()] if m else v).strip(" ,;-")
-    rest = s(v[m.start():]) if m else None
-    if not pre:
-        return v
-    toks = re.findall(r"[A-Z]+", pre.upper())
-    care = bool(CARE_OF.match(pre)) or (len(toks) >= 3 and toks[0] == "CO" and toks[1] not in ADDR_WORDS)
-    if m:
-        # prefix before a house number / PO box: drop care-of lines and any 2+ word prefix without an address word
-        if care or (len(toks) >= 2 and not set(toks) & ADDR_WORDS) or samf.person_name_basis(pre, _GIVEN[0], _GIVEN[1]):
-            SCRUB[st] += 1
-            return rest
-        return v
-    if care or samf.person_name_basis(pre, _GIVEN[0], _GIVEN[1]):
-        SCRUB[st] += 1
-        return None
-    return v
-
-
-def street(a, b, st):
-    a, b = scrub_line(a, st), scrub_line(b, st)
-    if a and b:
-        if not ADDR_START.search(a):
-            # a first line without a number (often a care-of name) is tested again as the prefix of the second line
-            return scrub_line(a + " " + b, st)
-        return a + " " + b
-    return a or b
+def street(a, b, st=None):
+    a, b = s(a), s(b)
+    return (a + " " + b) if (a and b) else (a or b)
 
 
 def point(v):
@@ -364,7 +326,7 @@ class Keys:
 
 
 class Screen:
-    """Candidate filter: keyword or entity-key match, then the person and blank-name screens."""
+    """Candidate filter: keyword or entity-key match and the blank-name screen; the person test only flags."""
 
     def __init__(self, keys, given, surnames, gleif_ids):
         self.keys, self.given, self.surnames, self.gleif_ids = keys, given, surnames, gleif_ids
@@ -388,10 +350,11 @@ class Screen:
         if not kws and not m:
             return None
         basis = samf.person_name_basis(name, self.given, self.surnames)
+        e["individual"] = 1 if basis else 0
+        e["individual_basis"] = basis
         if basis:
-            c["person_rows_dropped"] += 1
-            c["person_" + basis] += 1
-            return None
+            c["individual_rows"] += 1
+            c["individual_basis_" + basis] += 1
         e["kw"] = kws
         e["name_key"] = nk
         e["match"] = m
@@ -472,10 +435,24 @@ def run_pa(a, screen, out):
     seen = set()
     kept = {}
     t0 = time.time()
+    page_dir = os.path.join(a.raw_dir, "pa_pages")
+    if a.keep_raw:
+        os.makedirs(page_dir, exist_ok=True)
+    reused = 0
     while True:
         url = base_url + "?" + urllib.parse.urlencode({"$select": ",".join(PA_SELECT), "$order": ":id",
                                                       "$limit": str(PA_PAGE), "$offset": str(offset)})
-        body = get_bytes(url)
+        page_fn = os.path.join(page_dir, "%04d.csv.gz" % (pages + 1))
+        if a.keep_raw and os.path.exists(page_fn):
+            with gzip.open(page_fn, "rb") as f:
+                body = f.read()
+            reused += 1
+        else:
+            body = get_bytes(url)
+            if a.keep_raw:
+                with gzip.open(page_fn + ".part", "wb") as f:
+                    f.write(body)
+                os.replace(page_fn + ".part", page_fn)
         h.update(body)
         nbytes += len(body)
         pages += 1
@@ -514,8 +491,10 @@ def run_pa(a, screen, out):
             break
         offset += PA_PAGE
     out["PA"] = kept
-    src = {"url": base_url, "file": "%d SODA CSV pages, $select=%s, $order=:id, $limit=%d (streamed, not saved)"
-                                    % (pages, ",".join(PA_SELECT), PA_PAGE),
+    src = {"url": base_url, "file": "%d SODA CSV pages, $select=%s, $order=:id, $limit=%d (%s)"
+                                    % (pages, ",".join(PA_SELECT), PA_PAGE,
+                                       ("saved to raw/%s/pa_pages/, %d reused from an earlier run" % (DATASET, reused))
+                                       if a.keep_raw else "streamed, not saved"),
            "retrieved": a.retrieved, "bytes": nbytes, "sha256": h.hexdigest(), "source_as_of": as_of, "state": "PA",
            "sha256_note": "sha256 of the page bodies concatenated in request order",
            "title": m.get("name"), "publisher": "Pennsylvania Department of State, Bureau of Corporations and Charitable Organizations",
@@ -613,12 +592,8 @@ def xlsx_rows(path):
 
 
 def va_meta(pkg):
-    try:
-        d = get_json(VA_CKAN + pkg)["result"]
-        return d.get("license_id"), (d.get("metadata_modified") or "")[:10] or None
-    except Exception as e:  # noqa
-        log("VA CKAN %s: %s" % (pkg, e))
-        return None, None
+    """CKAN package metadata is not fetched: data.virginia.gov's robots.txt disallows /api/ (checked 2026-12-09)."""
+    return None, None
 
 
 def run_va(a, screen, out):
@@ -632,11 +607,19 @@ def run_va(a, screen, out):
         lic, ckan_mod = va_meta(pkg)
         rows = 0
         if url.endswith(".csv"):
-            # one pass; an interrupted stream stops the run (rerun it: the counts must come from one complete pass)
-            resp = open_url(url, timeout=900)
-            lm = http_date(resp.headers.get("Last-Modified"))
-            hr = HashReader(resp)
-            rd = csv.reader(io.TextIOWrapper(io.BufferedReader(hr, 1 << 20), encoding="utf-8-sig", newline=""))
+            if a.keep_raw:
+                # --keep-raw: download to raw/ first (an earlier complete download is reused), then read from disk
+                dest = os.path.join(a.raw_dir, "va_%s.csv" % key)
+                nbytes, sha, lm = download(url, dest)
+                resp = open(dest, "rb")
+                hr = None
+            else:
+                # one pass; an interrupted stream stops the run (rerun it: the counts must come from one complete pass)
+                resp = open_url(url, timeout=900)
+                lm = http_date(resp.headers.get("Last-Modified"))
+                hr = HashReader(resp)
+            rd = csv.reader(io.TextIOWrapper(io.BufferedReader(hr, 1 << 20) if hr else resp, encoding="utf-8-sig",
+                                             newline=""))
             hdr = [x.strip() for x in next(rd)]
             ix = {k: i for i, k in enumerate(hdr)}
             miss = [k for k in VA_NEED if k not in ix]
@@ -647,10 +630,13 @@ def run_va(a, screen, out):
                 d = {k: (row[ix[k]] if ix[k] < len(row) else None) for k in VA_NEED}
                 va_record(d, label, screen, kept, seen, c)
                 if rows % 250000 == 0:
-                    log("VA %s: %d rows, %.0f MB, %d kept" % (key, rows, hr.n / 1e6, len(kept)))
+                    log("VA %s: %d rows, %d kept" % (key, rows, len(kept)))
             resp.close()
-            nbytes, sha = hr.n, hr.h.hexdigest()
-            fname = os.path.basename(url) + " (streamed, not saved)"
+            if hr:
+                nbytes, sha = hr.n, hr.h.hexdigest()
+                fname = os.path.basename(url) + " (streamed, not saved)"
+            else:
+                fname = os.path.basename(url) + " (saved to raw/%s/va_%s.csv)" % (DATASET, key)
         else:
             dest = os.path.join(a.raw_dir, "va_%s.xlsx" % key)
             nbytes, sha, lm = download(url, dest)
@@ -673,7 +659,9 @@ def run_va(a, screen, out):
                      "state": "VA", "title": "SCC %s file" % label,
                      "publisher": "Virginia State Corporation Commission, Clerk's Office (data.virginia.gov)",
                      "metadata_url": VA_CKAN + pkg, "ckan_metadata_modified": ckan_mod,
-                     "licence": "CKAN license_id '%s' (no licence named)" % lic, "refresh": "not stated; static snapshots",
+                     "licence": "CKAN license_id 'notspecified' when last read (no licence named); the CKAN API is not "
+                                "called because data.virginia.gov's robots.txt disallows /api/",
+                     "refresh": "not stated; static snapshots",
                      "gleif_ra": GLEIF_RA["VA"]["ra"]})
     out["VA"] = kept
     for k, v in c.items():
@@ -687,7 +675,7 @@ def run_va(a, screen, out):
 # ---------- main ----------
 FIELD_ORDER = ["registry_state", "entity_id", "name", "name_key", "type", "status", "status_reason", "status_date",
                "formed", "street", "city", "state", "zip5", "country", "addr_kind", "jurisdiction", "kw", "kept_by",
-               "match", "county", "va_industry_code", "lat", "lon"]
+               "match", "county", "va_industry_code", "lat", "lon", "individual", "individual_basis"]
 
 
 def is_active(e):
@@ -734,7 +722,6 @@ def main():
 
     keys = Keys(ENTITY_KEYS)
     given, surnames = samf.load_given_names(FAA_AIRCRAFT)
-    _GIVEN[0], _GIVEN[1] = given, surnames
     gleif_ids = load_gleif_ids()
     log("entity keys built %s: %d name_zip5, %d name_state; given %d, surnames %d; GLEIF ids %s"
         % (keys.built, len(keys.nz), len(keys.ns), len(given), len(surnames),
@@ -749,19 +736,17 @@ def main():
                 c = json.load(f)
             sl, stt, ao, out[st] = c["src"], c["stats"], c["as_of"], c["kept"]
             screen.c[st].update(c["counts"])
-            SCRUB[st] = c["scrub"]
             log("%s: reused checkpoint (%d kept)" % (st, len(out[st])))
         else:
             sl, stt, ao = runners[st](a, screen, out)
             with gzip.open(ck + ".tmp", "wt") as f:
-                json.dump({"src": sl, "stats": stt, "as_of": ao, "kept": out[st], "counts": dict(screen.c[st]),
-                           "scrub": SCRUB[st]}, f)
+                json.dump({"src": sl, "stats": stt, "as_of": ao, "kept": out[st], "counts": dict(screen.c[st])}, f)
             os.replace(ck + ".tmp", ck)
         srcs += sl
-        for k in ("kept", "person_rows_dropped", "dropped_blank_or_redacted_name", "match_name_zip5", "match_name_state"):
+        for k in ("kept", "individual_rows", "dropped_blank_or_redacted_name", "match_name_zip5", "match_name_state"):
             stt.setdefault(k, 0)
         stt.update({k: v for k, v in screen.c[st].items()})
-        stt["street_lines_scrubbed"] = SCRUB[st]
+        stt["person_rows_dropped"] = 0
         stats[st] = stt
         as_of[st] = ao
 
@@ -795,7 +780,7 @@ def main():
             else:
                 sel = [e for e in ents if kw in e["kw"]]
             rows.append([st, kw, len(sel), sum(1 for e in sel if is_active(e)), sum(1 for e in sel if e["match"]),
-                         ACTIVE_BASIS[st]])
+                         sum(1 for e in sel if e.get("individual")), ACTIVE_BASIS[st]])
     web = {
         "dataset": DATASET,
         "title": "State business registries (Iowa, Pennsylvania, Virginia): aerospace, transport and logistics entity counts",
@@ -809,9 +794,11 @@ def main():
                  "entities whose name matches a resolved company. Iowa and Pennsylvania publish active/current lists "
                  "only; Virginia files include inactive records and 'active' uses the stated basis. source_as_of is the "
                  "oldest publisher date: " + ", ".join("%s %s" % (st, as_of[st]) for st in states) +
-                 " (Virginia's files were last modified in late 2024). People-named rows are not counted. No entity "
-                 "rows are published here; the full table is in the stage file."),
-        "cols": ["state", "keyword", "entities", "active", "matched", "active_basis"],
+                 " (Virginia's files were last modified in late 2024). Entities whose name reads as a person's name "
+                 "(sole proprietors and individual registrants) are counted as published; 'individual' is how many of "
+                 "the counted entities carry individual = 1. No entity rows are published here; the full table is in "
+                 "the stage file."),
+        "cols": ["state", "keyword", "entities", "active", "matched", "individual", "active_basis"],
         "rows": rows,
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
@@ -820,7 +807,7 @@ def main():
 
     # ---------- provenance ----------
     variants_txt = "; ".join("%s = %s" % (k, ", ".join(v)) for k, v in sr.KEYWORD_VARIANTS.items())
-    person_total = sum(screen.c[st]["person_rows_dropped"] for st in states)
+    indiv_total = sum(1 for st in states for e in out[st].values() if e.get("individual"))
     prov = {
         "dataset": DATASET,
         "title": "State business-entity registries (IA, PA, VA), aerospace/transport/logistics names and resolved-company matches",
@@ -842,27 +829,29 @@ def main():
                     "entities). PA has one row per officer: rows are grouped per filing_number and the first row's "
                     "address is used (a later row fills an empty address). VA files are read LLC, Corporation, Limited "
                     "Partnership, Business Trust; an EntityID already seen is skipped. Rows with a blank or redacted name "
-                    "and rows whose name reads as a person's name are not staged. Registered-agent columns (IA "
+                    "are not staged; rows whose name reads as a person's name are staged as published and flagged "
+                    "(person_rule). Registered-agent columns (IA "
                     "registered_agent/ra_*, VA RA-*), the IA home_office care-of name column and the PA officer columns "
-                    "are never read or stored; the PA officer columns are never requested. Street lines lose a leading "
-                    "care-of/attention prefix or a prefix that reads as a person's name (same name screen) before the "
-                    "house number or PO box; a line that is only such a name is dropped (by_state.*.street_lines_scrubbed, "
-                    "counted over all entities read)."
+                    "are never read or stored; the PA officer columns are never requested. Street lines are kept as "
+                    "published (line 1 and line 2 joined with a space), including any care-of or name prefix."
                     % (variants_txt, keys.built)),
-        "person_rule": ("A kept candidate is treated as a person and not staged when "
-                        "sam_fpds_entities.person_name_basis(name, given, surnames) returns a reason ('initial', "
-                        "'given_name' or 'given_first'); given names and surnames are counted in memory from the FAA "
-                        "registry stage table's individual registrants. None of these sources marks sole proprietors or "
-                        "individuals (Iowa says sole proprietorships are not registered), so the name screen is the only "
-                        "person test. Only candidates (keyword or entity-key hits) are screened and counted."),
-        "person_rows_dropped": person_total,
+        "person_rule": ("Rows are kept as published and flagged, never dropped, blanked or masked for reading as a "
+                        "person. A kept candidate gets individual = 1 when sam_fpds_entities.person_name_basis(name, "
+                        "given, surnames) returns a reason ('initial', 'given_name' or 'given_first'; stored in "
+                        "individual_basis); given names and surnames are counted in memory from the FAA registry stage "
+                        "table's individual registrants. None of these sources marks sole proprietors or individuals "
+                        "(Iowa says sole proprietorships are not registered), so the flag is name-based. Only candidates "
+                        "(keyword or entity-key hits) are tested and counted. Street lines are not altered."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"entities": indiv_total},
         "gleif_registration_authorities": GLEIF_RA,
         "tables": {"entities": {
             "rows_source": sum((stats[st].get("rows_source") or 0) for st in states),
             "rows_kept": n_out,
+            "individual_rows": indiv_total,
             "rows_source_note": ("rows_source sums IA numRows (Data Hub metadata), PA count(*) (one row per officer; "
                                  "entities_read is the distinct filing_number count) and the rows read from the four VA "
-                                 "files. by_state gives rows read, distinct ids, keep reasons, person and blank-name drops, "
+                                 "files. by_state gives rows read, distinct ids, keep reasons, individual flags, blank-name drops, "
                                  "match counts and gleif_reg_id_in_registry (registry ids that are also a GLEIF "
                                  "reg_entity_id under the state's registration authority, leading zeros stripped)."),
             "by_state": stats,
@@ -878,7 +867,7 @@ def main():
                 "status_reason": "VA StatusReason as published (e.g. Active, Merged, Automatically Canceled - ...); null for IA and PA",
                 "status_date": "VA Status Date, ISO; null for IA and PA",
                 "formed": "ISO date: IA effective_date, PA creationdate, VA IncorpDate (Excel serials converted)",
-                "street": "street line(s) of the address named in addr_kind, with care-of and person-name prefixes removed", "city": "city of that address",
+                "street": "street line(s) of the address named in addr_kind as published (line 1 and line 2 joined with a space)", "city": "city of that address",
                 "state": "2-letter state of that address (VA full state names converted); null when not a US state",
                 "zip5": "first five digits of the published ZIP",
                 "country": "IA ho_country as published (USA, CAN ...); null for PA and VA",
@@ -891,9 +880,12 @@ def main():
                 "va_industry_code": "VA only: SCC IndustryCode as published (SCC's own code list, e.g. '0 - General'; not NAICS)",
                 "lat": "IA ho_latitude (geocoded by the Iowa Data Hub) or PA georeferenced point latitude (geocoded by the portal from the address); null for VA",
                 "lon": "longitude, same basis as lat",
+                "individual": "1 when the name reads as a person's name (person_rule), else 0",
+                "individual_basis": "person_name_basis reason (initial, given_name, given_first); null when individual = 0",
             }}},
         "keys": ["name", "name_key", "street", "city", "state", "zip5", "entity_id (per registry_state; GLEIF reg_entity_id under the RA codes in gleif_registration_authorities)"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published (name and registered address, street lines unaltered). individual = 1 marks entities whose name reads as a person's name; the test is name-based only (no registry flags individuals), so it can miss people with uncommon names and flag a few businesses named like a person. Filter on individual = 0 for organisations only.",
             "Virginia: the data.virginia.gov files are static snapshots last modified 2024-11-14 (corp, LP, BT xlsx) and 2024-12-02 (llc.csv); no newer bulk file was found on the portal, and the SCC's own data-sales download was not used. Licence is 'notspecified' on CKAN.",
             "Virginia llc.csv holds exactly 1,048,575 data rows (1,048,576 lines with the header), which is Excel's row limit: the publisher's export looks truncated, so Virginia LLCs past that row are missing. The script reads the whole file (all 420,668,445 bytes); nothing is cut on our side.",
             "Iowa effective_date is kept as published; a few are future dates (delayed-effective filings, e.g. 2027-01-01).",
@@ -910,6 +902,10 @@ def main():
         json.dump(prov, f, ensure_ascii=False, indent=1)
     log("provenance -> %s" % PROV_PATH)
 
+    for st in states:  # checkpoints only guard an interrupted run; a finished run must not be reused next time
+        ck = os.path.join(a.raw_dir, "%s_done.json.gz" % st)
+        if os.path.exists(ck):
+            os.remove(ck)
     if not a.keep_raw:
         for fn in os.listdir(a.raw_dir):
             p = os.path.join(a.raw_dir, fn)

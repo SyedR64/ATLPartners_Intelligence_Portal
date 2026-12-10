@@ -21,18 +21,18 @@ Filters
     * Kept: rows whose HS code is in chapter 88 (aircraft, spacecraft and parts) or heading 8411 (turbojets,
       turbopropellers and other gas turbines, and parts). Rows of the two files are grouped to one row per importer
       (name + postal code, or name + city + province when there is no postal code).
-    * Not staged: CBSA placeholder accounts ('RELEASE PRIOR TO PAYMENT', 'LVS ONE-TIME IMPORTER') and names that read
-      as a person's name under the shared screen sam_fpds_entities.person_name_basis (given/surname lists loaded as
-      fmc_oti.py loads them); a guard keeps names whose letters end in a legal form glued to the previous word
-      ('PROFESSIONALSINC.'). Counts are in provenance; the names are never stored.
-    * Address: city and province as published, and the postal FSA (first three characters) only; the full postal code
-      is read in memory and never written.
+    * Not staged: CBSA placeholder accounts ('RELEASE PRIOR TO PAYMENT', 'LVS ONE-TIME IMPORTER').
+    * Individuals are kept as published and flagged: individual = 1 when the name reads as a person's name under the
+      shared screen sam_fpds_entities.person_name_basis (given/surname lists loaded as fmc_oti.py loads them); a guard
+      leaves names whose letters end in a legal form glued to the previous word ('PROFESSIONALSINC.') at 0;
+      individual_basis gives the reason.
+    * Address: city, province and the full postal code as published, plus the postal FSA (first three characters).
 
 Outputs
     stage  <cache>/stage/ca_importers_database/importers.jsonl.gz
     web    data/public/web/ca_importers_database.json   importers located in Canada, by province then name
     prov   data/public/provenance/ca_importers_database.json
-    Raw workbooks go to <cache>/raw/ca_importers_database/ and are deleted after staging.
+    Raw workbooks go to <cache>/raw/ca_importers_database/ and are deleted after staging unless --keep-raw.
 
 Usage
     python3 data/public/fetch/ca_importers_database.py [--raw-dir DIR] [--stage-dir DIR] [--keep-raw]
@@ -440,9 +440,8 @@ def main():
             continue
         basis = person_basis(g["name"], given, surnames)
         if basis:
-            stats["person_name"] += 1
+            stats["individual"] += 1
             person_reasons[basis] += 1
-            continue
         prov = g["province_published"]
         country = "CA" if prov in PROVINCES else ("US" if prov in US_STATE_NAMES else None)
         rows.append({
@@ -451,6 +450,7 @@ def main():
             "province": PROVINCES.get(prov) if country == "CA" else None,
             "province_published": prov,
             "country": country,
+            "postal_code": g["postal"] or None,
             "postal_fsa": fsa_of(g["postal"]) if country == "CA" else None,
             "hs6_codes": sorted(g["hs6"]),
             "hs10_codes": sorted(g["hs10"]),
@@ -458,11 +458,14 @@ def main():
             "listed_in": sorted(g["files"]),
             "data_year": year,
             "as_of": str(year),
+            "individual": 1 if basis else 0,
+            "individual_basis": basis,
         })
     rows.sort(key=lambda r: (r["country"] or "~", r["province"] or "~", r["name"].upper()))
     write_jsonl(os.path.join(a.stage_dir, "importers.jsonl.gz"), rows)
-    log("stage importers: %d rows (%d in Canada); %d person names dropped, %d placeholders"
-        % (len(rows), sum(r["country"] == "CA" for r in rows), stats["person_name"], stats["placeholder"]))
+    n_ind = sum(r["individual"] for r in rows)
+    log("stage importers: %d rows (%d in Canada, %d individual); %d placeholders"
+        % (len(rows), sum(r["country"] == "CA" for r in rows), n_ind, stats["placeholder"]))
 
     # ---- web file: importers located in Canada
     in_ca = [r for r in rows if r["country"] == "CA"]
@@ -489,12 +492,14 @@ def main():
                  "importers included; no values or volumes). Kept: importers of a product in HS chapter 88 or "
                  "heading 8411 (industrial gas turbines included). Rule: every importer located in Canada (%d), "
                  "listed by province then name; %d numbered companies with no trade name and %d importers located "
-                 "outside Canada are left out. Postal FSA is the first three characters of the postal code only. "
-                 "People are excluded. %s"
-                 % (year, len(web_rows), numbered_only, len(rows) - len(in_ca), ATTRIBUTION)),
-        "cols": ["name", "city", "province", "postal_fsa", "hs_codes", "products", "year"],
+                 "outside Canada are left out. Postal FSA is the first three characters of the postal code. "
+                 "Importers named as individuals are listed as published and flagged individual = 1 (%d rows here); "
+                 "filter individual = 0 for organisations only. %s"
+                 % (year, len(web_rows), numbered_only, len(rows) - len(in_ca),
+                    sum(r["individual"] for _dn, r in web_rows), ATTRIBUTION)),
+        "cols": ["name", "city", "province", "postal_fsa", "hs_codes", "products", "year", "individual"],
         "rows": [[dn, r["city"], r["province"], r["postal_fsa"], " ".join(r["hs6_codes"]),
-                  "; ".join(r["products"]), r["data_year"]] for dn, r in web_rows],
+                  "; ".join(r["products"]), r["data_year"], r["individual"]] for dn, r in web_rows],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
@@ -522,14 +527,14 @@ def main():
         "filters": ("The newest data year's 'Major Importers by HS6' (%d rows) and 'Major Importers by HS10' (%d rows) "
                     "are read in full. Kept: rows whose HS code starts 88 (HS chapter 88) or 8411 (HS heading 8411): "
                     "%d HS6 rows and %d HS10 rows, grouped to %d importers on name + postal code (or name + city + "
-                    "province without a postal code). Not staged: %d CBSA placeholder accounts and %d names that "
-                    "read as a person's name. The full postal code is never written."
+                    "province without a postal code). Not staged: %d CBSA placeholder accounts. Importers named as "
+                    "individuals are kept and flagged (person_rule)."
                     % (stats["hs6_rows"], stats["hs10_rows"], stats["hs6_aero_rows"], stats["hs10_aero_rows"],
-                       stats["importers_source"], stats["placeholder"], stats["person_name"])),
+                       stats["importers_source"], stats["placeholder"])),
         "data_years_in_files": {str(k): v for k, v in years_seen.items()},
         "tables": {
             "importers": {
-                "rows_source": stats["importers_source"], "rows_kept": len(rows),
+                "rows_source": stats["importers_source"], "rows_kept": len(rows), "individual_rows": n_ind,
                 "level": "importer of record (name + postal code), both files combined",
                 "fields": {
                     "name": "COMPANY-ENTREPRISE as published (spaces collapsed; the source cuts names at 60 "
@@ -539,8 +544,10 @@ def main():
                     "province_published": "PROVINCE_ENG as published (a US state name for non-resident importers)",
                     "country": "'CA' when PROVINCE_ENG is a Canadian province or territory, 'US' when it is a US "
                                "state, else null",
-                    "postal_fsa": "forward sortation area: first three characters of the Canadian postal code; the "
-                                  "full postal code is not stored; null outside Canada or when absent",
+                    "postal_code": "POSTAL_CODE-CODE_POSTAL as published (spaces collapsed, upper case); null when "
+                                   "blank",
+                    "postal_fsa": "forward sortation area: first three characters of the Canadian postal code; "
+                                  "null outside Canada or when absent",
                     "hs6_codes": "sorted HS6 codes of chapter 88 / heading 8411 for which the firm is a major "
                                  "importer (from the HS6 file, plus the first six digits of its HS10 codes)",
                     "hs10_codes": "sorted HS10 codes of chapter 88 / heading 8411 for which the firm is a major "
@@ -550,6 +557,10 @@ def main():
                     "listed_in": "which files list the firm for an aero code: 'hs6', 'hs10' or both",
                     "data_year": "DATA_YEAR of the files",
                     "as_of": "data year as text (= data_year)",
+                    "individual": "1 when the name reads as a person's name (person_rule), else 0; derived, not in "
+                                  "the source",
+                    "individual_basis": "why individual is 1: the shared screen's reason (initial, given_name, "
+                                        "given_first, ...); null when 0",
                 },
             },
         },
@@ -560,22 +571,28 @@ def main():
                         "capped at %d (%d over the cap)" % (WEB_MAX, over),
                 "numbered_without_trade_name": numbered_only, "outside_canada": len(rows) - len(in_ca)},
         "keys": ["name", "city", "province", "postal_fsa"],
-        "person_rule": ("An importer is not staged when its name reads as an individual's name under the shared "
-                        "screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and "
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked for being a person: every row carries "
+                        "individual (0/1) and individual_basis. individual = 1 when the importer's name reads as an "
+                        "individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and "
                         "a middle initial or common given names/surnames counted from the FAA registry's individual "
-                        "registrants, loaded as fmc_oti.py loads them). A guard keeps names whose letters end in a "
-                        "legal form glued to the previous word ('PROFESSIONALSINC.'). fmc_oti's 'no_business_word' "
-                        "supplement is not used: Canadian importer names without an entity word are mostly firms, "
-                        "divisions or public bodies ('DRONEPOINT CANADA', 'MINISTRY OF FINANCE'). %d rows dropped: "
-                        "%s. Names of dropped rows are never stored."
-                        % (sum(person_reasons.values()),
-                           ", ".join("%s %d" % kv for kv in sorted(person_reasons.items())) or "none")),
-        "person_rows_dropped": sum(person_reasons.values()),
-        "person_reasons": dict(person_reasons),
-        "rows_dropped": {"person_name": stats["person_name"], "placeholder": stats["placeholder"]},
+                        "registrants, loaded as fmc_oti.py loads them). A guard leaves names whose letters end in a "
+                        "legal form glued to the previous word ('PROFESSIONALSINC.') at 0. fmc_oti's "
+                        "'no_business_word' supplement is not used: Canadian importer names without an entity word "
+                        "are mostly firms, divisions or public bodies ('DRONEPOINT CANADA', 'MINISTRY OF FINANCE'). "
+                        "%d rows flagged: %s. Name, city and postal code stay as published. Filter individual = 0 to "
+                        "narrow a list to organisations."
+                        % (n_ind, ", ".join("%s %d" % kv for kv in sorted(person_reasons.items())) or "none")),
+        "person_rows_dropped": 0,
+        "individual_rows": {"importers": n_ind},
+        "individual_reasons": dict(person_reasons),
+        "rows_dropped": {"placeholder": stats["placeholder"]},
         "match": "none: a reference list of Canadian firms; it is not matched to the US company table and has no "
                  "match column",
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: importers named as individuals are "
+            "staged with their name, city, province and postal code as ISED released them, flagged individual = 1 "
+            "(%d of %d rows; %d web rows). Filter individual = 0 for organisations only."
+            % (n_ind, len(rows), sum(r["individual"] for _dn, r in web_rows)),
             "Only major importers are listed (firms that together make up to 80% of each product's imports): small "
             "importers of aircraft parts are absent. No values, quantities or supplier names.",
             "Importers of record include customs brokers and carriers importing on others' behalf, so a listed firm "
@@ -604,7 +621,7 @@ def main():
         shutil.rmtree(a.raw_dir, ignore_errors=True)
         log("raw folder deleted")
     print(json.dumps({"importers": len(rows), "in_canada": len(in_ca), "web_rows": len(web_rows),
-                      "person_dropped": stats["person_name"], "person_reasons": dict(person_reasons),
+                      "individual": n_ind, "individual_reasons": dict(person_reasons),
                       "placeholder": stats["placeholder"], "numbered_only": numbered_only, "data_year": year}))
 
 

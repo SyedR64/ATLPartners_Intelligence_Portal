@@ -84,7 +84,7 @@
  ],
  "licence": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). Treasury's site policies page (https://home.treasury.gov/subfooter/site-policies-and-notices) sets no reuse restriction on these files. No key, login or registration.",
  "refresh": "Static: the programme is closed (Treasury reports closeout as of May 2024). PSP1 data current as of 2023-08-17, PSP2 and PSP3 as of 2022-07-27; Treasury re-posted the CSV files in August 2026 (file_posted). Re-run on demand to pick up any re-posting.",
- "filters": "All rows of the three CSV files are read. Dropped: one PSP3 placeholder row whose name and city read TEST; rows with a blank name; rows whose name reads as a person's name (person_rule). No sector or entity-key filter: every PSP participant is an air carrier or an aviation contractor under the programme's own eligibility rules, so all are kept. Applicants listed without an agreement date (no approved award) are kept with status applicant_no_agreement. A single footnote digit glued to a name (e.g. 'INC.8') is removed (3 names). Names published as 'X D/B/A Y' are split into name and dba.",
+ "filters": "All rows of the three CSV files are read. Dropped: one PSP3 placeholder row whose name and city read TEST; rows with a blank name. Rows whose name reads as a person's name are kept and flagged individual = 1 (person_rule). No sector or entity-key filter: every PSP participant is an air carrier or an aviation contractor under the programme's own eligibility rules, so all are kept. Applicants listed without an agreement date (no approved award) are kept with status applicant_no_agreement. A single footnote digit glued to a name (e.g. 'INC.8') is removed (3 names). Names published as 'X D/B/A Y' are split into name and dba.",
  "award_sizing": {
   "PSP1": "Treasury PSP1 guidelines (3/30/20), 'Awardable Amounts': payroll support is awardable 'in an amount equal to the compensation paid by the applicant to its employees ... for the period from April 1, 2019 through September 30, 2019'. Carriers that report to DOT under 14 CFR part 241 were sized on those reported salaries and benefits; other carriers and contractors on certified wages, salaries, benefits and other compensation for the same six months. Treasury could reduce awards pro rata within each category, and some contractor awards were increased in February-March 2021 from remaining funds (PSP1 page footnote).",
   "PSP2": "PSP2 guidelines (12/29/20): a PSP1 recipient's PSP2 awardable amount is generally its PSP1 approved amount (before pro rata cuts; +15% for carriers not reporting under part 241), or, for new applicants or on request, pay and benefits for October 1, 2019 - March 31, 2020; pro rata cuts apply.",
@@ -94,30 +94,34 @@
  "tables": {
   "recipients": {
    "rows_source": 1584,
-   "rows_kept": 1578,
+   "rows_kept": 1583,
+   "individual_rows": 5,
    "by_program": {
     "PSP1": {
      "rows_source": 611,
-     "rows_kept": 610,
+     "rows_kept": 611,
+     "individual_rows": 1,
      "by_type": {
-      "passenger_air_carrier": 351,
+      "passenger_air_carrier": 352,
       "cargo_air_carrier": 38,
       "contractor": 221
      }
     },
     "PSP2": {
      "rows_source": 489,
-     "rows_kept": 487,
+     "rows_kept": 489,
+     "individual_rows": 2,
      "by_type": {
       "contractor": 183,
-      "passenger_air_carrier": 304
+      "passenger_air_carrier": 306
      }
     },
     "PSP3": {
      "rows_source": 484,
-     "rows_kept": 481,
+     "rows_kept": 483,
+     "individual_rows": 2,
      "by_type": {
-      "passenger_air_carrier": 301,
+      "passenger_air_carrier": 303,
       "contractor": 180
      }
     }
@@ -145,12 +149,15 @@
     "warrant_exercise_price_usd": "Warrant Exercise Price, USD; null when N/A",
     "as_of": "'data current as of' date on the round's Treasury page, ISO",
     "match": "first entity key the row matches: name_state (name_key|state in entity_keys.json.gz, tried on name then dba) or null",
-    "source_file": "CSV file name"
+    "source_file": "CSV file name",
+    "individual": "1 when the name (before any D/B/A) reads as a person's name (person_rule), else 0; the row is kept as published",
+    "individual_basis": "reason individual is 1 (name_initial, name_given_name, name_given_first); null otherwise"
    }
   },
   "companies": {
-   "rows_source": 1578,
-   "rows_kept": 704,
+   "rows_source": 1583,
+   "rows_kept": 707,
+   "individual_rows": 3,
    "level": "company (name_key + state)",
    "fields": {
     "name": "name from the latest round the company appears in",
@@ -167,7 +174,9 @@
     "programs": "rounds the company appears in",
     "first_agreement_date": "earliest agreement_date, ISO",
     "as_of": "latest round as_of among its rows, ISO",
-    "match": "name_state if any of its rows matched, else null"
+    "match": "name_state if any of its rows matched, else null",
+    "individual": "1 when any of its rows is individual = 1, else 0",
+    "individual_basis": "individual_basis of the first such row; null otherwise"
    }
   }
  },
@@ -180,26 +189,32 @@
  ],
  "match_counts": {
   "recipients": {
-   "None": 873,
+   "None": 878,
    "name_state": 705
   },
   "companies": {
    "name_state": 295,
-   "None": 409
+   "None": 412
   },
   "entity_keys_built": "2026-12-09"
  },
- "person_rule": "A row is not staged when its name (before any D/B/A) reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants). The source has no individual / sole-proprietor flag. Only counts are kept.",
- "person_rows_dropped": 5,
- "person_reasons": {
-  "initial": 3,
-  "given_name": 2
+ "person_rule": "Rows are kept and flagged, never dropped or blanked: individual = 1 when the name (before any D/B/A) reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants); individual_basis gives the reason. The source has no individual / sole-proprietor flag. Name, dba, city and state are staged as published.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "recipients": 5,
+  "companies": 3,
+  "web": 3
+ },
+ "individual_basis_counts": {
+  "name_initial": 3,
+  "name_given_name": 2
  },
  "rows_dropped": {
-  "person_name": 5,
   "test_placeholder_row": 1
  },
+ "raw": "kept under raw/treasury_psp/ (CSV and page HTML as .gz, guidelines PDF)",
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: participants listed under a person's name are staged with name, dba, city and state as Treasury released them and flagged individual = 1 (5 recipient rows, 3 companies). Filter individual = 0 for organisations only.",
   "No UEI, EIN, ZIP or street in the files: matching is by name + state only (name_zip5, uei, cage, dot not possible).",
   "Treasury lists only one parent or affiliate for some affiliated groups, so subsidiaries' awards can sit under the parent's name.",
   "City/state is the address the participant gave in its application, not every operating location.",

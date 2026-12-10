@@ -8,7 +8,10 @@ Source
       https://s3.amazonaws.com/falextracts/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv
     The same nightly full extract data/public/fetch/sam_opportunities.py reads (every active notice, about 228 MB,
     47 columns). The download is streamed with that script's RangeStream (byte-range resume) and filtered while
-    reading; nothing is written to disk whole. Its awardee parser, date/amount helpers and person screen are reused.
+    reading. With --keep-raw the bytes are also written gzip-compressed to <cache>/raw/sam_opps_notice_types/
+    ContractOpportunitiesFullCSV.csv.gz (plus a .meta.json sidecar with url, headers, bytes, sha256); --from-raw reads
+    that copy instead of the network (sam_opportunities.py --keep-raw writes the same file and sidecar, which may be
+    linked in). Its awardee parser, date/amount helpers and person screen are reused.
 
 Filters (all must hold)
     type    Type is one of Sources Sought, Special Notice, Presolicitation, Solicitation,
@@ -28,11 +31,12 @@ segment_hint (first rule that holds, in this order)
                  support, appraisals, medical coding ...), not freight, so R4xx alone gives 'other' and rows kept only
                  by an R4xx PSC are left out of the web file (R4_SEGMENT, R4_IN_WEB below).
 
-People and dropped fields
+Individual awardees and dropped fields
+    Award notices are staged as published whatever the awardee is (owner decision 2026-12-09). Every row carries
+    individual (0/1) and individual_basis: 1 when the parsed awardee reads as a person's name (shared screen
+    sam_fpds_entities.person_name_basis, plus sam_opportunities.plain_name for unmatched two- or three-word names).
     Contact columns (titles, full names, e-mails, phones, faxes), the contracting office address, the place of
-    performance street and the Description text are never read into the stage. Award notices whose parsed awardee
-    reads as a person's name (shared screen sam_fpds_entities.person_name_basis, plus sam_opportunities.plain_name
-    for unmatched two- or three-word names) are not staged at all; only counts are kept.
+    performance street and the Description text are never read into the stage (they are not the awardee record).
 
 Outputs
     stage  <stage-dir>/notices.jsonl.gz    one JSON object per kept notice
@@ -41,7 +45,8 @@ Outputs
     prov   data/public/provenance/sam_opps_notice_types.json
 
 Usage
-    python3 data/public/fetch/sam_opps_notice_types.py [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--from-stage]
+    python3 data/public/fetch/sam_opps_notice_types.py [--stage-dir DIR] [--raw-dir DIR] [--retrieved YYYY-MM-DD]
+        [--keep-raw | --from-raw] [--from-stage]
 """
 import argparse
 import collections
@@ -67,6 +72,7 @@ HOME = os.path.expanduser("~")
 CACHE = os.path.join(HOME, "ATL", "public-data-cache")
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
 DEFAULT_STAGE = os.path.join(CACHE, "stage", DATASET)
+DEFAULT_RAW = os.path.join(CACHE, "raw", DATASET)
 FAA_AIRCRAFT = os.path.join(CACHE, "stage", "faa_registry", "aircraft.jsonl.gz")
 WEB_PATH = os.path.join(REPO, "data", "public", "web", DATASET + ".json")
 PROV_PATH = os.path.join(REPO, "data", "public", "provenance", DATASET + ".json")
@@ -143,9 +149,9 @@ def read_jsonl(path):
         return [json.loads(x) for x in f]
 
 
-def stream(retrieved, cutoff, given, surnames, keys):
+def stream(retrieved, cutoff, given, surnames, keys, raw_dir=None, keep_raw=False, from_raw=False):
     nz, ns, _names = keys
-    rs = so.RangeStream(SOURCE_URL)
+    rs, finish = so.open_source(SOURCE_URL, SOURCE_FILE, raw_dir, keep_raw, from_raw)
     hdr = rs.headers
     text = io.TextIOWrapper(io.BufferedReader(rs, buffer_size=1 << 20), encoding="utf-8",
                             errors="cp1252fallback", newline="")
@@ -189,6 +195,7 @@ def stream(retrieved, cutoff, given, surnames, keys):
         is_award = ntype == "Award Notice"
         aw = so.parse_awardee(g("Awardee")) if (is_award and g("Awardee")) else None
         has_name = bool(aw and not so.blank_name(aw["name"]))
+        basis = None
         if has_name:
             country = "USA" if (aw["country"] or "USA") == "USA" else aw["country"]
             basis = screen.person_name_basis(aw["name"], given, surnames, country)
@@ -199,10 +206,8 @@ def stream(retrieved, cutoff, given, surnames, keys):
                 if not matched:
                     basis = "plain_name_unmatched"
             if basis:
-                c["person_rows_dropped"] += 1
+                c["individual_rows"] += 1
                 person_basis[basis] += 1
-                seen.add(nid)
-                continue
         elif aw:
             c["awardee_blank_or_placeholder"] += 1
         seen.add(nid)
@@ -224,12 +229,14 @@ def stream(retrieved, cutoff, given, surnames, keys):
             "award_amount_usd": so.money(g("Award$")) if is_award else None,
             "name": None, "city": None, "state": None, "zip5": None, "country": None, "awardee_parse": None,
             "link": g("Link") or None,
+            "individual": 1 if basis else 0, "individual_basis": basis,
         }
         if has_name:
             rec.update({"name": aw["name"], "city": aw["city"], "state": aw["state"], "zip5": aw["zip5"],
                         "country": aw["country"], "awardee_parse": aw["parse"]})
         out.append(rec)
     text.close()
+    finish()
     info = {"url": SOURCE_URL, "file": SOURCE_FILE, "bytes": rs.pos, "sha256": rs.sha.hexdigest(),
             "source_as_of_http": so.iso_date(hdr.get("x-amz-meta-lastmodifieddate", "")),
             "last_modified_http": hdr.get("last-modified")}
@@ -325,6 +332,10 @@ def build_outputs(notices, meta):
         "awardee_parse": "how Awardee was split (sam_opportunities.parse_awardee): name_only, name_city, "
                          "name_street, name_street_city, unsplit",
         "link": "public sam.gov page for the notice (Link)",
+        "individual": "1 when the parsed awardee name reads as a person's name (see person_rule), else 0; 0 on "
+                      "notices with no awardee. The row is kept as published either way",
+        "individual_basis": "why individual is 1: initial, given_name, given_first (sam_fpds_entities.person_name_basis) "
+                            "or plain_name_unmatched; null when individual is 0",
     }
     prov = {
         "dataset": DATASET,
@@ -348,28 +359,37 @@ def build_outputs(notices, meta):
                     "or after %s (retrieval date minus 18 months); and NaicsCode starts with 3364, 3329 or 3345 or "
                     "equals 336992 332710 332811 332812 332813 488190 488119 424720 324110 336212 333924 541330 "
                     "541715, or the PSC starts with 15, 16, 28, V1 or R4 or equals J015 J016 J028 1680 4930 3805 "
-                    "2320 9130 9140 6685 4210. Award notices whose awardee reads as a person's name are dropped."
+                    "2320 9130 9140 6685 4210. Award notices are kept whatever the awardee is; individual flags an "
+                    "awardee that reads as a person."
                     % meta["cutoff"]),
         "tables": {"notices": {"rows_source": meta["counts"].get("rows_source"), "rows_kept": len(notices),
                                "fields": fields, "notice_type_counts": dict(tc), "segment_hint_counts": dict(sc),
                                "kept_by_counts": dict(kb), "award_notices_with_named_awardee": awards_named,
+                               "individual_rows": sum(n.get("individual", 0) for n in notices),
                                "r4_only_rows": sum(1 for n in notices if n["r4_only"])}},
         "keys": ["notice_id", "award_number (USAspending PIID)", "name + zip5 / state (awardee)", "naics", "psc",
                  "aac_code"],
-        "person_rule": ("Award notices whose parsed awardee name reads as an individual's name "
+        "person_rule": ("Rows are kept as published and flagged, never dropped or blanked (owner decision "
+                        "2026-12-09). individual = 1 when the parsed awardee name reads as an individual's name "
                         "(sam_fpds_entities.person_name_basis with given names and surnames counted from the FAA "
-                        "registry stage table), or that is two or three plain words with no business word and no "
-                        "entity-key match (sam_opportunities.plain_name, basis plain_name_unmatched), are not staged; "
-                        "only counts are kept. Contact columns (names, e-mails, phones, faxes), the office address "
-                        "and Description are never read into the stage."),
-        "person_rows_dropped": meta["counts"].get("person_rows_dropped", 0),
-        "person_basis_counts": meta["person_basis"],
+                        "registry stage table), or is two or three plain words with no business word and no "
+                        "entity-key match (sam_opportunities.plain_name, basis plain_name_unmatched); "
+                        "individual_basis gives the reason. Contact columns (names, e-mails, phones, faxes), the "
+                        "office address and Description are not the awardee record and are never read into the stage."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"notices": sum(n.get("individual", 0) for n in notices)},
+        "individual_basis_counts": meta["person_basis"],
         "source_counts": meta["counts"],
         "web": {"rows": len(rows), "open_candidates": len(cand), "r4_only_excluded": excluded_r4,
                 "title_excluded": excluded_title, "segment_hint_counts": dict(seg_web),
                 "rule": "non-award notices with deadline >= retrieved or (no deadline and posted within %d days); "
                         "newest posted first; max %d" % (WEB_RECENT_DAYS, WEB_MAX)},
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: award notices whose awardee is a "
+            "person are staged with the awardee name and any city, state and ZIP the Awardee text carries, flagged "
+            "individual=1 (owner decision 2026-12-09). The extract has no business-type column for the awardee, so "
+            "the flag rests on the name screen alone; the web file lists no award notices. Filter individual=0 for "
+            "organisations only.",
             "The full extract holds only active notices; notices archived in the last 18 months are in the yearly "
             "archive files (about 1.1 GB each) that sam_opportunities.py reads, not here.",
             "No awardee UEI or CAGE in the extract; awardee matching is by parsed name + ZIP5 / state only.",
@@ -392,6 +412,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage-dir", default=DEFAULT_STAGE)
     ap.add_argument("--retrieved", default=dt.date.today().isoformat())
+    ap.add_argument("--raw-dir", default=DEFAULT_RAW)
+    ap.add_argument("--keep-raw", action="store_true",
+                    help="also write the file read, gzip-compressed, to --raw-dir (with a .meta.json sidecar)")
+    ap.add_argument("--from-raw", action="store_true",
+                    help="read the copy kept by an earlier --keep-raw run instead of the network")
     ap.add_argument("--from-stage", action="store_true", help="rebuild web + provenance from the stage files")
     a = ap.parse_args()
     os.makedirs(a.stage_dir, exist_ok=True)
@@ -404,10 +429,12 @@ def main():
     given, surnames = screen.load_given_names(FAA_AIRCRAFT)
     log("person screen: %d given names, %d surnames; posted cutoff %s" % (len(given), len(surnames), cutoff))
     nz, ns, names, built = so.load_entity_keys()
-    notices, info, counts, pb = stream(a.retrieved, cutoff, given, surnames, (nz, ns, names))
+    notices, info, counts, pb = stream(a.retrieved, cutoff, given, surnames, (nz, ns, names), a.raw_dir, a.keep_raw,
+                                       a.from_raw)
     write_jsonl(os.path.join(a.stage_dir, "notices.jsonl.gz"), notices)
     meta = {"retrieved": a.retrieved, "cutoff": cutoff, "source": info, "counts": counts, "person_basis": pb,
-            "entity_keys_built": built}
+            "entity_keys_built": built,
+            "raw_kept": os.path.join(a.raw_dir, SOURCE_FILE + ".gz") if (a.keep_raw or a.from_raw) else None}
     with open(meta_path, "w") as f:
         json.dump(meta, f, indent=1)
     build_outputs(notices, meta)

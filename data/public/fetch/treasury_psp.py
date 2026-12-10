@@ -13,19 +13,22 @@ Source
     No key, login or token. Licence: U.S. Government work (public domain).
 
 Filters
-    Every row of the three files is read. Kept: every recipient or applicant row, whatever the award. Dropped:
+    Every row of the three files is read. Kept: every recipient or applicant row, whatever the award, including
+    individuals and sole proprietors as published. Dropped:
       * the PSP3 placeholder row whose name and city read TEST (not a business);
-      * rows whose name is blank;
-      * rows whose name reads as a person's name (shared screen sam_fpds_entities.person_name_basis, with given names
-        and surnames counted from the FAA registry stage table); counted in provenance, never stored.
+      * rows whose name is blank.
+    Each row carries individual (0/1) and individual_basis: individual = 1 when the name (before any D/B/A) reads as a
+    person's name under the shared screen sam_fpds_entities.person_name_basis (given names and surnames counted from
+    the FAA registry stage table). Filter individual = 0 for organisations only.
     No sector filter: every row is an aviation carrier or aviation contractor (the programme's own eligibility).
 
 Outputs
     stage  <stage-dir>/recipients.jsonl.gz   one row per programme x participant (fields in provenance)
     stage  <stage-dir>/companies.jsonl.gz    one row per name_key + state with PSP1/PSP2/PSP3 award totals
-    web    data/public/web/treasury_psp.json all companies, largest total payroll support first
+    web    data/public/web/treasury_psp.json all companies, largest total payroll support first, with individual
     prov   data/public/provenance/treasury_psp.json
-    Raw files go to <raw-dir> and are deleted after staging unless --keep-raw is given.
+    Raw files go to <raw-dir> (CSV and HTML pages gzip-compressed as written, <file>.gz; sha256 and bytes in
+    provenance are of the uncompressed bytes served) and are deleted after staging unless --keep-raw is given.
 
 Usage
     python3 data/public/fetch/treasury_psp.py [--raw-dir DIR] [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--keep-raw]
@@ -47,7 +50,7 @@ import time
 import urllib.request
 
 DATASET = "treasury_psp"
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 HOME = os.path.expanduser("~")
 FETCH_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
@@ -123,7 +126,7 @@ def us_date(v):
 def discover(prog, raw_dir):
     """Read the round's page: CSV link and 'data current as of' stamp. Saves the page to raw_dir."""
     body, _ = http_get(PAGES[prog])
-    with open(os.path.join(raw_dir, prog + "_page.html"), "wb") as f:
+    with gzip.open(os.path.join(raw_dir, prog + "_page.html.gz"), "wb") as f:
         f.write(body)
     t = body.decode("utf-8", "replace")
     links = sorted(set(re.findall(r'href="?(/system/files/136/(PSP%s[^"\s>]*\.csv))' % prog[-1], t)))
@@ -136,8 +139,10 @@ def discover(prog, raw_dir):
 
 
 def download(url, dest):
+    """Fetch url to dest (gzip-compressed when dest ends .gz). Returns (bytes, sha256, Last-Modified date) of the
+    uncompressed bytes served."""
     body, hdr = http_get(url, timeout=300)
-    with open(dest, "wb") as f:
+    with (gzip.open(dest, "wb") if dest.endswith(".gz") else open(dest, "wb")) as f:
         f.write(body)
     lm = hdr.get("Last-Modified") or hdr.get("last-modified")
     posted = None
@@ -200,7 +205,8 @@ def is_test_row(name, city):
 
 
 def parse(prog, path, as_of):
-    raw = open(path, "rb").read()
+    with (gzip.open(path, "rb") if path.endswith(".gz") else open(path, "rb")) as f:
+        raw = f.read()
     t, enc = decode(raw)
     rows = list(csv.reader(io.StringIO(t)))
     hdr = [clean_header(h) for h in rows[0]]
@@ -255,7 +261,7 @@ def main():
     for prog in ("PSP1", "PSP2", "PSP3"):
         url, fname, as_of, ptxt = discover(prog, a.raw_dir)
         page_texts[prog] = ptxt
-        dest = os.path.join(a.raw_dir, fname)
+        dest = os.path.join(a.raw_dir, fname + ".gz")
         nbytes, sha, posted = download(url, dest)
         rows, hdr, enc, n_src = parse(prog, dest, as_of)
         log("%s: %s %d bytes, %d rows, encoding %s, data current as of %s" % (prog, fname, nbytes, n_src, enc, as_of))
@@ -263,6 +269,7 @@ def main():
                         "source_as_of": as_of, "page": PAGES[prog], "file_posted": posted, "encoding": enc,
                         "columns": [h for h in hdr if h]})
         kept = 0
+        n_ind = 0
         types = collections.Counter()
         for r in rows:
             name_pub = r["name_src"]
@@ -277,9 +284,8 @@ def main():
             legal, dba = split_dba(name_pub)
             basis = sfe.person_name_basis(legal, given, surnames)
             if basis:
-                drops["person_name"] += 1
                 person_reasons[basis] += 1
-                continue
+                n_ind += 1
             rtype = TYPE_MAP.get((r["type_src"] or "").upper())
             types[rtype] += 1
             nk = resolve.nm(legal)
@@ -313,9 +319,11 @@ def main():
                 "as_of": as_of,
                 "match": match,
                 "source_file": fname,
+                "individual": 1 if basis else 0,
+                "individual_basis": ("name_" + basis) if basis else None,
             })
             kept += 1
-        per_prog[prog] = {"rows_source": n_src, "rows_kept": kept, "by_type": dict(types)}
+        per_prog[prog] = {"rows_source": n_src, "rows_kept": kept, "individual_rows": n_ind, "by_type": dict(types)}
 
     # documentation source: PSP1 guidelines (award sizing rule)
     doc_dest = os.path.join(a.raw_dir, os.path.basename(DOC_URL))
@@ -338,7 +346,8 @@ def main():
             c = comp[k] = {"name": r["name"], "dba": r["dba"], "name_key": r["name_key"], "city": r["city"],
                            "state": r["state"], "country": "US", "recipient_types": [],
                            "psp1_usd": None, "psp2_usd": None, "psp3_usd": None, "total_usd": 0,
-                           "programs": [], "first_agreement_date": None, "as_of": None, "match": None}
+                           "programs": [], "first_agreement_date": None, "as_of": None, "match": None,
+                           "individual": 0, "individual_basis": None}
         if r["recipient_type"] and r["recipient_type"] not in c["recipient_types"]:
             c["recipient_types"].append(r["recipient_type"])
         f = r["program"].lower() + "_usd"
@@ -355,6 +364,9 @@ def main():
             c["city"] = r["city"] or c["city"]       # latest round's published city
             c["name"], c["dba"] = r["name"], r["dba"]
         c["match"] = c["match"] or r["match"]
+        if r["individual"]:
+            c["individual"] = 1
+            c["individual_basis"] = c["individual_basis"] or r["individual_basis"]
     companies = list(comp.values())
 
     # ---------------------------------------------------------------- write stage
@@ -375,20 +387,23 @@ def main():
     # ---------------------------------------------------------------- web file
     as_ofs = sorted(s["source_as_of"] for s in sources[:3] if s["source_as_of"])
     web_cols = ["name", "city", "state", "recipient_type", "psp1_usd", "psp2_usd", "psp3_usd", "total_usd",
-                "first_agreement_date"]
+                "first_agreement_date", "individual"]
     web_rows = []
     for c in sorted(companies, key=lambda x: (-(x["total_usd"] or 0), x["name"] or "")):
         web_rows.append([c["name"], c["city"], c["state"],
                          ", ".join(TYPE_LABEL.get(t, t) for t in c["recipient_types"]),
-                         c["psp1_usd"], c["psp2_usd"], c["psp3_usd"], c["total_usd"], c["first_agreement_date"]])
+                         c["psp1_usd"], c["psp2_usd"], c["psp3_usd"], c["total_usd"], c["first_agreement_date"],
+                         c["individual"]])
     web = {
         "dataset": DATASET,
         "title": "Treasury Payroll Support Program awards (PSP1, PSP2, PSP3) to air carriers and aviation contractors",
         "source_url": PAGES["PSP1"],
         "retrieved": a.retrieved,
         "source_as_of": as_ofs[0] if as_ofs else None,
-        "note": ("Every PSP company in Treasury's three recipient files (people-named rows and one placeholder row "
-                 "removed), one row per company name and state, largest total payroll support first. Amounts are "
+        "note": ("Every PSP company in Treasury's three recipient files (one placeholder row removed), one row per "
+                 "company name and state, largest total payroll support first. Participants named as individuals or "
+                 "sole proprietors are included as published and marked individual = 1 (filter individual = 0 for "
+                 "organisations only). Amounts are "
                  "payroll support in USD as published (notes and warrants not included). PSP1 awards were sized from "
                  "April-September 2019 employee pay and benefits (Treasury PSP1 guidelines); PSP2 and PSP3 mostly "
                  "repeat or scale the PSP1 amount. Awards could be cut pro rata, and Treasury sometimes lists one "
@@ -404,6 +419,8 @@ def main():
 
     # ---------------------------------------------------------------- provenance
     n_src_total = sum(v["rows_source"] for v in per_prog.values())
+    n_ind_recs = sum(r["individual"] for r in recs)
+    n_ind_comp = sum(c["individual"] for c in companies)
     prov = {
         "dataset": DATASET,
         "title": "U.S. Treasury Payroll Support Program (PSP1, PSP2, PSP3) recipients",
@@ -416,7 +433,8 @@ def main():
                     "2023-08-17, PSP2 and PSP3 as of 2022-07-27; Treasury re-posted the CSV files in August 2026 "
                     "(file_posted). Re-run on demand to pick up any re-posting."),
         "filters": ("All rows of the three CSV files are read. Dropped: one PSP3 placeholder row whose name and city read "
-                    "TEST; rows with a blank name; rows whose name reads as a person's name (person_rule). No sector or "
+                    "TEST; rows with a blank name. Rows whose name reads as a person's name are kept and flagged "
+                    "individual = 1 (person_rule). No sector or "
                     "entity-key filter: every PSP participant is an air carrier or an aviation contractor under the "
                     "programme's own eligibility rules, so all are kept. Applicants listed without an agreement date "
                     "(no approved award) are kept with status applicant_no_agreement. A single footnote digit glued to a "
@@ -440,7 +458,8 @@ def main():
         },
         "tables": {
             "recipients": {
-                "rows_source": n_src_total, "rows_kept": len(recs), "by_program": per_prog,
+                "rows_source": n_src_total, "rows_kept": len(recs), "individual_rows": n_ind_recs,
+                "by_program": per_prog,
                 "level": "programme x participant",
                 "fields": {
                     "program": "PSP1, PSP2 or PSP3 (file the row came from)",
@@ -465,10 +484,13 @@ def main():
                     "as_of": "'data current as of' date on the round's Treasury page, ISO",
                     "match": "first entity key the row matches: name_state (name_key|state in entity_keys.json.gz, tried on name then dba) or null",
                     "source_file": "CSV file name",
+                    "individual": "1 when the name (before any D/B/A) reads as a person's name (person_rule), else 0; the row is kept as published",
+                    "individual_basis": "reason individual is 1 (name_initial, name_given_name, name_given_first); null otherwise",
                 },
             },
             "companies": {
-                "rows_source": len(recs), "rows_kept": len(companies), "level": "company (name_key + state)",
+                "rows_source": len(recs), "rows_kept": len(companies), "individual_rows": n_ind_comp,
+                "level": "company (name_key + state)",
                 "fields": {
                     "name": "name from the latest round the company appears in",
                     "dba": "dba from that round",
@@ -485,6 +507,8 @@ def main():
                     "first_agreement_date": "earliest agreement_date, ISO",
                     "as_of": "latest round as_of among its rows, ISO",
                     "match": "name_state if any of its rows matched, else null",
+                    "individual": "1 when any of its rows is individual = 1, else 0",
+                    "individual_basis": "individual_basis of the first such row; null otherwise",
                 },
             },
         },
@@ -492,14 +516,22 @@ def main():
         "match_counts": {"recipients": {str(k): v for k, v in match_rec.items()},
                          "companies": {str(k): v for k, v in match_comp.items()},
                          "entity_keys_built": keys_built},
-        "person_rule": ("A row is not staged when its name (before any D/B/A) reads as an individual's name under the shared "
-                        "screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle "
-                        "initial or common given name/surname counted from the FAA registry's individual registrants). The "
-                        "source has no individual / sole-proprietor flag. Only counts are kept."),
-        "person_rows_dropped": drops["person_name"],
-        "person_reasons": dict(person_reasons),
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked: individual = 1 when the name (before any "
+                        "D/B/A) reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis "
+                        "(letters only, 2-4 words, no business word, and a middle initial or common given name/surname "
+                        "counted from the FAA registry's individual registrants); individual_basis gives the reason. The "
+                        "source has no individual / sole-proprietor flag. Name, dba, city and state are staged as "
+                        "published."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"recipients": n_ind_recs, "companies": n_ind_comp, "web": n_ind_comp},
+        "individual_basis_counts": {("name_" + k): v for k, v in person_reasons.items()},
         "rows_dropped": dict(drops),
+        "raw": ("kept under raw/%s/ (CSV and page HTML as .gz, guidelines PDF)" % DATASET) if a.keep_raw
+               else "deleted after staging (run with --keep-raw to keep)",
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: participants listed under a person's "
+            "name are staged with name, dba, city and state as Treasury released them and flagged individual = 1 "
+            "(%d recipient rows, %d companies). Filter individual = 0 for organisations only." % (n_ind_recs, n_ind_comp),
             "No UEI, EIN, ZIP or street in the files: matching is by name + state only (name_zip5, uei, cage, dot not possible).",
             "Treasury lists only one parent or affiliate for some affiliated groups, so subsidiaries' awards can sit under the parent's name.",
             "City/state is the address the participant gave in its application, not every operating location.",
@@ -516,8 +548,8 @@ def main():
     if not a.keep_raw:
         shutil.rmtree(a.raw_dir, ignore_errors=True)
         log("raw files deleted")
-    log("done: kept %d of %d rows; dropped %s; match recipients %s; companies %s"
-        % (len(recs), n_src_total, dict(drops), dict(match_rec), dict(match_comp)))
+    log("done: kept %d of %d rows (individual %d recipients, %d companies); dropped %s; match recipients %s; companies %s"
+        % (len(recs), n_src_total, n_ind_recs, n_ind_comp, dict(drops), dict(match_rec), dict(match_comp)))
 
 
 if __name__ == "__main__":

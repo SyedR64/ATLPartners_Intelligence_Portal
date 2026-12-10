@@ -6,8 +6,9 @@ Source (FAA Aviation Safety, Service Difficulty Reporting System; no key, no log
     Landing page https://www.faa.gov/av-info/download_SDR links one CSV per year:
         https://external.apic4e.faa.gov/sdrs/retrieve/SDR-<year>.csv
     The current year and the year before are read (26 MB and 33 MB on 2026-12-09). The files are sorted oldest first
-    and the server ignores Range requests, so each file is pulled whole (streamed to <cache>/raw/faa_sdr/, read once,
-    then deleted). 76 columns; one row per report.
+    and the server ignores Range requests, so each file is pulled whole (streamed and gzip-compressed as written to
+    <cache>/raw/faa_sdr/SDR-<year>.csv.gz, read once, then deleted unless --keep-raw). bytes and sha256 in provenance
+    are those of the uncompressed CSV as served. 76 columns; one row per report.
 
 Filters
     * Kept: reports whose JASC/ATA chapter (first two digits of JASCCode) is 24 electrical power, 28 fuel, 29 hydraulic
@@ -22,7 +23,8 @@ Filters
       or employee/badge/clock number; otherwise it is null.
     * name = part manufacturer (PartMake, FAA manufacturer code as published, trailing X padding removed); when the
       report gives no part maker, the component maker (ComponentMake) with name_source 'component_make'.
-      Person screen: the shared sam_fpds_entities.person_name_basis; a maker that reads as a person's name is blanked.
+      Person flag: the shared sam_fpds_entities.person_name_basis runs on PartMake and ComponentMake; makers are kept as
+      published, and individual = 1 (individual_basis = the test) when the row's name reads as a person's name.
 
 Outputs
     <stage-dir>/reports.jsonl.gz       one row per kept report
@@ -108,13 +110,15 @@ def log(msg):
 
 
 def download(url, dest, tries=4):
-    """Stream url to dest with the plain client name; retry 403/429/5xx and network errors with backoff."""
+    """Stream url to dest (gzip-compressed as written when dest ends in .gz) with the plain client name; retry
+    403/429/5xx and network errors with backoff. Returns (bytes, sha256) of the uncompressed content."""
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             h = hashlib.sha256()
             n = 0
-            with urllib.request.urlopen(req, timeout=600) as r, open(dest, "wb") as f:
+            opener = gzip.open if dest.endswith(".gz") else open
+            with urllib.request.urlopen(req, timeout=600) as r, opener(dest, "wb") as f:
                 while True:
                     b = r.read(1 << 20)
                     if not b:
@@ -133,12 +137,14 @@ def download(url, dest, tries=4):
     raise RuntimeError("giving up on " + url)
 
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
+def size_sha(path):
+    """(bytes, sha256) of the content, uncompressed for .gz files."""
+    h, n = hashlib.sha256(), 0
+    with (gzip.open(path, "rb") if path.endswith(".gz") else open(path, "rb")) as f:
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
-    return h.hexdigest()
+            n += len(b)
+    return n, h.hexdigest()
 
 
 def clean(v):
@@ -193,7 +199,8 @@ def main():
     ap.add_argument("--retrieved", default=dt.date.today().isoformat(), help="retrieval date (ISO); default today")
     ap.add_argument("--years", type=int, nargs="+", default=None, help="file years; default this year and last")
     ap.add_argument("--keep-raw", action="store_true")
-    ap.add_argument("--no-download", action="store_true", help="reuse CSVs already in the raw folder")
+    ap.add_argument("--no-download", action="store_true",
+                    help="reuse SDR-<year>.csv.gz (or .csv) already in the raw folder")
     a = ap.parse_args()
     os.makedirs(a.stage_dir, exist_ok=True)
     os.makedirs(a.raw_dir, exist_ok=True)
@@ -210,16 +217,20 @@ def main():
     max_sub = None
     for y in years:
         url = FILE_URL % y
-        path = os.path.join(a.raw_dir, "SDR-%d.csv" % y)
+        path = os.path.join(a.raw_dir, "SDR-%d.csv.gz" % y)
+        plain = os.path.join(a.raw_dir, "SDR-%d.csv" % y)
+        if a.no_download and not os.path.exists(path) and os.path.exists(plain):
+            path = plain
         if a.no_download and os.path.exists(path):
-            nbytes, sha = os.path.getsize(path), sha256_file(path)
+            nbytes, sha = size_sha(path)
         else:
             log("downloading %s" % url)
             nbytes, sha = download(url, path)
             time.sleep(2)
         n = kept = 0
         ymax = None
-        with open(path, encoding="utf-8-sig", errors="replace", newline="") as f:
+        opener = gzip.open if path.endswith(".gz") else open
+        with opener(path, "rt", encoding="utf-8-sig", errors="replace", newline="") as f:
             rd = csv.DictReader(f)
             missing = [c for c in FIELDS if c not in (rd.fieldnames or [])]
             if missing:
@@ -241,17 +252,14 @@ def main():
                     stats["other_chapter"] += 1
                     continue
                 pmake, cmake = maker(r.get("PartMake")), maker(r.get("ComponentMake"))
-                for label, val in (("part_make", pmake), ("component_make", cmake)):
-                    if val:
-                        b = sfe.person_name_basis(val, given, surnames)
-                        if b:
-                            stats["person_" + label] += 1
-                            person_reasons[b] += 1
-                            if label == "part_make":
-                                pmake = None
-                            else:
-                                cmake = None
+                pb = sfe.person_name_basis(pmake, given, surnames) if pmake else None
+                cb = sfe.person_name_basis(cmake, given, surnames) if cmake else None
+                for label, b in (("part_make", pb), ("component_make", cb)):
+                    if b:  # counted only; the maker is kept as published
+                        stats["person_" + label] += 1
+                        person_reasons[b] += 1
                 name, source = (pmake, "part_make") if pmake else ((cmake, "component_make") if cmake else (None, None))
+                ibasis = (pb if source == "part_make" else cb) if source else None
                 disc_raw = clean(r.get("Discrepancy"))
                 disc = narrative(disc_raw)
                 if disc_raw and not disc:
@@ -279,6 +287,8 @@ def main():
                     "name": name,
                     "name_source": source,
                     "name_key": resolve.nm(name) if name else None,
+                    "individual": 1 if ibasis else 0,
+                    "individual_basis": ibasis,
                     "part_make": pmake,
                     "part_name": pname,
                     "part_number": clean(r.get("PartNumber")),
@@ -322,7 +332,7 @@ def main():
         k = (r["name"], r["ata_chapter"])
         g = grp.get(k)
         if g is None:
-            g = grp[k] = {"n": 0, "latest": "", "pns": set(), "parts": collections.Counter(),
+            g = grp[k] = {"n": 0, "latest": "", "pns": set(), "parts": collections.Counter(), "ind": r["individual"],
                           "models": collections.Counter(), "conds": collections.Counter(), "src": collections.Counter()}
         g["n"] += 1
         g["latest"] = max(g["latest"], r["difficulty_date"])
@@ -355,13 +365,14 @@ def main():
                  "ranked by reports in that window (top %d of %d pairs; %d reports in the window). name is the FAA "
                  "manufacturer code as published (e.g. HNYWL, HMLTNSNSTRND); when a report names no part maker the "
                  "component maker is used. Reports are filed by operators and repair stations, so large airlines "
-                 "dominate and small operators are under-represented; operators are not shown. Newest submission "
+                 "dominate and small operators are under-represented; operators are not shown. individual = 1 when "
+                 "the maker name reads as a person's name (kept as published). Newest submission "
                  "%s; snapshot retrieved %s." % (cutoff, max_diff, len(pick), len(grp), in_window, max_sub,
                                                  a.retrieved)),
         "cols": ["name", "ata_chapter", "ata_chapter_name", "reports_12m", "latest_difficulty_date", "part_numbers",
-                 "top_parts", "top_aircraft", "top_conditions"],
+                 "top_parts", "top_aircraft", "top_conditions", "individual"],
         "rows": [[k[0], k[1], CHAPTER_NAMES.get(k[1]), g["n"], g["latest"], len(g["pns"]), top(g["parts"], 3),
-                  top(g["models"], 3), top(g["conds"], 3)] for k, g in pick],
+                  top(g["models"], 3), top(g["conds"], 3), g["ind"]] for k, g in pick],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
@@ -381,7 +392,8 @@ def main():
                    "registration used.",
         "refresh": "The FAA appends reports daily to the current year's file. Re-running the script downloads this "
                    "year's and last year's files whole (about 60 MB; the server ignores Range requests and the files "
-                   "are oldest first), rebuilds the table and deletes the raw files. Weekly is enough for a watch "
+                   "are oldest first), rebuilds the table and deletes the raw files (with --keep-raw it keeps them "
+                   "gzip-compressed as SDR-<year>.csv.gz). Weekly is enough for a watch "
                    "list. The FAA notes SDRS is being upgraded, so the file URL may change.",
         "filters": ("Kept %d of %d reports: ATA/JASC chapters 24, 28, 29, 31, 32, 34, 36, 49 (%d, basis 'ata'), plus "
                     "reports in other chapters whose part or component name is an accessory, instrument or avionics "
@@ -394,6 +406,7 @@ def main():
         "tables": {
             "reports": {
                 "rows_source": stats["rows_source"], "rows_kept": len(rows), "gz_bytes": gz,
+                "individual_rows": sum(r["individual"] for r in rows),
                 "level": "one row per service difficulty report",
                 "fields": {
                     "difficulty_date": "ISO date of the difficulty (DifficultyDate)",
@@ -413,14 +426,19 @@ def main():
                     "name": "part manufacturer (organisation, FAA code as published); the component maker when no "
                             "part maker is given",
                     "name_source": "'part_make' or 'component_make'", "name_key": "resolve.nm(name)",
-                    "part_make": "PartMake as published (trailing X padding removed)",
+                    "individual": "1 when name reads as a person's name under the shared screen "
+                                  "(sam_fpds_entities.person_name_basis), else 0",
+                    "individual_basis": "the screen's reason for name (initial, given_name, given_first), null when "
+                                        "individual = 0",
+                    "part_make": "PartMake as published (trailing X padding removed), including makers that read as "
+                                 "a person's name",
                     "part_name": "PartName", "part_number": "PartNumber",
                     "part_condition": "PartCondition: short condition text (e.g. FAULTED, LEAKING, CRACKED)",
                     "part_location": "PartLocation (e.g. LEFT MLG, ZONE 900)",
                     "part_total_time_hrs": "PartTotalTime, hours", "part_time_since": "PartTimeSince (hours since "
                                                                                        "the event in part_since_code)",
                     "part_since_code": "PartSinceCode (e.g. overhaul, repair, new)",
-                    "component_make": "ComponentMake (the higher assembly's maker)",
+                    "component_make": "ComponentMake (the higher assembly's maker) as published",
                     "component_model": "ComponentModel", "component_name": "ComponentName",
                     "component_part_number": "ComponentPartNumber",
                     "discrepancy_short": "free-text discrepancy when 200 characters or less and screened, else null",
@@ -431,14 +449,21 @@ def main():
         "summary": {"reports": len(rows), "by_basis": dict(by_basis), "with_maker": named,
                     "by_chapter": dict(by_chapter.most_common()), "web_pairs": len(grp), "web_rows": len(pick),
                     "reports_12m": in_window},
-        "person_rule": ("sam_fpds_entities.person_name_basis (the layer's shared screen) is run on PartMake and "
-                        "ComponentMake; a maker that reads as a person's name is blanked (%d part, %d component). "
-                        "Operator designators, N-numbers and serial numbers are never staged, and long or screened "
-                        "narratives are dropped, so no report can be tied to a person."
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked. sam_fpds_entities.person_name_basis (the "
+                        "layer's shared screen) is run on PartMake and ComponentMake; makers are kept as published "
+                        "(%d part makers and %d component makers read as a person's name), and individual = 1 with "
+                        "individual_basis when the row's name (part maker, else component maker) reads as a person's "
+                        "name. Operator designators, N-numbers and serial numbers are not part of this table, and long "
+                        "narratives or ones holding an email, phone or employee number are dropped."
                         % (stats["person_part_make"], stats["person_component_make"])),
         "person_rows_dropped": 0,
+        "person_rows_blanked": 0,
+        "individual_rows": sum(r["individual"] for r in rows),
         "person_reasons": dict(person_reasons),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: %d reports name a maker that reads "
+            "as a person's name and carry individual = 1, with the maker as the FAA publishes it." % sum(
+                r["individual"] for r in rows),
             "Operator designators are deliberately not staged (brief), so the feed cannot say which airline or "
             "charter operator filed a report; it is a part-maker and component watch list, not an operator lead "
             "list.",

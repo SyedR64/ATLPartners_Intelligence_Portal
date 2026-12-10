@@ -23,8 +23,12 @@ Periods
 
 Filters
     Every Form 41 filer is an air carrier (NAICS 481xxx, in sector), so every row is kept except rows with a blank
-    or redacted carrier name and rows whose name reads as a person's name (shared screen
-    sam_fpds_entities.person_name_basis); people are counted, never staged.
+    or redacted carrier name. A carrier name that reads as a person's name (shared screen
+    sam_fpds_entities.person_name_basis) is kept as published and flagged individual = 1 (individual_basis = reason).
+
+Raw
+    Each CSV is stored gzip-compressed as <cache>/raw/bts_carrier_stats/<view id>.csv.gz (with <view id>.meta.json);
+    --no-download rebuilds from those files. Deleted after staging unless --keep-raw.
 
 Joins
     unique_carrier: from the source (operating_revenue) or bridged by name for employees / fleet_age (carrier_link
@@ -152,11 +156,20 @@ def legal_key(name):
 
 
 def sha256_file(path):
+    """sha256 of the CSV as downloaded (the gzip on disk is decompressed while hashing)."""
     h = hashlib.sha256()
-    with open(path, "rb") as f:
+    with gzip.open(path, "rb") as f:
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def csv_bytes(path):
+    n = 0
+    with gzip.open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            n += len(b)
+    return n
 
 
 # ---------------------------------------------------------------- inputs
@@ -166,14 +179,14 @@ def download(retrieved, no_download):
     meta = {}
     for table, v in VIEWS.items():
         vid = v["id"]
-        csv_path = os.path.join(RAW, vid + ".csv")
+        csv_path = os.path.join(RAW, vid + ".csv.gz")
         meta_path = os.path.join(RAW, vid + ".meta.json")
         if not no_download or not os.path.exists(csv_path):
             b, hdr = http_get(CSV_URL % vid)
             ctype = hdr.get("Content-Type", "")
             if "csv" not in ctype:
                 raise SystemExit("%s: unexpected content type %r" % (vid, ctype))
-            with open(csv_path, "wb") as f:
+            with gzip.open(csv_path, "wb") as f:
                 f.write(b)
             time.sleep(1.0)
             mb, _ = http_get(META_URL % vid)
@@ -182,7 +195,8 @@ def download(retrieved, no_download):
             time.sleep(1.0)
         m = json.load(open(meta_path))
         meta[table] = {
-            "view_id": vid, "csv": csv_path, "bytes": os.path.getsize(csv_path), "sha256": sha256_file(csv_path),
+            "view_id": vid, "csv": csv_path, "bytes": csv_bytes(csv_path), "gz_bytes": os.path.getsize(csv_path),
+            "sha256": sha256_file(csv_path),
             "rows_updated": ts_date(m.get("rowsUpdatedAt")), "view_modified": ts_date(m.get("viewLastModified")),
             "name": m.get("name"), "licence": (m.get("license") or {}).get("name"),
             "licence_url": (m.get("license") or {}).get("termsLink"), "attribution_link": m.get("attributionLink"),
@@ -236,7 +250,7 @@ def main():
 
     raw = {}
     for table, m in meta.items():
-        with open(m["csv"], newline="", encoding="utf-8-sig") as f:
+        with gzip.open(m["csv"], "rt", newline="", encoding="utf-8-sig") as f:
             raw[table] = list(csv.DictReader(f))
 
     # name -> code bridge from the revenue table (same Form 41 filer names), per year and overall
@@ -290,7 +304,7 @@ def main():
     period_bad = {}
     for table, rows in raw.items():
         name_col = "CARRIER_NAME" if table == "operating_revenue" else "UNIQUE_CARRIER_NAME"
-        c = {"rows_source": len(rows), "blank_or_redacted_name": 0, "person_name": 0, "bad_period": 0,
+        c = {"rows_source": len(rows), "blank_or_redacted_name": 0, "individual": 0, "bad_period": 0,
              "duplicates": 0}
         out, seen = [], set()
         for r in rows:
@@ -298,9 +312,7 @@ def main():
             if not name or REDACTED.match(name):
                 c["blank_or_redacted_name"] += 1
                 continue
-            if sfe.person_name_basis(name, given, surnames):
-                c["person_name"] += 1
-                continue
+            basis = sfe.person_name_basis(name, given, surnames)
             per = parse_period(r.get("YEAR"))
             if not per:
                 c["bad_period"] += 1
@@ -309,7 +321,8 @@ def main():
             key = resolve.nm(name)
             dm = DBA_RE.split(name, maxsplit=1)
             row = {"name": name, "dba": dm[1].strip() if len(dm) == 2 and dm[1].strip() else None,
-                   "name_key": key, "match": None, "name_key_hit": bool(key and key in ek_names)}
+                   "name_key": key, "match": None, "name_key_hit": bool(key and key in ek_names),
+                   "individual": 1 if basis else 0, "individual_basis": basis}
             if table == "operating_revenue":
                 code = (r.get("UNIQUE_CARRIER") or "").strip() or None
                 link = "source_code" if code else None
@@ -337,6 +350,7 @@ def main():
             if dk in seen:
                 c["duplicates"] += 1
             seen.add(dk)
+            c["individual"] += row["individual"]
             out.append(row)
         c["rows_kept"] = len(out)
         c["match"] = {k: sum(1 for x in out if x["match"] == k) for k in ("uei", "dot", "cage", "name_zip5", "name_state")}
@@ -380,8 +394,9 @@ def main():
     for table in ("operating_revenue", "employees"):
         for r in staged[table]:
             if r["year"] >= active_from:
-                g = groups.setdefault(gkey(r), {"names": {}, "code": r["unique_carrier"]})
+                g = groups.setdefault(gkey(r), {"names": {}, "code": r["unique_carrier"], "ind": {}})
                 g["names"][r["as_of"]] = r["name"]
+                g["ind"][r["as_of"]] = r["individual"]
     for table, rows in staged.items():
         for r in rows:
             g = groups.get(gkey(r))
@@ -399,6 +414,7 @@ def main():
         ef, ep = pick(g.get("employees"), False), pick(g.get("employees"), True)
         fl = pick(g.get("fleet_age"), False)
         name = g["names"][max(g["names"])]
+        ind = g["ind"][max(g["ind"])]
         web_rows.append([
             None, name, g["code"],
             rf["period"] if rf else None, rf["op_revenue_total_usd"] if rf else None,
@@ -406,13 +422,14 @@ def main():
             ef["period"] if ef else None, ef["total_employees"] if ef else None, ef["fte_employees"] if ef else None,
             ep["period"] if ep else None, ep["fte_employees"] if ep else None,
             fl["period"] if fl else None, fl["aircraft_count"] if fl else None, fl["avg_age_years"] if fl else None,
+            ind,
         ])
     web_rows.sort(key=lambda x: (-(x[4] or -1), -(x[9] or -1), x[1]))
     for i, x in enumerate(web_rows, 1):
         x[0] = i
     cols = ["rank", "carrier", "carrier_code", "revenue_period", "op_revenue_usd", "revenue_ytd_period",
             "op_revenue_ytd_usd", "employees_period", "employees_total", "employees_fte", "employees_ytd_period",
-            "employees_ytd_fte", "fleet_period", "aircraft", "avg_aircraft_age_years"]
+            "employees_ytd_fte", "fleet_period", "aircraft", "avg_aircraft_age_years", "individual"]
 
     as_ofs = {t: meta[t]["rows_updated"] for t in meta}
     oldest = min(as_ofs.values())
@@ -428,9 +445,11 @@ def main():
             "AFF fleet-age table, which ends in %d. carrier_code is the DOT UNIQUE_CARRIER code (same code space as "
             "T-100); for the employee and fleet tables, which publish names only, it is bridged by carrier name. "
             "source_as_of is the oldest of the three files' data.bts.gov rowsUpdatedAt dates: employees %s, operating "
-            "revenue %s, fleet age %s."
+            "revenue %s, fleet age %s. individual = 1 marks a carrier whose name reads as a person's name (%d rows); "
+            "filter individual = 0 for organisations only."
             % (active_from, len(web_rows), ", ".join(rev_ytd), ", ".join(emp_ytd), fleet_max,
-               as_ofs["employees"], as_ofs["operating_revenue"], as_ofs["fleet_age"]))
+               as_ofs["employees"], as_ofs["operating_revenue"], as_ofs["fleet_age"],
+               sum(1 for x in web_rows if x[-1])))
     web = {"dataset": DATASET, "title": TITLE, "source_url": LANDING % VIEWS["operating_revenue"]["id"],
            "retrieved": a.retrieved, "source_as_of": oldest, "note": note, "cols": cols, "rows": web_rows}
     wp = os.path.join(REPO, "data", "public", "web", DATASET + ".json")
@@ -457,7 +476,10 @@ def main():
               "period": "YEAR as published: 'YYYY' full year, 'YYYYMa-b' months a..b, 'YYYYQa-b' quarters a..b",
               "year": "calendar year of the period (int)", "months": "months covered by the period",
               "partial_year": "true when the period covers less than 12 months",
-              "as_of": "ISO date, last day of the period"}
+              "as_of": "ISO date, last day of the period",
+              "individual": "1 when name reads as a person's name (person_rule), else 0; derived, not in the source",
+              "individual_basis": "why individual is 1: the shared screen's reason (initial, given_name, ...); null "
+                                  "when 0"}
     fields = {
         "employees": dict(common, **{
             "full_time_employees": "Full Time Employees (average annual employment, Form 41 P-1(a))",
@@ -482,7 +504,7 @@ def main():
     }
     sources = []
     for table, m in meta.items():
-        sources.append({"url": CSV_URL % m["view_id"], "file": m["view_id"] + ".csv", "table": table,
+        sources.append({"url": CSV_URL % m["view_id"], "file": m["view_id"] + ".csv.gz", "table": table,
                         "landing_url": LANDING % m["view_id"], "metadata_url": META_URL % m["view_id"],
                         "title": m["name"], "retrieved": a.retrieved, "bytes": m["bytes"], "sha256": m["sha256"],
                         "source_as_of": m["rows_updated"],
@@ -496,17 +518,21 @@ def main():
                    "through %s and %s). Fleet age: annual, but last updated %s with data through %d."
                    % (as_ofs["employees"], ", ".join(emp_ytd), ", ".join(rev_ytd), as_ofs["fleet_age"], fleet_max),
         "filters": "All three files are read whole. Every Form 41 filer is an air carrier (NAICS 481xxx, one of the five "
-                   "sectors), so every row is kept except: rows with a blank or redacted carrier name, and rows whose "
-                   "name reads as a person's name (person_rule). No NAICS is published, so naics is not staged. Partial "
+                   "sectors), so every row is kept except rows with a blank or redacted carrier name. Carriers whose "
+                   "name reads as a person's name are kept and flagged (person_rule). No NAICS is published, so naics is not staged. Partial "
                    "years are kept and flagged (partial_year). Web file: carriers with revenue or employee rows for %d "
                    "or later." % active_from,
-        "person_rule": "A row is dropped, not staged, when the carrier name reads as a person's name by the shared screen "
-                       "sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry "
-                       "stage). The sources mark no row as an individual. Counted per table in person_rows_dropped.",
-        "person_rows_dropped": {t: counts[t]["person_name"] for t in counts},
+        "person_rule": "Rows are kept and flagged, never dropped or blanked for being a person: every row carries "
+                       "individual (0/1) and individual_basis. individual = 1 when the carrier name reads as a person's "
+                       "name by the shared screen sam_fpds_entities.person_name_basis (given names and surnames counted "
+                       "from the FAA registry stage). The sources mark no row as an individual. Names stay as "
+                       "published. Filter individual = 0 to narrow a list to organisations.",
+        "person_rows_dropped": 0,
+        "individual_rows": {t: counts[t]["individual"] for t in counts},
         "tables": {t: {"rows_source": counts[t]["rows_source"], "rows_kept": counts[t]["rows_kept"],
+                       "individual_rows": counts[t]["individual"],
                        "dropped": {"blank_or_redacted_name": counts[t]["blank_or_redacted_name"],
-                                   "person_name": counts[t]["person_name"], "bad_period": counts[t]["bad_period"]},
+                                   "bad_period": counts[t]["bad_period"]},
                        "carriers": counts[t]["carriers"], "periods": counts[t]["periods"],
                        "match": counts[t]["match"], "name_key_hit_rows": counts[t]["name_key_hit_rows"],
                        "name_key_hit_carriers": counts[t]["name_key_hit_carriers"],
@@ -517,6 +543,9 @@ def main():
         "keys": ["name", "name_key", "unique_carrier (DOT carrier code; source in operating_revenue, bridged by name "
                  "for employees and fleet_age)", "t100_airline_id (join to bts_t100 carrier_year.airline_id)"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: a carrier whose name reads as a "
+            "person's name is staged as BTS released it, flagged individual = 1 (%s). Filter individual = 0 for "
+            "organisations only." % ", ".join("%s %d" % (t, counts[t]["individual"]) for t in counts),
             "No UEI, USDOT number, CAGE, address, ZIP or state in any of the three files, so match against the layer's "
             "entity keys is null for every row; name_key_hit is a name-only signal for the resolver.",
             "employees and fleet_age publish carrier names only (no carrier code); unique_carrier is bridged by name and "

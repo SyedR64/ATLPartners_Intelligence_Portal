@@ -26,9 +26,10 @@ Method
        direct and ultimate children.
     5. us_children: one row per ACTIVE consolidation link whose child is a US LEI, with the parent's counts.
     6. parent_names: every parent of a US child that is not in the US stage, named from the GLEIF API.
-    7. Person screen: a row is not staged when the entity it describes is category SOLE_PROPRIETOR (GLEIF's flag for
-       natural persons trading) or its name reads as a person's name (shared screen sam_fpds_entities.person_name_basis,
-       which tests US names only). us_children rows are also dropped when their parent is screened out.
+    7. Individuals are kept as published and flagged: individual = 1 when the entity a row describes is category
+       SOLE_PROPRIETOR (GLEIF's flag for natural persons trading) or its name reads as a person's name (shared screen
+       sam_fpds_entities.person_name_basis, which tests US names only); individual_basis gives the reason.
+       us_children rows also carry parent_individual / parent_individual_basis.
 
 Outputs
     stage  <cache>/stage/gleif_relationships_global/parents.jsonl.gz, us_children.jsonl.gz, parent_names.jsonl.gz
@@ -319,18 +320,19 @@ def main():
                     "legal_zip5": None, "source": "gleif_api", "is_us": False}
         return None
 
-    # ---- 6. person screen of known parents
+    # ---- 6. person flag of known parents (kept and flagged, never dropped)
     drops = collections.Counter()
     person_reasons = collections.Counter()
-    screened_parent = set()
+    parent_basis = {}
     for p in ch_all:
         pi = pinfo(p)
         if not pi:
             continue
         r = person_reason(pi["name"], pi["category"], pi["country"], pi["legal_form_code"], pi["legal_form_name"])
         if r:
-            screened_parent.add(p)
+            parent_basis[p] = r
             person_reasons["parent_" + r] += 1
+    ind_rows = collections.Counter()
 
     match_counts = collections.defaultdict(collections.Counter)
 
@@ -338,9 +340,8 @@ def main():
     parents_rows = 0
     with gzip.open(os.path.join(a.stage_dir, "parents.jsonl.gz"), "wt", encoding="utf-8") as f:
         for p in sorted(ch_all, key=lambda k: (-len(ch_all[k]), k)):
-            if p in screened_parent:
-                drops["parents_person"] += 1
-                continue
+            pb = parent_basis.get(p)
+            ind_rows["parents"] += 1 if pb else 0
             kids = ch_all[p]
             us_kids = [c for c in kids if c in us]
             pi = pinfo(p) or {}
@@ -362,6 +363,7 @@ def main():
                 "state": pi.get("state"), "zip5": pi.get("zip5"),
                 "entity_status": pi.get("entity_status"), "category": pi.get("category"),
                 "name_source": pi.get("source"), "match": m, "as_of": as_of,
+                "individual": 1 if pb else 0, "individual_basis": pb,
             }, ensure_ascii=False, separators=(",", ":")) + "\n")
             parents_rows += 1
     log(f"parents staged {parents_rows:,}")
@@ -370,6 +372,7 @@ def main():
     child_rows = 0
     us_child_set = set()
     child_match = {}
+    child_basis = {}
     by_country = collections.defaultdict(lambda: {"children": set(), "children_nonfund": set(), "parents": set()})
     with gzip.open(os.path.join(a.stage_dir, "us_children.jsonl.gz"), "wt", encoding="utf-8") as f:
         for c, p, kind, start, rrs, vs, acc, pct in sorted(us_links, key=lambda l: (l[0], l[2])):
@@ -377,14 +380,15 @@ def main():
             if not s(u["name"]):
                 drops["children_blank_name"] += 1
                 continue
-            r = person_reason(u["name"], u["category"], "US", u["legal_form_code"], u["legal_form_name"])
-            if r:
-                drops["children_person"] += 1
-                person_reasons["child_" + r] += 1
-                continue
-            if p in screened_parent:
-                drops["children_parent_person"] += 1
-                continue
+            if c not in child_basis:
+                child_basis[c] = person_reason(u["name"], u["category"], "US", u["legal_form_code"],
+                                               u["legal_form_name"])
+                if child_basis[c]:
+                    person_reasons["child_" + child_basis[c]] += 1
+            r = child_basis[c]
+            pb = parent_basis.get(p)
+            ind_rows["us_children"] += 1 if r else 0
+            ind_rows["us_children_parent"] += 1 if pb else 0
             pi = pinfo(p) or {}
             nk = resolve.nm(u["name"])
             if c not in child_match:
@@ -413,6 +417,8 @@ def main():
                 "period_start": start, "accounting_standard": acc, "ownership_pct": pct,
                 "rr_registration_status": rrs, "validation_sources": vs,
                 "match": m, "as_of": as_of,
+                "individual": 1 if r else 0, "individual_basis": r,
+                "parent_individual": 1 if pb else 0, "parent_individual_basis": pb,
             }, ensure_ascii=False, separators=(",", ":")) + "\n")
             child_rows += 1
     for m in child_match.values():
@@ -426,17 +432,17 @@ def main():
             x = api_info.get(p)
             if not x:
                 continue
-            if p in screened_parent:
-                drops["parent_names_person"] += 1
-                continue
+            pb = parent_basis.get(p)
             if not x["name"]:
                 drops["parent_names_blank_name"] += 1
                 continue
             nk = resolve.nm(x["name_ascii"] or x["name"])
             match_counts["parent_names"]["None"] += 1
+            ind_rows["parent_names"] += 1 if pb else 0
             f.write(json.dumps(dict(parent_lei=p, **x, name_key=nk, n_children_global=len(ch_all[p]),
                                     n_children_us=sum(1 for c in ch_all[p] if c in us), match=None,
-                                    as_of=(api_publish or "")[:10] or None),
+                                    as_of=(api_publish or "")[:10] or None,
+                                    individual=1 if pb else 0, individual_basis=pb),
                                ensure_ascii=False, separators=(",", ":")) + "\n")
             pn_rows += 1
     log(f"parent_names staged {pn_rows:,}")
@@ -449,8 +455,6 @@ def main():
         us_stage_asof = (json.load(open(us_stage_prov)).get("sources") or [{}])[0].get("source_as_of")
     web_par = []
     for p, kids in ch_all.items():
-        if p in screened_parent:
-            continue
         us_kids = [c for c in kids if c in us_child_set]
         nonfund = [c for c in us_kids if us[c]["category"] != "FUND"]
         if not nonfund:
@@ -462,14 +466,15 @@ def main():
     web_par.sort(key=lambda t: (-t[0], -t[2], (t[4]["name"] or "").upper()))
     n_groups_with_us = len(web_par)
     cols = ["parent_name", "parent_country", "parent_state", "parent_status", "us_subsidiaries_nonfund",
-            "us_subsidiaries_all", "subsidiaries_worldwide", "direct_children_worldwide", "ultimate_children_worldwide"]
+            "us_subsidiaries_all", "subsidiaries_worldwide", "direct_children_worldwide", "ultimate_children_worldwide",
+            "individual"]
     rows = []
     for nf, nus, nall, p, pi in web_par[:WEB_TOP]:
         disp = pi["name"]
         if pi["source"] == "gleif_api" and api_info[p].get("name_ascii") and not disp.isascii():
             disp = f"{disp} ({api_info[p]['name_ascii']})"
         rows.append([disp, pi["country"], pi["state"], pi["entity_status"], nf, nus, nall,
-                     len(ch_direct.get(p, ())), len(ch_ult.get(p, ()))])
+                     len(ch_direct.get(p, ())), len(ch_ult.get(p, ())), 1 if p in parent_basis else 0])
     cc_cols = ["parent_country", "us_lei_children_nonfund", "us_lei_children_all", "ultimate_parents"]
     cc_rows = sorted(([k, len(v["children_nonfund"]), len(v["children"]), len(v["parents"])]
                       for k, v in by_country.items()), key=lambda r: (-r[1], r[0]))
@@ -490,7 +495,9 @@ def main():
                  "'nonfund' leaves out GLEIF category FUND. Counts are distinct child LEIs with a direct or ultimate link "
                  "to the parent, so they count only subsidiaries that hold an LEI and report their parent: a floor, not "
                  "a full subsidiary list. Parent names of non-US parents come from the GLEIF API; non-Latin names carry "
-                 "GLEIF's ASCII transliteration in brackets. Sole proprietors and person-named entities are not listed. "
+                 "GLEIF's ASCII transliteration in brackets. Sole proprietors and person-named parents are listed as "
+                 "published and flagged individual = 1 (" + str(sum(1 for x in rows if x[-1])) + " rows here); filter "
+                 "individual = 0 for organisations only. "
                  f"{n_us_with_parent:,} US LEIs report an active consolidation parent; {n_us_foreign_ult:,} of them have "
                  "an ultimate parent outside the US. Table 'us_children_by_ultimate_parent_country' counts US LEI "
                  "children by the country of the ultimate parent's registered address. parent_country is the parent's "
@@ -547,11 +554,12 @@ def main():
                     "child, worldwide. us_children: every such link whose child LEI is in the gleif_lei US stage. "
                     "parent_names: every parent of a US child that is not itself in the US stage. No sector or entity-key "
                     "filter: GLEIF carries no NAICS, and the purpose is parent detection for any company the layer "
-                    "resolves; all rows are kept and the entity-key match is reported per row (match). Person rows are "
-                    "dropped (person_rule)."),
+                    "resolves; all rows are kept and the entity-key match is reported per row (match). Sole proprietors "
+                    "and person-named entities are kept and flagged (person_rule)."),
         "tables": {
             "parents": {
                 "rows_source": len(ch_all), "rows_kept": parents_rows, "level": "parent LEI",
+                "individual_rows": ind_rows["parents"],
                 "fields": {
                     "parent_lei": "Relationship.EndNode.NodeID (LEI of the consolidating parent)",
                     "n_children_global": "distinct child LEIs worldwide with an ACTIVE direct or ultimate consolidation link to this parent",
@@ -573,9 +581,15 @@ def main():
                     "name_source": "gleif_lei_stage, gleif_api or null",
                     "match": "first entity key the parent matches (US parents only): name_zip5, name_state or null",
                     "as_of": "RR golden copy publish date (ISO)",
+                    "individual": "1 when the parent is category SOLE_PROPRIETOR or its name reads as a person's name "
+                                  "(person_rule), else 0; derived",
+                    "individual_basis": "why individual is 1: sole_proprietor_category or the shared screen's reason; "
+                                        "null when 0",
                 }},
             "us_children": {
                 "rows_source": len(us_links), "rows_kept": child_rows, "level": "US child LEI x parent link",
+                "individual_rows": ind_rows["us_children"],
+                "parent_individual_rows": ind_rows["us_children_parent"],
                 "fields": {
                     "child_lei": "Relationship.StartNode.NodeID, a US-stage LEI",
                     "name": "child legal name (US stage)", "name_key": "resolve.nm(name)",
@@ -600,9 +614,15 @@ def main():
                     "match": "first entity key the child matches: name_zip5 (name_key|zip5, primary then legal address) or "
                              "name_state; null when none",
                     "as_of": "RR golden copy publish date (ISO)",
+                    "individual": "1 when the child is category SOLE_PROPRIETOR or its name reads as a person's name "
+                                  "(person_rule), else 0; derived",
+                    "individual_basis": "why individual is 1; null when 0",
+                    "parent_individual": "parents.individual of the parent",
+                    "parent_individual_basis": "parents.individual_basis of the parent",
                 }},
             "parent_names": {
                 "rows_source": len(foreign_parents), "rows_kept": pn_rows, "level": "parent LEI (non-US)",
+                "individual_rows": ind_rows["parent_names"],
                 "fields": {
                     "parent_lei": "LEI", "name": "entity.legalName.name (API)",
                     "name_ascii": "GLEIF auto ASCII transliteration of the legal name, where published",
@@ -616,6 +636,9 @@ def main():
                     "n_children_global": "as parents.n_children_global", "n_children_us": "as parents.n_children_us",
                     "match": "always null: these parents have no US address, so no US entity key applies",
                     "as_of": "API golden-copy publish date (ISO)",
+                    "individual": "1 when the parent is category SOLE_PROPRIETOR (the name screen tests US names "
+                                  "only), else 0; derived",
+                    "individual_basis": "why individual is 1; null when 0",
                 }},
         },
         "rr_link_counts": {f"{t}|{st}": v for (t, st), v in sorted(type_counts.items())},
@@ -631,22 +654,32 @@ def main():
         "match_counts": {k: dict(v) for k, v in match_counts.items()},
         "entity_keys_built": keys_built,
         "keys": ["parent_lei", "child_lei", "name", "name_key", "state", "zip5", "country"],
-        "person_rule": ("A row is not staged when the entity it describes has GLEIF category SOLE_PROPRIETOR (natural person "
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked for being a person: every row carries "
+                        "individual (0/1) and individual_basis, and us_children rows also parent_individual. individual = 1 "
+                        "when the entity a row describes has GLEIF category SOLE_PROPRIETOR (natural person "
                         "trading) or its name reads as an individual's name under the shared screen "
                         "sam_fpds_entities.person_name_basis (US names only; letters only, 2-4 words, no business word, and "
                         "a middle initial or common given name/surname counted from the FAA registry's individual "
                         "registrants). A name-screen hit is overridden (kept) only when GLEIF records a registered ISO "
                         "20275 legal form (not 8888/9999) whose name is a company form (Corporation, LLC, partnership, "
                         "trust, bank, credit union, ...): a natural person cannot hold one, e.g. a group named after its "
-                        "founders registered as a Delaware Corporation (counts in person_screen_overrides). Screened parents are dropped from parents and parent_names, and us_children rows "
-                        "pointing at them are dropped too. Non-US parents with no US child are not named and so not "
-                        "screened by name (GLEIF Level 2 only records parents that prepare consolidated accounts, i.e. "
-                        "legal entities). Only counts are kept."),
-        "person_rows_dropped": drops["parents_person"] + drops["children_person"] + drops["children_parent_person"]
-        + drops["parent_names_person"],
-        "person_reasons": dict(person_reasons),
+                        "founders registered as a Delaware Corporation (counts in person_screen_overrides) and left "
+                        "at 0. Non-US parents with no US child are not named and so not tested by name (GLEIF Level 2 "
+                        "only records parents that prepare consolidated accounts, i.e. legal entities). Names stay as "
+                        "published. Filter individual = 0 to narrow a list to organisations."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"parents": ind_rows["parents"], "us_children": ind_rows["us_children"],
+                            "us_children_parent_individual": ind_rows["us_children_parent"],
+                            "parent_names": ind_rows["parent_names"]},
+        "individual_reasons": dict(person_reasons),
         "person_screen_overrides": dict(OVERRIDES),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: entities of GLEIF category "
+            "SOLE_PROPRIETOR and person-named entities are staged with their names as GLEIF released them, flagged "
+            "individual = 1 (parents %d, us_children %d rows plus %d rows whose parent is flagged, parent_names %d, "
+            "web %d). Filter individual = 0 for organisations only."
+            % (ind_rows["parents"], ind_rows["us_children"], ind_rows["us_children_parent"],
+               ind_rows["parent_names"], sum(1 for x in rows if x[-1])),
             "Level 2 covers only LEI holders that report a parent; many US private companies hold no LEI, so a missing "
             "parent link does not prove independence. The reporting-exceptions file (repex, about 63 MB zip, reasons a "
             "parent is not reported) is not staged.",
@@ -665,7 +698,7 @@ def main():
         json.dump(prov, f, ensure_ascii=False, indent=1)
     log("provenance written")
     print(json.dumps({"counts": prov["counts"], "match_counts": prov["match_counts"],
-                      "person_rows_dropped": prov["person_rows_dropped"], "person_reasons": prov["person_reasons"]},
+                      "individual_rows": prov["individual_rows"], "individual_reasons": prov["individual_reasons"]},
                      indent=1))
 
     if not a.keep_raw:

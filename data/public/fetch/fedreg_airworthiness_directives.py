@@ -18,18 +18,19 @@ Filters
       The company ends at its last legal-form word (Inc., LLC, GmbH, S.A., Limited, AG, KG, ...); without one it ends
       before the first product word (Airplanes, Engines, Helicopters, Gliders, ...). Titles that name no company
       ("Various Airplanes", "Transport and Commuter Category Airplanes") keep name null.
-    * Person screen: the shared sam_fpds_entities.person_name_basis is run on `name`; a name that reads as a person's
-      is blanked (none expected: TC holders are companies).
+    * Person flag: the shared sam_fpds_entities.person_name_basis is run on `name`. Every row is kept with its name as
+      published; individual = 1 (reason in individual_basis) when the name reads as a person's (none expected: TC
+      holders are companies).
 
 Outputs
     <stage-dir>/ads.jsonl.gz                    one row per AD final rule (incl. corrections, flagged)
     data/public/web/fedreg_airworthiness_directives.json   every kept AD, newest first
     data/public/provenance/fedreg_airworthiness_directives.json
-    Nothing raw is kept (the API JSON is parsed in memory).
+    <cache>/raw/fedreg_airworthiness_directives/page_NNN.json.gz   with --keep-raw: each API page as served (gzip)
 
 Usage
     python3 data/public/fetch/fedreg_airworthiness_directives.py [--stage-dir DIR] [--retrieved YYYY-MM-DD]
-        [--months 24]
+        [--months 24] [--keep-raw]
 """
 import argparse
 import collections
@@ -51,6 +52,7 @@ FETCH_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
 CACHE = os.path.join(HOME, "ATL", "public-data-cache")
 DEFAULT_STAGE = os.path.join(CACHE, "stage", DATASET)
+RAW_DIR = os.path.join(CACHE, "raw", DATASET)
 FAA_AIRCRAFT = os.path.join(CACHE, "stage", "faa_registry", "aircraft.jsonl.gz")
 WEB_PATH = os.path.join(REPO, "data", "public", "web", DATASET + ".json")
 PROV_PATH = os.path.join(REPO, "data", "public", "provenance", DATASET + ".json")
@@ -86,8 +88,9 @@ def log(msg):
     print("[%s] %s" % (DATASET, msg), file=sys.stderr, flush=True)
 
 
-def http_json(url, tries=5, timeout=120):
-    """GET JSON with the plain client name, <= 1 request/s, backoff on 429/403/5xx and network errors."""
+def http_json(url, tries=5, timeout=120, raw_path=None):
+    """GET JSON with the plain client name, <= 1 request/s, backoff on 429/403/5xx and network errors. With raw_path
+    the bytes as served are also written there (gzip)."""
     for i in range(tries):
         wait = MIN_GAP_S - (time.time() - _last[0])
         if wait > 0:
@@ -96,7 +99,12 @@ def http_json(url, tries=5, timeout=120):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.loads(r.read().decode("utf-8"))
+                body = r.read()
+            if raw_path:
+                with gzip.open(raw_path + ".part", "wb") as g:
+                    g.write(body)
+                os.replace(raw_path + ".part", raw_path)
+            return json.loads(body.decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code not in (403, 429) and e.code < 500:
                 raise RuntimeError("HTTP %s for %s" % (e.code, url))
@@ -114,10 +122,10 @@ def api_url(since):
     return API + "?" + urllib.parse.urlencode(q)
 
 
-def fetch_all(since):
+def fetch_all(since, raw_dir=None):
     url, out, count, pages = api_url(since), [], None, 0
     while url:
-        d = http_json(url)
+        d = http_json(url, raw_path=os.path.join(raw_dir, "page_%03d.json.gz" % (pages + 1)) if raw_dir else None)
         pages += 1
         if count is None:
             count = d.get("count")
@@ -232,7 +240,11 @@ def main():
     ap.add_argument("--stage-dir", default=DEFAULT_STAGE)
     ap.add_argument("--retrieved", default=dt.date.today().isoformat(), help="retrieval date (ISO); default today")
     ap.add_argument("--months", type=int, default=24)
+    ap.add_argument("--keep-raw", action="store_true",
+                    help="keep each API page as served (gzip) under <cache>/raw/%s/" % DATASET)
     a = ap.parse_args()
+    if a.keep_raw:
+        os.makedirs(RAW_DIR, exist_ok=True)
     os.makedirs(a.stage_dir, exist_ok=True)
     today = dt.date.fromisoformat(a.retrieved)
     y, m = today.year, today.month - a.months
@@ -242,7 +254,7 @@ def main():
 
     given, surnames = sfe.load_given_names(FAA_AIRCRAFT)
     log("person screen: %d given names, %d surnames" % (len(given), len(surnames)))
-    results, count, pages = fetch_all(since)
+    results, count, pages = fetch_all(since, RAW_DIR if a.keep_raw else None)
     log("API count %s, %d results in %d pages" % (count, len(results), pages))
 
     stats = collections.Counter()
@@ -261,8 +273,7 @@ def main():
         name, product, hist, corr = parse_title(title)
         basis = sfe.person_name_basis(name, given, surnames) if name else None
         if basis:
-            stats["person_name_blanked"] += 1
-            name = None
+            stats["individual_rows"] += 1
         docket, ad_no, amend, project = docket_parts(x.get("docket_ids"))
         abstract = re.sub(r"\s+", " ", x.get("abstract") or "").strip() or None
         rows.append({
@@ -282,6 +293,8 @@ def main():
             "project_identifier": project,
             "abstract": abstract,
             "html_url": x.get("html_url"),
+            "individual": 1 if basis else 0,
+            "individual_basis": basis,
         })
     rows.sort(key=lambda r: (r["publication_date"] or "", r["document_number"] or ""), reverse=True)
     as_of = max(r["publication_date"] for r in rows)
@@ -309,9 +322,9 @@ def main():
                  "and the AD text (applicability and compliance times are in the linked document). effective_date "
                  "is the date the rule takes effect. Snapshot retrieved %s." % (first, as_of, len(rows), a.retrieved)),
         "cols": ["publication_date", "effective_date", "name", "product", "ad_number", "docket", "correction",
-                 "html_url"],
+                 "html_url", "individual"],
         "rows": [[r["publication_date"], r["effective_date"], r["name"], r["product"], r["ad_number"], r["docket"],
-                  r["correction"], r["html_url"]] for r in rows],
+                  r["correction"], r["html_url"], r["individual"]] for r in rows],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
@@ -338,6 +351,7 @@ def main():
         "tables": {
             "ads": {
                 "rows_source": len(results), "rows_kept": len(rows), "gz_bytes": gz,
+                "individual_rows": stats["individual_rows"],
                 "level": "one row per AD final rule document",
                 "fields": {
                     "document_number": "Federal Register document number",
@@ -360,17 +374,27 @@ def main():
                     "project_identifier": "FAA project identifier (e.g. AD-2026-00143-E, MCAI-...)",
                     "abstract": "summary as published (affected models, reason, required action)",
                     "html_url": "Federal Register page of the rule (full text, applicability, compliance times)",
+                    "individual": "1 when the parsed TC holder name reads as a person's name under the shared screen "
+                                  "sam_fpds_entities.person_name_basis, else 0; the row and name are kept either way",
+                    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null",
                 },
             },
         },
         "keys": ["name", "document_number", "ad_number", "docket"],
         "summary": {"ads": len(rows), "with_name": named, "top_tc_holders": by_name.most_common(10),
                     "by_product_class": dict(by_class)},
-        "person_rule": ("sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the parsed TC "
-                        "holder name; a name that reads as a person's is blanked. %d blanked."
-                        % stats["person_name_blanked"]),
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked, for being a person (owner decision "
+                        "2026-12-09). sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the "
+                        "parsed TC holder name; individual = 1 when it reads as a person's name (reason in "
+                        "individual_basis), and the name stays as published. %d flagged. Filter individual = 0 for "
+                        "organisations only." % stats["individual_rows"]),
         "person_rows_dropped": 0,
+        "individual_rows": {"ads": stats["individual_rows"]},
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: a TC holder name that reads as a "
+            "person's name is kept and flagged individual = 1 (%d rows), not blanked. The flag is a name-shape test, "
+            "so it can miss individuals and flag a firm named after a person; filter individual = 0 for "
+            "organisations." % stats["individual_rows"],
             "Titles name the airframe, engine or appliance type-certificate holder, never the operators, owners or "
             "repair stations who must comply; fleet exposure needs the FAA registry (make/model) and the AD text.",
             "Applicability (models, serial ranges) and compliance times are in the document body, not API fields; "
@@ -389,7 +413,7 @@ def main():
         json.dump(prov, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print(json.dumps({"ads": len(rows), "gz_bytes": gz, "source_as_of": as_of, "first": first, "named": named,
-                      "not_ad": stats["not_ad_title"], "person_blanked": stats["person_name_blanked"]}))
+                      "not_ad": stats["not_ad_title"], "individual_rows": stats["individual_rows"]}))
 
 
 if __name__ == "__main__":

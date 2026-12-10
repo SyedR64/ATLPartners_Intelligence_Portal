@@ -9,8 +9,9 @@ Source
     The older bulk file (av-info.faa.gov repair.zip) is retired (HTTP 503) and explore.dot.gov refuses scripted
     clients (Akamai 403), so THIS SCRIPT DOES NOT DOWNLOAD THE FAA FILE. A person exports it once per refresh:
     open the Download view (without ":embed=y"), "Download Crosstab", pick sheet "Repair Station Contacts with
-    Ratings (Download)", format CSV, and save it into <raw-dir> (or pass --input). If no file is found the
-    script stops and writes nothing.
+    Ratings (Download)", format CSV, and save it into <raw-dir> (or pass --input). The file may be stored
+    gzip-compressed (<name>.csv.gz); bytes and sha256 in provenance are those of the uncompressed export. If no
+    file is found the script stops and writes nothing.
     ZIP centroids come from the US Census Gazetteer ZCTA file (latest <year>_Gazetteer listed on www2.census.gov),
     downloaded by this script with urllib. Both sources are US federal government works; no key or login.
 
@@ -27,8 +28,8 @@ Derived (computed here, not published by the FAA; every derived field name ends 
     OR any Radio rating (class or "Limited"). An Accessory "Limited" rating alone does not set it.
     accessory_basis_calc = which of those matched, e.g. "accessory,instrument,radio".
     is_person_calc = the certificate holder's published name reads as an individual's name, not a firm's
-    (see person_name()). Those rows keep only business-matching fields in stage (agency_phone is blanked) and
-    are left out of the web file. lat/lon = Census ZCTA internal point for zip5 (geo_precision "zip"), null when
+    (see person_name()); individual = the same flag as 0/1. Those rows are kept whole (name, dba, street,
+    agency_phone as published) in stage and in the web file. lat/lon = Census ZCTA internal point for zip5 (geo_precision "zip"), null when
     the ZIP has no ZCTA or the station is foreign.
 
 Re-deriving without the FAA file
@@ -39,7 +40,7 @@ Re-deriving without the FAA file
 
 Outputs
     stage  <stage-dir>/stations.jsonl.gz                 all certificates (US and foreign), one JSON object per line
-    web    data/public/web/faa_repair_stations.json       all US certificates, compact rows
+    web    data/public/web/faa_repair_stations.json       all US certificates, compact rows, with individual
     prov   data/public/provenance/faa_repair_stations.json
     The raw crosstab and gazetteer zip in <raw-dir> are deleted afterwards (unless --keep-raw); sample/ is kept.
 
@@ -73,7 +74,8 @@ DEFAULT_RAW = os.path.join(HOME, "ATL", "public-data-cache", "raw", DATASET)
 DEFAULT_STAGE = os.path.join(HOME, "ATL", "public-data-cache", "stage", DATASET)
 WEB_PATH = os.path.join(REPO, "data", "public", "web", DATASET + ".json")
 PROV_PATH = os.path.join(REPO, "data", "public", "provenance", DATASET + ".json")
-INPUT_NAMES = ["repair_station_contacts_with_ratings.csv", "Repair Station Contacts with Ratings (Download).csv"]
+INPUT_NAMES = ["repair_station_contacts_with_ratings.csv", "Repair Station Contacts with Ratings (Download).csv",
+               "repair_station_contacts_with_ratings.csv.gz", "Repair Station Contacts with Ratings (Download).csv.gz"]
 
 # Columns that hold named individuals or personal contact details: never kept.
 DROP_COLS = {"Accountable Manager", "Accountable Manager Phone Number", "Accountable Manager Email",
@@ -90,11 +92,11 @@ US_CODES = set("""AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD
 NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR GU VI MP AS AA AE AP""".split())
 WEB_COLS = ["faa_cert", "name", "dba", "street", "city", "state", "zip5", "lat", "lon",
             "r_accessory", "r_airframe", "r_instrument", "r_limited", "r_powerplant", "r_propeller", "r_radio",
-            "bilateral", "accessory_capable_calc", "accessory_basis_calc"]
+            "bilateral", "accessory_capable_calc", "accessory_basis_calc", "individual"]
 STAGE_ORDER = ["faa_cert", "faa_designator", "name", "dba", "street", "city", "state", "province", "zip5",
                "postal_code", "country", "is_us", "lat", "lon", "geo_precision", "agency_phone",
                "r_accessory", "r_airframe", "r_instrument", "r_limited", "r_powerplant", "r_propeller", "r_radio",
-               "bilateral", "accessory_capable_calc", "accessory_basis_calc", "is_person_calc",
+               "bilateral", "accessory_capable_calc", "accessory_basis_calc", "is_person_calc", "individual",
                "cert_date", "fsdo", "source_as_of"]
 DASHBOARD_NOTE = "Data updated 12/7/2026"  # text the dashboard showed for the snapshot this build read
 
@@ -134,6 +136,21 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def open_bin(path):
+    """Open a raw file for reading bytes; .gz files are read decompressed."""
+    return gzip.open(path, "rb") if path.endswith(".gz") else open(path, "rb")
+
+
+def content_size_sha(path):
+    """(bytes, sha256) of the file's content, uncompressed for .gz, so a gzip-stored export keeps its export hash."""
+    h, n = hashlib.sha256(), 0
+    with open_bin(path) as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+            n += len(chunk)
+    return n, h.hexdigest()
+
+
 def s(v):
     """Strip; empty -> None."""
     if v is None:
@@ -154,7 +171,7 @@ def find_input(raw_dir, explicit):
 
 
 def sniff_encoding(path):
-    with open(path, "rb") as f:
+    with open_bin(path) as f:
         head = f.read(4)
     if head.startswith(codecs.BOM_UTF16_LE) or head.startswith(codecs.BOM_UTF16_BE):
         return "utf-16"
@@ -224,7 +241,7 @@ def us_date(v):
 def read_crosstab(path, stats):
     enc = sniff_encoding(path)
     stats["encoding"] = enc
-    with open(path, encoding=enc, newline="") as f:
+    with io.TextIOWrapper(open_bin(path), encoding=enc, newline="") as f:
         rdr = csv.reader(f, delimiter="\t")
         header = [h.strip() for h in next(rdr)]
         missing = [c for c in REQUIRED if c not in header]
@@ -278,8 +295,7 @@ def derive(rec):
     rec["accessory_capable_calc"] = bool(basis)
     rec["accessory_basis_calc"] = ",".join(basis) or None
     rec["is_person_calc"] = person_name(rec.get("name"), rec.get("dba"))
-    if rec["is_person_calc"]:
-        rec["agency_phone"] = None  # an individual's phone is not needed for business matching
+    rec["individual"] = 1 if rec["is_person_calc"] else 0  # flag only: name, dba, street and phone stay as published
     rec.pop("accessory_capable", None)
     rec.pop("accessory_basis", None)
     return {k: rec.get(k) for k in STAGE_ORDER}
@@ -420,7 +436,8 @@ def main():
                 % (EXPORT_URL, a.raw_dir))
             sys.exit(2)
         log("reading %s" % src_path)
-        faa_bytes, faa_sha, faa_file = os.path.getsize(src_path), sha256_file(src_path), os.path.basename(src_path)
+        faa_bytes, faa_sha = content_size_sha(src_path)
+        faa_file = re.sub(r"\.gz$", "", os.path.basename(src_path))
         retrieved = a.retrieved
         stats = {"rows_source": 0, "blank_cert": 0, "dupes": 0}
         recs, seen, dupe_certs = [], set(), []
@@ -460,7 +477,7 @@ def main():
     us = [r for r in recs if r["is_us"]]
     us.sort(key=lambda r: (r["state"] or "~", r["city"] or "", r["name"] or "", r["faa_cert"]))
     us_people = [r for r in us if r["is_person_calc"]]
-    web_us = [r for r in us if not r["is_person_calc"]]
+    web_us = us  # individuals are kept and flagged (individual = 1), not left out
     n_person_all = sum(1 for r in recs if r["is_person_calc"])
     n_cap = sum(1 for r in us if r["accessory_capable_calc"])
     n_cap_web = sum(1 for r in web_us if r["accessory_capable_calc"])
@@ -475,8 +492,8 @@ def main():
 
     note = (
         "%d of the %d US certificated Part 145 repair stations in the FAA list (Country 'UNITED STATES', incl. "
-        "PR/GU/MP; %d certificates worldwide), as of %s. The %d US certificates whose holder is named as an "
-        "individual are left out. One row per certificate; names and addresses as published "
+        "PR/GU/MP; %d certificates worldwide), as of %s. Includes the %d US certificates whose holder is named as "
+        "an individual (individual = 1; filter individual = 0 for firms only). One row per certificate; names and addresses as published "
         "(Address Line 1 is truncated at ~36 chars in the source). Ratings (r_*) are the FAA rating strings "
         "(14 CFR 145.59): Accessory Class 1-3 (mechanical/electrical/electronic), Airframe 1-4, Instrument 1-4, "
         "Powerplant 1-3, Propeller 1-2, Radio 1-3, 'Limited' = limited to named articles; r_limited lists limited "
@@ -519,8 +536,8 @@ def main():
                "(ZIP-level, not the station's own location)",
         "lon": "longitude, decimal degrees: Census ZCTA internal point for zip5 (US only), else null; approximate",
         "geo_precision": "'zip' when lat/lon come from the ZCTA centroid, else null",
-        "agency_phone": "station's business phone; source Agency Phone Number (stage only, not in web file); "
-                        "null where is_person_calc is true",
+        "agency_phone": "station's phone as published; source Agency Phone Number (stage only, not in web file), "
+                        "including certificates held by individuals",
         "r_accessory": "source Rating - Accessory (e.g. 'Class 1, Class 2, Class 3', 'Limited')",
         "r_airframe": "source Rating - Airframe",
         "r_instrument": "source Rating - Instrument",
@@ -535,7 +552,8 @@ def main():
                                 "propeller/radio set accessory_capable_calc; null when none",
         "is_person_calc": "DERIVED here (not an FAA field): true when the holder name reads as an individual's "
                           "('LAST, FIRST M.', 'FIRST M. LAST', or two-three plain name words with a different "
-                          "DBA) and carries no legal-form or trade word; such rows are not in the web file",
+                          "DBA) and carries no legal-form or trade word; such rows are kept whole in stage and web",
+        "individual": "1 when is_person_calc is true (holder is an individual or sole proprietor), else 0",
         "cert_date": "always null: certificate issue date is not published in this list",
         "fsdo": "always null: the overseeing FSDO/office is not published in this list",
         "source_as_of": "publisher snapshot date; source Update_Date (m/d/yyyy -> ISO)",
@@ -564,16 +582,17 @@ def main():
         "filters": (
             "All %d data rows of the crosstab were read. %d rows had no Cert_No and were dropped. %d duplicate "
             "Cert_No row(s) dropped, first occurrence kept (%s: the same certificate listed at two addresses). "
-            "Stage keeps all %d certificates (US and foreign). Web file keeps the %d US certificates (Country "
-            "'UNITED STATES') whose holder is not named as an individual (%d US certificates with "
-            "is_person_calc true are left out), sorted by state, city, name. Columns Accountable Manager, "
-            "Liaison (with their phones and emails), Agency Email and the unheaded trailing column are discarded "
-            "at read time and never stored; agency_phone is blanked in stage where is_person_calc is true."
+            "Stage keeps all %d certificates (US and foreign). Web file keeps all %d US certificates (Country "
+            "'UNITED STATES'), including %d held by individuals (individual = 1), sorted by state, city, name. "
+            "Columns Accountable Manager, Liaison (with their phones and emails), Agency Email and the unheaded "
+            "trailing column are discarded at read time for every row; name, dba, street and agency_phone are "
+            "kept as published for every certificate, individuals included."
             % (stats["rows_source"], stats["blank_cert"], stats["dupes"], ", ".join(dupe_certs) or "none",
                len(recs), len(web_us), len(us_people))),
         "tables": {"stations": {"rows_source": stats["rows_source"], "rows_kept": len(recs),
                                 "rows_us": len(us), "rows_foreign": len(recs) - len(us),
                                 "rows_person_calc": n_person_all, "rows_us_person_calc": len(us_people),
+                                "individual_rows": n_person_all,
                                 "us_accessory_capable_calc": n_cap, "us_accessory_basis_calc_counts": basis_counts,
                                 "us_accessory_limited_only_not_capable": n_acc_lim_only,
                                 "us_geo_matched": geo_hit, "us_geo_unmatched": geo_miss,
@@ -584,11 +603,21 @@ def main():
                                 "stage_path": "~/ATL/public-data-cache/stage/%s/stations.jsonl.gz" % DATASET,
                                 "fields": fields}},
         "web": {"path": "data/public/web/%s.json" % DATASET, "rows": len(web_us), "bytes": web_bytes,
-                "cols": WEB_COLS, "rule": "all US certificates except those held by individuals (is_person_calc)"},
-        "derived": ["accessory_capable_calc", "accessory_basis_calc", "is_person_calc",
+                "cols": WEB_COLS, "individual_rows": len(us_people),
+                "rule": "all US certificates, individuals included and flagged (individual)"},
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked: is_person_calc / individual = 1 when "
+                        "the holder name reads as an individual's ('LAST, FIRST M.', 'FIRST M. LAST', or two-three "
+                        "plain name words with a different DBA) and carries no legal-form or trade word (person_name "
+                        "in the script). Name, dba, street and agency_phone stay as published for those rows, and "
+                        "they are in the web file with individual = 1."),
+        "person_rows_dropped": 0,
+        "derived": ["accessory_capable_calc", "accessory_basis_calc", "is_person_calc", "individual",
                     "lat/lon (ZIP centroid, geo_precision zip)"],
         "keys": ["faa_cert", "faa_designator", "name", "dba", "street", "city", "state", "zip5", "country"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: %d certificates (%d US) are held by "
+            "individuals and carry individual = 1 with their name, DBA, address and phone as the FAA publishes them. "
+            "Filter individual = 0 for firms only." % (n_person_all, len(us_people)),
             "No scriptable bulk download: the only current official export is the Tableau dashboard on "
             "explore.dot.gov, which refuses non-browser clients (HTTP 403); the legacy av-info.faa.gov repair.zip "
             "returns 503. Each refresh needs one manual browser export (about a minute) saved to the raw folder.",
@@ -607,7 +636,8 @@ def main():
             "the published name (is_person_calc): %d in all, %d of them US. The screen can miss an individual "
             "whose name looks like a firm's, or flag a firm whose name looks like a person's." % (
                 n_person_all, len(us_people)),
-            "Named individuals (Accountable Manager, Liaison) and agency emails are deliberately not stored.",
+            "Accountable Manager and Liaison (named staff contacts, with their phones and emails) and agency emails "
+            "are not stored for any certificate.",
             "Foreign stations (%d) are in the stage table only, not in the web file." % (len(recs) - len(us)),
         ],
         "script": "data/public/fetch/%s.py" % DATASET,
@@ -618,7 +648,7 @@ def main():
 
     log("stage %s (%d rows); web %s (%d rows, %d bytes); prov %s" % (
         stage_path, len(recs), WEB_PATH, len(web_us), web_bytes, PROV_PATH))
-    log("US=%d (individual holders left out of web: %d) foreign=%d accessory_capable_calc(US)=%d "
+    log("US=%d (individual holders, flagged: %d) foreign=%d accessory_capable_calc(US)=%d "
         "geo hit/miss=%d/%d" % (len(us), len(us_people), len(recs) - len(us), n_cap, geo_hit, geo_miss))
 
     if not a.keep_raw:

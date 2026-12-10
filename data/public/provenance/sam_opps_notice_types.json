@@ -19,11 +19,11 @@
  "landing_url": "https://sam.gov/data-services/Contract%20Opportunities/datagov?privacy=Public",
  "licence": "Public federal data on SAM.gov Data Services (object metadata privacy=Public); U.S. Government work, not subject to U.S. copyright (17 U.S.C. 105). SAM.gov terms of use: https://sam.gov/about/terms-of-use",
  "refresh": "the full extract is rewritten nightly; rerun the script (daily or weekly) to refresh",
- "filters": "Streamed the whole current extract. Kept a notice when Type is Sources Sought, Special Notice, Presolicitation, Solicitation, Combined Synopsis/Solicitation or Award Notice; PostedDate is on or after 2025-06-09 (retrieval date minus 18 months); and NaicsCode starts with 3364, 3329 or 3345 or equals 336992 332710 332811 332812 332813 488190 488119 424720 324110 336212 333924 541330 541715, or the PSC starts with 15, 16, 28, V1 or R4 or equals J015 J016 J028 1680 4930 3805 2320 9130 9140 6685 4210. Award notices whose awardee reads as a person's name are dropped.",
+ "filters": "Streamed the whole current extract. Kept a notice when Type is Sources Sought, Special Notice, Presolicitation, Solicitation, Combined Synopsis/Solicitation or Award Notice; PostedDate is on or after 2025-06-09 (retrieval date minus 18 months); and NaicsCode starts with 3364, 3329 or 3345 or equals 336992 332710 332811 332812 332813 488190 488119 424720 324110 336212 333924 541330 541715, or the PSC starts with 15, 16, 28, V1 or R4 or equals J015 J016 J028 1680 4930 3805 2320 9130 9140 6685 4210. Award notices are kept whatever the awardee is; individual flags an awardee that reads as a person.",
  "tables": {
   "notices": {
    "rows_source": 73040,
-   "rows_kept": 15639,
+   "rows_kept": 15644,
    "fields": {
     "notice_id": "SAM.gov notice id (NoticeId); unique per row",
     "notice_type": "notice type (Type) as published: one of Sources Sought, Special Notice, Presolicitation, Solicitation, Combined Synopsis/Solicitation, Award Notice",
@@ -57,10 +57,12 @@
     "zip5": "awardee ZIP5 from Awardee",
     "country": "awardee country code from Awardee",
     "awardee_parse": "how Awardee was split (sam_opportunities.parse_awardee): name_only, name_city, name_street, name_street_city, unsplit",
-    "link": "public sam.gov page for the notice (Link)"
+    "link": "public sam.gov page for the notice (Link)",
+    "individual": "1 when the parsed awardee name reads as a person's name (see person_rule), else 0; 0 on notices with no awardee. The row is kept as published either way",
+    "individual_basis": "why individual is 1: initial, given_name, given_first (sam_fpds_entities.person_name_basis) or plain_name_unmatched; null when individual is 0"
    },
    "notice_type_counts": {
-    "Award Notice": 1097,
+    "Award Notice": 1102,
     "Combined Synopsis/Solicitation": 5753,
     "Special Notice": 921,
     "Solicitation": 4742,
@@ -68,20 +70,21 @@
     "Presolicitation": 1393
    },
    "segment_hint_counts": {
-    "other": 4020,
-    "aero_parts": 9020,
-    "electronics": 1819,
+    "other": 4023,
+    "aero_parts": 9021,
+    "electronics": 1820,
     "fuel": 380,
     "freight": 381,
     "processing": 19
    },
    "kept_by_counts": {
-    "naics": 9852,
-    "psc": 1834,
+    "naics": 9854,
+    "psc": 1837,
     "naics+psc": 3953
    },
-   "award_notices_with_named_awardee": 1096,
-   "r4_only_rows": 768
+   "award_notices_with_named_awardee": 1101,
+   "individual_rows": 5,
+   "r4_only_rows": 771
   }
  },
  "keys": [
@@ -92,9 +95,12 @@
   "psc",
   "aac_code"
  ],
- "person_rule": "Award notices whose parsed awardee name reads as an individual's name (sam_fpds_entities.person_name_basis with given names and surnames counted from the FAA registry stage table), or that is two or three plain words with no business word and no entity-key match (sam_opportunities.plain_name, basis plain_name_unmatched), are not staged; only counts are kept. Contact columns (names, e-mails, phones, faxes), the office address and Description are never read into the stage.",
- "person_rows_dropped": 5,
- "person_basis_counts": {
+ "person_rule": "Rows are kept as published and flagged, never dropped or blanked (owner decision 2026-12-09). individual = 1 when the parsed awardee name reads as an individual's name (sam_fpds_entities.person_name_basis with given names and surnames counted from the FAA registry stage table), or is two or three plain words with no business word and no entity-key match (sam_opportunities.plain_name, basis plain_name_unmatched); individual_basis gives the reason. Contact columns (names, e-mails, phones, faxes), the office address and Description are not the awardee record and are never read into the stage.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "notices": 5
+ },
+ "individual_basis_counts": {
   "initial": 2,
   "plain_name_unmatched": 2,
   "given_first": 1
@@ -103,7 +109,7 @@
   "rows_source": 73040,
   "sector_candidates": 15644,
   "type_other": 1248,
-  "person_rows_dropped": 5,
+  "individual_rows": 5,
   "awardee_blank_or_placeholder": 1,
   "posted_before_cutoff_or_blank": 13963
  },
@@ -122,6 +128,7 @@
   "rule": "non-award notices with deadline >= retrieved or (no deadline and posted within 60 days); newest posted first; max 600"
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: award notices whose awardee is a person are staged with the awardee name and any city, state and ZIP the Awardee text carries, flagged individual=1 (owner decision 2026-12-09). The extract has no business-type column for the awardee, so the flag rests on the name screen alone; the web file lists no award notices. Filter individual=0 for organisations only.",
   "The full extract holds only active notices; notices archived in the last 18 months are in the yearly archive files (about 1.1 GB each) that sam_opportunities.py reads, not here.",
   "No awardee UEI or CAGE in the extract; awardee matching is by parsed name + ZIP5 / state only.",
   "Awardee is free text; city/state/ZIP are parsed when the text carries them (see awardee_parse).",

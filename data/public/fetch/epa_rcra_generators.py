@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """epa_rcra_generators: EPA RCRAInfo hazardous-waste handler sites in metal-finishing / machining / aerospace NAICS.
 
-Source (US EPA, ECHO RCRA download; no key, no login, User-Agent "ATL-public-data/1.0")
+Source (US EPA, ECHO RCRA download; no key, no login, User-Agent "public-data-fetch/1.0")
     https://echo.epa.gov/files/echodownloads/rcra_downloads.zip (about 120 MB, refreshed weekly) holding
     RCRA_FACILITIES.csv (one row per handler id), RCRA_NAICS.csv (handler id -> NAICS, several per id),
     RCRA_VIOLATIONS.csv, RCRA_ENFORCEMENTS.csv, RCRA_EVALUATIONS.csv and RCRA_VIOSNC_HISTORY.csv.
@@ -11,9 +11,12 @@ Source (US EPA, ECHO RCRA download; no key, no login, User-Agent "ATL-public-dat
 Filters
     * Kept: handlers with at least one RCRA_NAICS code in the shared target list (epa_echo_facilities.naics_target:
       3327xx, 332811-3, 3329xx, 3364xx, 336992, 3344xx, 3345xx, 331xxx, 3399xx, 488190, 481xxx).
-    * Names that read as a person's name are not staged (shared screen as in epa_echo_facilities); for
-      'OWNER DBA TRADE NAME' only the trade name is kept. Street addresses are never staged.
-    * handlers_diligence holds only violation and enforcement counts and last dates (no descriptions, no amounts).
+    * Every matched handler is staged with its name and street as published (owner decision 2026-12-09), sole
+      proprietors and individual registrants included. individual = 1 when the shared person test
+      (epa_echo_facilities.person_flag) reads the registrant as a person; a person-like name recurring at 3+ sites or
+      in 2+ states is read as a company. trade_name holds the part after DBA. Only blank names are left out.
+    * handlers_diligence holds only violation and enforcement counts and last dates (no descriptions, no amounts) and
+      leaves individual = 1 handlers out (individuals stay out of compliance and enforcement tables).
       RCRA_EVALUATIONS is read only for the as-of date; RCRA_VIOSNC_HISTORY is not used.
 
 Outputs
@@ -21,7 +24,8 @@ Outputs
     stage  <cache>/stage/epa_rcra_generators/handlers_diligence.jsonl.gz  FLAGGED: violation/enforcement counts, dates
     web    data/public/web/epa_rcra_generators.json   account map, at most 3,000 rows
     prov   data/public/provenance/epa_rcra_generators.json
-    The raw zip goes to <cache>/raw/epa_rcra_generators/ and is deleted after staging unless --keep-raw.
+    The raw zip goes to <cache>/raw/epa_rcra_generators/ and is deleted after staging unless --keep-raw (a zip
+    already on disk whose size matches the server's Content-Length is reused).
 
 Usage
     python3 data/public/fetch/epa_rcra_generators.py [--raw-dir DIR] [--stage-dir DIR] [--keep-raw]
@@ -111,10 +115,11 @@ def main():
 
     # ---- handlers
     person_reasons = collections.Counter()
-    handlers, held = [], []
+    handlers, whole_name_person = [], []
     name_rows, name_states = collections.Counter(), collections.defaultdict(set)
+    street_col = None
 
-    def add(r, name, trade_only, restored):
+    def add(r, name, basis):
         hid = r["ID_NUMBER"].strip()
         cs = target[hid]
         naics = E.pick_naics(cs)
@@ -122,8 +127,9 @@ def main():
         flags = (r["ACTIVE_SITE"] or "").strip()
         tsdf = (r["OPERATING_TSDF"] or "").strip()
         handlers.append({
-            "handler_id": hid, "name": name, "name_key": resolve.nm(name),
-            "city": E.clean(r["CITY_NAME"]), "state": (r["STATE_CODE"] or "").strip().upper() or None,
+            "handler_id": hid, "name": name, "name_key": resolve.nm(name), "trade_name": E.trade_name_of(name),
+            "individual": 1 if basis else 0, "individual_basis": basis,
+            "street": E.clean(r[street_col]), "city": E.clean(r["CITY_NAME"]), "state": (r["STATE_CODE"] or "").strip().upper() or None,
             "zip5": E.zip5(r["ZIP_CODE"]), "lat": E.coord(r["LATITUDE83"], -90, 90),
             "lon": E.coord(r["LONGITUDE83"], -180, 180),
             "naics": naics, "naics_list": cs, "naics_group": E.naics_group(naics),
@@ -134,41 +140,51 @@ def main():
             "operating_tsdf": bool(tsdf.strip("-")),
             "active": flags[:1] == "H",
             "active_site_flags": flags or None,
-            "name_trade_only": trade_only, "name_restored_recurring": restored,
+            "name_restored_recurring": False,
             "source_as_of": None,
         })
 
-    for r in reader(z, "RCRA_FACILITIES.csv"):
+    rd = reader(z, "RCRA_FACILITIES.csv")
+    street_col = next((c for c in ("STREET_ADDRESS", "LOCATION_STREET", "STREET") if c in (rd.fieldnames or [])), None)
+    if not street_col:
+        raise SystemExit("RCRA_FACILITIES.csv has no street column: %s" % rd.fieldnames)
+    for r in rd:
         stats["rows_source"] += 1
         hid = (r["ID_NUMBER"] or "").strip()
         if hid not in target:
             continue
         stats["naics_match"] += 1
         raw = (r["FACILITY_NAME"] or "").strip()
+        basis, whole = E.person_flag(raw, given, surnames)
+        if basis == "blank":  # a placeholder with no name
+            stats["blank_name"] += 1
+            continue
         nk, stt = raw.upper(), (r["STATE_CODE"] or "").strip().upper()
         name_rows[nk] += 1
         name_states[nk].add(stt)
-        name, basis, trade_only = E.screen_name(raw, given, surnames)
-        if not name:
-            held.append((r, basis))
-            continue
-        if trade_only:
-            stats["dba_trade_name_kept"] += 1
-            person_reasons[basis] += 1
-        add(r, name, trade_only, False)
-    for r, basis in held:
-        nk = (r["FACILITY_NAME"] or "").strip().upper()
-        if basis != "blank" and (name_rows[nk] >= 3 or len(name_states[nk]) >= 2):
+        if E.trade_name_of(raw):
+            stats["dba_rows"] += 1
+        if basis and whole:
+            whole_name_person.append((len(handlers), nk))
+        add(r, raw, basis)
+    # a whole name that reads as a person but recurs at 3+ sites or in 2+ states is a company: individual = 0
+    for i, nk in whole_name_person:
+        if name_rows[nk] >= 3 or len(name_states[nk]) >= 2:
+            h = handlers[i]
+            h["individual"], h["individual_basis"], h["name_restored_recurring"] = 0, None, True
             stats["restored_recurring_name"] += 1
-            add(r, (r["FACILITY_NAME"] or "").strip(), False, True)
-        else:
-            stats["person_or_blank"] += 1
-            person_reasons[basis] += 1
-    held = None
-    log("handlers: %d kept of %d (NAICS match %d, person/blank %d, trade name kept %d, recurring kept %d)"
-        % (len(handlers), stats["rows_source"], stats["naics_match"], stats["person_or_blank"],
-           stats["dba_trade_name_kept"], stats["restored_recurring_name"]))
-    kept_ids = {h["handler_id"] for h in handlers}
+    whole_name_person = None
+    for h in handlers:
+        if h["individual"]:
+            person_reasons[h["individual_basis"]] += 1
+    stats["individual"] = sum(h["individual"] for h in handlers)
+    stats["dba_owner_individual"] = sum(1 for h in handlers if h["individual"]
+                                        and (h["individual_basis"] or "").startswith("dba_owner_"))
+    log("handlers: %d kept of %d (NAICS match %d, blank name %d, individual %d, DBA rows %d, recurring person-like "
+        "names read as companies %d)"
+        % (len(handlers), stats["rows_source"], stats["naics_match"], stats["blank_name"], stats["individual"],
+           stats["dba_rows"], stats["restored_recurring_name"]))
+    kept_ids = {h["handler_id"] for h in handlers if not h["individual"]}  # diligence: organisations only
 
     # ---- diligence: violation and enforcement counts and last dates; as-of from all three activity tables
     max_date = None
@@ -209,9 +225,11 @@ def main():
     diligence = []
     for h in handlers:
         h["source_as_of"] = source_as_of
+        if h["individual"]:
+            continue  # individuals stay out of compliance and enforcement tables
         v = vio.get(h["handler_id"], [0, None, 0])
         e = enf.get(h["handler_id"], [0, None])
-        diligence.append({"handler_id": h["handler_id"], "name": h["name"], "state": h["state"],
+        diligence.append({"handler_id": h["handler_id"], "name": h["name"], "state": h["state"], "individual": 0,
                           "violation_count": v[0], "violation_last_date": v[1],
                           "violations_without_return_to_compliance_date": v[2],
                           "enforcement_count": e[0], "enforcement_last_date": e[1], "source_as_of": source_as_of})
@@ -245,11 +263,13 @@ def main():
                  "quantity generator), a rough size signal. Rule: active handlers with coordinates first; within "
                  "them aerospace (3364xx), machine-shop (332710) and coating/plating (3328xx) codes first, taken in "
                  "turn, then the other codes; within each group larger generator class first; at most %d rows (%d "
-                 "listed of %d kept sites, %d with coordinates). City/ZIP level; no street. Names that read as a person's name are left out."
+                 "listed of %d kept sites, %d with coordinates). City/ZIP level (the street is in the stage "
+                 "table). Includes sole proprietors and individual registrants as published; individual = 1 marks a "
+                 "name that reads as a person or sole proprietor."
                  % (file_date or member_date, source_as_of, WEB_MAX, len(pick), len(handlers), len(mapped))),
-        "cols": ["name", "city", "state", "zip5", "naics", "generator_size", "lat", "lon"],
-        "rows": [[h["name"], h["city"], h["state"], h["zip5"], h["naics"], h["generator_size"], h["lat"], h["lon"]]
-                 for h in pick],
+        "cols": ["name", "city", "state", "zip5", "naics", "generator_size", "lat", "lon", "individual"],
+        "rows": [[h["name"], h["city"], h["state"], h["zip5"], h["naics"], h["generator_size"], h["lat"], h["lon"],
+                  h["individual"]] for h in pick],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
@@ -274,21 +294,29 @@ def main():
         "refresh": "Weekly. Re-running the script downloads the zip (about 120 MB, one request plus a HEAD), streams the "
                    "tables and rewrites all outputs.",
         "filters": ("Kept: handlers with at least one RCRA_NAICS code in the target list (prefixes %s; coarse codes %s). "
-                    "%d of %d handler rows matched; %d were not staged because the name was blank or read as a "
-                    "person's name; %d kept only their trade name; %d person-like names recurring at 3+ sites or in "
-                    "2+ states were kept as company names. Street addresses are never staged; violation and "
-                    "enforcement data appear only as counts and last dates in handlers_diligence."
+                    "%d of %d handler rows matched; %d with a blank name were left out. Every other matched row is "
+                    "staged with its name and street as published: %d carry individual = 1 (%d of them 'OWNER DBA "
+                    "TRADE NAME' rows whose owner reads as a person; %d rows carry a DBA and its trade_name); %d "
+                    "person-like names recurring at 3+ sites or in 2+ states are read as companies (individual = 0). "
+                    "Violation and enforcement data appear only as counts and last dates in handlers_diligence, "
+                    "which leaves the individual = 1 handlers out."
                     % (", ".join(E.NAICS_PREFIXES), ", ".join(sorted(E.NAICS_COARSE_OK)), stats["naics_match"],
-                       stats["rows_source"], stats["person_or_blank"], stats["dba_trade_name_kept"],
-                       stats["restored_recurring_name"])),
+                       stats["rows_source"], stats["blank_name"], stats["individual"], stats["dba_owner_individual"],
+                       stats["dba_rows"], stats["restored_recurring_name"])),
         "tables": {
             "handlers": {
                 "rows_source": stats["rows_source"], "rows_kept": len(handlers), "gz_bytes": E.gz_size(p_h),
+                "individual_rows": stats["individual"],
                 "level": "one row per RCRAInfo handler id in the target NAICS list; no compliance data",
                 "fields": {
                     "handler_id": "RCRAInfo handler id (ID_NUMBER); ECHO facilities.rcra_ids lists these",
-                    "name": "FACILITY_NAME as published (trade name only when the owner part read as a person)",
-                    "name_key": "resolve.nm(name)", "city": "CITY_NAME", "state": "STATE_CODE",
+                    "name": "FACILITY_NAME as published (the whole 'OWNER DBA TRADE NAME' when it has one)",
+                    "name_key": "resolve.nm(name)",
+                    "trade_name": "the part of FACILITY_NAME after DBA / D/B/A, else null",
+                    "individual": "1 when the person test reads the registrant as a person or sole proprietor (see "
+                                  "person_rule), else 0",
+                    "individual_basis": "the person screen's reason when individual = 1, else null",
+                    "street": "%s as published" % street_col, "city": "CITY_NAME", "state": "STATE_CODE",
                     "zip5": "first 5 digits of ZIP_CODE", "lat": "LATITUDE83 (NAD83, 5 dp), null when absent",
                     "lon": "LONGITUDE83",
                     "naics": "first listed RCRA_NAICS code when it is a target, else the first target code "
@@ -303,17 +331,20 @@ def main():
                     "active": "first character of ACTIVE_SITE is 'H' (active handler activity); EPA does not "
                               "document the flag string, so this is an interpretation",
                     "active_site_flags": "ACTIVE_SITE as published (5 positional flags)",
-                    "name_trade_only": "only the trade name of 'OWNER DBA TRADE NAME' was kept",
-                    "name_restored_recurring": "person-like name kept because it recurs at 3+ sites or in 2+ states",
+                    "name_restored_recurring": "person-like name read as a company (individual = 0) because it "
+                                               "recurs at 3+ sites or in 2+ states",
                     "source_as_of": "dataset as-of date",
                 },
             },
             "handlers_diligence": {
                 "rows_kept": len(diligence), "gz_bytes": E.gz_size(p_d), "flagged": "diligence", "sensitive": True,
-                "level": "one row per handler in 'handlers': violation and enforcement counts and last dates only; "
+                "individual_rows": 0, "individual_rows_left_out": stats["individual"],
+                "level": "one row per handler in 'handlers' with individual = 0 (individuals stay out of compliance "
+                         "tables): violation and enforcement counts and last dates only; "
                          "no descriptions, citations or amounts. Never used in web files, titles or notes.",
                 "fields": {
                     "handler_id": "ID_NUMBER", "name": "as in handlers", "state": "STATE_CODE",
+                    "individual": "always 0 (individual = 1 handlers are left out)",
                     "violation_count": "rows in RCRA_VIOLATIONS for the id",
                     "violation_last_date": "latest DATE_VIOLATION_DETERMINED (ISO)",
                     "violations_without_return_to_compliance_date": "violation rows with no ACTUAL_RTC_DATE",
@@ -328,11 +359,18 @@ def main():
         "naics_groups_kept": dict(collections.Counter(h["naics_group"] for h in handlers).most_common()),
         "keys": ["handler_id", "name", "name_key", "city", "state", "zip5", "lat", "lon", "naics"],
         "summary": {"handlers": len(handlers), "active": sum(1 for h in handlers if h["active"]),
-                    "with_coordinates": len(mapped), "web_rows": len(pick)},
+                    "with_coordinates": len(mapped), "web_rows": len(pick),
+                    "web_individual_rows": sum(h["individual"] for h in pick)},
         "person_rule": E.PERSON_RULE,
-        "person_rows_dropped": stats["person_or_blank"],
-        "person_reasons": {k: v for k, v in person_reasons.items() if k},
+        "person_rows_dropped": 0,
+        "individual_rows": {"handlers": stats["individual"], "handlers_diligence": 0},
+        "individual_reasons": {k: v for k, v in person_reasons.items() if k},
+        "blank_name_rows_dropped": stats["blank_name"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published (name, trade name and street); "
+            "individual = 1 marks them (%d handlers) so lists can be narrowed to organisations. The flag comes from "
+            "a name screen and can misread a few names either way. handlers_diligence leaves them out."
+            % stats["individual"],
             "NAICS sits in a separate self-reported table; many handlers have none and are missed, and codes can be "
             "stale. Several codes per id, none marked primary.",
             "No registration or notification date is in the facility table, so this is an account list, not a "
@@ -353,7 +391,7 @@ def main():
         log("raw folder deleted")
     print(json.dumps({"handlers": len(handlers), "diligence": len(diligence), "web_rows": len(pick),
                       "source_as_of": source_as_of, "file_date": file_date,
-                      "person_dropped": stats["person_or_blank"], "generator_size": dict(gen_counts),
+                      "person_dropped": 0, "individual": stats["individual"], "generator_size": dict(gen_counts),
                       "gz": {"handlers": E.gz_size(p_h), "handlers_diligence": E.gz_size(p_d)}}))
 
 

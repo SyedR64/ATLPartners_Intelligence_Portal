@@ -26,19 +26,20 @@
   ],
   "licence": "No explicit licence published; US federal government work (public domain, 17 U.S.C. 105); see https://www.faa.gov/web_policies",
   "refresh": "FAA page says 'Updated weekly'; whole-list snapshot, re-run the script weekly or monthly.",
-  "filters": "All 11546 data rows read. 0 rows with a blank or redacted operator name dropped. 20 operators (42 rows) dropped because the operator name reads as an individual's (person_rule). 36 operator-only rows (an operator listed with no aircraft) give operators but no aircraft rows. No sector filter is needed: every Part 121/135 certificate holder is an air transportation operator (NAICS 481, one of the layer's five sectors), so every remaining row is kept.",
-  "person_rule": "Operator name tested with the shared screen sam_fpds_entities.person_name_basis (no business word or legal form, 2-4 letter-only words, and a middle initial or common given name / surname drawn from the FAA registry's individual registrants), plus a supplementary 'comma_name' test for the 'SURNAME, GIVEN [GIVEN|INITIAL] [& GIVEN]' form with no business word (comma_person in the script; it caught names with uncommon given names that the shared screen passes). A matching operator is dropped with all of its aircraft rows; only counts are kept, never names. The FAA list has no individual / sole proprietor field of its own.",
-  "person_rows_dropped": 42,
-  "person_operators_dropped": 20,
-  "person_basis_counts": {
+  "filters": "All 11546 data rows read. 0 rows with a blank or redacted operator name dropped. 20 operators (42 rows) whose name reads as an individual's are kept and flagged individual = 1 (person_rule). 36 operator-only rows (an operator listed with no aircraft) give operators but no aircraft rows. No sector filter is needed: every Part 121/135 certificate holder is an air transportation operator (NAICS 481, one of the layer's five sectors), so every remaining row is kept.",
+  "person_rule": "Rows are kept and flagged, never dropped or blanked. Operator name tested with the shared screen sam_fpds_entities.person_name_basis (no business word or legal form, 2-4 letter-only words, and a middle initial or common given name / surname drawn from the FAA registry's individual registrants), plus a supplementary 'comma_name' test for the 'SURNAME, GIVEN [GIVEN|INITIAL] [& GIVEN]' form with no business word (comma_person in the script; it caught names with uncommon given names that the shared screen passes). A matching operator is kept with all of its aircraft rows, name as published, and every one of those rows carries individual = 1 and individual_basis (given_name, initial, given_first or comma_name). Registry aircraft owned by individuals now count toward owner_is_operator geography (state_reg_calc / zip5_reg_calc). The FAA list has no individual / sole proprietor field of its own.",
+  "person_rows_dropped": 0,
+  "person_operators_dropped": 0,
+  "individual_operators": 20,
+  "individual_basis_counts": {
     "given_name": 7,
     "initial": 10,
     "comma_name": 3
   },
   "family_rule": "family_calc: ordered regular expressions on the upper-cased Aircraft M/M/S text, first hit wins; a small-UAS registration ('FA' + 8 chars) or Matternet -> uas; helicopter families (Bell, Airbus/Eurocopter, MBB/BK117, Leonardo/Agusta, Robinson, Sikorsky, MD/Hughes, Vertol, Schweizer, Enstrom, Bo105) -> helicopter; business and regional jet families (Challenger/Global, Citation jets, Embraer Phenom/Praetor/ERJ, Learjet, Gulfstream, Hawker, HondaJet, Beechjet/Premier, Falcon, Astra, Vision Jet, Eclipse, PC-24, Boeing, 328JET) -> jet; turbine single/twin families (Caravan, SkyCourier, Conquest, PC-12, King Air, Beech 99/1900, Twin Otter, Dash 8, turbine Otter/Beaver, Metro, Jetstream, Bandeirante/Brasilia, Shorts, Saab, ATR, CASA, Do 228, Kodiak, TBM, MU-2, Epic, Avanti, Turbo Commander, Cheyenne, Meridian/M700, turbine DC-3/Islander) -> turboprop; the remaining piston makes (Cessna, Piper, Beech, Cirrus SR, Diamond, Maule and others) -> piston; else unknown. The exact patterns are MMS_RULES in the script.",
   "family_rule_check": {
-    "aircraft_compared_with_registry_class": 11313,
-    "agree": 11269,
+    "aircraft_compared_with_registry_class": 11353,
+    "agree": 11309,
     "agree_share": 0.9961,
     "disagreements": {
       "piston->registry turboprop": 31,
@@ -50,36 +51,39 @@
   "tables": {
     "aircraft": {
       "rows_source": 11510,
-      "rows_kept": 11468,
+      "rows_kept": 11510,
+      "individual_rows": 42,
       "stage_path": "<cache>/stage/faa_part135_operators/aircraft.jsonl.gz",
       "family_calc_counts": {
-        "jet": 4862,
-        "turboprop": 2168,
-        "helicopter": 2854,
-        "piston": 1567,
+        "jet": 4865,
+        "turboprop": 2170,
+        "helicopter": 2856,
+        "piston": 1602,
         "uas": 17,
         "unknown": 0
       },
       "unknown_family_types": {},
       "reg_kind_counts": {
-        "us": 11416,
+        "us": 11458,
         "us_no_prefix": 31,
         "pending": 1,
         "foreign_or_other": 2,
         "uas": 17,
         "blank": 1
       },
-      "in_registry": 11377,
-      "owner_is_operator": 3287,
-      "n_numbers_on_more_than_one_certificate": 115,
+      "in_registry": 11419,
+      "owner_is_operator": 3300,
+      "n_numbers_on_more_than_one_certificate": 117,
       "match_counts": {
-        "none": 6301,
+        "none": 6343,
         "name_state": 89,
         "name_zip5": 5078
       },
       "fields": {
         "designator": "FAA operator designator (4 chars), source DSGN; joins operators.designator; also the operator designator used in other FAA Flight Standards data",
         "name": "operator (certificate holder) name as published, source Name",
+        "individual": "1 when the operator name reads as an individual's (person_rule), else 0; copied from operators.individual",
+        "individual_basis": "the test that set individual (given_name, initial, given_first, comma_name), null when individual = 0",
         "name_key": "resolve.nm(name): ASCII upper case, punctuation and trailing legal forms removed",
         "cfr": "source CFR as published: '135' or '121/135'",
         "chdo": "source CHDO: FAA certificate-holding district office code (e.g. GL07)",
@@ -106,35 +110,38 @@
     },
     "operators": {
       "rows_source": 1794,
-      "rows_kept": 1774,
+      "rows_kept": 1794,
+      "individual_rows": 20,
       "stage_path": "<cache>/stage/faa_part135_operators/operators.jsonl.gz",
       "cfr_counts": {
         "both": 7,
-        "135": 1767
+        "135": 1787
       },
       "operators_with_no_aircraft": 36,
       "match_counts": {
-        "none": 1173,
+        "none": 1193,
         "name_state": 18,
         "name_zip5": 583
       },
       "match_weak_counts": {
         "name_zip5": 251,
-        "none": 1520,
+        "none": 1540,
         "name_state": 3
       },
       "geo_basis_counts": {
         "registry_name_only": 266,
-        "none": 888,
-        "certificate_aircraft": 620
+        "none": 900,
+        "certificate_aircraft": 628
       },
       "name_key_in_layer": 952,
-      "with_state_reg_calc": 886,
-      "with_zip5_reg_calc": 886,
+      "with_state_reg_calc": 894,
+      "with_zip5_reg_calc": 894,
       "fields": {
         "designator": "FAA operator designator (source DSGN); one row per designator",
         "name": "operator name as published",
         "name_key": "resolve.nm(name)",
+        "individual": "1 when the operator name reads as an individual's or sole proprietor's (person_rule), else 0",
+        "individual_basis": "the test that set individual (given_name, initial, given_first, comma_name), null when individual = 0",
         "cfr": "source CFR as published ('135' or '121/135')",
         "cfr_class": "'135' or 'both' (published '121/135')",
         "chdo": "certificate-holding district office code",
@@ -151,8 +158,8 @@
         "n_owned_by_operator": "aircraft whose registry owner name key equals the operator's name_key",
         "n_shared_with_other_certs": "aircraft whose N-number also appears on another certificate here",
         "top_types": "up to 5 [make_model_series (upper case), count] pairs, most common first",
-        "registry_owned_aircraft_calc": "derived: all registry aircraft (any, not only those on this certificate) whose non-individual owner name key equals name_key",
-        "state_reg_calc": "derived: most common owner state of (tier 1) this certificate's aircraft registered to an owner whose name key equals name_key, else (tier 2) any registry aircraft owned under name_key (non-individual owners only); null if none",
+        "registry_owned_aircraft_calc": "derived: all registry aircraft (any, not only those on this certificate) whose owner name key equals name_key (individual owners included)",
+        "state_reg_calc": "derived: most common owner state of (tier 1) this certificate's aircraft registered to an owner whose name key equals name_key, else (tier 2) any registry aircraft owned under name_key (individual owners included); null if none",
         "zip5_reg_calc": "derived: most common owner ZIP5, same tiers as state_reg_calc",
         "geo_basis_calc": "'certificate_aircraft' (tier 1), 'registry_name_only' (tier 2) or null",
         "name_key_in_layer": "derived: name_key appears in the layer's name_state or name_zip5 keys in any state (a name-only signal, weaker than match)",
@@ -169,6 +176,7 @@
     "state_reg_calc / zip5_reg_calc (derived from the registry, for name_state / name_zip5)"
   ],
   "gaps": [
+    "Includes sole proprietors and individual registrants as published: 20 operators (42 aircraft rows) hold their certificate in a person's name and carry individual = 1. Filter individual = 0 for organisations only; the flag is a name-shape test and can miss or over-flag.",
     "The FAA list publishes no address, NAICS, UEI, DOT or CAGE for operators; joins are by name (resolve.nm) and by N-number to the FAA registry. Operator state/ZIP are derived from registry aircraft owned under the operator's exact name key (preferring the aircraft on its own certificate), so operators whose aircraft are owned by trusts, lessors or affiliates get none, and a tier-2 address may belong to a different same-named firm (match_weak, not match).",
     "No DBA names in the list; the AVInfo Air Operator search (which has DBAs) is a separate dashboard not used here.",
     "The landing page's 'Last updated' date (source_as_of) is older than the file's own modified date; the FAA says the list is being merged into AVInfo, so the URL may move or be withdrawn. Cache each pull.",

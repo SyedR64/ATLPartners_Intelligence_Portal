@@ -3,7 +3,8 @@
 Exempt Organizations Business Master File (EO BMF).
 
 Source (IRS Statistics of Income, no key, no login, User-Agent "ATL-public-data/1.0")
-    The EO BMF extract in four regional CSVs, streamed and filtered while reading (nothing is written to disk raw):
+    The EO BMF extract in four regional CSVs, streamed and filtered while reading (with --keep-raw the bytes as served
+    are also written, gzip-compressed, to <cache>/raw/irs_eo_museums/eoN.csv.gz):
         https://www.irs.gov/pub/irs-soi/eo1.csv  (Northeast)          https://www.irs.gov/pub/irs-soi/eo2.csv
         https://www.irs.gov/pub/irs-soi/eo3.csv                        https://www.irs.gov/pub/irs-soi/eo4.csv
     Landing page: https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf
@@ -15,8 +16,9 @@ Filters
       A56 natural history, A57 science and technology) or any A6x (performing arts: A60, A61 centres, A62 dance,
       A63 ballet, A65 theatre, A68 music, A69 orchestras, A6A opera, A6B choral, A6C bands, A6E schools).
     * REVENUE_AMT above 10,000,000 (US dollars, from the organisation's latest filed return).
-    * Organisations whose name reads as a person's name are not staged (shared screen); a SORT_NAME (secondary name)
-      that reads as one is blanked.
+    * Every matching organisation is staged as published, name and SORT_NAME (secondary name) included.
+      individual = 1 (reason in individual_basis) when the name reads as a person's name (shared screen);
+      alt_name_individual = 1 when the SORT_NAME does.
 
 Outputs
     stage  <cache>/stage/irs_eo_museums/orgs.jsonl.gz
@@ -25,6 +27,7 @@ Outputs
 
 Usage
     python3 data/public/fetch/irs_eo_museums.py [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--min-revenue 10000000]
+        [--keep-raw]
 """
 import argparse
 import calendar
@@ -50,6 +53,7 @@ FETCH_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
 CACHE = os.path.join(HOME, "ATL", "public-data-cache")
 DEFAULT_STAGE = os.path.join(CACHE, "stage", DATASET)
+RAW_DIR = os.path.join(CACHE, "raw", DATASET)
 FAA_AIRCRAFT = os.path.join(CACHE, "stage", "faa_registry", "aircraft.jsonl.gz")
 WEB_PATH = os.path.join(REPO, "data", "public", "web", DATASET + ".json")
 PROV_PATH = os.path.join(REPO, "data", "public", "provenance", DATASET + ".json")
@@ -76,10 +80,10 @@ def log(msg):
 
 
 class Hashing(io.RawIOBase):
-    """Wraps a response: counts bytes and updates sha256 as the CSV is read."""
+    """Wraps a response: counts bytes and updates sha256 as the CSV is read; with sink, also writes the bytes there."""
 
-    def __init__(self, resp):
-        self.resp, self.h, self.n = resp, hashlib.sha256(), 0
+    def __init__(self, resp, sink=None):
+        self.resp, self.h, self.n, self.sink = resp, hashlib.sha256(), 0, sink
 
     def readable(self):
         return True
@@ -88,6 +92,8 @@ class Hashing(io.RawIOBase):
         chunk = self.resp.read(len(b))
         self.h.update(chunk)
         self.n += len(chunk)
+        if self.sink is not None:
+            self.sink.write(chunk)
         b[:len(chunk)] = chunk
         return len(chunk)
 
@@ -150,15 +156,19 @@ def clean(v):
     return v or None
 
 
-def stream_file(fn, keep_row, tries=3):
-    """Stream one regional CSV, returning (kept rows, stats dict). Restarts the file on a network error."""
+def stream_file(fn, keep_row, tries=3, raw_dir=None):
+    """Stream one regional CSV, returning (kept rows, stats dict). Restarts the file on a network error. With raw_dir
+    the bytes as served are also written to <raw_dir>/<fn>.gz (renamed into place once the file is complete)."""
     url = BASE + fn
     for attempt in range(tries):
+        sink = None
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=600) as resp:
                 last_mod = resp.headers.get("Last-Modified")
-                hz = Hashing(resp)
+                raw_path = os.path.join(raw_dir, fn + ".gz") if raw_dir else None
+                sink = gzip.open(raw_path + ".part", "wb", compresslevel=6) if raw_path else None
+                hz = Hashing(resp, sink)
                 text = io.TextIOWrapper(io.BufferedReader(hz, 1 << 20), encoding="utf-8", errors="replace",
                                         newline="")
                 rd = csv.DictReader(text)
@@ -168,9 +178,14 @@ def stream_file(fn, keep_row, tries=3):
                     r = keep_row(rec, fn)
                     if r is not None:
                         kept.append(r)
+                if sink is not None:
+                    sink.close()
+                    os.replace(raw_path + ".part", raw_path)
                 return kept, {"url": url, "file": fn, "bytes": hz.n, "sha256": hz.h.hexdigest(), "rows": n,
                               "last_modified": last_mod, "header": rd.fieldnames}
         except (urllib.error.URLError, OSError, ConnectionError) as e:
+            if sink is not None:
+                sink.close()
             log("%s failed (%d/%d): %s" % (fn, attempt + 1, tries, e))
             time.sleep(20 * (attempt + 1))
     raise SystemExit("could not read %s" % url)
@@ -194,7 +209,11 @@ def main():
     ap.add_argument("--stage-dir", default=DEFAULT_STAGE)
     ap.add_argument("--retrieved", default=dt.date.today().isoformat())
     ap.add_argument("--min-revenue", type=int, default=10000000)
+    ap.add_argument("--keep-raw", action="store_true",
+                    help="keep the four regional CSVs as served (gzip) under <cache>/raw/%s/" % DATASET)
     a = ap.parse_args()
+    if a.keep_raw:
+        os.makedirs(RAW_DIR, exist_ok=True)
     os.makedirs(a.stage_dir, exist_ok=True)
 
     given, surnames = sfe.load_given_names(FAA_AIRCRAFT)
@@ -218,13 +237,12 @@ def main():
             return None
         b = person_basis(name, given, surnames)
         if b:
-            stats["person_name"] += 1
+            stats["individual_rows"] += 1
             reasons[b] += 1
-            return None
         alt = clean(rec.get("SORT_NAME"))
-        if alt and person_basis(alt, given, surnames):
-            stats["alt_name_blanked"] += 1
-            alt = None
+        alt_b = person_basis(alt, given, surnames) if alt else None
+        if alt_b:
+            stats["alt_name_reads_as_person"] += 1
         z = re.sub(r"\D", "", rec.get("ZIP") or "")
         ruling = (rec.get("RULING") or "").strip()
         return {
@@ -244,11 +262,14 @@ def main():
             "subsection": clean(rec.get("SUBSECTION")),
             "ruling_year": int(ruling[:4]) if ruling[:4].isdigit() and ruling[:4] != "0000" else None,
             "source_file": fn,
+            "individual": 1 if b else 0,
+            "individual_basis": b,
+            "alt_name_individual": 1 if alt_b else 0,
         }
 
     rows, sources = [], []
     for fn in FILES:
-        kept, src = stream_file(fn, keep_row)
+        kept, src = stream_file(fn, keep_row, raw_dir=RAW_DIR if a.keep_raw else None)
         need = {"EIN", "NAME", "CITY", "STATE", "ZIP", "TAX_PERIOD", "REVENUE_AMT", "NTEE_CD"}
         if not need.issubset(set(src.pop("header") or [])):
             raise SystemExit("%s: expected columns missing" % fn)
@@ -275,7 +296,8 @@ def main():
     gz_bytes = os.path.getsize(stage_path)
     file_dates = sorted({s["last_modified"] for s in sources if s["last_modified"]})
 
-    cols = ["name", "city", "state", "zip5", "ntee_cd", "ntee_desc", "revenue_usd", "asset_usd", "tax_period"]
+    cols = ["name", "city", "state", "zip5", "ntee_cd", "ntee_desc", "revenue_usd", "asset_usd", "tax_period",
+            "individual"]
     web = {
         "dataset": DATASET,
         "title": "Museums and arts nonprofits with revenue over $10 million (IRS EO BMF snapshot)",
@@ -287,7 +309,8 @@ def main():
                  "Organizations Business Master File (files dated %s). Rule: largest revenue first, all %d such "
                  "organisations (%d museums, %d performing arts, %d visual arts). Amounts are from each "
                  "organisation's own latest return (tax_period, newest %s, so the as-of date is the end of that "
-                 "month); many are a year or more old. Names that read as a person's name are left out."
+                 "month); many are a year or more old. individual = 1 marks a name that reads as a person's name "
+                 "(kept as published)."
                  % ("{:,}".format(a.min_revenue), ", ".join(file_dates), len(rows), seg_counts.get("museum", 0),
                     seg_counts.get("performing_arts", 0), seg_counts.get("visual_arts", 0), newest)),
         "cols": cols,
@@ -308,23 +331,26 @@ def main():
                               % (newest, ", ".join(file_dates))),
         "licence": "U.S. Government work, public domain (17 U.S.C. 105); IRS public extract, no key or login used.",
         "refresh": ("Monthly: the IRS replaces the four regional files about the second Monday of each month. "
-                    "Re-running streams the four files (about 345 MB in total, 4 requests), keeps only the matching "
-                    "rows in memory and writes no raw file."),
+                    "Re-running streams the four files (about 345 MB in total, 4 requests) and keeps only the matching "
+                    "rows in memory; with --keep-raw the files are also saved gzip-compressed under "
+                    "<cache>/raw/irs_eo_museums/."),
         "filters": ("NTEE code A40, A5x or A6x (%d organisations in the four files) and REVENUE_AMT above %d (%d). "
-                    "Not staged: %d organisations whose name reads as a person's name, %d with a blank name. %d "
-                    "secondary names (SORT_NAME) that read as a person's name were blanked. ICO (in-care-of) and "
-                    "STREET are never read into the stage."
-                    % (stats["ntee_match"], a.min_revenue, stats["over_threshold"], stats["person_name"],
-                       stats["blank_name"], stats["alt_name_blanked"])),
+                    "Not staged: %d with a blank name. Organisations whose name reads as a person's name are kept "
+                    "and flagged individual = 1 (%d); secondary names (SORT_NAME) that read as a person's name are "
+                    "kept as published and flagged alt_name_individual = 1 (%d). ICO (in-care-of) and STREET are "
+                    "not read into the stage for any row (column selection)."
+                    % (stats["ntee_match"], a.min_revenue, stats["over_threshold"], stats["blank_name"],
+                       stats["individual_rows"], stats["alt_name_reads_as_person"])),
         "tables": {
             "orgs": {
                 "rows_source": stats["rows_source"], "rows_kept": len(rows), "gz_bytes": gz_bytes,
+                "individual_rows": stats["individual_rows"],
                 "level": "one row per exempt organisation (EIN)",
                 "fields": {
                     "ein": "Employer Identification Number of the exempt organisation (EIN), kept for joins to Form "
                            "990 data; never shown in the web file",
                     "name": "organisation name (NAME)",
-                    "alt_name": "secondary / sort name (SORT_NAME), blanked when it reads as a person's name",
+                    "alt_name": "secondary / sort name (SORT_NAME) as published",
                     "city": "city (CITY)", "state": "2-letter state (STATE)", "zip5": "first 5 digits of ZIP",
                     "ntee_cd": "NTEE code as published (NTEE_CD)", "ntee_desc": "short NTEE description",
                     "segment": "museum (A5x), visual_arts (A40) or performing_arts (A6x)",
@@ -335,6 +361,11 @@ def main():
                     "subsection": "IRC 501(c) subsection code (03 = 501(c)(3))",
                     "ruling_year": "year of the IRS ruling (RULING)",
                     "source_file": "regional file the row came from (eo1..eo4)",
+                    "individual": "1 when the organisation name reads as a person's name (shared screen plus the "
+                                  "two-word supplement; arts words never count), else 0; the row is kept either way",
+                    "individual_basis": "reason for individual = 1 (e.g. given_first, two_name_words), else null",
+                    "alt_name_individual": "1 when alt_name reads as a person's name, else 0; alt_name is kept "
+                                           "as published either way",
                 },
             },
         },
@@ -347,11 +378,22 @@ def main():
         "person_rule": ("The organisation name is screened with the shared sam_fpds_entities.person_name_basis (given "
                         "names and surnames counted from the FAA registry's individual registrants) plus the narrow "
                         "two-word supplement used by exim_authorizations; names holding an arts word (museum, theatre, "
-                        "symphony, opera, ballet, arts, gallery ...) are never treated as people. The in-care-of (ICO) "
-                        "field, which names people, is never read."),
-        "person_rows_dropped": stats["person_name"],
+                        "symphony, opera, ballet, arts, gallery ...) are never treated as people. Rows are kept and "
+                        "flagged, never dropped or blanked, for being a person (owner decision 2026-12-09): "
+                        "individual = 1 when the name reads as a person's (reason in individual_basis), "
+                        "alt_name_individual = 1 when the SORT_NAME does; name and alt_name stay as published. "
+                        "%d rows flagged. Filter individual = 0 for organisations only. The in-care-of (ICO) field "
+                        "is not read (column selection)." % stats["individual_rows"]),
+        "person_rows_dropped": 0,
+        "individual_rows": {"orgs": stats["individual_rows"]},
+        "alt_name_reads_as_person": stats["alt_name_reads_as_person"],
         "person_reasons": dict(reasons),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: an organisation whose name reads as "
+            "a person's name is kept with its name, city, state and ZIP and flagged individual = 1 (%d rows); "
+            "secondary names are kept as published. The flag is a name-shape test, so it can miss individuals and "
+            "flag an organisation named after a person; filter individual = 0 for organisations."
+            % stats["individual_rows"],
             "Amounts come from each organisation's latest return processed by the IRS; tax periods range over "
             "several years, so revenue is not a same-year comparison.",
             "Organisations filing under a group exemption or as part of a university or city (e.g. a university art "
@@ -366,7 +408,7 @@ def main():
         json.dump(prov, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print(json.dumps({"rows_source": stats["rows_source"], "kept": len(rows), "segments": dict(seg_counts),
-                      "person_dropped": stats["person_name"], "gz_bytes": gz_bytes, "source_as_of": as_of,
+                      "individual_rows": stats["individual_rows"], "gz_bytes": gz_bytes, "source_as_of": as_of,
                       "web_bytes": os.path.getsize(WEB_PATH)}))
 
 

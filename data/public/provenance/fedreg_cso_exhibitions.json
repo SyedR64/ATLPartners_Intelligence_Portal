@@ -24,7 +24,8 @@
    "rows_source": 2537,
    "rows_kept": 3326,
    "notices": 2509,
-   "gz_bytes": 217470,
+   "gz_bytes": 220853,
+   "individual_rows": 0,
    "level": "one row per notice x venue",
    "fields": {
     "document_number": "Federal Register document number",
@@ -40,7 +41,9 @@
     "state": "2-letter state",
     "open_date": "ISO date the display opens at this venue ('from on or about'), when stated",
     "close_date": "ISO date the display closes at this venue ('until on or about'), when stated",
-    "html_url": "Federal Register page of the notice"
+    "html_url": "Federal Register page of the notice",
+    "individual": "1 when the venue name (with no institution word) reads as a person's name under the shared screen, else 0; the row and venue are kept either way",
+    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null"
    }
   }
  },
@@ -92,10 +95,14 @@
    "2026": 65
   }
  },
- "person_rule": "sam_fpds_entities.person_name_basis (the layer's shared screen) is run on each venue name unless the name holds an institution word (museum, gallery, library, foundation, center, university, ...), because museums are often named after people (e.g. a founder's name + 'Museum'). A venue that reads as a person's name is not staged. 0 dropped.",
+ "person_rule": "sam_fpds_entities.person_name_basis (the layer's shared screen) is run on each venue name unless the name holds an institution word (museum, gallery, library, foundation, center, university, ...), because museums are often named after people (e.g. a founder's name + 'Museum'). Rows are kept and flagged, never dropped, for being a person (owner decision 2026-12-09): a venue that reads as a person's name is staged as published with individual = 1 (reason in individual_basis). 0 flagged. Filter individual = 0 for organisations only.",
  "person_rows_dropped": 0,
+ "individual_rows": {
+  "notices": 0
+ },
  "person_reasons": {},
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: a venue whose name reads as a person's name (e.g. a private collection or residence) is kept with its city and state and flagged individual = 1 (0 rows), not dropped. The flag is a name-shape test, so it can miss individuals and flag an institution named after a person; filter individual = 0 for organisations.",
   "Fine art and museum loans only: the notices cover objects borrowed from abroad for which immunity from seizure was sought, not domestic tours, private sales, gallery or auction shipments.",
   "Venues and dates come from the abstract only. Notices since about 2020 name the venue(s) but give no dates in the abstract (dates are in the full text, which is not fetched); older notices state 'from on or about ... until on or about ...'.",
   "Notices published before about 1998 have short abstracts with no venue; those keep one row with name null. Some notices name galleries inside a museum, or several objects with different dates; the venue text is kept as written.",
