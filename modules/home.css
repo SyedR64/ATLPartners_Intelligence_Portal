@@ -5,6 +5,9 @@
 .hm-sec{display:flex;flex-direction:column;gap:var(--sys-sp-3);min-width:0}
 .hm-src{margin:0}
 
+/* the film on the firm home: one 16:9 player, no wider than a reading column */
+.hm-film-v{display:block;width:100%;max-width:760px;aspect-ratio:16/9;height:auto;border-radius:var(--sys-r);border:1px solid var(--sys-line);background:#000}
+
 /* the nine companies as a table (the "Table" toggle on the section head): one line per cell where the width allows */
 .hm-cos .sys-table th,.hm-cos .sys-table td{padding:9px 12px}
 .hm-cos .sys-table td{vertical-align:middle;white-space:nowrap}
