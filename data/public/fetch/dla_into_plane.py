@@ -20,8 +20,9 @@ Source (Defense Logistics Agency Energy, no key, no login, no form, User-Agent "
 Filters
     * Kept: lines at US airports: COUNTRY/STATE a US state, DC, or a US territory (PR, GU, VI, AS, MP).
       Freely associated states (Palau, Marshall Islands) and foreign airports are dropped.
-    * Person screen: rows whose fuel vendor name reads as a person's name are not staged (counted only);
-      operator names that read as a person's name are blanked with the operator address.
+    * Person flag: every US line is kept with vendor, operator and operator address as published. individual = 1
+      (reason in individual_basis) when the fuel vendor name reads as a person's name; operator_individual = 1
+      (reason in operator_individual_basis) when the refueling operator name does.
     * gallons = QUANTITY on fuel product lines only (PRODUCT starts "TURBINE FUEL"); fee, tax and additive lines
       repeat the fuel quantity and get gallons null so sums do not double count.
     * Airport city, FAA LocID, lat and lon come from the FAA 5010 stage table (<cache>/stage/faa_airport_5010)
@@ -31,7 +32,8 @@ Outputs
     stage  <stage-dir>/contracts.jsonl.gz      one row per contract line item at a US airport
     web    data/public/web/dla_into_plane.json  one row per US airport with a current contract, soonest end first
     prov   data/public/provenance/dla_into_plane.json
-    The raw CSV goes to <cache>/raw/dla_into_plane/ and is deleted after staging unless --keep-raw.
+    The raw CSV goes to <cache>/raw/dla_into_plane/ipcis_contracts.csv.gz (gzip of the bytes served) and is deleted
+    after staging unless --keep-raw.
 
 Usage
     python3 data/public/fetch/dla_into_plane.py [--raw-dir DIR] [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--keep-raw]
@@ -224,8 +226,8 @@ def main():
     if "text/csv" not in hdr.get("content-type", "") or b"LOCATION" not in body[:3000]:
         raise SystemExit("unexpected answer (%s, %s): the endpoint may now need a session; stopping"
                          % (status, hdr.get("content-type")))
-    raw_path = os.path.join(a.raw_dir, "ipcis_contracts.csv")
-    with open(raw_path, "wb") as f:
+    raw_path = os.path.join(a.raw_dir, "ipcis_contracts.csv.gz")
+    with gzip.open(raw_path, "wb") as f:
         f.write(body)
     sha, nbytes = hashlib.sha256(body).hexdigest(), len(body)
     log("downloaded %d bytes" % nbytes)
@@ -262,19 +264,15 @@ def main():
             continue
         vendor = re.sub(r"\s+", " ", g("VENDOR NAME")) or None
         operator = re.sub(r"\s+", " ", g("REFUELING OPERATOR NAME")) or None
-        if vendor:
-            b = person_basis(vendor, given, surnames)
-            if b:
-                stats["vendor_person_rows_dropped"] += 1
-                person_reasons["vendor_" + b] += 1
-                continue
+        vb = person_basis(vendor, given, surnames) if vendor else None
+        if vb:
+            stats["individual_rows"] += 1
+            person_reasons["vendor_" + vb] += 1
         addr = parse_addr(g("REFUELING OPERATOR ADDR"))
-        if operator:
-            b = person_basis(operator, given, surnames)
-            if b:
-                stats["operator_person_blanked"] += 1
-                person_reasons["operator_" + b] += 1
-                operator, addr = None, {"street": None, "city": None, "state": None, "zip5": None}
+        ob = person_basis(operator, given, surnames) if operator else None
+        if ob:
+            stats["operator_individual_rows"] += 1
+            person_reasons["operator_" + ob] += 1
         start, end, period_note = period(g("CONTRACT PERIOD"))
         product = re.sub(r"\s+", " ", g("PRODUCT")) or None
         qty = to_int(g("QUANTITY"))
@@ -296,14 +294,16 @@ def main():
             "line_item": g("LINE ITEM") or None, "purchase_program": g("PURCHASE PROGRAM") or None,
             "product": product, "fuel_line": is_fuel, "additives": g("ADDITIVES") or None,
             "mode": g("MODE ID") or None, "quantity": qty, "gallons": qty if is_fuel else None,
+            "individual": 1 if vb else 0, "individual_basis": vb,
+            "operator_individual": 1 if ob else 0, "operator_individual_basis": ob,
         })
         stats["kept"] += 1
     out.sort(key=lambda x: (x["state"], x["icao"] or "", x["contract_number"] or "", x["line_item"] or ""))
     write_jsonl(os.path.join(a.stage_dir, "contracts.jsonl.gz"), out)
     gz_bytes = os.path.getsize(os.path.join(a.stage_dir, "contracts.jsonl.gz"))
-    log("kept %d US lines of %d (not US %d, vendor person %d, operator blanked %d)"
-        % (stats["kept"], stats["lines_source"], stats["not_us"], stats["vendor_person_rows_dropped"],
-           stats["operator_person_blanked"]))
+    log("kept %d US lines of %d (not US %d, vendor individual %d, operator individual %d)"
+        % (stats["kept"], stats["lines_source"], stats["not_us"], stats["individual_rows"],
+           stats["operator_individual_rows"]))
 
     # true as-of: newest contract start date in the file (the publisher gives no file date)
     # (a few lines start after the retrieval date; those are future periods, not an as-of)
@@ -317,7 +317,7 @@ def main():
         if not x["current"]:
             continue
         b = by.setdefault(x["icao"], {"airport": x["airport"], "state": x["state"], "ops": [], "vendors": [],
-                                      "gallons": 0, "has_gal": False, "ends": []})
+                                      "gallons": 0, "has_gal": False, "ends": [], "ind": 0})
         if x["operator"] and x["operator"] not in b["ops"]:
             b["ops"].append(x["operator"])
         if x["name"] and x["name"] not in b["vendors"]:
@@ -327,10 +327,12 @@ def main():
             b["has_gal"] = True
         if x["end_date"]:
             b["ends"].append(x["end_date"])
+        if x["individual"] or x["operator_individual"]:
+            b["ind"] = 1
     web_rows = []
     for icao, b in by.items():
         web_rows.append([icao, b["airport"], b["state"], "; ".join(b["ops"]) or None, "; ".join(b["vendors"]) or None,
-                         b["gallons"] if b["has_gal"] else None, min(b["ends"]) if b["ends"] else None])
+                         b["gallons"] if b["has_gal"] else None, min(b["ends"]) if b["ends"] else None, b["ind"]])
     web_rows.sort(key=lambda r: (r[6] or "9999", -(r[5] or 0), r[0]))
     airports_any = len({x["icao"] for x in out})
     web = {
@@ -346,10 +348,11 @@ def main():
                  "operator, vendor the fuel supplier on the contract (several are joined with ';'). gallons sums the "
                  "contracts' estimated quantity on turbine fuel lines over each full contract period (fee, tax and "
                  "additive lines repeat the quantity and are not counted). end_date is the soonest contract period "
-                 "end at the airport; sorted soonest first, then larger gallons. Operator names that read as a "
-                 "person's name are blank. Prices are not shown."
+                 "end at the airport; sorted soonest first, then larger gallons. individual = 1 when a current "
+                 "vendor or operator name at the airport reads as a person's name (kept as published). Prices are "
+                 "not shown."
                  % (a.retrieved, source_as_of, len(web_rows), airports_any)),
-        "cols": ["icao", "airport", "state", "operator", "vendor", "gallons", "end_date"],
+        "cols": ["icao", "airport", "state", "operator", "vendor", "gallons", "end_date", "individual"],
         "rows": web_rows,
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
@@ -365,8 +368,7 @@ def main():
         "lat": "airport latitude from FAA 5010", "lon": "airport longitude from FAA 5010",
         "name": "fuel vendor on the contract (VENDOR NAME); null when blank",
         "name_key": "resolve.nm(name)",
-        "operator": "into-plane refueling operator (REFUELING OPERATOR NAME); null when blank or when it reads as a "
-                    "person's name",
+        "operator": "into-plane refueling operator (REFUELING OPERATOR NAME) as published; null when blank",
         "operator_key": "resolve.nm(operator)",
         "operator_street": "operator business address before the city (REFUELING OPERATOR ADDR); the whole address "
                            "text when city is not separable",
@@ -384,6 +386,12 @@ def main():
         "quantity": "estimated quantity for the line over the contract period (QUANTITY), integer as published",
         "gallons": "quantity on fuel lines only (null on fee, tax and additive lines, which repeat the fuel quantity); "
                    "the file prints no unit, DLA into-plane quantities are US gallons",
+        "individual": "1 when the fuel vendor name reads as a person's name (shared screen plus the two-word "
+                      "supplement), else 0; the row is kept either way",
+        "individual_basis": "reason for individual = 1, else null",
+        "operator_individual": "1 when the refueling operator name reads as a person's name, else 0; operator and "
+                               "its address are kept as published either way",
+        "operator_individual_basis": "reason for operator_individual = 1, else null",
     }
     prov = {
         "dataset": DATASET,
@@ -407,10 +415,14 @@ def main():
                    "monthly, one GET",
         "filters": ("Kept contract lines whose COUNTRY/STATE is a US state, DC or a US territory (PR, GU, VI, AS, "
                     "MP); %d foreign or freely-associated-state lines dropped. Vendor names reading as a person's "
-                    "name drop the row; operator names reading as a person's name are blanked with the address. "
-                    "Phone, award price and total dollar value are never staged." % stats["not_us"]),
+                    "name are kept and flagged individual = 1 (%d); operator names reading as a person's name are kept "
+                    "with their address and flagged operator_individual = 1 (%d). Phone, award price and total dollar "
+                    "value are never staged." % (stats["not_us"], stats["individual_rows"],
+                                                 stats["operator_individual_rows"])),
         "tables": {"contracts": {"rows_source": stats["lines_source"], "rows_kept": stats["kept"],
                                  "gz_bytes": gz_bytes, "fields": fields,
+                                 "individual_rows": stats["individual_rows"],
+                                 "operator_individual_rows": stats["operator_individual_rows"],
                                  "airports": airports_any,
                                  "airports_with_current_contract": len(web_rows),
                                  "fuel_lines": sum(1 for x in out if x["fuel_line"]),
@@ -421,13 +433,29 @@ def main():
                  "contract_number"],
         "person_rule": ("Shared screen sam_fpds_entities.person_name_basis (FAA-registry given names and surnames) "
                         "plus the exim_authorizations two-word supplement (an 'initial' hit on a 25-character name ending in one "
-                        "letter is a cut-off word, not a middle initial), on VENDOR NAME (row dropped) and REFUELING "
-                        "OPERATOR NAME (operator and its address blanked). Phone numbers are never staged."),
+                        "letter is a cut-off word, not a middle initial), on VENDOR NAME and REFUELING OPERATOR NAME. "
+                        "Rows are kept and flagged, never dropped or blanked, for being a person (owner decision "
+                        "2026-12-09): individual = 1 for a person-like vendor, operator_individual = 1 for a "
+                        "person-like operator (reasons in individual_basis, operator_individual_basis); vendor, "
+                        "operator and operator address stay as published. %d vendor and %d operator flags. Filter "
+                        "individual = 0 and operator_individual = 0 for organisations only. Phone numbers, award "
+                        "prices and dollar values are not staged for any row (column selection; the file is bannered "
+                        "source selection information)." % (stats["individual_rows"],
+                                                            stats["operator_individual_rows"])),
+        "person_rows_dropped": 0,
+        "individual_rows": {"contracts": stats["individual_rows"]},
+        "operator_individual_rows": {"contracts": stats["operator_individual_rows"]},
         "person_counts": dict(person_reasons),
         "stats": dict(stats),
         "web": {"rows": len(web_rows), "rule": "one row per US airport with a current contract line; soonest "
                                                "end_date first"},
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: vendors and refueling operators whose "
+            "name reads as a person's name are kept, with the operator's address, and flagged individual = 1 (%d "
+            "lines) or operator_individual = 1 (%d lines). The flag is a name-shape test on names the source cuts at "
+            "25 characters, so it can miss individuals and flag a firm named after a person; filter on the flags for "
+            "organisations only. Operator phone is not staged for any row."
+            % (stats["individual_rows"], stats["operator_individual_rows"]),
             "No publication date in the file; source_as_of is the newest US contract start date up to the retrieval date.",
             "Quantity unit is not printed; DLA into-plane quantities are US gallons. Quantities are estimates for "
             "the full contract period, not annual volumes.",

@@ -4,7 +4,7 @@
  "source_url": "https://data.bts.gov/d/9tn7-rkk2",
  "retrieved": "2026-12-09",
  "source_as_of": "2024-12-12",
- "note": "BTS Form 41 figures as published, per air carrier (real figures, not estimates). Rows = every carrier with operating revenue or employee rows for 2024 or later (58 carriers), ranked by op_revenue_usd of the carrier's latest full year, then employees_fte. op_revenue_usd is total operating revenue in US dollars (Schedule P-1.2) for revenue_period; op_revenue_ytd_usd is the partial-year figure for revenue_ytd_period (2026Q1-2 = quarters 1-2), not comparable with full years. employees_* are average annual employment (Schedule P-1(a)) for employees_period; employees_ytd_fte covers 2026M1-8 (months 1-8). aircraft and avg_aircraft_age_years come from the AFF fleet-age table, which ends in 2023. carrier_code is the DOT UNIQUE_CARRIER code (same code space as T-100); for the employee and fleet tables, which publish names only, it is bridged by carrier name. source_as_of is the oldest of the three files' data.bts.gov rowsUpdatedAt dates: employees 2026-10-27, operating revenue 2026-10-27, fleet age 2024-12-12. At publish, the name screen left out 0 rows (0 whose name does not read as a business, 0 whose database record is left out for privacy), blanked 0 trade names and 0 other names, and cut 0 streets to the street number (counts since the fetch script wrote this file; see privacy_screen).",
+ "note": "BTS Form 41 figures as published, per air carrier (real figures, not estimates). Rows = every carrier with operating revenue or employee rows for 2024 or later (58 carriers), ranked by op_revenue_usd of the carrier's latest full year, then employees_fte. op_revenue_usd is total operating revenue in US dollars (Schedule P-1.2) for revenue_period; op_revenue_ytd_usd is the partial-year figure for revenue_ytd_period (2026Q1-2 = quarters 1-2), not comparable with full years. employees_* are average annual employment (Schedule P-1(a)) for employees_period; employees_ytd_fte covers 2026M1-8 (months 1-8). aircraft and avg_aircraft_age_years come from the AFF fleet-age table, which ends in 2023. carrier_code is the DOT UNIQUE_CARRIER code (same code space as T-100); for the employee and fleet tables, which publish names only, it is bridged by carrier name. source_as_of is the oldest of the three files' data.bts.gov rowsUpdatedAt dates: employees 2026-10-27, operating revenue 2026-10-27, fleet age 2024-12-12. individual = 1 marks a carrier whose name reads as a person's name (0 rows); filter individual = 0 for organisations only.",
  "cols": [
   "rank",
   "carrier",
@@ -20,7 +20,8 @@
   "employees_ytd_fte",
   "fleet_period",
   "aircraft",
-  "avg_aircraft_age_years"
+  "avg_aircraft_age_years",
+  "individual"
  ],
  "rows": [
   [
@@ -38,7 +39,8 @@
    342696,
    "2023",
    724,
-   22.8
+   22.8,
+   0
   ],
   [
    2,
@@ -55,7 +57,8 @@
    105204,
    "2023",
    958,
-   13.8
+   13.8,
+   0
   ],
   [
    3,
@@ -72,7 +75,8 @@
    105547,
    "2023",
    932,
-   15.6
+   15.6,
+   0
   ],
   [
    4,
@@ -89,7 +93,8 @@
    104478,
    "2023",
    965,
-   12.5
+   12.5,
+   0
   ],
   [
    5,
@@ -106,7 +111,8 @@
    73327,
    "2023",
    817,
-   10.9
+   10.9,
+   0
   ],
   [
    6,
@@ -123,7 +129,8 @@
    28090,
    "2023",
    230,
-   9.1
+   9.1,
+   0
   ],
   [
    7,
@@ -140,7 +147,8 @@
    20225,
    "2023",
    286,
-   11.9
+   11.9,
+   0
   ],
   [
    8,
@@ -157,7 +165,8 @@
    7594,
    "2023",
    294,
-   21.4
+   21.4,
+   0
   ],
   [
    9,
@@ -174,7 +183,8 @@
    4433,
    "2023",
    102,
-   20.6
+   20.6,
+   0
   ],
   [
    10,
@@ -191,7 +201,8 @@
    4978,
    "2023",
    203,
-   6.1
+   6.1,
+   0
   ],
   [
    11,
@@ -208,7 +219,8 @@
    8193,
    "2023",
    136,
-   3.9
+   3.9,
+   0
   ],
   [
    12,
@@ -225,7 +237,8 @@
    15033,
    "2023",
    547,
-   12.7
+   12.7,
+   0
   ],
   [
    13,
@@ -242,7 +255,8 @@
    null,
    "2023",
    60,
-   12.1
+   12.1,
+   0
   ],
   [
    14,
@@ -259,7 +273,8 @@
    5652,
    "2023",
    123,
-   14.9
+   14.9,
+   0
   ],
   [
    15,
@@ -276,7 +291,8 @@
    16864,
    "2023",
    179,
-   11.1
+   11.1,
+   0
   ],
   [
    16,
@@ -293,7 +309,8 @@
    3234,
    "2023",
    35,
-   23.5
+   23.5,
+   0
   ],
   [
    17,
@@ -310,7 +327,8 @@
    6703,
    "2023",
    218,
-   12.5
+   12.5,
+   0
   ],
   [
    18,
@@ -327,7 +345,8 @@
    5157,
    "2023",
    141,
-   11.5
+   11.5,
+   0
   ],
   [
    19,
@@ -344,7 +363,8 @@
    2794,
    "2023",
    60,
-   15.3
+   15.3,
+   0
   ],
   [
    20,
@@ -361,7 +381,8 @@
    2463,
    "2023",
    37,
-   6.8
+   6.8,
+   0
   ],
   [
    21,
@@ -378,7 +399,8 @@
    8169,
    "2023",
    58,
-   20.1
+   20.1,
+   0
   ],
   [
    22,
@@ -395,7 +417,8 @@
    645,
    "2023",
    11,
-   25.5
+   25.5,
+   0
   ],
   [
    23,
@@ -412,7 +435,8 @@
    5039,
    "2023",
    128,
-   13.0
+   13.0,
+   0
   ],
   [
    24,
@@ -429,7 +453,8 @@
    1192,
    "2023",
    49,
-   29.6
+   29.6,
+   0
   ],
   [
    25,
@@ -446,7 +471,8 @@
    726,
    "2023",
    16,
-   28.4
+   28.4,
+   0
   ],
   [
    26,
@@ -463,7 +489,8 @@
    3248,
    "2023",
    41,
-   3.9
+   3.9,
+   0
   ],
   [
    27,
@@ -480,7 +507,8 @@
    859,
    "2023",
    14,
-   22.7
+   22.7,
+   0
   ],
   [
    28,
@@ -497,7 +525,8 @@
    2,
    "2023",
    17,
-   18.5
+   18.5,
+   0
   ],
   [
    29,
@@ -514,7 +543,8 @@
    773,
    "2023",
    16,
-   15.2
+   15.2,
+   0
   ],
   [
    30,
@@ -531,7 +561,8 @@
    670,
    "2023",
    24,
-   34.2
+   34.2,
+   0
   ],
   [
    31,
@@ -548,7 +579,8 @@
    1592,
    "2023",
    105,
-   9.1
+   9.1,
+   0
   ],
   [
    32,
@@ -565,7 +597,8 @@
    1363,
    "2023",
    67,
-   18.9
+   18.9,
+   0
   ],
   [
    33,
@@ -582,7 +615,8 @@
    1124,
    "2023",
    49,
-   19.0
+   19.0,
+   0
   ],
   [
    34,
@@ -599,7 +633,8 @@
    682,
    "2023",
    14,
-   18.2
+   18.2,
+   0
   ],
   [
    35,
@@ -616,7 +651,8 @@
    237,
    "2023",
    19,
-   28.6
+   28.6,
+   0
   ],
   [
    36,
@@ -633,7 +669,8 @@
    234,
    "2021",
    12,
-   27.6
+   27.6,
+   0
   ],
   [
    37,
@@ -650,7 +687,8 @@
    302,
    "2023",
    9,
-   31.4
+   31.4,
+   0
   ],
   [
    38,
@@ -667,7 +705,8 @@
    351,
    null,
    null,
-   null
+   null,
+   0
   ],
   [
    39,
@@ -684,7 +723,8 @@
    947,
    "2023",
    56,
-   9.7
+   9.7,
+   0
   ],
   [
    40,
@@ -701,7 +741,8 @@
    155,
    "2021",
    2,
-   17.5
+   17.5,
+   0
   ],
   [
    41,
@@ -718,7 +759,8 @@
    108,
    "2022",
    19,
-   15.3
+   15.3,
+   0
   ],
   [
    42,
@@ -735,7 +777,8 @@
    207,
    "2023",
    9,
-   44.7
+   44.7,
+   0
   ],
   [
    43,
@@ -752,7 +795,8 @@
    368,
    "2021",
    1,
-   26.0
+   26.0,
+   0
   ],
   [
    44,
@@ -769,7 +813,8 @@
    316,
    "2023",
    18,
-   35.7
+   35.7,
+   0
   ],
   [
    45,
@@ -786,7 +831,8 @@
    null,
    "2023",
    36,
-   27.6
+   27.6,
+   0
   ],
   [
    46,
@@ -803,7 +849,8 @@
    213,
    "2023",
    9,
-   33.1
+   33.1,
+   0
   ],
   [
    47,
@@ -820,7 +867,8 @@
    333,
    "2023",
    63,
-   20.8
+   20.8,
+   0
   ],
   [
    48,
@@ -837,7 +885,8 @@
    94,
    "2023",
    4,
-   31.2
+   31.2,
+   0
   ],
   [
    49,
@@ -854,7 +903,8 @@
    171,
    "2023",
    12,
-   33.1
+   33.1,
+   0
   ],
   [
    50,
@@ -871,7 +921,8 @@
    152,
    "2023",
    15,
-   40.3
+   40.3,
+   0
   ],
   [
    51,
@@ -888,7 +939,8 @@
    191,
    "2023",
    6,
-   32.0
+   32.0,
+   0
   ],
   [
    52,
@@ -905,7 +957,8 @@
    136,
    "2023",
    17,
-   51.9
+   51.9,
+   0
   ],
   [
    53,
@@ -922,7 +975,8 @@
    null,
    "2022",
    17,
-   7.6
+   7.6,
+   0
   ],
   [
    54,
@@ -939,7 +993,8 @@
    54,
    "2023",
    4,
-   23.2
+   23.2,
+   0
   ],
   [
    55,
@@ -956,7 +1011,8 @@
    null,
    "2023",
    5,
-   18.0
+   18.0,
+   0
   ],
   [
    56,
@@ -973,7 +1029,8 @@
    40,
    "2023",
    3,
-   17.0
+   17.0,
+   0
   ],
   [
    57,
@@ -990,7 +1047,8 @@
    32,
    "2023",
    5,
-   52.4
+   52.4,
+   0
   ],
   [
    58,
@@ -1007,30 +1065,8 @@
    30,
    "2023",
    2,
-   27.0
+   27.0,
+   0
   ]
- ],
- "privacy_screen": {
-  "built": "2026-12-09",
-  "rule": "build_db.py publish screens this file like the database: a row is dropped when its name does not read as a business (the allow-list in index.json privacy.published) or when the database row with its key (faa_cert, dot_number, uei or lei; the entity id for acquisition targets) was left out for privacy; a trade name (dba) is blanked unless it passes the industry-word and dictionary rule, other names (parent names) unless they read as a business; streets keep only the part from the street number on; HTML entities in names (&amp;, &#39;) are decoded. counts_since_fetch adds up every publish since the fetch script last wrote the file.",
-  "rows_listed": 0,
-  "counts_this_publish": {
-   "rows_dropped_name_not_a_business": 0,
-   "rows_dropped_record_left_out_of_the_database": 0,
-   "trade_names_blanked": 0,
-   "other_names_blanked": 0,
-   "streets_cut_to_the_number": 0,
-   "streets_blanked": 0,
-   "html_entities_decoded": 0
-  },
-  "counts_since_fetch": {
-   "rows_dropped_name_not_a_business": 0,
-   "rows_dropped_record_left_out_of_the_database": 0,
-   "trade_names_blanked": 0,
-   "other_names_blanked": 0,
-   "streets_cut_to_the_number": 0,
-   "streets_blanked": 0,
-   "html_entities_decoded": 0
-  }
- }
+ ]
 }

@@ -13,16 +13,17 @@ Source
 Joins (read-only, built earlier by other fetchers)
     <cache>/stage/faa_registry/aircraft.jsonl.gz   FAA Releasable Aircraft Registry: n_number (with leading N), class,
         mfr, model, serial, owner name (read in memory only to compare its resolve.nm() key with the operator's; owner
-        names are never stored here), owner state/zip5, is_person. Also the source of the given-name/surname word lists
+        names are not stored here), owner state/zip5, is_person. Also the source of the given-name/surname word lists
         for the shared person-name screen (sam_fpds_entities.load_given_names).
     <cache>/entity_keys.json.gz   entity keys the layer has already resolved (uei, dot, cage, name_zip5, name_state).
     The operator list carries no address. state_reg_calc / zip5_reg_calc are DERIVED: the most common owner state / ZIP5
-    among registry aircraft whose (non-individual) owner name key equals the operator's name key. Only those derived
+    among registry aircraft whose owner name key equals the operator's name key (individual owners included). Only those derived
     values let an operator match name_zip5 / name_state keys.
 
 Filters
-    * Operators whose published name reads as an individual's (shared screen s.person_name_basis) are dropped with all
-      their aircraft rows; counted in provenance, never named. Rows with a blank or redacted name are dropped.
+    * Operators whose published name reads as an individual's (shared screen person_name_basis, plus comma_person) are
+      kept with all their aircraft rows and flagged: individual = 1, individual_basis = the test that fired. Rows with
+      a blank or redacted name are dropped.
     * Every remaining row is kept: all Part 121/135 certificate holders are air transportation operators, which is one of
       the layer's five sectors (NAICS 481), so no sector filter removes any row (naics is not published; left out).
     * No EIN, officer, contact, phone or email fields exist in the source.
@@ -37,7 +38,7 @@ Model-family rule (family_calc; derived, not published)
 Outputs
     stage  <cache>/stage/faa_part135_operators/aircraft.jsonl.gz    one row per aircraft authorisation
     stage  <cache>/stage/faa_part135_operators/operators.jsonl.gz   one row per operator designator (DSGN)
-    web    data/public/web/faa_part135_operators.json                every kept operator, by fleet size
+    web    data/public/web/faa_part135_operators.json                every operator, by fleet size, with individual
     prov   data/public/provenance/faa_part135_operators.json
     The raw xlsx and landing page in <cache>/raw/faa_part135_operators/ are deleted afterwards (unless --keep-raw).
 
@@ -344,7 +345,7 @@ def main():
         raise SystemExit("unexpected header %r" % header)
     stats = collections.Counter()
     ops = collections.OrderedDict()   # dsgn -> operator dict
-    person_ops = {}                    # dsgn -> basis (never the name)
+    person_ops = {}                    # dsgn -> basis, for operators flagged individual (kept, not dropped)
     aircraft = []
     for row in it:
         if not any(clean(x) for x in row):
@@ -354,19 +355,16 @@ def main():
         if not name or REDACTED.match(name):
             stats["dropped_blank_or_redacted_name"] += 1
             continue
-        if dsgn in person_ops:
-            stats["person_rows_dropped"] += 1
-            continue
         if dsgn not in ops:
             basis = samf.person_name_basis(name, given, surnames) or comma_person(name)
             if basis:
                 person_ops[dsgn] = basis
-                stats["person_rows_dropped"] += 1
                 stats["person_basis_" + basis] += 1
-                continue
             ops[dsgn] = {"designator": dsgn, "name": name, "name_key": resolve.nm(name), "cfr": cfr, "chdo": chdo,
-                         "rows": 0}
+                         "rows": 0, "individual": 1 if basis else 0, "individual_basis": basis}
         op = ops[dsgn]
+        if op["individual"]:
+            stats["individual_source_rows"] += 1
         op["rows"] += 1
         if (cfr, chdo, name) != (op["cfr"], op["chdo"], op["name"]):
             stats["designator_inconsistent_rows"] += 1
@@ -380,9 +378,10 @@ def main():
         aircraft.append({"designator": dsgn, "name": name, "name_key": op["name_key"], "cfr": cfr, "chdo": chdo,
                          "make_model_series": clean(mms_raw), "registration_raw": clean(reg_raw),
                          "n_number": n_number, "n_number_bare": n_number[1:] if n_number else None,
-                         "reg_kind": kind, "serial": clean(serial_raw), "family_calc": fam, "family_rule": rule})
-    log("rows %d, operators kept %d, person operators dropped %d (%d rows), aircraft rows %d"
-        % (stats["rows_source"], len(ops), len(person_ops), stats["person_rows_dropped"], len(aircraft)))
+                         "reg_kind": kind, "serial": clean(serial_raw), "family_calc": fam, "family_rule": rule,
+                         "individual": op["individual"], "individual_basis": op["individual_basis"]})
+    log("rows %d, operators kept %d (individual %d, %d source rows), aircraft rows %d"
+        % (stats["rows_source"], len(ops), len(person_ops), stats["individual_source_rows"], len(aircraft)))
 
     # ---- duplicates of an N-number across certificates
     ncount = collections.Counter(a["n_number"] for a in aircraft if a["n_number"])
@@ -405,7 +404,7 @@ def main():
                                       "year_mfr": d.get("year_mfr"), "seats": d.get("seats"),
                                       "owner_is_person": bool(d.get("is_person")), "state": d.get("state"),
                                       "zip5": d.get("zip5")}
-            if nk in op_keys and not d.get("is_person"):
+            if nk in op_keys:
                 gz = owner_geo[nk]
                 if d.get("state"):
                     gz[0][d["state"]] += 1
@@ -448,7 +447,7 @@ def main():
         geo = owner_geo.get(o["name_key"])
         nk = o["name_key"]
         # tier 1: owner address of this certificate's own aircraft registered under the operator's name key
-        own = [reg[a["n_number"]] for a in acs if a["owner_is_operator"] and not reg[a["n_number"]]["owner_is_person"]]
+        own = [reg[a["n_number"]] for a in acs if a["owner_is_operator"]]
         st_c = collections.Counter(r["state"] for r in own if r["state"])
         z_c = collections.Counter((r["state"], r["zip5"]) for r in own if r["zip5"])
         basis = "certificate_aircraft" if (st_c or z_c) else None
@@ -470,6 +469,7 @@ def main():
         weak_counts[match_weak or "none"] += 1
         operators.append({
             "designator": dsgn, "name": o["name"], "name_key": nk,
+            "individual": o["individual"], "individual_basis": o["individual_basis"],
             "cfr": o["cfr"], "cfr_class": "both" if o["cfr"] == "121/135" else o["cfr"], "chdo": o["chdo"],
             "aircraft": len(acs), "aircraft_us_n": sum(1 for a in acs if a["n_number"]),
             "distinct_types": len(types),
@@ -503,17 +503,18 @@ def main():
     # ---- web
     web_ops = sorted(operators, key=lambda o: (-o["aircraft"], o["name"].upper()))
     cols = ["name", "cfr", "chdo", "aircraft", "distinct_types", "jets", "turboprops", "helicopters", "pistons",
-            "other_or_unknown", "in_registry", "owned_by_operator_in_registry", "state_reg_calc", "top_types"]
+            "other_or_unknown", "in_registry", "owned_by_operator_in_registry", "state_reg_calc", "top_types",
+            "individual"]
     rows = []
     for o in web_ops:
         rows.append([o["name"], o["cfr"], o["chdo"], o["aircraft"], o["distinct_types"], o["jets"], o["turboprops"],
                      o["helicopters"], o["pistons"], o["uas"] + o["unknown_type"], o["n_in_registry"],
                      o["n_owned_by_operator"],
                      o["state_reg_calc"] if o["geo_basis_calc"] == "certificate_aircraft" else None,
-                     "; ".join("%s (%d)" % (k, v) for k, v in o["top_types"][:3])])
+                     "; ".join("%s (%d)" % (k, v) for k, v in o["top_types"][:3]), o["individual"]])
     web = {"dataset": DS, "title": TITLE, "source_url": PAGE_URL, "retrieved": retrieved, "source_as_of": page_date,
-           "note": ("Every Part 121/135 certificate holder in the FAA list except %d whose name reads as an individual's, "
-                    "sorted by aircraft on the certificate (descending), then name. Aircraft classes come from a model-"
+           "note": ("Every Part 121/135 certificate holder in the FAA list, including %d whose name reads as an "
+                    "individual's (individual = 1; filter individual = 0 for organisations only), sorted by aircraft on the certificate (descending), then name. Aircraft classes come from a model-"
                     "family rule on the FAA make/model/series text (see provenance), not from the FAA. in_registry = "
                     "aircraft whose N-number is in the FAA aircraft registry; owned_by_operator_in_registry = of those, "
                     "registered to an owner whose normalised name equals the operator's. state_reg_calc is derived: the "
@@ -553,22 +554,27 @@ def main():
                     "https://www.faa.gov/web_policies"),
         "refresh": "FAA page says 'Updated weekly'; whole-list snapshot, re-run the script weekly or monthly.",
         "filters": ("All %d data rows read. %d rows with a blank or redacted operator name dropped. %d operators (%d rows) "
-                    "dropped because the operator name reads as an individual's (person_rule). %d operator-only rows "
+                    "whose name reads as an individual's are kept and flagged individual = 1 (person_rule). %d operator-only rows "
                     "(an operator listed with no aircraft) give operators but no aircraft rows. No sector filter is "
                     "needed: every Part 121/135 certificate holder is an air transportation operator (NAICS 481, one of "
                     "the layer's five sectors), so every remaining row is kept."
                     % (stats["rows_source"], stats["dropped_blank_or_redacted_name"], len(person_ops),
-                       stats["person_rows_dropped"], stats["operator_only_rows"])),
-        "person_rule": ("Operator name tested with the shared screen sam_fpds_entities.person_name_basis (no business "
+                       stats["individual_source_rows"], stats["operator_only_rows"])),
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked. Operator name tested with the shared "
+                        "screen sam_fpds_entities.person_name_basis (no business "
                         "word or legal form, 2-4 letter-only words, and a middle initial or common given name / surname "
                         "drawn from the FAA registry's individual registrants), plus a supplementary 'comma_name' test for the "
                         "'SURNAME, GIVEN [GIVEN|INITIAL] [& GIVEN]' form with no business word (comma_person in the "
-                        "script; it caught names with uncommon given names that the shared screen passes). A matching operator is dropped with all "
-                        "of its aircraft rows; only counts are kept, never names. The FAA list has no individual / sole "
-                        "proprietor field of its own."),
-        "person_rows_dropped": stats["person_rows_dropped"],
-        "person_operators_dropped": len(person_ops),
-        "person_basis_counts": {k[len("person_basis_"):]: v for k, v in stats.items() if k.startswith("person_basis_")},
+                        "script; it caught names with uncommon given names that the shared screen passes). A matching "
+                        "operator is kept with all of its aircraft rows, name as published, and every one of those rows "
+                        "carries individual = 1 and individual_basis (given_name, initial, given_first or comma_name). "
+                        "Registry aircraft owned by individuals now count toward owner_is_operator geography "
+                        "(state_reg_calc / zip5_reg_calc). The FAA list has no individual / sole proprietor field of "
+                        "its own."),
+        "person_rows_dropped": 0,
+        "person_operators_dropped": 0,
+        "individual_operators": len(person_ops),
+        "individual_basis_counts": {k[len("person_basis_"):]: v for k, v in stats.items() if k.startswith("person_basis_")},
         "family_rule": ("family_calc: ordered regular expressions on the upper-cased Aircraft M/M/S text, first hit wins; "
                         "a small-UAS registration ('FA' + 8 chars) or Matternet -> uas; helicopter families (Bell, Airbus/"
                         "Eurocopter, MBB/BK117, Leonardo/Agusta, Robinson, Sikorsky, MD/Hughes, Vertol, Schweizer, "
@@ -588,6 +594,7 @@ def main():
             "aircraft": {
                 "rows_source": stats["rows_source"] - stats["operator_only_rows"],
                 "rows_kept": len(aircraft),
+                "individual_rows": sum(a["individual"] for a in aircraft),
                 "stage_path": "<cache>/stage/%s/aircraft.jsonl.gz" % DS,
                 "family_calc_counts": {k: fam_totals[k] for k in FAMILY_ORDER},
                 "unknown_family_types": dict(unknown_types.most_common()),
@@ -600,6 +607,10 @@ def main():
                     "designator": "FAA operator designator (4 chars), source DSGN; joins operators.designator; also the "
                                   "operator designator used in other FAA Flight Standards data",
                     "name": "operator (certificate holder) name as published, source Name",
+                    "individual": "1 when the operator name reads as an individual's (person_rule), else 0; copied "
+                                  "from operators.individual",
+                    "individual_basis": "the test that set individual (given_name, initial, given_first, comma_name), "
+                                        "null when individual = 0",
                     "name_key": "resolve.nm(name): ASCII upper case, punctuation and trailing legal forms removed",
                     "cfr": "source CFR as published: '135' or '121/135'",
                     "chdo": "source CHDO: FAA certificate-holding district office code (e.g. GL07)",
@@ -631,8 +642,9 @@ def main():
                     "match": "the operator's entity-key match (copied from operators.match)",
                     "as_of": "source_as_of of the FAA list (ISO date)"}},
             "operators": {
-                "rows_source": len(ops) + len(person_ops),
+                "rows_source": len(ops),
                 "rows_kept": len(operators),
+                "individual_rows": sum(o["individual"] for o in operators),
                 "stage_path": "<cache>/stage/%s/operators.jsonl.gz" % DS,
                 "cfr_counts": dict(collections.Counter(o["cfr_class"] for o in operators)),
                 "operators_with_no_aircraft": sum(1 for o in operators if o["aircraft"] == 0),
@@ -645,6 +657,10 @@ def main():
                 "fields": {
                     "designator": "FAA operator designator (source DSGN); one row per designator",
                     "name": "operator name as published", "name_key": "resolve.nm(name)",
+                    "individual": "1 when the operator name reads as an individual's or sole proprietor's "
+                                  "(person_rule), else 0",
+                    "individual_basis": "the test that set individual (given_name, initial, given_first, comma_name), "
+                                        "null when individual = 0",
                     "cfr": "source CFR as published ('135' or '121/135')",
                     "cfr_class": "'135' or 'both' (published '121/135')",
                     "chdo": "certificate-holding district office code",
@@ -659,10 +675,11 @@ def main():
                     "n_shared_with_other_certs": "aircraft whose N-number also appears on another certificate here",
                     "top_types": "up to 5 [make_model_series (upper case), count] pairs, most common first",
                     "registry_owned_aircraft_calc": "derived: all registry aircraft (any, not only those on this "
-                                                    "certificate) whose non-individual owner name key equals name_key",
+                                                    "certificate) whose owner name key equals name_key (individual "
+                                                    "owners included)",
                     "state_reg_calc": "derived: most common owner state of (tier 1) this certificate's aircraft "
                                       "registered to an owner whose name key equals name_key, else (tier 2) any "
-                                      "registry aircraft owned under name_key (non-individual owners only); null if none",
+                                      "registry aircraft owned under name_key (individual owners included); null if none",
                     "zip5_reg_calc": "derived: most common owner ZIP5, same tiers as state_reg_calc",
                     "geo_basis_calc": "'certificate_aircraft' (tier 1), 'registry_name_only' (tier 2) or null",
                     "name_key_in_layer": "derived: name_key appears in the layer's name_state or name_zip5 keys in any "
@@ -679,6 +696,10 @@ def main():
         "keys": ["designator (FAA DSGN)", "name / name_key", "n_number (join to faa_registry.aircraft.n_number)",
                  "state_reg_calc / zip5_reg_calc (derived from the registry, for name_state / name_zip5)"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: %d operators (%d aircraft rows) hold "
+            "their certificate in a person's name and carry individual = 1. Filter individual = 0 for organisations "
+            "only; the flag is a name-shape test and can miss or over-flag." % (
+                len(person_ops), sum(a["individual"] for a in aircraft)),
             "The FAA list publishes no address, NAICS, UEI, DOT or CAGE for operators; joins are by name (resolve.nm) and "
             "by N-number to the FAA registry. Operator state/ZIP are derived from registry aircraft owned under the "
             "operator's exact name key (preferring the aircraft on its own certificate), so operators whose aircraft are owned "
@@ -696,7 +717,7 @@ def main():
         f.write("\n")
     log("provenance written")
     summary = {"rows_source": stats["rows_source"], "operators": len(operators), "aircraft": len(aircraft),
-               "person_ops": len(person_ops), "person_rows": stats["person_rows_dropped"],
+               "individual_ops": len(person_ops), "individual_rows": stats["individual_source_rows"],
                "match_ops": dict(match_counts), "weak_ops": dict(weak_counts), "match_aircraft": dict(a_match), "family": dict(fam_totals),
                "agree": dict(agree), "confusion": dict(confusion.most_common(20)),
                "unknown": dict(unknown_types.most_common(20)), "stats": dict(stats)}

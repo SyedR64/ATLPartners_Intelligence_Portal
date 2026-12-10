@@ -3,7 +3,7 @@
 
 Source
     USAspending.gov API v2 (U.S. Department of the Treasury, Bureau of the Fiscal Service), https://api.usaspending.gov
-    No key or login; User-Agent "ATL-public-data/1.0"; one request at a time, at least MIN_INTERVAL s apart, with
+    No key or login; generic User-Agent "public-data-fetch/1.0"; one request at a time, at least MIN_INTERVAL s apart, with
     backoff on 403/429/5xx (the API sits behind an Akamai edge that answers 403 to bursts). Endpoints used:
       GET  /api/v2/awards/last_updated/               the publisher's load date
       POST /api/v2/search/spending_by_award_count/    slice sizes
@@ -20,13 +20,18 @@ Filters (the research note's saved filter, widened as the brief asks)
       * psc_codes 2320 (trucks and truck tractors, wheeled) or 3805 (earth moving and excavating equipment, where SkyMark's
         own refueler orders are often coded) with the API keyword search on 'refuel', 'refueler', 'refuelers',
         'fuel truck' or 'fuel trucks'.
-    Awards whose recipient name reads as a private person's name are dropped (shared screen, see person_rule).
+    Awards to a placeholder for many recipients (MULTIPLE RECIPIENTS, ...) are dropped. Awards to individuals and sole
+    proprietors are kept as published and flagged: individual = 1 when the recipient name reads as a private person's
+    name (shared screen, see person_rule) or is USAspending's placeholder for an individual; individual_basis gives the
+    reason. Filter individual = 0 for organisations only.
 
 Outputs
     stage <stage-dir>/awards.jsonl.gz     one row per award (generated_internal_id)
-    web   data/public/web/usaspending_refueler_awards.json   newest first (start date, then last modified)
+    web   data/public/web/usaspending_refueler_awards.json   newest first (start date, then last modified), with
+          an individual column
     prov  data/public/provenance/usaspending_refueler_awards.json
-    Raw API pages go to <raw-dir> (resumable) and are deleted at the end unless --keep-raw.
+    Raw API rows go to <raw-dir>/<query>.jsonl.gz (gzip JSON lines; resumable) and are deleted at the end unless
+    --keep-raw. A finished query file already on disk is re-used without new award requests.
 
 Usage
     python3 data/public/fetch/usaspending_refueler_awards.py [--raw-dir DIR] [--stage-dir DIR] [--retrieved YYYY-MM-DD]
@@ -48,7 +53,7 @@ import urllib.request
 
 DATASET = "usaspending_refueler_awards"
 API = "https://api.usaspending.gov/api/v2/"
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 HOME = os.path.expanduser("~")
 FETCH_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(FETCH_DIR, "..", "..", ".."))
@@ -286,9 +291,8 @@ def main():
             continue
         basis = person_basis(name, country, given, surnames)
         if basis:
-            stats["person_name"] += 1
+            stats["individual"] += 1
             reasons[basis] += 1
-            continue
         naics = r.get("NAICS") or {}
         psc = r.get("PSC") or {}
         q = sorted(hits[k])
@@ -320,14 +324,16 @@ def main():
             "match_basis": "psc_4930" if "psc_4930" in hits[k] else "psc_2320_3805_keyword",
             "keywords_matched": kws or None,
             "keyword_in_description": bool(desc and DESC_RX.search(desc)),
+            "individual": 1 if basis else 0,
+            "individual_basis": basis,
         })
     stats["kept"] = len(out)
     out.sort(key=lambda r: (r["start_date"] or "", r["last_modified_date"] or "", r["award_key"]), reverse=True)
     stage_path = os.path.join(a.stage_dir, "awards.jsonl.gz")
     write_jsonl(stage_path, out)
     gz_bytes = os.path.getsize(stage_path)
-    log("stage awards: %d rows, %d bytes gz (person %d, placeholder %d)"
-        % (len(out), gz_bytes, stats["person_name"], stats["placeholder_name"]))
+    log("stage awards: %d rows, %d bytes gz (individual %d kept and flagged, placeholder %d dropped)"
+        % (len(out), gz_bytes, stats["individual"], stats["placeholder_name"]))
 
     newest_action = newest_action_date(retrieved)
     newest_mod = max((r["last_modified_date"] for r in out if r["last_modified_date"]
@@ -342,7 +348,7 @@ def main():
 
     # ---- web file: every kept award, newest first, within the size budget
     cols = ["name", "recipient_uei", "city", "state", "award_id", "agency", "sub_agency", "naics", "psc", "amount_usd",
-            "start_date", "pop_end_date", "description", "match_basis", "keyword_in_description"]
+            "start_date", "pop_end_date", "description", "match_basis", "keyword_in_description", "individual"]
     rows = [[r[c] for c in cols] for r in out]
     while True:
         web = {
@@ -360,7 +366,8 @@ def main():
                      "kept awards listed. amount_usd = dollars obligated to date on the award (not the ceiling); "
                      "pop_end_date = current period-of-performance end. Newest transaction action date in these filters: "
                      "%s (DoD publishes contract actions with a 90-day delay, so recent DoD orders are missing). "
-                     "Awards to individuals are left out."
+                     "Awards to individuals and sole proprietors are included as published and marked individual = 1 "
+                     "(filter individual = 0 for organisations only)."
                      % (WINDOW_START, retrieved, len(rows), len(out), source_as_of)),
             "cols": cols,
             "rows": rows,
@@ -405,13 +412,15 @@ def main():
                     "award under PSC 4930, plus awards under PSC 2320 or 3805 found by the API keyword search (each of "
                     "%s run separately and unioned; the API matches the keyword in the description and other text "
                     "fields, so keyword_in_description says whether the description itself mentions it). Dropped: %d "
-                    "awards whose recipient name reads as a private person's name, %d placeholder recipient names."
-                    % (WINDOW_START, ", ".join("'%s'" % k for k in KEYWORDS), stats["person_name"],
-                       stats["placeholder_name"])),
+                    "placeholder recipient names (MULTIPLE RECIPIENTS and the like). Awards to individuals are kept and "
+                    "flagged (%d rows, see person_rule)."
+                    % (WINDOW_START, ", ".join("'%s'" % k for k in KEYWORDS), stats["placeholder_name"],
+                       stats["individual"])),
         "query_counts": counts,
         "tables": {
             "awards": {
                 "rows_source": len(rows_by_key), "rows_kept": len(out), "gz_bytes": gz_bytes,
+                "individual_rows": stats["individual"],
                 "level": "one row per prime award (generated_internal_id)",
                 "by_match_basis": dict(by_basis),
                 "fields": {
@@ -435,6 +444,8 @@ def main():
                     "match_basis": "psc_4930, or psc_2320_3805_keyword (PSC 2320/3805 found by keyword)",
                     "keywords_matched": "the keywords whose API search returned the award (null for PSC 4930 only)",
                     "keyword_in_description": "true when the description itself mentions refuel or fuel truck",
+                    "individual": "1 when the recipient is an individual or sole proprietor (person_rule), else 0; the row is kept as published",
+                    "individual_basis": "reason individual is 1 (usaspending_placeholder_individual, initial, given_name, given_first, surname_comma_given, two_name_words); null otherwise",
                 },
             },
         },
@@ -444,15 +455,24 @@ def main():
                     "keyword_awards_with_description_match": sum(1 for r in kw_rows if r["keyword_in_description"]),
                     "distinct_recipient_names": len(recipients), "web_rows": len(rows),
                     "top_recipients_by_awards": recipients.most_common(10)},
-        "person_rule": ("A recipient name is treated as a private person's name under the shared screen "
-                        "sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle "
-                        "initial or common given name/surname counted from the FAA registry's individual registrants) "
-                        "plus the exim_authorizations two-word supplement, tested on US or blank-country recipients; "
-                        "USAspending's placeholders 'REDACTED DUE TO PII' and 'PRIVATE INDIVIDUAL' count too. Such awards "
-                        "are not staged. No contact names, emails or phone numbers are requested from the API."),
-        "person_rows_dropped": stats["person_name"],
-        "person_reasons": dict(reasons),
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked: individual = 1 when the recipient name "
+                        "reads as a private person's name under the shared screen sam_fpds_entities.person_name_basis "
+                        "(letters only, 2-4 words, no business word, and a middle initial or common given name/surname "
+                        "counted from the FAA registry's individual registrants) plus the exim_authorizations two-word "
+                        "supplement, tested on US or blank-country recipients, or when the name is USAspending's "
+                        "placeholder 'REDACTED DUE TO PII' or 'PRIVATE INDIVIDUAL'; individual_basis gives the reason. "
+                        "Name, city, state and ZIP are staged as published. No contact names, emails or phone numbers are "
+                        "requested from the API."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"awards": stats["individual"], "web": sum(1 for r in rows if r[-1])},
+        "individual_basis_counts": dict(reasons),
+        "raw": ("kept under raw/%s/ (one gzip JSON lines file per query)" % DATASET) if a.keep_raw
+               else "deleted after staging (run with --keep-raw to keep)",
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: awards whose recipient is an individual "
+            "(a person-shaped name, or USAspending's PII placeholder) are staged with name, city, state and ZIP as "
+            "released and flagged individual = 1 (%d rows). Filter individual = 0 for organisations only."
+            % stats["individual"],
             "PSC 4930 is fuel dispensing and lubrication equipment of every kind (pumps, nozzles, hose reels, fuel "
             "dispensers, some refueling trucks); it is not limited to aircraft refuelers. Use match_basis and the "
             "description to separate refuelers.",
@@ -476,7 +496,7 @@ def main():
         shutil.rmtree(a.raw_dir, ignore_errors=True)
         log("raw folder deleted")
     print(json.dumps({"awards": len(out), "gz_bytes": gz_bytes, "by_basis": dict(by_basis),
-                      "person_dropped": stats["person_name"], "distinct_recipients": len(recipients),
+                      "individual": stats["individual"], "distinct_recipients": len(recipients),
                       "web_rows": len(rows), "source_as_of": source_as_of, "newest_last_modified": newest_mod,
                       "publisher_updated": publisher_updated, "requests": _stats}))
 

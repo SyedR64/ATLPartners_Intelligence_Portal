@@ -18,12 +18,13 @@
  "source_as_of_note": "Newest publication date among the kept notices.",
  "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105). The Federal Register API is public and keyless; no key, login or registration was used.",
  "refresh": "The Board publishes a few notices a week. Re-running the script re-reads the last 5 years (one API page, about 1 MB) and rewrites the table; a weekly run is enough.",
- "filters": "All Foreign-Trade Zones Board documents published 2021-12-09 or later (925). Kept (848): titles naming a company-level action: proposed production activity, (limited) production authorization, production authority applications, subzone applications/approvals and subzone expansions, plus their negatives (not authorized, withdrawals, denials: 31, flagged negative=true). Dropped: 77 zone-level or other notices (grantee designations, Alternative Site Framework reorganizations and expansions, new zones), 0 whose company name reads as a person's.",
+ "filters": "All Foreign-Trade Zones Board documents published 2021-12-09 or later (925). Kept (848): titles naming a company-level action: proposed production activity, (limited) production authorization, production authority applications, subzone applications/approvals and subzone expansions, plus their negatives (not authorized, withdrawals, denials: 31, flagged negative=true). Dropped: 77 zone-level or other notices (grantee designations, Alternative Site Framework reorganizations and expansions, new zones). Notices whose company name reads as a person's are kept and flagged individual = 1 (0).",
  "tables": {
   "notices": {
    "rows_source": 925,
    "rows_kept": 848,
-   "gz_bytes": 75005,
+   "gz_bytes": 77151,
+   "individual_rows": 0,
    "level": "one row per notice",
    "fields": {
     "document_number": "Federal Register document number",
@@ -41,7 +42,9 @@
     "docket": "Board docket (e.g. B-45-2026 or S-12-2026) when the API gives one",
     "title": "title as published",
     "abstract": "summary as published, when given",
-    "html_url": "Federal Register page of the notice"
+    "html_url": "Federal Register page of the notice",
+    "individual": "1 when the company name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis, else 0; the notice and name are kept either way",
+    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null"
    }
   }
  },
@@ -132,10 +135,14 @@
    ]
   ]
  },
- "person_rule": "sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the parsed company name; a notice whose company reads as a person's name is not staged. 0 dropped.",
+ "person_rule": "Rows are kept and flagged, never dropped or blanked, for being a person (owner decision 2026-12-09). sam_fpds_entities.person_name_basis (the layer's shared screen) is run on the parsed company name; individual = 1 when it reads as a person's name (reason in individual_basis), and the notice is staged as published. 0 flagged. Filter individual = 0 for organisations only.",
  "person_rows_dropped": 0,
+ "individual_rows": {
+  "notices": 0
+ },
  "person_reasons": {},
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: a notice whose company name reads as a person's name is kept with its name, city and state and flagged individual = 1 (0 rows). The flag is a name-shape test, so it can miss individuals and flag a firm named after a person; filter individual = 0 for organisations.",
   "Company, products and location are parsed from free-text titles whose punctuation varies (semicolons or commas between parts); a few rows keep part of the location in name or miss the products.",
   "Notices say a company proposes or is authorized to produce in a zone; they give no volumes, values or inputs in the title (the full text lists foreign-status components and duty rates).",
   "Subzone and production notices cover zone users that apply to the Board; companies using a zone operator's general-purpose site without production activity do not appear.",

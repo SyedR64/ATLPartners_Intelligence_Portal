@@ -7,6 +7,8 @@
   {
    "url": "https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2024_US/csv",
    "file": "2024_us.csv",
+   "raw_file": "2024_us.csv.gz",
+   "raw_gz_bytes": 11740692,
    "retrieved": "2026-12-09",
    "bytes": 60550684,
    "sha256": "06dfa3a67bb4c5bd38d9e9f0f7b8bff10b95254a63169423632d7f6f251e1506",
@@ -34,20 +36,27 @@
  "source_as_of_note": "TRI reports cover a calendar year; reporting year 2024 is the newest basic data file EPA serves (later years answered 404), so the as-of date is the last day of that year. EPA revises prior years when facilities resubmit.",
  "licence": "US Government work, not subject to copyright in the US (17 U.S.C. 105); TRI data are public with no key or registration (https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present).",
  "refresh": "Annual: reporting-year data are due 1 July and EPA publishes the basic data files from late July, with revisions through the year. A scheduled run each August (and after revisions) probes the current calendar year downwards and stages the newest year (one ~60 MB download).",
- "filters": "Kept: facilities with a target NAICS code (prefixes 3327, 33281, 3329, 3364, 336992, 3345, 3344, 331, 3399, 488190, 481; coarse codes 3328, 48819) among PRIMARY NAICS and NAICS 2-6, rolled up from facility x chemical rows to one row per TRIFD. 12247 of 77295 chemical rows matched; 2 facilities were not staged because the name read as a person's name (10 person-like names were kept because the plant reports a corporate parent or the name recurs at 2+ plants); 1 parent names were blanked by the same screen. Street, document numbers, chemical-level and per-medium rows are never staged.",
+ "filters": "Kept: facilities with a target NAICS code (prefixes 3327, 33281, 3329, 3364, 336992, 3345, 3344, 331, 3399, 488190, 481; coarse codes 3328, 48819) among PRIMARY NAICS and NAICS 2-6, rolled up from facility x chemical rows to one row per TRIFD. 12247 of 77295 chemical rows matched; 0 facilities with a blank name were left out. Every other plant is staged with its facility name, parent names and street as published: 2 carry individual = 1 (10 person-like names are read as companies because the plant reports a corporate parent or the name recurs at 2+ plants); 1 plants report a parent name that reads as a person (parent_individual = 1, name kept). facilities_diligence leaves the individual = 1 plants out. Document numbers, chemical-level and per-medium rows are not staged.",
  "tables": {
   "facilities": {
    "rows_source": 77295,
-   "rows_kept": 4117,
-   "gz_bytes": 376061,
+   "rows_kept": 4119,
+   "gz_bytes": 429403,
+   "individual_rows": 2,
+   "parent_individual_rows": 1,
    "level": "one row per TRI facility (TRIFD) for the reporting year; no release quantities",
    "fields": {
     "trifd": "TRI facility id (TRIFD); ECHO facilities.tri_ids lists these",
     "registry_id": "FRS ID (joins epa_echo_facilities.registry_id)",
-    "name": "FACILITY NAME",
+    "name": "FACILITY NAME as published",
     "name_key": "resolve.nm(name)",
-    "parent_name": "PARENT CO NAME as reported ('NA' -> null; blanked if it reads as a person)",
-    "parent_standard_name": "STANDARD PARENT CO NAME (EPA-standardised; same screen)",
+    "trade_name": "the part of FACILITY NAME after DBA / D/B/A, else null",
+    "individual": "1 when the person test reads the facility name as a person and the plant reports no corporate parent and the name is not shared by 2+ plants, else 0",
+    "individual_basis": "the person screen's reason when individual = 1, else null",
+    "parent_individual": "1 when a reported parent name reads as a person and no other plant in the year's file reports it (the name is kept as published), else 0",
+    "street": "STREET ADDRESS as published",
+    "parent_name": "PARENT CO NAME as reported ('NA' -> null)",
+    "parent_standard_name": "STANDARD PARENT CO NAME (EPA-standardised)",
     "parent_key": "resolve.nm(parent_standard_name, else parent_name)",
     "foreign_parent_standard_name": "STANDARD FOREIGN PARENT CO NAME ('NA' -> null)",
     "parent_duns": "PARENT CO DB NUM (Dun & Bradstreet number as published) when a parent is kept",
@@ -65,22 +74,24 @@
     "federal_facility": "FEDERAL FACILITY = YES",
     "year": "reporting year",
     "chemicals_reported": "distinct TRI chemicals (or compound categories) reported",
-    "name_trade_only": "only the trade name of 'OWNER DBA TRADE NAME' was kept",
-    "name_restored_company": "name reads as a person's but the plant reports a corporate parent or the name recurs at 2+ plants, so it is kept as a company name",
+    "name_restored_company": "name reads as a person's but the plant reports a corporate parent or the name recurs at 2+ plants, so it is read as a company (individual = 0)",
     "source_as_of": "last day of the reporting year"
    }
   },
   "facilities_diligence": {
    "rows_kept": 4117,
-   "gz_bytes": 181842,
+   "gz_bytes": 182683,
    "flagged": "diligence",
    "sensitive": true,
-   "level": "one row per facility in 'facilities': reported release and waste totals for the year, pounds. Environmental metric; never used in web files, titles or notes.",
+   "individual_rows": 0,
+   "individual_rows_left_out": 2,
+   "level": "one row per facility in 'facilities' with individual = 0 (individuals stay out of compliance tables): reported release and waste totals for the year, pounds. Environmental metric; never used in web files, titles or notes.",
    "fields": {
     "trifd": "TRIFD",
     "name": "as in facilities",
     "state": "ST",
     "year": "reporting year",
+    "individual": "always 0 (individual = 1 plants are left out)",
     "total_releases_lb": "sum of TOTAL RELEASES over the facility's chemicals, pounds (gram-reported dioxin rows converted at 453.59237 g/lb)",
     "on_site_releases_lb": "sum of ON-SITE RELEASE TOTAL, pounds",
     "off_site_releases_lb": "sum of OFF-SITE RELEASE TOTAL, pounds",
@@ -93,13 +104,13 @@
   }
  },
  "naics_groups_kept": {
-  "Primary metals (mills, foundries)": 1404,
+  "Primary metals (mills, foundries)": 1405,
   "Coating, engraving, heat treating, plating": 877,
   "Other fabricated metal products": 563,
   "Electronic components": 398,
   "Aerospace products and parts": 275,
   "Machine shops, turned products, screws": 266,
-  "Other miscellaneous manufacturing": 183,
+  "Other miscellaneous manufacturing": 184,
   "Instruments": 147,
   "Military armored vehicles": 4
  },
@@ -219,20 +230,29 @@
   "naics"
  ],
  "summary": {
-  "facilities": 4117,
+  "facilities": 4119,
   "with_parent": 2975,
-  "with_coordinates": 4117,
+  "with_coordinates": 4119,
   "web_rows": 3000,
-  "reporting_year": 2024
+  "reporting_year": 2024,
+  "web_individual_rows": 0
  },
- "person_rule": "Organisation names only. A name is screened with the shared person-name screen (sam_fpds_entities.person_name_basis, given names and surnames counted from the FAA registry's individual registrants, plus the two-word supplement in exim_authorizations.person_basis). The screen is skipped for names holding an industrial or trade word (EXTRA_BUSINESS in epa_echo_facilities: plating, foundry, machinery, mfg ...), a legal form written with spaces at the end ('L P') or a single hyphenated token ('CURTISS-WRIGHT'). 'C/O' and 'ATTN' tails are cut. A name that reads as a person's name is not staged; for 'OWNER DBA TRADE NAME' whose owner reads as a person only the trade name is kept. A name that reads as a person but recurs at 3+ sites or in 2+ states is kept as a company name (e.g. a two-surname company). No contacts, emails, phones or street addresses are stored. For TRI the recurrence rule is replaced by: a person-like facility name is kept when the plant reports a corporate parent or the name recurs at 2+ plants. Parent-company names that read as a person are blanked unless the same parent name is reported by 2+ plants in the year's file.",
- "person_rows_dropped": 2,
- "person_reasons": {
+ "person_rule": "Rows are kept and flagged, never dropped, blanked or renamed (owner decision 2026-12-09): the name, trade name and street are staged as published, sole proprietors and individual registrants included, and individual = 1 marks a registrant the person test reads as a person. The test is the shared person-name screen (sam_fpds_entities.person_name_basis, given names and surnames counted from the FAA registry's individual registrants, plus the two-word supplement in exim_authorizations.person_basis), skipped for names holding an industrial or trade word (EXTRA_BUSINESS in epa_echo_facilities: plating, foundry, machinery, mfg ...), a legal form written with spaces at the end ('L P') or a single hyphenated token ('CURTISS-WRIGHT'); 'C/O' and 'ATTN' tails are ignored for the test only. individual = 1 when the whole name reads as a person's name, or when the owner part of 'OWNER DBA TRADE NAME' does (a sole proprietor trading under a name); individual_basis gives the screen's reason. A whole name that reads as a person but recurs at 3+ sites or in 2+ states is read as a company (individual = 0, name_restored_recurring = true). Compliance and enforcement tables (*_diligence) leave individual = 1 rows out. For TRI the recurrence rule is replaced by: a person-like facility name is read as a company (individual = 0) when the plant reports a corporate parent or the name recurs at 2+ plants. Parent-company names are kept as published; parent_individual = 1 when one reads as a person and no other plant in the year's file reports the same parent name.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "facilities": 2,
+  "facilities_diligence": 0
+ },
+ "parent_individual_rows": 1,
+ "parent_names_blanked": 0,
+ "individual_reasons": {
   "initial": 1,
   "two_name_words": 1,
   "parent_given_first": 1
  },
+ "blank_name_rows_dropped": 0,
  "gaps": [
+  "Includes sole proprietors and individual registrants as published (facility name, parent names and street); individual = 1 marks them (2 plants; parent_individual = 1 for 1 plants whose reported parent reads as a person) so lists can be narrowed to organisations. facilities_diligence leaves individual = 1 plants out.",
   "Only plants with 10+ full-time employees that exceed a TRI chemical threshold report, so many small machine shops and platers are missing (ECHO and RCRAInfo cover more of them).",
   "Reporting year 2024 is the newest basic data file; 2026, 2025 answered 404 at retrieval.",
   "Release totals are chemical pounds, a rough activity proxy, and are kept only in facilities_diligence.",

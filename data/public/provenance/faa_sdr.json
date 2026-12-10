@@ -8,12 +8,12 @@
    "url": "https://external.apic4e.faa.gov/sdrs/retrieve/SDR-2026.csv",
    "file": "SDR-2026.csv",
    "retrieved": "2026-12-09",
-   "bytes": 26320792,
-   "sha256": "e09309cbbd5e7c3ead58b23f08a73cc7bcff038722b991ec7252b68b02e79087",
-   "rows": 56052,
+   "bytes": 26407718,
+   "sha256": "5fc2ac1e0ff92ad06abef9455eb6ea3020428742f993ea7445c5ea38509d625a",
+   "rows": 56221,
    "columns": 76,
-   "rows_kept": 8822,
-   "source_as_of": "2026-12-08"
+   "rows_kept": 8843,
+   "source_as_of": "2026-12-09"
   },
   {
    "url": "https://external.apic4e.faa.gov/sdrs/retrieve/SDR-2025.csv",
@@ -27,16 +27,17 @@
    "source_as_of": "2026-12-07"
   }
  ],
- "source_as_of": "2026-12-08",
- "source_as_of_note": "Newest SubmissionDate in the files (2026-12-08); newest DifficultyDate among kept rows 2026-12-08.",
+ "source_as_of": "2026-12-09",
+ "source_as_of_note": "Newest SubmissionDate in the files (2026-12-09); newest DifficultyDate among kept rows 2026-12-09.",
  "licence": "U.S. Government work, not subject to copyright (17 U.S.C. 105). Public download, no key, login or registration used.",
- "refresh": "The FAA appends reports daily to the current year's file. Re-running the script downloads this year's and last year's files whole (about 60 MB; the server ignores Range requests and the files are oldest first), rebuilds the table and deletes the raw files. Weekly is enough for a watch list. The FAA notes SDRS is being upgraded, so the file URL may change.",
- "filters": "Kept 18619 of 123707 reports: ATA/JASC chapters 24, 28, 29, 31, 32, 34, 36, 49 (8039, basis 'ata'), plus reports in other chapters whose part or component name is an accessory, instrument or avionics item (10580, basis 'part_name'; see PART_RX in the script). Dropped 105088 reports in other chapters with no such part name. Operator and submitter designators, operator control number, FAA office, N-number and every serial number are never staged; the discrepancy text is kept only when 200 characters or less with no '@', phone-like or employee/badge number (11019 dropped).",
+ "refresh": "The FAA appends reports daily to the current year's file. Re-running the script downloads this year's and last year's files whole (about 60 MB; the server ignores Range requests and the files are oldest first), rebuilds the table and deletes the raw files (with --keep-raw it keeps them gzip-compressed as SDR-<year>.csv.gz). Weekly is enough for a watch list. The FAA notes SDRS is being upgraded, so the file URL may change.",
+ "filters": "Kept 18640 of 123876 reports: ATA/JASC chapters 24, 28, 29, 31, 32, 34, 36, 49 (8049, basis 'ata'), plus reports in other chapters whose part or component name is an accessory, instrument or avionics item (10591, basis 'part_name'; see PART_RX in the script). Dropped 105236 reports in other chapters with no such part name. Operator and submitter designators, operator control number, FAA office, N-number and every serial number are never staged; the discrepancy text is kept only when 200 characters or less with no '@', phone-like or employee/badge number (11028 dropped).",
  "tables": {
   "reports": {
-   "rows_source": 123707,
-   "rows_kept": 18619,
-   "gz_bytes": 1065480,
+   "rows_source": 123876,
+   "rows_kept": 18640,
+   "gz_bytes": 1077398,
+   "individual_rows": 0,
    "level": "one row per service difficulty report",
    "fields": {
     "difficulty_date": "ISO date of the difficulty (DifficultyDate)",
@@ -59,7 +60,9 @@
     "name": "part manufacturer (organisation, FAA code as published); the component maker when no part maker is given",
     "name_source": "'part_make' or 'component_make'",
     "name_key": "resolve.nm(name)",
-    "part_make": "PartMake as published (trailing X padding removed)",
+    "individual": "1 when name reads as a person's name under the shared screen (sam_fpds_entities.person_name_basis), else 0",
+    "individual_basis": "the screen's reason for name (initial, given_name, given_first), null when individual = 0",
+    "part_make": "PartMake as published (trailing X padding removed), including makers that read as a person's name",
     "part_name": "PartName",
     "part_number": "PartNumber",
     "part_condition": "PartCondition: short condition text (e.g. FAULTED, LEAKING, CRACKED)",
@@ -67,7 +70,7 @@
     "part_total_time_hrs": "PartTotalTime, hours",
     "part_time_since": "PartTimeSince (hours since the event in part_since_code)",
     "part_since_code": "PartSinceCode (e.g. overhaul, repair, new)",
-    "component_make": "ComponentMake (the higher assembly's maker)",
+    "component_make": "ComponentMake (the higher assembly's maker) as published",
     "component_model": "ComponentModel",
     "component_name": "ComponentName",
     "component_part_number": "ComponentPartNumber",
@@ -82,26 +85,26 @@
   "aircraft_model"
  ],
  "summary": {
-  "reports": 18619,
+  "reports": 18640,
   "by_basis": {
-   "part_name": 10580,
-   "ata": 8039
+   "ata": 8049,
+   "part_name": 10591
   },
-  "with_maker": 4776,
+  "with_maker": 4784,
   "by_chapter": {
-   "33": 5250,
-   "32": 2686,
-   "28": 1214,
-   "25": 1109,
+   "33": 5255,
+   "32": 2689,
+   "28": 1216,
+   "25": 1112,
    "29": 976,
-   "49": 928,
-   "52": 909,
-   "21": 808,
+   "49": 929,
+   "52": 911,
+   "21": 809,
    "34": 781,
    "27": 731,
-   "24": 643,
+   "24": 645,
    "31": 454,
-   "36": 357,
+   "36": 359,
    "73": 304,
    "75": 282,
    "22": 140,
@@ -135,16 +138,19 @@
    "12": 1,
    "45": 1
   },
-  "web_pairs": 442,
+  "web_pairs": 443,
   "web_rows": 300,
-  "reports_12m": 9398
+  "reports_12m": 9419
  },
- "person_rule": "sam_fpds_entities.person_name_basis (the layer's shared screen) is run on PartMake and ComponentMake; a maker that reads as a person's name is blanked (0 part, 0 component). Operator designators, N-numbers and serial numbers are never staged, and long or screened narratives are dropped, so no report can be tied to a person.",
+ "person_rule": "Rows are kept and flagged, never dropped or blanked. sam_fpds_entities.person_name_basis (the layer's shared screen) is run on PartMake and ComponentMake; makers are kept as published (0 part makers and 0 component makers read as a person's name), and individual = 1 with individual_basis when the row's name (part maker, else component maker) reads as a person's name. Operator designators, N-numbers and serial numbers are not part of this table, and long narratives or ones holding an email, phone or employee number are dropped.",
  "person_rows_dropped": 0,
+ "person_rows_blanked": 0,
+ "individual_rows": 0,
  "person_reasons": {},
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: 0 reports name a maker that reads as a person's name and carry individual = 1, with the maker as the FAA publishes it.",
   "Operator designators are deliberately not staged (brief), so the feed cannot say which airline or charter operator filed a report; it is a part-maker and component watch list, not an operator lead list.",
-  "74% of kept reports give neither a part maker nor a component maker, and many no part number; those rows keep name null and are left out of the watch list (4776 of 18619 kept rows have a maker).",
+  "74% of kept reports give neither a part maker nor a component maker, and many no part number; those rows keep name null and are left out of the watch list (4784 of 18640 kept rows have a maker).",
   "Part makers are FAA manufacturer codes (HNYWL, HMLTNSNSTRND, RKWELL, CNDAIR); they are not expanded to company names and do not join the company table without a code list.",
   "Reports are filed mainly by large air carriers (submitter type A); small operators and general aviation are under-represented, so counts reflect fleet size as much as part reliability.",
   "The 2026 file is cumulative to the newest submission; difficulty dates can be weeks older than submission dates."

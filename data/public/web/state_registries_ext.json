@@ -4,13 +4,14 @@
  "source_url": "https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv; https://data.pa.gov/resource/xvd7-5r2c.csv; https://data.virginia.gov/dataset/cdb25eb3-b177-42c6-97e9-be2b170fd778/resource/6d55efe1-1784-414a-a38e-ce1f6b4be5fe/download/llc.csv; https://data.virginia.gov/dataset/3c73d9b4-a544-4cd5-a25f-f522d32815f1/resource/9d79f14f-86cd-4ce2-b2da-2df005958e0d/download/corp.xlsx; https://data.virginia.gov/dataset/032a3586-c5b3-4ab2-a473-dac26df96256/resource/77a2ff90-e9f8-401a-8a90-5970d48fdbd2/download/lp.xlsx; https://data.virginia.gov/dataset/173dad49-cd3f-4bc2-9492-1edcaa47c6e3/resource/12e41bcc-f4aa-496e-bfd3-bc2329dad3c8/download/bt.xlsx",
  "retrieved": "2026-12-09",
  "source_as_of": "2024-11-14",
- "note": "Counts of registry entities whose name contains the keyword as a whole word (the same variants as the state_registries table). 'any' = entities matching at least one keyword; an entity matching several keywords is counted under each. 'entity_key_only' = entities kept only because their name matches a company already resolved in the layer (name + ZIP or name + state), with no keyword. 'matched' = entities whose name matches a resolved company. Iowa and Pennsylvania publish active/current lists only; Virginia files include inactive records and 'active' uses the stated basis. source_as_of is the oldest publisher date: IA 2026-12-08, PA 2026-12-03, VA 2024-11-14 (Virginia's files were last modified in late 2024). People-named rows are not counted. No entity rows are published here; the full table is in the stage file. At publish, the name screen left out 0 rows (0 whose name does not read as a business, 0 whose database record is left out for privacy), blanked 0 trade names and 0 other names, and cut 0 streets to the street number (counts since the fetch script wrote this file; see privacy_screen).",
+ "note": "Counts of registry entities whose name contains the keyword as a whole word (the same variants as the state_registries table). 'any' = entities matching at least one keyword; an entity matching several keywords is counted under each. 'entity_key_only' = entities kept only because their name matches a company already resolved in the layer (name + ZIP or name + state), with no keyword. 'matched' = entities whose name matches a resolved company. Iowa and Pennsylvania publish active/current lists only; Virginia files include inactive records and 'active' uses the stated basis. source_as_of is the oldest publisher date: IA 2026-12-08, PA 2026-12-03, VA 2024-11-14 (Virginia's files were last modified in late 2024). Entities whose name reads as a person's name (sole proprietors and individual registrants) are counted as published; 'individual' is how many of the counted entities carry individual = 1. No entity rows are published here; the full table is in the stage file. Registrant records are listed as the publisher releases them (owner decision, 2026-12-09); see privacy_screen.",
  "cols": [
   "state",
   "keyword",
   "entities",
   "active",
   "matched",
+  "individual",
   "active_basis"
  ],
  "rows": [
@@ -20,6 +21,7 @@
    8598,
    8598,
    926,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -28,6 +30,7 @@
    411,
    411,
    198,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -36,6 +39,7 @@
    30,
    30,
    8,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -44,6 +48,7 @@
    64,
    64,
    22,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -52,6 +57,7 @@
    37,
    37,
    10,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -60,6 +66,7 @@
    3,
    3,
    2,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -68,6 +75,7 @@
    467,
    467,
    91,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -76,6 +84,7 @@
    73,
    73,
    2,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -84,6 +93,7 @@
    6,
    6,
    1,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -92,6 +102,7 @@
    1035,
    1035,
    182,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -100,6 +111,7 @@
    189,
    189,
    32,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -108,6 +120,7 @@
    3885,
    3885,
    173,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -116,6 +129,7 @@
    2200,
    2200,
    202,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -124,6 +138,7 @@
    55,
    55,
    2,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -132,6 +147,7 @@
    74,
    74,
    15,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -140,6 +156,7 @@
    144,
    144,
    7,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
@@ -148,14 +165,16 @@
    3885,
    3885,
    3885,
+   0,
    "dataset lists active entities only (per its title and description); no per-row status"
   ],
   [
    "PA",
    "any",
-   58330,
-   58330,
+   58331,
+   58331,
    2099,
+   1,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -164,6 +183,7 @@
    1780,
    1780,
    281,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -172,6 +192,7 @@
    126,
    126,
    12,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -180,6 +201,7 @@
    467,
    467,
    38,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -188,6 +210,7 @@
    375,
    375,
    31,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -196,14 +219,16 @@
    43,
    43,
    8,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
    "PA",
    "air",
-   4764,
-   4764,
+   4765,
+   4765,
    116,
+   1,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -212,6 +237,7 @@
    465,
    465,
    10,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -220,6 +246,7 @@
    154,
    154,
    14,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -228,6 +255,7 @@
    10504,
    10504,
    391,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -236,6 +264,7 @@
    2033,
    2033,
    115,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -244,6 +273,7 @@
    14244,
    14244,
    455,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -252,6 +282,7 @@
    21077,
    21077,
    602,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -260,6 +291,7 @@
    1200,
    1200,
    43,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -268,6 +300,7 @@
    545,
    545,
    12,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -276,6 +309,7 @@
    1712,
    1712,
    5,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -284,6 +318,7 @@
    4209,
    4209,
    4209,
+   0,
    "dataset lists current registrations only; no status column (the publisher notes it overstates businesses still operating)"
   ],
   [
@@ -292,6 +327,7 @@
    36766,
    12080,
    1503,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -300,6 +336,7 @@
    1375,
    599,
    252,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -308,6 +345,7 @@
    218,
    103,
    44,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -316,6 +354,7 @@
    251,
    105,
    43,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -324,6 +363,7 @@
    187,
    80,
    35,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -332,6 +372,7 @@
    33,
    20,
    9,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -340,6 +381,7 @@
    3253,
    1507,
    145,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -348,6 +390,7 @@
    229,
    94,
    5,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -356,6 +399,7 @@
    52,
    27,
    13,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -364,6 +408,7 @@
    6144,
    1890,
    283,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -372,6 +417,7 @@
    902,
    287,
    57,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -380,6 +426,7 @@
    9511,
    3161,
    231,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -388,6 +435,7 @@
    13756,
    3839,
    344,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -396,6 +444,7 @@
    295,
    95,
    10,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -404,6 +453,7 @@
    914,
    334,
    57,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -412,6 +462,7 @@
    442,
    183,
    14,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ],
   [
@@ -420,30 +471,21 @@
    10392,
    8427,
    10392,
+   0,
    "Status is ACTIVE or PENDINACT (pending inactivation)"
   ]
  ],
  "privacy_screen": {
   "built": "2026-12-09",
-  "rule": "build_db.py publish screens this file like the database: a row is dropped when its name does not read as a business (the allow-list in index.json privacy.published) or when the database row with its key (faa_cert, dot_number, uei or lei; the entity id for acquisition targets) was left out for privacy; a trade name (dba) is blanked unless it passes the industry-word and dictionary rule, other names (parent names) unless they read as a business; streets keep only the part from the street number on; HTML entities in names (&amp;, &#39;) are decoded. counts_since_fetch adds up every publish since the fetch script last wrote the file.",
+  "rule": "build_db.py publish reads this file like the database (owner decision, 2026-12-09: registrant records are published as the publisher releases them): no row is dropped and no name or street is blanked or cut; HTML entities in names (&amp;, &#39;) are decoded; a file keyed by faa_cert, dot_number, uei or lei gets an individual column (1 when the published database row with that key is a person or sole proprietor). The counts are what the name allow-list would not read as a business; they are a report, not a filter.",
   "rows_listed": 0,
   "counts_this_publish": {
-   "rows_dropped_name_not_a_business": 0,
-   "rows_dropped_record_left_out_of_the_database": 0,
-   "trade_names_blanked": 0,
-   "other_names_blanked": 0,
-   "streets_cut_to_the_number": 0,
-   "streets_blanked": 0,
-   "html_entities_decoded": 0
-  },
-  "counts_since_fetch": {
-   "rows_dropped_name_not_a_business": 0,
-   "rows_dropped_record_left_out_of_the_database": 0,
-   "trade_names_blanked": 0,
-   "other_names_blanked": 0,
-   "streets_cut_to_the_number": 0,
-   "streets_blanked": 0,
-   "html_entities_decoded": 0
+   "names_not_read_as_a_business": 0,
+   "trade_names_not_read_as_a_trade_name": 0,
+   "other_names_not_read_as_a_business": 0,
+   "streets_not_starting_at_a_number": 0,
+   "html_entities_decoded": 0,
+   "rows_flagged_individual": 0
   }
  }
 }

@@ -13,7 +13,8 @@ Source (FAA Office of Airports, no key, no login, User-Agent "ATL-public-data/1.
     faa_airports_fuel.py (zipfile + xml).
 
 Filters and flags
-    * Every grant row is kept, except rows whose sponsor name reads as a person's name (counted only).
+    * Every grant row is kept. individual = 1 (individual_basis = the test) when the sponsor name reads as a person's
+      name under the shared screen; the sponsor stays as published.
     * fuel_farm = project summary mentions fuel farm, fuel storage, fueling facility or fuel system.
     * equipment = project summary names equipment or a vehicle (airfield equipment, snow removal equipment, ARFF
       vehicles and gear, weather equipment ...), not counting "... Equipment Building" alone.
@@ -24,7 +25,8 @@ Outputs
     stage  <stage-dir>/grants.jsonl.gz
     web    data/public/web/faa_aip_grants_fy2026.json   fuel-related grants, largest first
     prov   data/public/provenance/faa_aip_grants_fy2026.json
-    The raw workbook goes to <cache>/raw/faa_aip_grants_fy2026/ and is deleted after staging unless --keep-raw.
+    The raw workbook goes to <cache>/raw/faa_aip_grants_fy2026/ and is deleted after staging unless --keep-raw (an
+    xlsx is already zip-compressed, so it is kept as downloaded).
 
 Usage
     python3 data/public/fetch/faa_aip_grants_fy2026.py [--raw-dir DIR] [--stage-dir DIR] [--retrieved YYYY-MM-DD]
@@ -210,15 +212,15 @@ def main():
         stats["rows_source"] += 1
         sponsor = clean(g("Sponsor"))
         b = sfe.person_name_basis(sponsor, given, surnames) if sponsor else None
-        if b:
-            stats["person_rows_dropped"] += 1
+        if b:  # kept and flagged, never dropped
+            stats["individual_rows"] += 1
             reasons[b] += 1
-            continue
         lid = clean(g("LocID"))
         summary = clean(g("Project Summary"))
         fa = apt.get(lid) if lid and not lid.startswith("*") else None
         rec = {
             "name": sponsor, "name_key": resolve.nm(sponsor) if sponsor else None,
+            "individual": 1 if b else 0, "individual_basis": b,
             "city": clean(g("City")), "state": clean(g("State")),
             "faa_lid": lid, "icao": fa.get("icao_id") if fa else None,
             "lat": fa.get("lat") if fa else None, "lon": fa.get("lon") if fa else None,
@@ -238,13 +240,13 @@ def main():
     gz_bytes = os.path.getsize(stage_path)
     dates = [x["grant_date"] for x in out if x["grant_date"]]
     source_as_of = max(dates) if dates else stated_as_of
-    log("kept %d of %d grants (person %d); fuel_farm %d, equipment %d; newest grant %s, stated as of %s"
-        % (stats["kept"], stats["rows_source"], stats["person_rows_dropped"], sum(x["fuel_farm"] for x in out),
+    log("kept %d of %d grants (individual %d); fuel_farm %d, equipment %d; newest grant %s, stated as of %s"
+        % (stats["kept"], stats["rows_source"], stats["individual_rows"], sum(x["fuel_farm"] for x in out),
            sum(x["equipment"] for x in out), source_as_of, stated_as_of))
 
     # ---------------- web: fuel-related grants, largest first ----------------
     fuel = sorted([x for x in out if x["fuel_farm"]], key=lambda x: (-(x["amount_usd"] or 0), x["grant_number"] or ""))
-    cols = ["faa_lid", "worksite", "city", "state", "name", "amount_usd", "grant_date", "description"]
+    cols = ["faa_lid", "worksite", "city", "state", "name", "amount_usd", "grant_date", "description", "individual"]
     web_rows = [[x[c] for c in cols] for x in fuel]
     web = {
         "dataset": DATASET,
@@ -256,7 +258,8 @@ def main():
                  "date %s). Grants whose project summary mentions a fuel farm, fuel storage, fueling facility or "
                  "fuel system: %d of %d grants, largest total grant first. A grant often funds several projects, so "
                  "amount_usd is the whole grant, not the fuel work alone. name is the sponsor (the airport owner); "
-                 "the fuel operator is not named. LocIDs starting with * are state block grants."
+                 "the fuel operator is not named. LocIDs starting with * are state block grants. individual = 1 "
+                 "when the sponsor name reads as a person's name (kept as published)."
                  % (stated_as_of, source_as_of, len(web_rows), len(out))),
         "cols": cols,
         "rows": web_rows,
@@ -265,7 +268,9 @@ def main():
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
 
     fields = {
-        "name": "sponsor (airport owner) as published (Sponsor)", "name_key": "resolve.nm(name)",
+        "name": "sponsor (airport owner) as published (Sponsor), individuals included", "name_key": "resolve.nm(name)",
+        "individual": "1 when the sponsor reads as a person's name under the shared screen, else 0",
+        "individual_basis": "the screen's reason (initial, given_name, given_first), null when individual = 0",
         "city": "airport city (City)", "state": "2-letter state or territory (State)",
         "faa_lid": "FAA location identifier (LocID); a leading * marks a state block grant",
         "icao": "ICAO code from the FAA 5010 stage table matched on LocID (null when none)",
@@ -294,20 +299,26 @@ def main():
         "licence": "U.S. Government work (FAA), public; not subject to U.S. copyright (17 U.S.C. 105).",
         "refresh": "FAA posts each fiscal year's grant detail workbook in the autumn after the year closes (this one "
                    "last modified %s); rerun yearly with FY and the landing page changed for the next year" % last_mod,
-        "filters": "All grant rows kept except %d whose sponsor reads as a person's name. Flags as described in "
-                   "fields." % stats["person_rows_dropped"],
+        "filters": "All grant rows kept, including %d whose sponsor reads as a person's name (flagged individual = "
+                   "1). Flags as described in fields." % stats["individual_rows"],
         "tables": {"grants": {"rows_source": stats["rows_source"], "rows_kept": stats["kept"], "gz_bytes": gz_bytes,
+                              "individual_rows": stats["individual_rows"],
                               "fields": fields, "fuel_farm_rows": sum(x["fuel_farm"] for x in out),
                               "equipment_rows": sum(x["equipment"] for x in out),
                               "block_grant_rows": sum(x["block_grant"] for x in out),
                               "faa_5010_matched": sum(1 for x in out if x["icao"] or x["lat"] is not None)}},
         "keys": ["faa_lid", "icao", "name (sponsor) + state", "grant_number"],
-        "person_rule": "Shared screen sam_fpds_entities.person_name_basis (FAA-registry given names and surnames) on "
-                       "Sponsor; matching rows are not staged, only counted.",
-        "person_rows_dropped": stats["person_rows_dropped"],
-        "person_basis_counts": dict(reasons),
-        "web": {"rows": len(web_rows), "rule": "fuel_farm true, largest amount_usd first"},
+        "person_rule": "Rows are kept and flagged, never dropped or blanked: the shared screen "
+                       "sam_fpds_entities.person_name_basis (FAA-registry given names and surnames) runs on Sponsor; a "
+                       "match sets individual = 1 and individual_basis, and the sponsor stays as published.",
+        "person_rows_dropped": 0,
+        "individual_basis_counts": dict(reasons),
+        "web": {"rows": len(web_rows), "rule": "fuel_farm true, largest amount_usd first; individual column included",
+                "individual_rows": sum(x["individual"] for x in fuel)},
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: %d grants have a sponsor that reads "
+            "as a person's name and carry individual = 1; sponsors are almost always public bodies, so this is "
+            "usually 0." % stats["individual_rows"],
             "The fuel operator / FBO at the airport is not named; the sponsor is the airport owner.",
             "A grant often covers several projects; amount_usd is the whole grant, not the fuel-farm share.",
             "Flags are text matches on the project summary, not FAA work codes.",

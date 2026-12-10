@@ -14,8 +14,9 @@ Source (U.S. Energy Information Administration, no key, no login, User-Agent "AT
     STATE_NAME, PCOMP_PADD. Strings are shared strings; the workbook is read with zipfile + xml.etree.
 
 Filters
-    * Every row of every month is staged (all products), except rows whose importer name reads as a person's name
-      (counted, never stored). A receiving-company name that reads as a person's name is blanked on its row.
+    * Every row of every month is staged (all products). Importer and receiving-company names that read as a person's
+      name are kept as published and flagged: individual / individual_basis (importer) and receiver_individual /
+      receiver_individual_basis on each row; individual / individual_basis on each company row.
     * LINE_NUM, PCOMP_SITEID and GCTRY_CODE are not staged (internal numbers).
     * jet_fuel = PROD_NAME contains 'Jet Fuel' (EIA lists 'Jet Fuel, Kerosene-Type' and '... (Bonded)').
 
@@ -386,14 +387,13 @@ def main():
                 period_mismatch[label] += 1
             basis = screen(importer)
             if basis:
-                stats["importer_person_name"] += 1
+                stats["importer_individual_rows"] += 1
                 person_reasons[basis] += 1
-                continue
             receiver, site = g("PCOMP_RNAM") or None, g("PCOMP_SNAM") or None
-            if receiver and screen(receiver):
-                stats["receiver_person_name_blanked"] += 1
-                person_reasons[screen(receiver)] += 1
-                receiver = None
+            rbasis = screen(receiver) if receiver else None
+            if rbasis:
+                stats["receiver_individual_rows"] += 1
+                person_reasons[rbasis] += 1
             prod = g("PROD_NAME")
             port_city = g("PORT_CITY")
             rows.append({
@@ -417,13 +417,17 @@ def main():
                 "receiver_site": site,
                 "receiver_state": (g("PCOMP_STAT") or None) if receiver or site else None,
                 "receiver_padd": num(g("PCOMP_PADD")) if (receiver or site) else None,
+                "individual": 1 if basis else 0,
+                "individual_basis": basis,
+                "receiver_individual": 1 if rbasis else 0,
+                "receiver_individual_basis": rbasis,
             })
         stats["rows_" + label] = n_file
     rows.sort(key=lambda r: (r["period"], r["importer_name_key"] or "", r["product"], r["port"] or ""))
     periods = sorted({r["period"] for r in rows})
     newest_label = "%04d-%02d" % (newest[0], newest[1])
-    log("imports: %d rows kept of %d (%d importer names dropped by the person screen)"
-        % (len(rows), stats["rows_source"], stats["importer_person_name"]))
+    log("imports: %d rows kept of %d (%d with an individual importer, %d with an individual receiver)"
+        % (len(rows), stats["rows_source"], stats["importer_individual_rows"], stats["receiver_individual_rows"]))
 
     # ---- companies: one row per distinct normalised name; each published row counts once per company
     comp = {}
@@ -502,6 +506,8 @@ def main():
             "latest_jet_fuel_period": max(c["jet_periods"]) if c["jet_periods"] else None,
             "source_as_of": newest_label,
             "match": basis, "match_key": mkey,
+            "individual": 1 if screen(name) else 0,
+            "individual_basis": screen(name),
         })
     companies.sort(key=lambda r: (-r["jet_fuel_kbbl_12m"], -r["all_products_kbbl_12m"], r["name_key"]))
     match_counts = collections.Counter(r["match"] or "none" for r in companies)
@@ -530,13 +536,16 @@ def main():
                  "barrels; a row's volume counts for both the importer of record and the receiving company when they "
                  "differ. Role covers all products (a refiner that receives crude oil shows as receiver too). Ports and origin countries are those of the jet-fuel cargoes, largest first. EIA leaves out "
                  "estimated volumes, so totals do not add to EIA's national import figures (jet fuel total listed in "
-                 "these files: %s thousand barrels). Names that read as a person's name are left out."
-                 % (oldest_label, newest_label, month_name, WEB_MAX, len(pick), format(jet_total, ","))),
+                 "these files: %s thousand barrels). Names that read as a person's name are listed as published and "
+                 "flagged individual = 1 (%d rows here); filter individual = 0 for organisations only."
+                 % (oldest_label, newest_label, month_name, WEB_MAX, len(pick), format(jet_total, ","),
+                    sum(r["individual"] for r in pick))),
         "cols": ["name", "role", "jet_fuel_kbbl_12m", "all_products_kbbl_12m", "ports", "origin_countries",
-                 "latest_month"],
+                 "latest_month", "individual"],
         "rows": [[r["name"], r["role"], r["jet_fuel_kbbl_12m"], r["all_products_kbbl_12m"],
                   "; ".join(r["jet_fuel_ports"][:5]),
-                  "; ".join(r["jet_fuel_origin_countries"][:5]), r["latest_jet_fuel_period"]] for r in pick],
+                  "; ".join(r["jet_fuel_origin_countries"][:5]), r["latest_jet_fuel_period"], r["individual"]]
+                 for r in pick],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
@@ -566,17 +575,19 @@ def main():
         "refresh": "Monthly: EIA posts each month's file about two months after the data month (September 2026 data "
                    "was released 30 November 2026). Re-running the script finds the newest month and refetches the "
                    "12-month window (13 to 20 requests, under a minute).",
-        "filters": ("Every published row of the %d monthly files is staged (all products), except %d rows whose "
-                    "importer name reads as a person's name. %d receiving-company names that read as a person's name "
-                    "were blanked on their rows. LINE_NUM, PCOMP_SITEID and GCTRY_CODE "
+        "filters": ("Every published row of the %d monthly files is staged (all products); importer and "
+                    "receiving-company names that read as a person's name are kept and flagged (person_rule: %d rows "
+                    "with an individual importer, %d with an individual receiver). LINE_NUM, PCOMP_SITEID and GCTRY_CODE "
                     "are not staged. jet_fuel = PROD_NAME contains 'Jet Fuel'. %d rows name EIA's placeholder "
                     "receiver 'UNKNOWN PROCESSOR-<state>': kept as published, but they get no name key and no "
                     "company row."
-                    % (len(files), stats["importer_person_name"], stats["receiver_person_name_blanked"],
+                    % (len(files), stats["importer_individual_rows"], stats["receiver_individual_rows"],
                        stats["receiver_placeholder"])),
         "tables": {
             "imports": {
                 "rows_source": stats["rows_source"], "rows_kept": len(rows),
+                "individual_rows": sum(r["individual"] for r in rows),
+                "receiver_individual_rows": sum(r["receiver_individual"] for r in rows),
                 "level": "one row per published row: importer x product x port of entry x origin country x "
                          "receiving site, per month",
                 "fields": {
@@ -594,17 +605,24 @@ def main():
                     "quantity_kbbl": "quantity imported, thousand barrels (QUANTITY)",
                     "sulfur_pct": "sulfur content, percent (SULFUR; 0 when not reported)",
                     "api_gravity": "API gravity (APIGRAVITY; 0 when not reported)",
-                    "receiver": "receiving company (PCOMP_RNAM), mostly published for crude oil; null when blank "
-                                "or when it reads as a person's name",
+                    "receiver": "receiving company (PCOMP_RNAM) as published, mostly published for crude oil; null "
+                                "when blank",
                     "receiver_name_key": "resolve.nm(receiver); null for EIA's placeholder receivers 'UNKNOWN "
                                          "PROCESSOR-<state>' (kept as published in receiver, no company row)",
                     "receiver_site": "receiving site name (PCOMP_SNAM), e.g. a refinery",
                     "receiver_state": "2-letter state of the receiving site (PCOMP_STAT)",
                     "receiver_padd": "PADD of the receiving site (PCOMP_PADD)",
+                    "individual": "1 when the importer name reads as a person's name (person_rule), else 0; "
+                                  "derived, not in the source",
+                    "individual_basis": "why individual is 1: the shared screen's reason, 'surname_comma_given' or "
+                                        "'two_name_words'; null when 0",
+                    "receiver_individual": "1 when the receiver name reads as a person's name (person_rule), else 0",
+                    "receiver_individual_basis": "why receiver_individual is 1; null when 0",
                 },
             },
             "companies": {
                 "rows_source": len(comp), "rows_kept": len(companies),
+                "individual_rows": sum(r["individual"] for r in companies),
                 "level": "one row per distinct normalised company name (resolve.nm) appearing as importer of record "
                          "and/or receiving company in the 12 months",
                 "fields": {
@@ -634,33 +652,45 @@ def main():
                              "gives no importer address), 'name_unique' (the name_key appears in exactly one "
                              "name_state key); null if none",
                     "match_key": "the matched entity key (name_key|state), null if none",
+                    "individual": "1 when name reads as a person's name (person_rule), else 0; derived, not in "
+                                  "the source",
+                    "individual_basis": "why individual is 1; null when 0",
                 },
             },
         },
         "keys": ["name", "name_key", "receiving_states"],
         "match_counts": {"companies": dict(match_counts), "jet_fuel_companies": dict(jet_match),
                          "entity_keys_built": keys["built"]},
-        "person_rule": ("An importer or receiving-company name is treated as a person's name under the shared "
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked for being a person. An importer or "
+                        "receiving-company name is flagged as a person's name under the shared "
                         "screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and "
                         "a middle initial or a common given name/surname counted from the FAA registry's individual "
                         "registrants), applied as in fmc_oti, plus this layer's narrow supplement for two-word names "
                         "with no business word ('surname_comma_given', 'two_name_words'). A flagged name is kept when it is "
                         "the leading words of another name in the files that carries a business word (the short form "
-                        "of a business, e.g. 'KINDER MORGAN' beside 'KINDER MORGAN ENERGY PRTNR LP'; %d names). Rows "
-                        "whose importer reads as a person's name are not staged; receiver names that do are blanked. "
-                        "Receiving-site names (PCOMP_SNAM) are plant locations such as 'PORT ARTHUR' or 'LAKE "
+                        "of a business, e.g. 'KINDER MORGAN' beside 'KINDER MORGAN ENERGY PRTNR LP'; %d names) and "
+                        "left at 0. imports rows carry individual / individual_basis for the importer and "
+                        "receiver_individual / receiver_individual_basis for the receiver; companies rows carry "
+                        "individual / individual_basis. Names stay as published. Filter individual = 0 to narrow a "
+                        "list to organisations. Receiving-site names (PCOMP_SNAM) are plant locations such as 'PORT ARTHUR' or 'LAKE "
                         "CHARLES' and are not screened (the shared screen reads several place names as a person's "
                         "name)." % stats["names_kept_as_business_short_form"]),
-        "person_rows_dropped": stats["importer_person_name"],
-        "person_reasons": dict(person_reasons),
-        "rows_dropped": {"importer_person_name": stats["importer_person_name"]},
-        "values_screened_out": {"receiver": stats["receiver_person_name_blanked"]},
+        "person_rows_dropped": 0,
+        "individual_rows": {"imports": sum(r["individual"] for r in rows),
+                            "imports_receiver": sum(r["receiver_individual"] for r in rows),
+                            "companies": sum(r["individual"] for r in companies)},
+        "individual_reasons": dict(person_reasons),
         "names_kept_as_business_short_form": stats["names_kept_as_business_short_form"],
         "summary": {"months": periods, "jet_fuel_rows": len(jet_rows), "jet_fuel_kbbl_12m": jet_total,
                     "all_products_kbbl_12m": sum(r["quantity_kbbl"] or 0 for r in rows),
                     "rows_without_receiver": no_receiver, "companies": len(companies),
                     "jet_fuel_companies": len(jet_cos), "web_rows": len(pick)},
         "gaps": gaps + [
+            "Includes sole proprietors and individual registrants as published: importer and receiver names that "
+            "read as a person's name are staged as EIA released them, flagged individual = 1 (imports: %d rows with "
+            "an individual importer, %d with an individual receiver; companies: %d of %d). Filter individual = 0 for "
+            "organisations only." % (sum(r["individual"] for r in rows), sum(r["receiver_individual"] for r in rows),
+                                     sum(r["individual"] for r in companies), len(companies)),
             "EIA publishes company-level imports without estimated volumes and with some data withheld, so the "
             "totals here do not add to EIA's national petroleum import aggregates.",
             "Petroleum only (crude oil and petroleum products, including jet fuel). Sustainable aviation fuel and "
@@ -685,7 +715,8 @@ def main():
         shutil.rmtree(a.raw_dir, ignore_errors=True)
         log("raw folder deleted")
     print(json.dumps({"imports": len(rows), "rows_source": stats["rows_source"],
-                      "person_dropped": stats["importer_person_name"], "companies": len(companies),
+                      "individual_rows": sum(r["individual"] for r in rows), "companies": len(companies),
+                      "individual_companies": sum(r["individual"] for r in companies),
                       "jet_companies": len(jet_cos), "match": dict(match_counts), "jet_match": dict(jet_match),
                       "web_rows": len(pick), "months": periods}))
 

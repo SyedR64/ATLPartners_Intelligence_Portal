@@ -21,8 +21,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<link rel="stylesheet" href="assets/system.css?v=20261209l">
-<link rel="stylesheet" href="assets/app.css?v=20261209l">
+<link rel="stylesheet" href="assets/system.css?v=20261209m">
+<link rel="stylesheet" href="assets/app.css?v=20261209m">
 <style>
   /* the floating "Ask" launcher sits over the bottom-right corner of the console; keep the last table row
      scrollable clear of it (--launch-clear is measured from the launcher once it mounts; 88px until then) */
@@ -58,11 +58,11 @@
   <aside id="inspector" class="sys-card" aria-label="Inspector" aria-hidden="true"></aside>
 </div>
 <script type="module">
-  import { Frame } from './assets/frame.js?v=20261209l';
-  import { App } from './assets/core.js?v=20261209l';
-  import { modules, ALIASES, LEVELS, ONLY, MENUS, MENU_NAMES, OWN_PARAM, COMPANIES } from './modules/registry.js?v=20261209l';
-  import { enhance, retitle, viewTitle } from './modules/copy.js?v=20261209l';
-  import { MapCmd } from './assets/mapcmd.js?v=20261209l';
+  import { Frame } from './assets/frame.js?v=20261209m';
+  import { App } from './assets/core.js?v=20261209m';
+  import { modules, ALIASES, LEVELS, ONLY, MENUS, MENU_NAMES, OWN_PARAM, COMPANIES } from './modules/registry.js?v=20261209m';
+  import { enhance, retitle, viewTitle } from './modules/copy.js?v=20261209m';
+  import { MapCmd } from './assets/mapcmd.js?v=20261209m';
 
   // 1 · shared frame strip above the rail and console (UNIFIED.md §8); the theme is the visitor's saved choice (light by default)
   const frame = Frame.mount({ variant: 'app', theme: document.documentElement.dataset.sysTheme === 'dark' ? 'dark' : 'light' });
@@ -110,7 +110,7 @@
     const r = l.getBoundingClientRect(); if (!r.height) return;
     document.documentElement.style.setProperty('--launch-clear', `${Math.max(48, Math.ceil(innerHeight - r.top + 12))}px`);
   };
-  import('./assets/chat.js?v=20261209l').then(({ Chat }) => {
+  import('./assets/chat.js?v=20261209m').then(({ Chat }) => {
     frame.setChat(Chat.mount(null, { persona: 'portal', mode: 'floating', theme: 'auto' }));
     requestAnimationFrame(() => launchClear());
     addEventListener('resize', () => requestAnimationFrame(() => launchClear()));

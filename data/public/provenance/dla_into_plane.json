@@ -20,12 +20,12 @@
  "file_total_line": "TOTAL RECORDS: 1542 ",
  "licence": "U.S. Government work on a public DoD web page, no login. The CSV's first line reads 'Source Selection Information - See FAR 2.101 and 3.104'; unit prices and dollar values are therefore not staged, and republishing beyond internal use should be confirmed. Landing page links the DoD privacy and security notice (https://www.defense.gov/Resources/Privacy); no robots.txt.",
  "refresh": "rolling as DLA Energy awards or modifies into-plane contracts (cadence not published); rerun monthly, one GET",
- "filters": "Kept contract lines whose COUNTRY/STATE is a US state, DC or a US territory (PR, GU, VI, AS, MP); 250 foreign or freely-associated-state lines dropped. Vendor names reading as a person's name drop the row; operator names reading as a person's name are blanked with the address. Phone, award price and total dollar value are never staged.",
+ "filters": "Kept contract lines whose COUNTRY/STATE is a US state, DC or a US territory (PR, GU, VI, AS, MP); 250 foreign or freely-associated-state lines dropped. Vendor names reading as a person's name are kept and flagged individual = 1 (0); operator names reading as a person's name are kept with their address and flagged operator_individual = 1 (0). Phone, award price and total dollar value are never staged.",
  "tables": {
   "contracts": {
    "rows_source": 1542,
    "rows_kept": 1292,
-   "gz_bytes": 42504,
+   "gz_bytes": 44424,
    "fields": {
     "icao": "airport ICAO code (ICAO)",
     "faa_lid": "FAA location identifier from the FAA 5010 stage table, matched on ICAO",
@@ -36,7 +36,7 @@
     "lon": "airport longitude from FAA 5010",
     "name": "fuel vendor on the contract (VENDOR NAME); null when blank",
     "name_key": "resolve.nm(name)",
-    "operator": "into-plane refueling operator (REFUELING OPERATOR NAME); null when blank or when it reads as a person's name",
+    "operator": "into-plane refueling operator (REFUELING OPERATOR NAME) as published; null when blank",
     "operator_key": "resolve.nm(operator)",
     "operator_street": "operator business address before the city (REFUELING OPERATOR ADDR); the whole address text when city is not separable",
     "operator_city": "operator city, when the address separates it with double spaces",
@@ -54,8 +54,14 @@
     "additives": "additives on the line (ADDITIVES)",
     "mode": "delivery mode id (MODE ID): AIR, AIRWF, TRUCK ...",
     "quantity": "estimated quantity for the line over the contract period (QUANTITY), integer as published",
-    "gallons": "quantity on fuel lines only (null on fee, tax and additive lines, which repeat the fuel quantity); the file prints no unit, DLA into-plane quantities are US gallons"
+    "gallons": "quantity on fuel lines only (null on fee, tax and additive lines, which repeat the fuel quantity); the file prints no unit, DLA into-plane quantities are US gallons",
+    "individual": "1 when the fuel vendor name reads as a person's name (shared screen plus the two-word supplement), else 0; the row is kept either way",
+    "individual_basis": "reason for individual = 1, else null",
+    "operator_individual": "1 when the refueling operator name reads as a person's name, else 0; operator and its address are kept as published either way",
+    "operator_individual_basis": "reason for operator_individual = 1, else null"
    },
+   "individual_rows": 0,
+   "operator_individual_rows": 0,
    "airports": 323,
    "airports_with_current_contract": 323,
    "fuel_lines": 463,
@@ -77,7 +83,14 @@
   "operator_zip5",
   "contract_number"
  ],
- "person_rule": "Shared screen sam_fpds_entities.person_name_basis (FAA-registry given names and surnames) plus the exim_authorizations two-word supplement (an 'initial' hit on a 25-character name ending in one letter is a cut-off word, not a middle initial), on VENDOR NAME (row dropped) and REFUELING OPERATOR NAME (operator and its address blanked). Phone numbers are never staged.",
+ "person_rule": "Shared screen sam_fpds_entities.person_name_basis (FAA-registry given names and surnames) plus the exim_authorizations two-word supplement (an 'initial' hit on a 25-character name ending in one letter is a cut-off word, not a middle initial), on VENDOR NAME and REFUELING OPERATOR NAME. Rows are kept and flagged, never dropped or blanked, for being a person (owner decision 2026-12-09): individual = 1 for a person-like vendor, operator_individual = 1 for a person-like operator (reasons in individual_basis, operator_individual_basis); vendor, operator and operator address stay as published. 0 vendor and 0 operator flags. Filter individual = 0 and operator_individual = 0 for organisations only. Phone numbers, award prices and dollar values are not staged for any row (column selection; the file is bannered source selection information).",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "contracts": 0
+ },
+ "operator_individual_rows": {
+  "contracts": 0
+ },
  "person_counts": {},
  "stats": {
   "lines_source": 1542,
@@ -89,6 +102,7 @@
   "rule": "one row per US airport with a current contract line; soonest end_date first"
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: vendors and refueling operators whose name reads as a person's name are kept, with the operator's address, and flagged individual = 1 (0 lines) or operator_individual = 1 (0 lines). The flag is a name-shape test on names the source cuts at 25 characters, so it can miss individuals and flag a firm named after a person; filter on the flags for organisations only. Operator phone is not staged for any row.",
   "No publication date in the file; source_as_of is the newest US contract start date up to the retrieval date.",
   "Quantity unit is not printed; DLA into-plane quantities are US gallons. Quantities are estimates for the full contract period, not annual volumes.",
   "Award price and total dollar value are left out (the file is bannered as source selection information).",

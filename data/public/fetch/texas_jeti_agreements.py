@@ -17,6 +17,11 @@ Sources (Texas Comptroller of Public Accounts, no key, no login, User-Agent "ATL
     robots.txt allows /economy/ on comptroller.texas.gov; the API host has no robots file. The Comptroller's privacy
     and security policy says information on its sites is public domain and may be copied and used as permitted by law.
     The posted PDFs (applications, agreements) are not downloaded or parsed.
+    With --keep-raw the three downloads are kept, gzip-compressed, under <cache>/raw/texas_jeti_agreements/.
+
+Applicants
+    Every application is staged as published. individual = 1 (reason in individual_basis) when the applicant name
+    reads as a person's name under the shared sam_fpds_entities.person_name_basis; the row and name are kept.
 
 Outputs
     stage  <cache>/stage/texas_jeti_agreements/agreements.jsonl.gz   one row per application number
@@ -200,9 +205,9 @@ def main():
         st, body = http_get(url)
         if st != 200 or not body:
             raise SystemExit("HTTP %s from %s; stopping (no files written)" % (st, url))
-        with open(os.path.join(a.raw_dir, fn), "wb") as f:
+        with gzip.open(os.path.join(a.raw_dir, fn + ".gz"), "wb") as f:
             f.write(body)
-        sources.append({"url": url, "file": fn, "retrieved": a.retrieved, "bytes": len(body),
+        sources.append({"url": url, "file": fn + ".gz", "retrieved": a.retrieved, "bytes": len(body),
                         "sha256": hashlib.sha256(body).hexdigest()})
         return body
 
@@ -241,9 +246,8 @@ def main():
         name = (tab.get("applicant") or rec.get("applicant") or "").strip()
         basis = sfe.person_name_basis(name, given, surnames)
         if basis:
-            stats["person_name"] += 1
+            stats["individual_rows"] += 1
             reasons[basis] += 1
-            continue
         docs = phase_docs(rec)
         agreement_date = first_date(docs.get("Agreement Phase", []), "Agreement")
         application_date = first_date(docs.get("Application Phase", []), "Application")
@@ -282,14 +286,16 @@ def main():
             "latest_document_date": max(all_dates) if all_dates else None,
             "record_created_date": (rec.get("createdAt") or "")[:10] or None,
             "documents_url": APPS_PAGE,
+            "individual": 1 if basis else 0,
+            "individual_basis": basis,
         })
     source_as_of = max((r["latest_document_date"] for r in rows if r["latest_document_date"]), default=None)
     for s in sources:
         s["source_as_of"] = source_as_of if s["url"] != COUNTY_URL else "2020-01-01"
     status_counts = collections.Counter(r["status"] for r in rows)
     no_county = sum(1 for r in rows if not r["district_county"])
-    log("rows %d %s; no county %d; person %d; as of %s"
-        % (len(rows), dict(status_counts), no_county, stats["person_name"], source_as_of))
+    log("rows %d %s; no county %d; individual %d; as of %s"
+        % (len(rows), dict(status_counts), no_county, stats["individual_rows"], source_as_of))
 
     stage_path = os.path.join(a.stage_dir, "agreements.jsonl.gz")
     write_jsonl(stage_path, rows)
@@ -299,7 +305,7 @@ def main():
                       reverse=True)
     web_rows.sort(key=lambda r: r["status"] != "agreement_executed")  # stable: executed first, newest first
     cols = ["application_number", "name", "status", "school_district", "district_county", "project_type",
-            "investment_usd", "min_jobs", "limitation_pct", "application_date", "agreement_date"]
+            "investment_usd", "min_jobs", "limitation_pct", "application_date", "agreement_date", "individual"]
     web = {
         "dataset": DATASET,
         "title": "Texas JETI value-limitation applications and agreements (Comptroller snapshot)",
@@ -342,11 +348,12 @@ def main():
                     "2026). Re-running the script makes 3 requests (page, API, county codes) and rewrites every file; "
                     "diff on application_number to find new applications and new executed agreements."),
         "filters": ("All applications in the open-data API plus any application number on the current agreements "
-                    "page (%d page-only rows). Applicants whose name reads as a person's name would be dropped (%d)."
-                    % (stats["table_only"], stats["person_name"])),
+                    "page (%d page-only rows). Applicants whose name reads as a person's name are kept and flagged "
+                    "individual = 1 (%d)." % (stats["table_only"], stats["individual_rows"])),
         "tables": {
             "agreements": {
                 "rows_source": len(ids), "rows_kept": len(rows), "gz_bytes": gz_bytes,
+                "individual_rows": stats["individual_rows"],
                 "level": "one row per JETI application number (several numbers can be phases of one project)",
                 "fields": {
                     "application_number": "JETI application number, e.g. J0002",
@@ -379,18 +386,29 @@ def main():
                     "latest_document_date": "newest posted date of any document for the application",
                     "record_created_date": "date the API record was created (UTC date of createdAt)",
                     "documents_url": "Comptroller page listing the posted documents",
+                    "individual": "1 when the applicant name reads as a person's name under the shared screen "
+                                  "sam_fpds_entities.person_name_basis, else 0; the row and name are kept either way",
+                    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null",
                 },
             },
         },
         "keys": ["application_number", "name", "school_district", "district_county", "state"],
         "counts": {"status": dict(status_counts), "no_district_county": no_county,
                    "executed_without_agreement_document": stats["executed_no_agreement_doc"]},
-        "person_rule": ("The applicant name is screened with the shared sam_fpds_entities.person_name_basis (given names "
-                        "and surnames counted from the FAA registry's individual registrants); a person-like applicant "
-                        "would not be staged. Contact names and emails in the posted PDFs are never read."),
-        "person_rows_dropped": stats["person_name"],
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked, for being a person (owner decision "
+                        "2026-12-09). The applicant name is tested with the shared sam_fpds_entities.person_name_basis "
+                        "(given names and surnames counted from the FAA registry's individual registrants); "
+                        "individual = 1 when it reads as a person's name (reason in individual_basis), and the row is "
+                        "staged as published. %d flagged. Filter individual = 0 for organisations only. Contact names "
+                        "and emails in the posted PDFs are never read (not fetched)." % stats["individual_rows"]),
+        "person_rows_dropped": 0,
+        "individual_rows": {"agreements": stats["individual_rows"]},
         "person_reasons": dict(reasons),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: an applicant whose name reads as a "
+            "person's name is kept and flagged individual = 1 (%d rows). The flag is a name-shape test, so it can "
+            "miss individuals and flag a firm named after a person; filter individual = 0 for organisations."
+            % stats["individual_rows"],
             "No project city or street is published in the table or API; the site address is only inside the posted "
             "application PDFs, which are not parsed. district_county stands in for location.",
             "Investment, limitation and jobs are published only for executed agreements; pending applications carry "
@@ -408,7 +426,7 @@ def main():
 
     if not a.keep_raw:
         shutil.rmtree(a.raw_dir, ignore_errors=True)
-    print(json.dumps({"rows": len(rows), "status": dict(status_counts), "person_dropped": stats["person_name"],
+    print(json.dumps({"rows": len(rows), "status": dict(status_counts), "individual_rows": stats["individual_rows"],
                       "gz_bytes": gz_bytes, "source_as_of": source_as_of, "web_bytes": os.path.getsize(WEB_PATH)}))
 
 

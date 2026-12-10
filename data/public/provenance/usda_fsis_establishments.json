@@ -6,7 +6,7 @@
  "sources": [
   {
    "url": "https://www.fsis.usda.gov/sites/default/files/media_file/documents/MPI_Directory_by_Establishment_Name.csv",
-   "file": "MPI_Directory_by_Establishment_Name.csv",
+   "file": "MPI_Directory_by_Establishment_Name.csv.gz",
    "retrieved": "2026-12-09",
    "bytes": 1780678,
    "sha256": "bc521b9cb1150b25816799346e9c1aa79b3251dfd4b171bb54e09e3f87d3415b",
@@ -19,18 +19,19 @@
  "source_as_of_note": "Newest grant_date in the file (2026-12-04). The file itself is dated 2026-12-07 (HTTP Last-Modified); FSIS publishes no other as-of date.",
  "licence": "U.S. Government work, public domain (17 U.S.C. 105); published by FSIS for public download. No key, login or registration was used.",
  "refresh": "FSIS replaces the file as establishments are granted, withdrawn or changed (in practice weekly). Re-running the script downloads the one CSV again (1 request, about 1.8 MB).",
- "filters": "All establishments kept except 15 whose establishment name reads as a person's name and 0 with a blank name. 81 dba entries that read as a person's name were removed from dba lists. 1 email address(es) found in text fields (e.g. appended to a street) were removed. Phone, district and circuit are never staged.",
+ "filters": "All establishments kept except 0 with a blank name. Establishments whose name reads as a person's name are kept and flagged individual = 1 (15); dba entries that read as a person's name are kept as published (81 entries, flagged dba_individual = 1 on 61 rows). 1 email address(es) found in text fields (e.g. appended to a street) were removed. Phone, district and circuit are not staged for any row (column selection).",
  "tables": {
   "establishments": {
    "rows_source": 7259,
-   "rows_kept": 7244,
-   "gz_bytes": 527871,
+   "rows_kept": 7259,
+   "gz_bytes": 539565,
+   "individual_rows": 15,
    "level": "one row per establishment (establishment_id)",
    "fields": {
     "establishment_id": "FSIS establishment id (establishment_id)",
     "establishment_number": "FSIS establishment number as published, e.g. 'M669+P669' (M meat, P poultry, V voluntary, G egg products)",
     "name": "establishment (plant legal) name as published (establishment_name)",
-    "dba": "brand / doing-business-as names, '; '-separated (dbas); person-like entries removed",
+    "dba": "brand / doing-business-as names, '; '-separated (dbas), as published",
     "duns": "DUNS number when published (mostly blank)",
     "street": "plant street address",
     "city": "city",
@@ -46,7 +47,10 @@
     "processing": "true when any activity is a processing activity",
     "export_certification": "true when activities include Certification - Export",
     "egg_products": "true when any activity concerns egg products",
-    "grant_date": "ISO date of the current grant of inspection (resets on change of ownership)"
+    "grant_date": "ISO date of the current grant of inspection (resets on change of ownership)",
+    "individual": "1 when the establishment name reads as a person's name (shared screen plus the two-word supplement; food-trade words never count), else 0; the row is kept",
+    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null",
+    "dba_individual": "1 when any dba entry reads as a person's name, else 0; dba is kept as published"
    }
   }
  },
@@ -65,23 +69,28 @@
  "counts": {
   "size": {
    "Large": 516,
-   "Small": 2917,
-   "Very Small": 3001,
-   "N/A": 716,
+   "Small": 2923,
+   "Very Small": 3009,
+   "N/A": 717,
    "blank": 94
   },
-  "border_states": 1358
+  "border_states": 1361
  },
- "person_rule": "An establishment name or dba entry is treated as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants) plus the narrow two-word supplement used by exim_authorizations. Names holding a food-trade word (FOOD_WORDS in the script: meats, foods, provisions, poultry, sausage, locker, kitchen, brothers ...) or a standalone 'N' ('Buck N Bull') are never treated as people; without this the shared screen dropped plants such as 'Jennie-O Turkey Store' and 'Bar-S Foods'. Such establishments are not staged; such dba entries are removed. Phone numbers are never staged; email addresses are removed from every text field.",
- "person_rows_dropped": 15,
+ "person_rule": "An establishment name or dba entry is treated as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants) plus the narrow two-word supplement used by exim_authorizations. Names holding a food-trade word (FOOD_WORDS in the script: meats, foods, provisions, poultry, sausage, locker, kitchen, brothers ...) or a standalone 'N' ('Buck N Bull') are never treated as people; without this the shared screen flagged plants such as 'Jennie-O Turkey Store' and 'Bar-S Foods'. Rows are kept and flagged, never dropped or blanked, for being a person (owner decision 2026-12-09): such establishments are staged as published with individual = 1 (reason in individual_basis), and dba entries that read as a person's name stay in dba (dba_individual = 1). 15 rows flagged. Filter individual = 0 for organisations only. Phone, district and circuit are not staged for any row (column selection); email addresses are removed from every text field.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "establishments": 15
+ },
+ "dba_individual_rows": 61,
  "person_reasons": {
   "initial": 12,
   "given_first": 2,
   "given_name": 1
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: plants whose name reads as a person's name are kept with name, dba, street, city, state, ZIP and coordinates and flagged individual = 1 (15 rows). The flag is a name-shape test, so it can miss individuals and flag a firm named after a person; filter individual = 0 for organisations. Phone is not staged for any row.",
   "grant_date is not an opening date: FSIS issues a new grant on a change of ownership or re-grant, so many long-established plants carry recent dates.",
-  "Size is FSIS's HACCP size class (by employees and sales), not shipment volume; 810 rows give N/A or no size.",
+  "Size is FSIS's HACCP size class (by employees and sales), not shipment volume; 811 rows give N/A or no size.",
   "Only federally inspected plants (and some Talmadge-Aiken / cooperative plants listed by FSIS); state-inspected and custom-exempt plants are not in this file.",
   "The establishment name is the plant's legal name and often differs from the brand; dba carries brands.",
   "DUNS is blank for most rows; there is no UEI or EIN, so plants join other tables by name, city and state.",

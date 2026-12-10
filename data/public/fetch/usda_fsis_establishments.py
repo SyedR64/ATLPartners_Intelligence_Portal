@@ -10,10 +10,11 @@ Source (USDA Food Safety and Inspection Service, no key, no login, User-Agent "A
     (the 2021-07 path answers 403); the script stops with a clear message if this one stops answering.
 
 Filters
-    * Every establishment is kept except rows whose establishment name reads as a person's name (shared screen
-      sam_fpds_entities.person_name_basis plus the narrow two-word supplement used by exim_authorizations); those are
-      counted, never staged. Individual dba entries that read as a person's name are removed from the dba list.
-    * Never staged: phone, district, circuit.
+    * Every establishment with a name is kept as published, dba list included. individual = 1 (reason in
+      individual_basis) when the establishment name reads as a person's name (shared screen
+      sam_fpds_entities.person_name_basis plus the narrow two-word supplement used by exim_authorizations);
+      dba_individual = 1 when any dba entry does.
+    * Not staged for any row (column selection, not a person rule): phone, district, circuit.
     * grant_date marks the date the current grant of inspection was issued; FSIS re-grants on a change of ownership, so a
       recent grant_date on an old plant is an ownership or registration change, not a newly built plant.
 
@@ -21,7 +22,8 @@ Outputs
     stage  <cache>/stage/usda_fsis_establishments/establishments.jsonl.gz
     web    data/public/web/usda_fsis_establishments.json  every establishment: TX, NM, AZ, CA first, then by size
     prov   data/public/provenance/usda_fsis_establishments.json
-    The raw CSV goes to <cache>/raw/usda_fsis_establishments/ and is deleted after staging unless --keep-raw.
+    The raw CSV goes to <cache>/raw/usda_fsis_establishments/<file>.csv.gz (gzip of the bytes served) and is deleted
+    after staging unless --keep-raw.
 
 Usage
     python3 data/public/fetch/usda_fsis_establishments.py [--raw-dir DIR] [--stage-dir DIR] [--retrieved YYYY-MM-DD]
@@ -186,8 +188,8 @@ def main():
     if status != 200 or not body:
         raise SystemExit("FSIS directory answered HTTP %s at %s; the path may have moved (check %s)"
                          % (status, URL, LANDING))
-    raw_path = os.path.join(a.raw_dir, URL.rsplit("/", 1)[1])
-    with open(raw_path, "wb") as f:
+    raw_path = os.path.join(a.raw_dir, URL.rsplit("/", 1)[1] + ".gz")
+    with gzip.open(raw_path, "wb") as f:
         f.write(body)
     file_date = None
     if last_mod:
@@ -217,18 +219,19 @@ def main():
             continue
         basis = person_basis(name, given, surnames)
         if basis:
-            stats["person_name"] += 1
+            stats["individual_rows"] += 1
             reasons[basis] += 1
-            continue
-        dbas = []
+        dbas, dba_person = [], False
         for d in (rec.get("dbas") or "").split(";"):
             d = clean(d)
             if not d:
                 continue
             if person_basis(d, given, surnames):
-                stats["dba_entries_removed_person"] += 1
-                continue
+                stats["dba_entries_reads_as_person"] += 1
+                dba_person = True
             dbas.append(d)
+        if dba_person:
+            stats["dba_individual_rows"] += 1
         acts = [x for x in (clean(s) for s in (rec.get("activities") or "").split(";")) if x]
         size = clean(rec.get("size"))
         if size and size.replace(" ", "").upper() == "N/A":
@@ -256,10 +259,13 @@ def main():
             "export_certification": any(x == "Certification - Export" for x in acts),
             "egg_products": any("Egg" in x for x in acts),
             "grant_date": iso(rec.get("grant_date")),
+            "individual": 1 if basis else 0,
+            "individual_basis": basis,
+            "dba_individual": 1 if dba_person else 0,
         })
     newest_grant = max((r["grant_date"] for r in rows if r["grant_date"]), default=None)
-    log("kept %d of %d (person %d, blank %d); newest grant %s"
-        % (len(rows), stats["rows_source"], stats["person_name"], stats["blank_name"], newest_grant))
+    log("kept %d of %d (individual %d, blank %d); newest grant %s"
+        % (len(rows), stats["rows_source"], stats["individual_rows"], stats["blank_name"], newest_grant))
 
     rows.sort(key=lambda r: (0 if r["state"] == "TX" else (1 if r["state"] in BORDER else 2),
                              SIZE_RANK.get(r["size"], 3), r["state"] or "", (r["name"] or "").upper()))
@@ -270,7 +276,7 @@ def main():
     sizes = collections.Counter(r["size"] or "blank" for r in rows)
     border_n = sum(1 for r in rows if r["state"] in BORDER)
     cols = ["establishment_number", "name", "dba", "city", "state", "zip5", "size", "activities", "grant_date",
-            "lat", "lon"]
+            "lat", "lon", "individual"]
     web = {
         "dataset": DATASET,
         "title": "USDA FSIS inspected meat, poultry and egg plants (directory snapshot)",
@@ -282,7 +288,8 @@ def main():
                  "plants in the four states), then all others; within each group Large, Small, Very Small, then size not given, then state and "
                  "name. %d rows. grant_date is the date of the current grant of inspection; FSIS re-grants on a change "
                  "of ownership, so a recent date on an established plant usually means new ownership, not a new "
-                 "plant. dba lists brand names. Names that read as a person's name are left out."
+                 "plant. dba lists brand names. individual = 1 marks a plant whose name reads as a person's name "
+                 "(kept as published)."
                  % (file_date, newest_grant, border_n, len(rows))),
         "cols": cols,
         "rows": [[r[c] for c in cols] for r in rows],
@@ -306,21 +313,24 @@ def main():
                     "No key, login or registration was used."),
         "refresh": ("FSIS replaces the file as establishments are granted, withdrawn or changed (in practice weekly). "
                     "Re-running the script downloads the one CSV again (1 request, about 1.8 MB)."),
-        "filters": ("All establishments kept except %d whose establishment name reads as a person's name and %d with a "
-                    "blank name. %d dba entries that read as a person's name were removed from dba lists. %d email "
+        "filters": ("All establishments kept except %d with a blank name. Establishments whose name reads as a "
+                    "person's name are kept and flagged individual = 1 (%d); dba entries that read as a person's name "
+                    "are kept as published (%d entries, flagged dba_individual = 1 on %d rows). %d email "
                     "address(es) found in text fields (e.g. appended to a street) were removed. Phone, district and "
-                    "circuit are never staged."
-                    % (stats["person_name"], stats["blank_name"], stats["dba_entries_removed_person"], _emails[0])),
+                    "circuit are not staged for any row (column selection)."
+                    % (stats["blank_name"], stats["individual_rows"], stats["dba_entries_reads_as_person"],
+                       stats["dba_individual_rows"], _emails[0])),
         "tables": {
             "establishments": {
                 "rows_source": stats["rows_source"], "rows_kept": len(rows), "gz_bytes": gz_bytes,
+                "individual_rows": stats["individual_rows"],
                 "level": "one row per establishment (establishment_id)",
                 "fields": {
                     "establishment_id": "FSIS establishment id (establishment_id)",
                     "establishment_number": "FSIS establishment number as published, e.g. 'M669+P669' (M meat, P "
                                             "poultry, V voluntary, G egg products)",
                     "name": "establishment (plant legal) name as published (establishment_name)",
-                    "dba": "brand / doing-business-as names, '; '-separated (dbas); person-like entries removed",
+                    "dba": "brand / doing-business-as names, '; '-separated (dbas), as published",
                     "duns": "DUNS number when published (mostly blank)",
                     "street": "plant street address", "city": "city", "state": "2-letter state",
                     "zip5": "first 5 digits of zip", "county": "county name", "fips_code": "5-digit county FIPS",
@@ -333,6 +343,10 @@ def main():
                     "export_certification": "true when activities include Certification - Export",
                     "egg_products": "true when any activity concerns egg products",
                     "grant_date": "ISO date of the current grant of inspection (resets on change of ownership)",
+                    "individual": "1 when the establishment name reads as a person's name (shared screen plus the "
+                                  "two-word supplement; food-trade words never count), else 0; the row is kept",
+                    "individual_basis": "reason for individual = 1 (e.g. initial, given_first), else null",
+                    "dba_individual": "1 when any dba entry reads as a person's name, else 0; dba is kept as published",
                 },
             },
         },
@@ -344,12 +358,22 @@ def main():
                         "plus the narrow two-word supplement used by exim_authorizations. Names holding a food-trade "
                         "word (FOOD_WORDS in the script: meats, foods, provisions, poultry, sausage, locker, kitchen, "
                         "brothers ...) or a standalone 'N' ('Buck N Bull') are never treated as people; without this "
-                        "the shared screen dropped plants such as 'Jennie-O Turkey Store' and 'Bar-S Foods'. Such "
-                        "establishments are not staged; such dba entries are removed. Phone numbers are never staged; "
-                        "email addresses are removed from every text field."),
-        "person_rows_dropped": stats["person_name"],
+                        "the shared screen flagged plants such as 'Jennie-O Turkey Store' and 'Bar-S Foods'. Rows are "
+                        "kept and flagged, never dropped or blanked, for being a person (owner decision 2026-12-09): "
+                        "such establishments are staged as published with individual = 1 (reason in individual_basis), "
+                        "and dba entries that read as a person's name stay in dba (dba_individual = 1). %d rows "
+                        "flagged. Filter individual = 0 for organisations only. Phone, district and circuit are not "
+                        "staged for any row (column selection); email addresses are removed from every text field."
+                        % stats["individual_rows"]),
+        "person_rows_dropped": 0,
+        "individual_rows": {"establishments": stats["individual_rows"]},
+        "dba_individual_rows": stats["dba_individual_rows"],
         "person_reasons": dict(reasons),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: plants whose name reads as a person's "
+            "name are kept with name, dba, street, city, state, ZIP and coordinates and flagged individual = 1 (%d "
+            "rows). The flag is a name-shape test, so it can miss individuals and flag a firm named after a person; "
+            "filter individual = 0 for organisations. Phone is not staged for any row." % stats["individual_rows"],
             "grant_date is not an opening date: FSIS issues a new grant on a change of ownership or re-grant, so many "
             "long-established plants carry recent dates.",
             "Size is FSIS's HACCP size class (by employees and sales), not shipment volume; %d rows give N/A or no size."
@@ -369,8 +393,9 @@ def main():
     if not a.keep_raw:
         shutil.rmtree(a.raw_dir, ignore_errors=True)
         log("raw folder deleted")
-    print(json.dumps({"rows_source": stats["rows_source"], "rows_kept": len(rows), "person_dropped": stats["person_name"],
-                      "dba_entries_removed": stats["dba_entries_removed_person"], "gz_bytes": gz_bytes,
+    print(json.dumps({"rows_source": stats["rows_source"], "rows_kept": len(rows),
+                      "individual_rows": stats["individual_rows"],
+                      "dba_individual_rows": stats["dba_individual_rows"], "gz_bytes": gz_bytes,
                       "source_as_of": newest_grant, "file_date": file_date, "web_bytes": os.path.getsize(WEB_PATH)}))
 
 

@@ -5,7 +5,7 @@
  "sources": [
   {
    "url": "https://data.bts.gov/api/views/em9t-xx9j/rows.csv?accessType=DOWNLOAD",
-   "file": "em9t-xx9j.csv",
+   "file": "em9t-xx9j.csv.gz",
    "table": "employees",
    "landing_url": "https://data.bts.gov/d/em9t-xx9j",
    "metadata_url": "https://data.bts.gov/api/views/em9t-xx9j.json",
@@ -26,7 +26,7 @@
   },
   {
    "url": "https://data.bts.gov/api/views/9tn7-rkk2/rows.csv?accessType=DOWNLOAD",
-   "file": "9tn7-rkk2.csv",
+   "file": "9tn7-rkk2.csv.gz",
    "table": "operating_revenue",
    "landing_url": "https://data.bts.gov/d/9tn7-rkk2",
    "metadata_url": "https://data.bts.gov/api/views/9tn7-rkk2.json",
@@ -51,7 +51,7 @@
   },
   {
    "url": "https://data.bts.gov/api/views/hinw-eisy/rows.csv?accessType=DOWNLOAD",
-   "file": "hinw-eisy.csv",
+   "file": "hinw-eisy.csv.gz",
    "table": "fleet_age",
    "landing_url": "https://data.bts.gov/d/hinw-eisy",
    "metadata_url": "https://data.bts.gov/api/views/hinw-eisy.json",
@@ -76,9 +76,10 @@
  ],
  "licence": "Public Domain U.S. Government (data.bts.gov licence field; terms https://www.usa.gov/government-works). Attribution: U.S. DOT/Bureau of Transportation Statistics.",
  "refresh": "Employees and operating revenue: updated as BTS releases Form 41 data (rows last updated 2026-10-27, data through 2026M1-8 and 2026Q1-2). Fleet age: annual, but last updated 2024-12-12 with data through 2023.",
- "filters": "All three files are read whole. Every Form 41 filer is an air carrier (NAICS 481xxx, one of the five sectors), so every row is kept except: rows with a blank or redacted carrier name, and rows whose name reads as a person's name (person_rule). No NAICS is published, so naics is not staged. Partial years are kept and flagged (partial_year). Web file: carriers with revenue or employee rows for 2024 or later.",
- "person_rule": "A row is dropped, not staged, when the carrier name reads as a person's name by the shared screen sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry stage). The sources mark no row as an individual. Counted per table in person_rows_dropped.",
- "person_rows_dropped": {
+ "filters": "All three files are read whole. Every Form 41 filer is an air carrier (NAICS 481xxx, one of the five sectors), so every row is kept except rows with a blank or redacted carrier name. Carriers whose name reads as a person's name are kept and flagged (person_rule). No NAICS is published, so naics is not staged. Partial years are kept and flagged (partial_year). Web file: carriers with revenue or employee rows for 2024 or later.",
+ "person_rule": "Rows are kept and flagged, never dropped or blanked for being a person: every row carries individual (0/1) and individual_basis. individual = 1 when the carrier name reads as a person's name by the shared screen sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry stage). The sources mark no row as an individual. Names stay as published. Filter individual = 0 to narrow a list to organisations.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
   "employees": 0,
   "operating_revenue": 0,
   "fleet_age": 0
@@ -87,9 +88,9 @@
   "employees": {
    "rows_source": 799,
    "rows_kept": 796,
+   "individual_rows": 0,
    "dropped": {
     "blank_or_redacted_name": 3,
-    "person_name": 0,
     "bad_period": 0
    },
    "carriers": 87,
@@ -142,6 +143,8 @@
     "months": "months covered by the period",
     "partial_year": "true when the period covers less than 12 months",
     "as_of": "ISO date, last day of the period",
+    "individual": "1 when name reads as a person's name (person_rule), else 0; derived, not in the source",
+    "individual_basis": "why individual is 1: the shared screen's reason (initial, given_name, ...); null when 0",
     "full_time_employees": "Full Time Employees (average annual employment, Form 41 P-1(a))",
     "part_time_employees": "Part Time Employees",
     "total_employees": "Total Employees",
@@ -151,9 +154,9 @@
   "operating_revenue": {
    "rows_source": 697,
    "rows_kept": 697,
+   "individual_rows": 0,
    "dropped": {
     "blank_or_redacted_name": 0,
-    "person_name": 0,
     "bad_period": 0
    },
    "carriers": 74,
@@ -202,6 +205,8 @@
     "months": "months covered by the period",
     "partial_year": "true when the period covers less than 12 months",
     "as_of": "ISO date, last day of the period",
+    "individual": "1 when name reads as a person's name (person_rule), else 0; derived, not in the source",
+    "individual_basis": "why individual is 1: the shared screen's reason (initial, given_name, ...); null when 0",
     "op_revenue_total_usd": "Total operating revenue, US dollars (column Total); units checked against a large carrier's published annual revenue: dollars, not thousands",
     "op_revenue_domestic_scheduled_usd": "Domestic (Scheduled), USD",
     "op_revenue_atlantic_scheduled_usd": "Atlantic (Scheduled), USD",
@@ -215,9 +220,9 @@
   "fleet_age": {
    "rows_source": 1155,
    "rows_kept": 1153,
+   "individual_rows": 0,
    "dropped": {
     "blank_or_redacted_name": 2,
-    "person_name": 0,
     "bad_period": 0
    },
    "carriers": 127,
@@ -276,6 +281,8 @@
     "months": "months covered by the period",
     "partial_year": "true when the period covers less than 12 months",
     "as_of": "ISO date, last day of the period",
+    "individual": "1 when name reads as a person's name (person_rule), else 0; derived, not in the source",
+    "individual_basis": "why individual is 1: the shared screen's reason (initial, given_name, ...); null when 0",
     "aircraft_count": "Number Of Aircraft",
     "avg_year_of_manufacture": "Average Year of Manufacture (2 dp)",
     "oldest_year_of_manufacture": "Oldest Year of Manufacture",
@@ -293,6 +300,7 @@
   "t100_airline_id (join to bts_t100 carrier_year.airline_id)"
  ],
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: a carrier whose name reads as a person's name is staged as BTS released it, flagged individual = 1 (employees 0, operating_revenue 0, fleet_age 0). Filter individual = 0 for organisations only.",
   "No UEI, USDOT number, CAGE, address, ZIP or state in any of the three files, so match against the layer's entity keys is null for every row; name_key_hit is a name-only signal for the resolver.",
   "employees and fleet_age publish carrier names only (no carrier code); unique_carrier is bridged by name and is null where no unambiguous bridge exists (see carrier_link counts).",
   "Fleet age (hinw-eisy) is stale: rowsUpdatedAt 2024-12-12, newest year 2023.",

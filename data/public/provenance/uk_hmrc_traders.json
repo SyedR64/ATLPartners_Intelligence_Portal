@@ -38,16 +38,19 @@
  "refresh": "Monthly: HMRC publishes each month's trader lists about six weeks after the trade month. The zip folder names change every month, so the script reads the links from https://www.uktradeinfo.com/trade-data/latest-bulk-data-sets/ on every run.",
  "licence": "Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), stated in the uktradeinfo.com footer ('All content is available under the Open Government Licence v3.0, except where otherwise stated'). Required attribution: 'Contains public sector information licensed under the Open Government Licence v3.0.' No key, login or registration was used.",
  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
- "filters": "Both files of the newest month are read in full (115453 import and 50867 export lines; a trader with more than 50 codes continues on further lines, merged here). Kept: traders with at least one code starting 88 (HS chapter 88, including the bare 2-digit entry '88') or 8411 (HS heading 8411): 917 importers and 918 exporters. Not staged: 1 placeholder names (GBNONEU) and 25 names that read as a person's name. No logistics filter: the files carry goods codes only. Street lines and the full postcode are never written.",
+ "filters": "Both files of the newest month are read in full (115453 import and 50867 export lines; a trader with more than 50 codes continues on further lines, merged here). Kept: traders with at least one code starting 88 (HS chapter 88, including the bare 2-digit entry '88') or 8411 (HS heading 8411): 917 importers and 918 exporters. Not staged: 1 placeholder names (GBNONEU). Sole traders are kept and flagged (person_rule). No logistics filter: the files carry goods codes only.",
  "tables": {
   "traders": {
    "rows_source": 1835,
-   "rows_kept": 1809,
+   "rows_kept": 1834,
+   "individual_rows": 25,
    "level": "trader x direction: one row per trader (name + address + postcode in the source) per file (import or export); a trader in both files has two rows",
    "fields": {
     "name": "trader name as published (spaces collapsed); HMRC wraps long names at fixed width, so some carry a stray space ('LIMITE D')",
+    "address": "the five address lines as published, blank lines left out, joined with ', '",
+    "postcode": "full postcode as published (spaces collapsed)",
     "town": "one address part chosen by rule (town_of in the script): going up from the lowest part (lines split at ',' and '/'), countries, counties (list in the script, '-SHIRE', 'CO X', 'CITY OF X') and street-like parts (ROAD, ESTATE, AIRPORT ...) are skipped; the first other part is the town, a trailing county dropped; a part with digits or the first part of the first line stops the search (null)",
-    "postcode_district": "outward code of the postcode (e.g. 'RG14'); the full postcode is not stored",
+    "postcode_district": "outward code of the postcode (e.g. 'RG14')",
     "postcode_area": "the district's letters (e.g. 'RG')",
     "region": "Royal Mail postcode-area name for postcode_area (e.g. 'Reading'; the eight London areas read 'London')",
     "direction": "'import' (importers file) or 'export' (exporters file)",
@@ -56,15 +59,17 @@
     "products": "short labels for the aero codes (aircraft, aircraft parts, unmanned aircraft, parachutes, turbojets, turboprops, other gas turbines, turbine parts ...)",
     "n_codes_month": "number of distinct 8-digit codes (all chapters) the trader traded in the month in this direction: a breadth signal, not a size measure",
     "month": "trade month, YYYY-MM",
-    "as_of": "trade month, YYYY-MM (= month)"
+    "as_of": "trade month, YYYY-MM (= month)",
+    "individual": "1 when the name reads as a person's name (person_rule), else 0; derived, not in the source",
+    "individual_basis": "why individual is 1: the shared screen's reason, 'given_any', 'trading_as_<reason>' or 'joint_names'; null when 0"
    }
   }
  },
  "web": {
   "file": "data/public/web/uk_hmrc_traders.json",
   "rows": 1000,
-  "eligible": 1211,
-  "traders_staged": 1300,
+  "eligible": 1223,
+  "traders_staged": 1325,
   "rule": "one row per trader (both directions combined); traders with an 8802, 8807 or 8411 code (or the bare '88'); ranked by number of aero codes, then both directions first, then share of the trader's codes that are aero, then name; first 1000; listed by name"
  },
  "keys": [
@@ -72,16 +77,18 @@
   "town",
   "postcode_district"
  ],
- "person_rule": "A trader is not staged when its name reads as an individual's name: the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given names/surnames counted from the FAA registry's individual registrants, loaded as fmc_oti.py loads them), plus this dataset's supplement 'given_any' (letters only, 2-4 words, no business word, and any word a common given name from the FAA list or the script's UK_GIVEN list, because HMRC prints many sole traders surname first). 'X T/A Y' (trading as) is screened on X; 'joint_names' drops 'A & B' when every part reads as a person's name. A guard keeps names whose letters end in a legal form split by HMRC's fixed-width wrapping ('LIMITE D', 'LIMIT ED') or carry a foreign form (sp. z o.o., A/S). 25 rows dropped: given_any 9, given_first 3, given_name 11, joint_names 2. Names of dropped rows are never stored.",
- "person_rows_dropped": 25,
- "person_reasons": {
+ "person_rule": "Rows are kept and flagged, never dropped or blanked for being a person: every row carries individual (0/1) and individual_basis. individual = 1 when the trader's name reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given names/surnames counted from the FAA registry's individual registrants, loaded as fmc_oti.py loads them), plus this dataset's supplement 'given_any' (letters only, 2-4 words, no business word, and any word a common given name from the FAA list or the script's UK_GIVEN list, because HMRC prints many sole traders surname first). 'X T/A Y' (trading as) is tested on X; 'joint_names' flags 'A & B' when every part reads as a person's name. A guard leaves names whose letters end in a legal form split by HMRC's fixed-width wrapping ('LIMITE D', 'LIMIT ED') or carry a foreign form (sp. z o.o., A/S) at 0. 25 rows flagged: given_any 9, given_first 3, given_name 11, joint_names 2. Name, address lines and postcode stay as published. Filter individual = 0 to narrow a list to organisations.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "traders": 25
+ },
+ "individual_reasons": {
   "given_any": 9,
   "given_name": 11,
   "given_first": 3,
   "joint_names": 2
  },
  "rows_dropped": {
-  "person_name": 25,
   "placeholder": 1
  },
  "per_file": {
@@ -89,24 +96,25 @@
    "lines": 115453,
    "traders": 114081,
    "aero_traders": 917,
-   "kept": 897,
-   "person_name": 20
+   "kept": 917,
+   "individual": 20
   },
   "export": {
    "lines": 50867,
    "traders": 50366,
    "aero_traders": 918,
-   "kept": 912,
+   "kept": 917,
    "placeholder": 1,
-   "person_name": 5
+   "individual": 5
   }
  },
  "match": "none: a reference list of UK firms; it is not matched to the US company table and has no match column",
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: sole traders listed under their own names are staged with their name, address lines and postcode as HMRC released them, flagged individual = 1 (25 of 1834 rows; 12 web rows). Filter individual = 0 for organisations only.",
   "No values, quantities, counterparties or partner countries per trader: the lists say only that a trader traded a code in the month. Breadth of codes is not size.",
   "One month only (2026-09). A trader that imports or exports aerospace goods in other months but not this one is absent; run monthly (or add past months from the uktradeinfo archive) for a fuller population.",
   "No Companies House number or VAT/EORI number is published, so rows can be tied to UK registers only by name + postcode district.",
-  "Town is chosen by rule from free-text address lines: 14 of 1809 rows have no town (no part above the street lines reads as a town); a few towns are a locality or estate name rather than the post town; 0 rows have no readable postcode district.",
+  "Town is chosen by rule from free-text address lines: 16 of 1834 rows have no town (no part above the street lines reads as a town); a few towns are a locality or estate name rather than the post town; 0 rows have no readable postcode district.",
   "Heading 8411 includes industrial gas turbines (841181/841182) and their parts, so power, oil and gas firms appear beside aerospace firms; products shows which.",
   "Chapter 88 includes consumer drones (8806) and parachutes (8804): retailers and sports clubs appear in the stage table; the web file lists only traders with an 8802, 8807 or 8411 code.",
   "Some names are foreign companies with a UK address (e.g. EU airlines, overseas sellers); they are kept as published.",

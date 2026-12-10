@@ -13,15 +13,20 @@
    "source_as_of": "2026-12-01",
    "source_as_of_note": "HTTP Last-Modified date of the file",
    "rows_source": 219784,
-   "rows_kept": 155452
+   "rows_kept": 155703
   }
  ],
  "licence": "U.S. federal government data published by SBA on sbir.gov (data resources: https://www.sbir.gov/data-resources); no licence restriction or terms of use limiting reuse were found; no key or login.",
  "refresh": "Roughly monthly (file Last-Modified 2026-12-01). Re-run the script to re-pull the whole file.",
- "filters": "All 219784 rows of the CSV were read. A row was kept when Agency is Department of Defense, National Aeronautics and Space Administration, Department of Transportation, Department of Homeland Security or Department of Energy, or when the firm matches an entity key of the layer (UEI; else resolve.nm(name)|zip5; else resolve.nm(name)|state; entity keys built 2026-12-09). SBIR has no NAICS field, so the sector NAICS rule cannot be applied. Then rows with a blank or redacted firm name (0) and rows whose firm name reads as a person's name (251, see person_rule) were dropped. Columns never copied: Contact Name, Contact Title, Contact Phone, Contact Email, PI Name, PI Title, PI Phone, PI Email, RI Name, RI POC Name, RI POC Phone, HUBZone Owned, Socially and Economically Disadvantaged, Woman Owned.",
- "person_rule": "The source has no individual / sole-proprietor flag (SBIR awardees must be small business concerns). A row is treated as a person and not staged when the Company name fails the shared screen sam_fpds_entities.person_name_basis (letters only, 2 to 4 words, no business word, and a middle initial or common given names / surnames counted from the FAA registry's individual registrants), as in 'FIRST M LAST'. Only counts are kept, never names.",
- "person_rows_dropped": 251,
- "person_rows_dropped_by_reason": {
+ "filters": "All 219784 rows of the CSV were read. A row was kept when Agency is Department of Defense, National Aeronautics and Space Administration, Department of Transportation, Department of Homeland Security or Department of Energy, or when the firm matches an entity key of the layer (UEI; else resolve.nm(name)|zip5; else resolve.nm(name)|state; entity keys built 2026-12-09). SBIR has no NAICS field, so the sector NAICS rule cannot be applied. Then rows with a blank or redacted firm name (0) were dropped. Rows whose firm name reads as a person's name are kept and flagged individual=1 (251, see person_rule). Columns never copied, for any row: Contact Name, Contact Title, Contact Phone, Contact Email, PI Name, PI Title, PI Phone, PI Email, RI Name, RI POC Name, RI POC Phone, HUBZone Owned, Socially and Economically Disadvantaged, Woman Owned.",
+ "person_rule": "Rows are kept as published and flagged, never dropped or blanked (owner decision 2026-12-09). The source has no individual / sole-proprietor flag (SBIR awardees must be small business concerns), so individual = 1 when the Company name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2 to 4 words, no business word, and a middle initial or common given names / surnames counted from the FAA registry's individual registrants), as in 'FIRST M LAST'; individual_basis gives the reason. A firm row carries the flag of its latest award (whose name it shows).",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "awards": 251,
+  "firms": 80,
+  "web": 1
+ },
+ "individual_basis_counts": {
   "given_first": 25,
   "given_name": 132,
   "initial": 94
@@ -30,10 +35,11 @@
   "rows_source": 219784,
   "rows_pass_agency_or_entity_filter": 155703,
   "rows_dropped_blank_or_redacted_name": 0,
-  "rows_dropped_person_name": 251,
-  "rows_kept": 155452,
-  "rows_kept_by_agency": 144184,
-  "rows_kept_by_entity_match_only": 11268,
+  "rows_dropped_person_name": 0,
+  "rows_individual": 251,
+  "rows_kept": 155703,
+  "rows_kept_by_agency": 144432,
+  "rows_kept_by_entity_match_only": 11271,
   "website_values_dropped_email_or_junk": 272,
   "rows_source_by_agency": {
    "Department of Defense": 105822,
@@ -51,13 +57,13 @@
    "Department of the Interior": 15
   },
   "rows_kept_by_agency_short": {
-   "DOD": 105650,
-   "NASA": 19457,
-   "DOE": 16570,
-   "HHS": 5852,
-   "NSF": 3161,
-   "DOT": 1318,
-   "DHS": 1189,
+   "DOD": 105822,
+   "NASA": 19485,
+   "DOE": 16611,
+   "HHS": 5853,
+   "NSF": 3163,
+   "DOT": 1324,
+   "DHS": 1190,
    "DOC": 832,
    "EPA": 661,
    "USDA": 589,
@@ -65,15 +71,15 @@
    "NRC": 34
   },
   "kept_award_rows_matching_entity_key": {
-   "uei": 94939,
-   "none": 59107,
+   "uei": 94942,
+   "none": 59355,
    "name_state": 833,
    "name_zip5": 573
   },
-  "firms": 18516,
+  "firms": 18596,
   "firms_matching_entity_key": {
-   "uei": 5790,
-   "none": 12494,
+   "uei": 5791,
+   "none": 12573,
    "name_state": 109,
    "name_zip5": 123
   },
@@ -82,7 +88,7 @@
  "tables": {
   "awards": {
    "rows_source": 219784,
-   "rows_kept": 155452,
+   "rows_kept": 155703,
    "fields": {
     "name": "Company (firm name as published)",
     "name_key": "resolve.nm(name): normalised matching name (derived)",
@@ -111,12 +117,14 @@
     "award_year": "Award Year (int); the year the award figures refer to",
     "award_amount": "Award Amount, USD as awarded",
     "number_employees": "Number Employees reported by the firm on this award (as of the award)",
-    "match": "first layer entity key this row matches: uei, name_zip5, name_state, or null"
+    "match": "first layer entity key this row matches: uei, name_zip5, name_state, or null",
+    "individual": "1 when the Company name reads as a person's name (see person_rule), else 0; the row is kept as published either way",
+    "individual_basis": "initial, given_name or given_first (sam_fpds_entities.person_name_basis); null when individual is 0"
    }
   },
   "firms": {
-   "rows_source": 155452,
-   "rows_kept": 18516,
+   "rows_source": 155703,
+   "rows_kept": 18596,
    "fields": {
     "firm_key": "grouping key: 'uei:<UEI>' when the award has a UEI, else 'nz:<name_key>|<zip5>'",
     "name": "name on the firm's latest award",
@@ -139,7 +147,9 @@
     "latest_award_year": "latest award_year",
     "number_employees": "Number Employees on the latest award that reports one",
     "number_employees_year": "award_year of that award (the year the headcount refers to)",
-    "match": "best layer entity key any of its awards matches (uei, name_zip5, name_state) or null"
+    "match": "best layer entity key any of its awards matches (uei, name_zip5, name_state) or null",
+    "individual": "individual flag of the firm's latest award (the award whose name the row shows)",
+    "individual_basis": "individual_basis of that award"
    }
   }
  },
@@ -155,6 +165,7 @@
   "website"
  ],
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: awards to a firm whose name reads as a person's name are staged with that name, address and website, and the firm is listed in the web file, flagged individual=1 (owner decision 2026-12-09). The source has no business-type field, so the flag rests on the name screen alone: an individual trading under a name the screen does not read as a person stays individual=0. Filter individual=0 for organisations only.",
   "No NAICS in the source, so awards cannot be filtered to the sector NAICS list; the agency rule is used.",
   "Number Employees is self-reported at award time and can be years old; firms with only old awards carry an old headcount (see number_employees_year).",
   "Older awards often have no UEI (UEI replaced DUNS in 2022); those firms roll up on name + ZIP5, so a firm that moved or renamed can appear as more than one row.",

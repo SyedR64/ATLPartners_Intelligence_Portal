@@ -4,14 +4,14 @@
  "publisher": "Global Legal Entity Identifier Foundation (GLEIF)",
  "sources": [
   {
-   "url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/09/1311095/20261209-0800-gleif-goldencopy-rr-golden-copy.csv.zip",
-   "file": "20261209-0800-gleif-goldencopy-rr-golden-copy.csv.zip",
+   "url": "https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/09/1311230/20261209-1600-gleif-goldencopy-rr-golden-copy.csv.zip",
+   "file": "20261209-1600-gleif-goldencopy-rr-golden-copy.csv.zip",
    "retrieved": "2026-12-09",
-   "bytes": 24613866,
-   "sha256": "da21f045af723fdb88d9a7aaadab29cdb5eff130260bd2e74e42724346970001",
+   "bytes": 24616022,
+   "sha256": "9fb8ffb3e1840a5646166cf5391783f09e835c0bdb2a3d7ef20baaa889862b8d",
    "source_as_of": "2026-12-09",
-   "source_as_of_note": "GLEIF golden copy published 2026-12-09 08:00:00 UTC.",
-   "what": "Level 2 relationship records full file, CSV (RR_2.1), 494,962 records per the index",
+   "source_as_of_note": "GLEIF golden copy published 2026-12-09 16:00:00 UTC.",
+   "what": "Level 2 relationship records full file, CSV (RR_2.1), 495,001 records per the index",
    "index_url": "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest"
   },
   {
@@ -21,7 +21,7 @@
    "bytes": null,
    "sha256": null,
    "source_as_of": "2026-12-09",
-   "source_as_of_note": "API meta.goldenCopy.publishDate 2026-12-09T08:00:00Z",
+   "source_as_of_note": "API meta.goldenCopy.publishDate 2026-12-09T16:00:00Z",
    "what": "GLEIF API lei-records, 10 keyless calls naming 1,879 parents of US children that are not in the US stage"
   },
   {
@@ -46,12 +46,13 @@
  ],
  "licence": "GLEIF: LEI data, including Level 2 relationship data, is free of charge under the Creative Commons CC0 1.0 public domain dedication (https://www.gleif.org/en/about/open-data). The GLEIF API is keyless.",
  "refresh": "Golden Copy republished three times a day (the file URL changes each publish; read from the index API). Weekly rebuild is enough for the portal; rerun after gleif_lei so the US set matches.",
- "filters": "RR file: only links of type IS_DIRECTLY_CONSOLIDATED_BY or IS_ULTIMATELY_CONSOLIDATED_BY with Relationship.RelationshipStatus ACTIVE (fund-management, sub-fund, feeder and international-branch links are not ownership consolidation and are left out; INACTIVE/NULL links left out). Relationship records with registration status LAPSED are kept (the yearly renewal is overdue; the link is still reported ACTIVE) and flagged in rr_registration_status. parents: every parent LEI with at least one such child, worldwide. us_children: every such link whose child LEI is in the gleif_lei US stage. parent_names: every parent of a US child that is not itself in the US stage. No sector or entity-key filter: GLEIF carries no NAICS, and the purpose is parent detection for any company the layer resolves; all rows are kept and the entity-key match is reported per row (match). Person rows are dropped (person_rule).",
+ "filters": "RR file: only links of type IS_DIRECTLY_CONSOLIDATED_BY or IS_ULTIMATELY_CONSOLIDATED_BY with Relationship.RelationshipStatus ACTIVE (fund-management, sub-fund, feeder and international-branch links are not ownership consolidation and are left out; INACTIVE/NULL links left out). Relationship records with registration status LAPSED are kept (the yearly renewal is overdue; the link is still reported ACTIVE) and flagged in rr_registration_status. parents: every parent LEI with at least one such child, worldwide. us_children: every such link whose child LEI is in the gleif_lei US stage. parent_names: every parent of a US child that is not itself in the US stage. No sector or entity-key filter: GLEIF carries no NAICS, and the purpose is parent detection for any company the layer resolves; all rows are kept and the entity-key match is reported per row (match). Sole proprietors and person-named entities are kept and flagged (person_rule).",
  "tables": {
   "parents": {
-   "rows_source": 54717,
-   "rows_kept": 54714,
+   "rows_source": 54721,
+   "rows_kept": 54721,
    "level": "parent LEI",
+   "individual_rows": 3,
    "fields": {
     "parent_lei": "Relationship.EndNode.NodeID (LEI of the consolidating parent)",
     "n_children_global": "distinct child LEIs worldwide with an ACTIVE direct or ultimate consolidation link to this parent",
@@ -71,13 +72,17 @@
     "category": "GLEIF Entity.EntityCategory where known (GENERAL, FUND, BRANCH, ...)",
     "name_source": "gleif_lei_stage, gleif_api or null",
     "match": "first entity key the parent matches (US parents only): name_zip5, name_state or null",
-    "as_of": "RR golden copy publish date (ISO)"
+    "as_of": "RR golden copy publish date (ISO)",
+    "individual": "1 when the parent is category SOLE_PROPRIETOR or its name reads as a person's name (person_rule), else 0; derived",
+    "individual_basis": "why individual is 1: sole_proprietor_category or the shared screen's reason; null when 0"
    }
   },
   "us_children": {
    "rows_source": 37235,
-   "rows_kept": 37202,
+   "rows_kept": 37235,
    "level": "US child LEI x parent link",
+   "individual_rows": 5,
+   "parent_individual_rows": 28,
    "fields": {
     "child_lei": "Relationship.StartNode.NodeID, a US-stage LEI",
     "name": "child legal name (US stage)",
@@ -105,13 +110,18 @@
     "rr_registration_status": "relationship record's Registration.RegistrationStatus (PUBLISHED, LAPSED, ...)",
     "validation_sources": "Registration.ValidationSources of the relationship record",
     "match": "first entity key the child matches: name_zip5 (name_key|zip5, primary then legal address) or name_state; null when none",
-    "as_of": "RR golden copy publish date (ISO)"
+    "as_of": "RR golden copy publish date (ISO)",
+    "individual": "1 when the child is category SOLE_PROPRIETOR or its name reads as a person's name (person_rule), else 0; derived",
+    "individual_basis": "why individual is 1; null when 0",
+    "parent_individual": "parents.individual of the parent",
+    "parent_individual_basis": "parents.individual_basis of the parent"
    }
   },
   "parent_names": {
    "rows_source": 1879,
    "rows_kept": 1879,
    "level": "parent LEI (non-US)",
+   "individual_rows": 0,
    "fields": {
     "parent_lei": "LEI",
     "name": "entity.legalName.name (API)",
@@ -131,57 +141,55 @@
     "n_children_global": "as parents.n_children_global",
     "n_children_us": "as parents.n_children_us",
     "match": "always null: these parents have no US address, so no US entity key applies",
-    "as_of": "API golden-copy publish date (ISO)"
+    "as_of": "API golden-copy publish date (ISO)",
+    "individual": "1 when the parent is category SOLE_PROPRIETOR (the name screen tests US names only), else 0; derived",
+    "individual_basis": "why individual is 1; null when 0"
    }
   }
  },
  "rr_link_counts": {
-  "IS_DIRECTLY_CONSOLIDATED_BY|ACTIVE": 127912,
+  "IS_DIRECTLY_CONSOLIDATED_BY|ACTIVE": 127917,
   "IS_DIRECTLY_CONSOLIDATED_BY|INACTIVE": 21,
   "IS_DIRECTLY_CONSOLIDATED_BY|NULL": 2,
   "IS_FEEDER_TO|ACTIVE": 1409,
-  "IS_FUND-MANAGED_BY|ACTIVE": 153778,
+  "IS_FUND-MANAGED_BY|ACTIVE": 153799,
   "IS_FUND-MANAGED_BY|INACTIVE": 1,
   "IS_FUND-MANAGED_BY|NULL": 197,
   "IS_INTERNATIONAL_BRANCH_OF|ACTIVE": 2020,
   "IS_INTERNATIONAL_BRANCH_OF|INACTIVE": 1,
-  "IS_SUBFUND_OF|ACTIVE": 75319,
+  "IS_SUBFUND_OF|ACTIVE": 75333,
   "IS_SUBFUND_OF|NULL": 172,
-  "IS_ULTIMATELY_CONSOLIDATED_BY|ACTIVE": 134090,
+  "IS_ULTIMATELY_CONSOLIDATED_BY|ACTIVE": 134089,
   "IS_ULTIMATELY_CONSOLIDATED_BY|INACTIVE": 36,
   "IS_ULTIMATELY_CONSOLIDATED_BY|NULL": 4
  },
  "counts": {
-  "rr_rows": 494962,
-  "active_consolidation_links": 262002,
-  "distinct_parents": 54717,
+  "rr_rows": 495001,
+  "active_consolidation_links": 262006,
+  "distinct_parents": 54721,
   "us_stage_leis": 390719,
-  "us_leis_with_active_parent_link": 20619,
-  "us_leis_with_foreign_ultimate_parent": 4423,
+  "us_leis_with_active_parent_link": 20636,
+  "us_leis_with_foreign_ultimate_parent": 4424,
   "parents_of_us_children_outside_us_stage": 1879,
   "api_calls": 10,
   "api_records": 1879,
   "api_not_returned": 0,
-  "parent_groups_with_us_nonfund_child": 8288,
-  "rows_dropped": {
-   "parents_person": 3,
-   "children_parent_person": 28,
-   "children_person": 5
-  }
+  "parent_groups_with_us_nonfund_child": 8291,
+  "rows_dropped": {}
  },
  "match_counts": {
   "parents": {
-   "None": 54371,
+   "None": 54378,
    "name_zip5": 262,
    "name_state": 81
   },
   "us_children_rows": {
-   "None": 36636,
+   "None": 36669,
    "name_zip5": 436,
    "name_state": 130
   },
   "us_children_distinct_children": {
-   "None": 20307,
+   "None": 20324,
    "name_zip5": 239,
    "name_state": 73
   },
@@ -199,20 +207,27 @@
   "zip5",
   "country"
  ],
- "person_rule": "A row is not staged when the entity it describes has GLEIF category SOLE_PROPRIETOR (natural person trading) or its name reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (US names only; letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants). A name-screen hit is overridden (kept) only when GLEIF records a registered ISO 20275 legal form (not 8888/9999) whose name is a company form (Corporation, LLC, partnership, trust, bank, credit union, ...): a natural person cannot hold one, e.g. a group named after its founders registered as a Delaware Corporation (counts in person_screen_overrides). Screened parents are dropped from parents and parent_names, and us_children rows pointing at them are dropped too. Non-US parents with no US child are not named and so not screened by name (GLEIF Level 2 only records parents that prepare consolidated accounts, i.e. legal entities). Only counts are kept.",
- "person_rows_dropped": 36,
- "person_reasons": {
+ "person_rule": "Rows are kept and flagged, never dropped or blanked for being a person: every row carries individual (0/1) and individual_basis, and us_children rows also parent_individual. individual = 1 when the entity a row describes has GLEIF category SOLE_PROPRIETOR (natural person trading) or its name reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (US names only; letters only, 2-4 words, no business word, and a middle initial or common given name/surname counted from the FAA registry's individual registrants). A name-screen hit is overridden (kept) only when GLEIF records a registered ISO 20275 legal form (not 8888/9999) whose name is a company form (Corporation, LLC, partnership, trust, bank, credit union, ...): a natural person cannot hold one, e.g. a group named after its founders registered as a Delaware Corporation (counts in person_screen_overrides) and left at 0. Non-US parents with no US child are not named and so not tested by name (GLEIF Level 2 only records parents that prepare consolidated accounts, i.e. legal entities). Names stay as published. Filter individual = 0 to narrow a list to organisations.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "parents": 3,
+  "us_children": 5,
+  "us_children_parent_individual": 28,
+  "parent_names": 0
+ },
+ "individual_reasons": {
   "parent_sole_proprietor_category": 2,
   "parent_initial": 1,
-  "child_sole_proprietor_category": 2,
-  "child_initial": 3
+  "child_sole_proprietor_category": 1,
+  "child_initial": 2
  },
  "person_screen_overrides": {
   "given_name": 1,
-  "initial": 3,
+  "initial": 2,
   "given_first": 3
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: entities of GLEIF category SOLE_PROPRIETOR and person-named entities are staged with their names as GLEIF released them, flagged individual = 1 (parents 3, us_children 5 rows plus 28 rows whose parent is flagged, parent_names 0, web 2). Filter individual = 0 for organisations only.",
   "Level 2 covers only LEI holders that report a parent; many US private companies hold no LEI, so a missing parent link does not prove independence. The reporting-exceptions file (repex, about 63 MB zip, reasons a parent is not reported) is not staged.",
   "Non-US parents that have no US-stage child are counted but not named (no API lookup); their country and category are null.",
   "The US set is the gleif_lei stage (golden copy of 2026-12-08); the RR file is from 2026-12-09. LEIs registered in between are treated as non-US.",

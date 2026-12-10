@@ -35,11 +35,12 @@
  "source_as_of_note": "Latest decision date in the file (2026-06-30); the file covers fiscal 2007 (from 1 October 2006) to that date.",
  "licence": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). Published on data.gov by the bank as open data; no key, login or registration was used.",
  "refresh": "Quarterly: the bank replaces the CSV each quarter under a new name (data-gov_fyYY-qN.csv). Re-running the script finds the newest name from the data.gov catalog page and by probing the next quarter names (4 to 5 requests, about 20 MB).",
- "filters": "Kept: rows with a named US primary exporter. Not staged: 1719 rows with no named exporter ('N/A' or 'Multiple - Exporters'), 4 rows whose exporter is outside the US, 96 rows whose exporter name reads as a person's name. Lender, applicant, borrower (foreign buyer), source of repayment, deal number and unique identifier columns are never staged.",
+ "filters": "Kept: rows with a named US primary exporter, individuals included (96 rows whose exporter name reads as a person's name are kept and flagged individual = 1). Not staged: 1719 rows with no named exporter ('N/A' or 'Multiple - Exporters'), 4 rows whose exporter is outside the US. Lender, applicant, borrower (foreign buyer), source of repayment, deal number and unique identifier columns are never staged.",
  "tables": {
   "authorizations": {
    "rows_source": 53068,
-   "rows_kept": 51249,
+   "rows_kept": 51345,
+   "individual_rows": 96,
    "level": "one row per authorization with a named US primary exporter",
    "fields": {
     "fiscal_year": "US federal fiscal year of the authorization (Fiscal Year)",
@@ -61,12 +62,15 @@
     "small_business_usd": "amount the bank counts as small-business authorized, US dollars",
     "aircraft_related": "true when naics_sic starts with 3364 or the description mentions aircraft, aviation, helicopter(s), engine(s), airframe(s) or avionics",
     "aircraft_basis": "'naics_3364' or 'description' (null when not aircraft-related)",
-    "exporter_name_key": "resolve.nm(exporter) after moving a trailing ', The'"
+    "exporter_name_key": "resolve.nm(exporter) after moving a trailing ', The'",
+    "individual": "1 when the exporter name reads as a person's name (person_rule), else 0; the row is kept as published",
+    "individual_basis": "reason individual is 1 (initial, given_name, given_first, surname_comma_given, two_name_words); null otherwise"
    }
   },
   "exporters": {
-   "rows_source": 10121,
-   "rows_kept": 10121,
+   "rows_source": 10144,
+   "rows_kept": 10144,
+   "individual_rows": 23,
    "level": "one row per exporter name_key + state",
    "fields": {
     "name": "exporter name as published on its latest decision",
@@ -96,7 +100,9 @@
     "naics_sic": "up to 3 most frequent product codes",
     "source_as_of": "latest decision date in the file",
     "match": "'name_state' when name_key|state is an entity key in entity_keys.json.gz, else null",
-    "match_key": "the matched entity key (name_key|state), else null"
+    "match_key": "the matched entity key (name_key|state), else null",
+    "individual": "1 when its authorizations are individual = 1, else 0",
+    "individual_basis": "individual_basis of those authorizations; null otherwise"
    }
   }
  },
@@ -109,7 +115,7 @@
  "match_counts": {
   "exporters": {
    "name_state": 713,
-   "none": 9408
+   "none": 9431
   },
   "aircraft_exporters": {
    "name_state": 91,
@@ -126,9 +132,14 @@
   "description_engine_only": 89,
   "note": "rows flagged only because the description mentions an engine include non-aircraft engines (e.g. 'Other Engine Equipment Manufacturing'); aircraft_basis tells them apart from NAICS 3364 rows"
  },
- "person_rule": "An exporter name is treated as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or a common given name/surname counted from the FAA registry's individual registrants), applied as in fmc_oti, plus this layer's narrow supplement for two-word names with no business word ('surname_comma_given', 'two_name_words'). Such rows are not staged. The shared screen also drops a few businesses named after their founder.",
- "person_rows_dropped": 96,
- "person_reasons": {
+ "person_rule": "Rows are kept and flagged, never dropped or blanked: individual = 1 when the exporter name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or a common given name/surname counted from the FAA registry's individual registrants), applied as in fmc_oti, plus this layer's narrow supplement for two-word names with no business word ('surname_comma_given', 'two_name_words'); individual_basis gives the reason. Name, city and state are staged as published. The screen also flags a few businesses named after their founder.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "authorizations": 96,
+  "exporters": 23,
+  "web": 0
+ },
+ "individual_basis_counts": {
   "initial": 35,
   "given_first": 34,
   "given_name": 16,
@@ -137,17 +148,18 @@
  },
  "rows_dropped": {
   "no_named_exporter": 1719,
-  "exporter_not_us": 4,
-  "person_name": 96
+  "exporter_not_us": 4
  },
+ "raw": "kept under raw/exim_authorizations/data-gov_fy26-q3.csv.gz (gzip of the CSV as served)",
  "summary": {
-  "authorizations_kept": 51249,
+  "authorizations_kept": 51345,
   "aircraft_related_rows": 2112,
-  "exporters": 10121,
+  "exporters": 10144,
   "aircraft_exporters": 197,
   "web_rows": 197
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: exporters named as a person are staged with name, city and state as the bank released them and flagged individual = 1 (96 authorizations, 23 exporters). Filter individual = 0 for organisations only.",
   "Covers only exports the bank financed, insured or guaranteed, not all US exports; most US aerospace exports never pass through the bank.",
   "The file name changes every quarter (data-gov_fyYY-qN.csv); the script finds it from the data.gov catalog page and by probing, and falls back to the FY2026 Q3 file.",
   "1719 authorizations name no single exporter ('Multiple - Exporters' on multi-buyer insurance policies, or 'N/A' on bank-to-bank and some guarantee lines), so those volumes are not attributed to any company.",

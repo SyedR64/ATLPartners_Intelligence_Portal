@@ -56,13 +56,14 @@
  "source_as_of_note": "Newest launch date among kept objects (2026-12-05). GCAT stamps the catalog files 'Updated' 2026-12-08 (UTC); GCAT is updated several times a week.",
  "licence": "CC-BY 4.0: 'GCAT is released under the Creative Commons CC-BY licence. You are free to use the data in GCAT as long as you include a citation to it.' Cite as: data from GCAT (J. McDowell, planet4589.org/space/gcat) (https://planet4589.org/space/gcat/).",
  "refresh": "Several times a week. Re-running downloads 5 files (about 23 MB) at 1 request per second and rewrites every output.",
- "filters": "Payloads (Type starting 'P') with owner state US in satcat, satcat100k and tmpcat, launched on or after 2021-12-09 (13256 of 18637 US payload rows) or listed in GCAT's active list. Not staged: 1 rows whose owner name reads as a person's name; 0 manufacturer names blanked for the same reason.",
+ "filters": "Payloads (Type starting 'P') with owner state US in satcat, satcat100k and tmpcat, launched on or after 2021-12-09 (13257 of 18637 US payload rows) or listed in GCAT's active list. Rows whose owner name reads as a person's name are kept and flagged individual = 1 (1); manufacturer names that read as a person's name are kept and flagged manufacturer_individual = 1 (1).",
  "tables": {
   "objects": {
    "rows_source": 71686,
-   "rows_kept": 14409,
-   "gz_bytes": 283921,
+   "rows_kept": 14410,
+   "gz_bytes": 290177,
    "level": "one row per catalogued payload (JCAT)",
+   "individual_rows": 1,
    "fields": {
     "jcat": "GCAT catalog id (JCAT)",
     "satcat": "US Space Force satcat number, null if none",
@@ -90,13 +91,17 @@
     "active": "true when the object is in GCAT's derived active-payload list",
     "active_category": "mission category from the active list (COM, IMG, NAV, SIG, TECH ...)",
     "launched_in_window": "true when launched within the 5-year window",
-    "catalog": "GCAT catalog the row came from (satcat, satcat100k, tmpcat)"
+    "catalog": "GCAT catalog the row came from (satcat, satcat100k, tmpcat)",
+    "individual": "1 when the owner name reads as a person's name (shared screen plus the two-word supplement), else 0; the row is kept either way",
+    "individual_basis": "reason for individual = 1, else null",
+    "manufacturer_individual": "1 when the manufacturer name reads as a person's name, else 0; the manufacturer code and name are kept as published either way"
    }
   },
   "operators": {
-   "rows_source": 316,
-   "rows_kept": 316,
-   "gz_bytes": 12189,
+   "rows_source": 317,
+   "rows_kept": 317,
+   "gz_bytes": 12525,
+   "individual_rows": 1,
    "level": "one row per owner organisation code among kept objects",
    "fields": {
     "name": "owner organisation name",
@@ -110,7 +115,9 @@
     "top_manufacturers": "up to 3 most frequent manufacturer names in the window",
     "top_buses": "up to 3 most frequent buses in the window",
     "top_orbits": "up to 3 most frequent orbit classes in the window",
-    "country": "US"
+    "country": "US",
+    "individual": "1 when the owner name reads as a person's name, else 0",
+    "individual_basis": "reason for individual = 1, else null"
    }
   }
  },
@@ -124,20 +131,27 @@
  ],
  "counts": {
   "us_payload_rows": 18637,
-  "kept_launched_in_window": 13256,
+  "kept_launched_in_window": 13257,
   "kept_active_only": 1153,
   "by_catalog": {
-   "satcat100k": 1020,
+   "satcat100k": 1021,
    "tmpcat": 7,
    "satcat": 13382
   }
  },
- "person_rule": "GCAT codes organisations, not people. Owner and manufacturer names are screened with the shared sam_fpds_entities.person_name_basis plus the narrow two-word supplement used by exim_authorizations: rows with a person-like owner are dropped, person-like manufacturer names are blanked.",
- "person_rows_dropped": 1,
+ "person_rule": "GCAT codes organisations, not people. Owner and manufacturer names are screened with the shared sam_fpds_entities.person_name_basis plus the narrow two-word supplement used by exim_authorizations. Rows are kept and flagged, never dropped or blanked, for being a person (owner decision 2026-12-09): individual = 1 when the owner name reads as a person's (reason in individual_basis), manufacturer_individual = 1 when the manufacturer name does; names and codes stay as published. 1 objects flagged individual, 1 manufacturer_individual. Filter individual = 0 for organisations only.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "objects": 1,
+  "operators": 1
+ },
+ "manufacturer_individual_rows": 1,
  "person_reasons": {
-  "owner_given_first": 1
+  "owner_given_first": 1,
+  "manufacturer_given_first": 1
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: payloads whose owner name reads as a person's name are kept and flagged individual = 1 (1 objects, 1 operators), and manufacturer names that read as one are kept and flagged manufacturer_individual = 1 (1). The flag is a name-shape test, so it can miss individuals and flag an organisation named after a person; filter individual = 0 for organisations.",
   "No planned (not yet launched) objects: GCAT's public catalogs hold launched objects only.",
   "The 5-year count is dominated by SpaceX Starlink and Amazon Kuiper, which build their own satellites; for buyer lists exclude vertically integrated makers.",
   "Classified payloads carry thin descriptions and 'unknown US manufacturer' codes.",

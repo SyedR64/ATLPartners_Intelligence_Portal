@@ -5,45 +5,45 @@
  "sources": [
   {
    "url": "https://www.fmc.gov/wp-json/wp/v2/oti-update?per_page=100&page=1&_fields=id,date,modified,slug,link,title,content",
-   "file": "oti_update_page1.json",
+   "file": "oti_update_page1.json.gz",
    "retrieved": "2026-12-09",
-   "bytes": 495057,
-   "sha256": "f5aa0ffabdb3590d2a941d5e79d7e3e968a44f4020ad7c1aa74f9cb8592675aa",
-   "source_as_of": "2026-12-03",
+   "bytes": 494681,
+   "sha256": "c6d49be1a35269018a056268cf0431212b56ef5161936719ebbe26276fad3c0b",
+   "source_as_of": "2026-12-09",
    "posts": 100,
-   "x_wp_total": 271
+   "x_wp_total": 273
   },
   {
    "url": "https://www.fmc.gov/wp-json/wp/v2/oti-update?per_page=100&page=2&_fields=id,date,modified,slug,link,title,content",
-   "file": "oti_update_page2.json",
+   "file": "oti_update_page2.json.gz",
    "retrieved": "2026-12-09",
-   "bytes": 486748,
-   "sha256": "e82691d71fde06ea5f9dbbf035391cff2ffe327499583d4034811f8841773e1b",
-   "source_as_of": "2026-12-03",
+   "bytes": 481482,
+   "sha256": "075896f69252fe825a4c68213c9370ba121a64ee2cb6e4d154720fe2620d12f1",
+   "source_as_of": "2026-12-09",
    "posts": 100,
-   "x_wp_total": 271
+   "x_wp_total": 273
   },
   {
    "url": "https://www.fmc.gov/wp-json/wp/v2/oti-update?per_page=100&page=3&_fields=id,date,modified,slug,link,title,content",
-   "file": "oti_update_page3.json",
+   "file": "oti_update_page3.json.gz",
    "retrieved": "2026-12-09",
-   "bytes": 368606,
-   "sha256": "a653745e46b1a26f117b22bc13ac52eb5a4e0f83240e902ac34d8b27892e4ee2",
-   "source_as_of": "2026-12-03",
-   "posts": 71,
-   "x_wp_total": 271
+   "bytes": 381597,
+   "sha256": "3c8babfc29c91d95fb050f8ba8ca0b0acc55c2ebdc98af1bd19fa883cfaf677f",
+   "source_as_of": "2026-12-09",
+   "posts": 73,
+   "x_wp_total": 273
   }
  ],
- "source_as_of_note": "source_as_of of the notice pages is the publication date of the newest notice (2026-12-03); the notices run from 2021-06-01.",
+ "source_as_of_note": "source_as_of of the notice pages is the publication date of the newest notice (2026-12-09); the notices run from 2021-06-01.",
  "licence": "U.S. Government work: works of the U.S. Government are not subject to copyright (17 U.S.C. 105). www.fmc.gov robots.txt ('User-agent: * / Disallow:' with nothing disallowed) allows the pages and the public JSON interface; no key, login or registration was used.",
  "refresh": "Weekly: the FMC posts an applicant notice most weeks (page: https://www.fmc.gov/licensing-and-certification/ocean-transportation-intermediary-license-status-changes/). The OTI list workbook is dated daily by the FMC but could not be fetched.",
- "filters": "Part A (OTI_List.xlsx): not fetched, see gaps. Part B: every applicant block of every oti-update notice (271 notices, 3606 blocks) is read; no sector filter because every OTI is a logistics company (NAICS 488510). Not staged: 27 blocks whose legal name reads as a person's name and 0 with a blank name. Officer lines are skipped while parsing and never stored. Kept blocks are grouped to one row per company on name_key + zip5 (or + country text).",
+ "filters": "Part A (OTI_List.xlsx): not fetched, see gaps. Part B: every applicant block of every oti-update notice (273 notices, 3624 blocks) is read; no sector filter because every OTI is a logistics company (NAICS 488510). Not staged: 0 blocks with a blank name. Individual applicants are kept and flagged (person_rule). Officer lines are not parsed into the stage table. Kept blocks are grouped to one row per company on name_key + zip5 (or + country text).",
  "tables": {
   "oti_applicants": {
-   "rows_source": 3606,
-   "rows_kept": 3049,
+   "rows_source": 3624,
+   "rows_kept": 3089,
    "level": "company (one row per company: applicant blocks grouped on name_key + zip5, or + country text when there is no US ZIP)",
-   "notice_blocks_kept": 3579,
+   "notice_blocks_kept": 3624,
    "fields": {
     "name": "legal name as published in the notice heading, before any d/b/a (latest notice)",
     "dba": "first d/b/a trade name in the latest notice that lists one, else null",
@@ -64,14 +64,17 @@
     "first_notice_date": "ISO date of the company's earliest notice (the date in the notice title)",
     "last_notice_date": "ISO date of the company's latest notice",
     "n_notices": "number of notices naming the company",
-    "renamed_to": "the new company name quoted in a 'Name Change to' or 'License Transfer to' application, when it does not read as a person's name; else null",
+    "renamed_to": "the new company name quoted in a 'Name Change to' or 'License Transfer to' application, as published; else null",
     "notice_url": "public URL of the latest notice",
     "as_of": "ISO date of the latest notice (= last_notice_date)",
     "year": "year of the latest notice",
     "name_key": "resolve.nm(name)",
     "match": "first entity key the row matches: name_zip5 (name_key|zip5) then name_state (name_key|state) in entity_keys.json.gz, tried on the legal name and then each trade name; null if none",
-    "match_on": "'name' or 'dba': which name produced the match"
-   }
+    "match_on": "'name' or 'dba': which name produced the match",
+    "individual": "1 when the legal name reads as a person's name (person_rule), else 0; derived, not in the source",
+    "individual_basis": "why individual is 1: the shared screen's reason (initial, given_name, given_first, ...) or 'no_business_word'; null when 0"
+   },
+   "individual_rows": 27
   }
  },
  "keys": [
@@ -86,12 +89,12 @@
  ],
  "match_counts": {
   "oti_applicants": {
-   "name_zip5": 473,
-   "none": 2415,
+   "name_zip5": 475,
+   "none": 2453,
    "name_state": 161
   },
   "match_on": {
-   "name": 624,
+   "name": 626,
    "dba": 10
   },
   "entity_keys_built": "2026-12-09"
@@ -102,28 +105,27 @@
   "http_status": 403,
   "server": "Microsoft-Azure-Application-Gateway/v2"
  },
- "person_rule": "A block is not staged when its legal name (before any d/b/a) is blank or reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or a common given name/surname counted from the FAA registry's individual registrants), plus this dataset's supplement 'no_business_word' (letters only, 2-4 words and no business word from the shared list, dotted legal forms or fmc_oti.OTI_WORDS: an applicant named without any entity or trade word is an individual applying in their own name; 13 of the dropped names were caught only by this supplement). Trade names and renamed_to values that read as a person's name are dropped from kept rows. Officer and qualifying-individual names are never read into any field.",
- "person_rows_dropped": 27,
- "person_reasons": {
-  "given_name": 3,
-  "no_business_word": 13,
-  "initial": 9,
-  "given_first": 2
+ "person_rule": "Rows are kept and flagged, never dropped or blanked for being a person: every row carries individual (0/1) and individual_basis. individual = 1 when the legal name (before any d/b/a) reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or a common given name/surname counted from the FAA registry's individual registrants), or under this dataset's supplement 'no_business_word' (letters only, 2-4 words and no business word from the shared list, dotted legal forms or fmc_oti.OTI_WORDS: an applicant named without any entity or trade word is an individual applying in their own name; 14 rows flagged only by this supplement). Name, trade names, street and renamed_to stay as published. Filter individual = 0 to narrow a list to organisations. Officer and qualifying-individual names are not applicant fields and are not parsed into the stage table.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "oti_applicants": 27
+ },
+ "individual_reasons": {
+  "no_business_word": 14,
+  "initial": 8,
+  "given_first": 2,
+  "given_name": 3
  },
  "rows_dropped": {
-  "person_name": 27,
   "blank_name": 0
- },
- "values_screened_out": {
-  "trade_names": 38,
-  "renamed_to": 2
  },
  "gaps": [
   "The licensed and registered OTI list (https://www2.fmc.gov/OTI/reports/OTI_List.xlsx, about 2 MB, the table the lead asked for, with FMC organisation and licence numbers, NVOCC/OFF flags, licensed vs registered, renewal and bond fields) answered HTTP 403 to the client name 'ATL-public-data/1.0' on 2026-12-09 (server: Microsoft-Azure-Application-Gateway/v2). The same host blocks the landing page https://www2.fmc.gov/oti/, the NVOCC.aspx and FF.aspx list pages and the tariff-location reports, and every OTI distribution in the FMC's data.json (https://www.fmc.gov/data.json) points at that host. The research note says a browser-style User-Agent receives the file; this layer sends only its own client name, so part A was skipped. Table 'otis' was not built. To add it, the FMC would have to allow the client name (or publish the file on www.fmc.gov or data.gov); the parser in the script is ready but has been tested only on a synthetic workbook.",
+  "Includes sole proprietors and individual registrants as published: applicants whose legal name reads as a person's name are staged with their name, trade names, street, city, state and ZIP as the FMC published them, flagged individual = 1 (27 of 3089 rows; 7 web rows). Filter individual = 0 for organisations only.",
   "Part B is not the licensed population: a notice records an application (new licence, QI change, added services, name change, transfer). It does not say whether the licence was granted, and OTIs licensed before the first notice (2021-06-01) that filed nothing since are absent. Registered foreign NVOCCs do not appear in these notices.",
   "No FMC organisation number or licence number is published in the notices, so rows join only by name + ZIP or name + state.",
   "No phone, bond amount, surety or renewal date in the notices (those are in the OTI list workbook).",
-  "Addresses are parsed from free text: 37 of 3049 rows have no zip5 (26 outside the US, 7 US lines without a readable ZIP, 4 with no recognisable locality), and a foreign city whose region looks like a US state code (one Panama City address ends ', PA') is read as US.",
+  "Addresses are parsed from free text: 37 of 3089 rows have no zip5 (26 outside the US, 7 US lines without a readable ZIP, 4 with no recognisable locality), and a foreign city whose region looks like a US state code (one Panama City address ends ', PA') is read as US.",
   "Grouping is by name_key + zip5: a company that moved ZIP between notices appears twice; a renamed company appears under both names (renamed_to links the old row to the new name when quoted).",
   "The FMC's monthly licence revocation and surrender lists and the non-compliant NVOCC list were not used; this layer lists current licensees only."
  ],

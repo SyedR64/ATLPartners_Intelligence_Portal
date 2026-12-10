@@ -14,7 +14,7 @@
  ],
  "tables": {
   "accounts": {
-   "rows_kept": 5978,
+   "rows_kept": 5980,
    "fields": {
     "portco": "portco",
     "kind": "kind",
@@ -63,7 +63,7 @@
   "portfolio_sibling": 1,
   "paid_a_valence_plant": 20
  },
- "flagged_individual": 165,
+ "flagged_individual": 170,
  "report": {
   "aa": {
    "accounts": 1500,
@@ -112,7 +112,7 @@
    ]
   },
   "tr": {
-   "accounts": 448,
+   "accounts": 449,
    "triggers": 1500,
    "dated_triggers": 1500,
    "examples": [
@@ -160,7 +160,7 @@
    ]
   },
   "rk": {
-   "accounts": 519,
+   "accounts": 520,
    "triggers": 81,
    "dated_triggers": 81,
    "examples": [

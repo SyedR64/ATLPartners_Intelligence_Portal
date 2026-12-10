@@ -38,14 +38,15 @@
  "refresh": "Annual: ISED publishes each data year about 21 months after it ends (data year 2024 was catalogued 2026-09-24). The script asks the catalogue for the newest 'Canadian Importers Database (YYYY)' package on every run.",
  "licence": "Open Government Licence - Canada (https://open.canada.ca/en/open-government-licence-canada; catalogue licence id 'ca-ogl-lgo'). Required attribution: 'Contains information licensed under the Open Government Licence – Canada.' No key, login or registration was used.",
  "attribution": "Contains information licensed under the Open Government Licence – Canada.",
- "filters": "The newest data year's 'Major Importers by HS6' (261371 rows) and 'Major Importers by HS10' (344228 rows) are read in full. Kept: rows whose HS code starts 88 (HS chapter 88) or 8411 (HS heading 8411): 840 HS6 rows and 948 HS10 rows, grouped to 795 importers on name + postal code (or name + city + province without a postal code). Not staged: 3 CBSA placeholder accounts and 1 names that read as a person's name. The full postal code is never written.",
+ "filters": "The newest data year's 'Major Importers by HS6' (261371 rows) and 'Major Importers by HS10' (344228 rows) are read in full. Kept: rows whose HS code starts 88 (HS chapter 88) or 8411 (HS heading 8411): 840 HS6 rows and 948 HS10 rows, grouped to 795 importers on name + postal code (or name + city + province without a postal code). Not staged: 3 CBSA placeholder accounts. Importers named as individuals are kept and flagged (person_rule).",
  "data_years_in_files": {
   "2024": 605599
  },
  "tables": {
   "importers": {
    "rows_source": 795,
-   "rows_kept": 791,
+   "rows_kept": 792,
+   "individual_rows": 1,
    "level": "importer of record (name + postal code), both files combined",
    "fields": {
     "name": "COMPANY-ENTREPRISE as published (spaces collapsed; the source cuts names at 60 characters, and bilingual names read 'ENGLISH/FRENCH')",
@@ -53,13 +54,16 @@
     "province": "2-letter province or territory code from PROVINCE_ENG; null outside Canada",
     "province_published": "PROVINCE_ENG as published (a US state name for non-resident importers)",
     "country": "'CA' when PROVINCE_ENG is a Canadian province or territory, 'US' when it is a US state, else null",
-    "postal_fsa": "forward sortation area: first three characters of the Canadian postal code; the full postal code is not stored; null outside Canada or when absent",
+    "postal_code": "POSTAL_CODE-CODE_POSTAL as published (spaces collapsed, upper case); null when blank",
+    "postal_fsa": "forward sortation area: first three characters of the Canadian postal code; null outside Canada or when absent",
     "hs6_codes": "sorted HS6 codes of chapter 88 / heading 8411 for which the firm is a major importer (from the HS6 file, plus the first six digits of its HS10 codes)",
     "hs10_codes": "sorted HS10 codes of chapter 88 / heading 8411 for which the firm is a major importer (HS10 file)",
     "products": "short labels for the HS6 codes (aircraft, aircraft parts, unmanned aircraft, parachutes, turbojets, turboprops, other gas turbines, turbine parts ...)",
     "listed_in": "which files list the firm for an aero code: 'hs6', 'hs10' or both",
     "data_year": "DATA_YEAR of the files",
-    "as_of": "data year as text (= data_year)"
+    "as_of": "data year as text (= data_year)",
+    "individual": "1 when the name reads as a person's name (person_rule), else 0; derived, not in the source",
+    "individual_basis": "why individual is 1: the shared screen's reason (initial, given_name, given_first, ...); null when 0"
    }
   }
  },
@@ -68,7 +72,7 @@
   "rows": 714,
   "rule": "importers located in Canada, listed by province then name; numbered companies with no trade name left out (their name is a corporation number); a numbered company with a trade name is shown under the trade name; trailing account-like numbers (6+ digits) cut from names; capped at 1000 (0 over the cap)",
   "numbered_without_trade_name": 13,
-  "outside_canada": 64
+  "outside_canada": 65
  },
  "keys": [
   "name",
@@ -76,23 +80,26 @@
   "province",
   "postal_fsa"
  ],
- "person_rule": "An importer is not staged when its name reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given names/surnames counted from the FAA registry's individual registrants, loaded as fmc_oti.py loads them). A guard keeps names whose letters end in a legal form glued to the previous word ('PROFESSIONALSINC.'). fmc_oti's 'no_business_word' supplement is not used: Canadian importer names without an entity word are mostly firms, divisions or public bodies ('DRONEPOINT CANADA', 'MINISTRY OF FINANCE'). 1 rows dropped: initial 1. Names of dropped rows are never stored.",
- "person_rows_dropped": 1,
- "person_reasons": {
+ "person_rule": "Rows are kept and flagged, never dropped or blanked for being a person: every row carries individual (0/1) and individual_basis. individual = 1 when the importer's name reads as an individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle initial or common given names/surnames counted from the FAA registry's individual registrants, loaded as fmc_oti.py loads them). A guard leaves names whose letters end in a legal form glued to the previous word ('PROFESSIONALSINC.') at 0. fmc_oti's 'no_business_word' supplement is not used: Canadian importer names without an entity word are mostly firms, divisions or public bodies ('DRONEPOINT CANADA', 'MINISTRY OF FINANCE'). 1 rows flagged: initial 1. Name, city and postal code stay as published. Filter individual = 0 to narrow a list to organisations.",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "importers": 1
+ },
+ "individual_reasons": {
   "initial": 1
  },
  "rows_dropped": {
-  "person_name": 1,
   "placeholder": 3
  },
  "match": "none: a reference list of Canadian firms; it is not matched to the US company table and has no match column",
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: importers named as individuals are staged with their name, city, province and postal code as ISED released them, flagged individual = 1 (1 of 792 rows; 0 web rows). Filter individual = 0 for organisations only.",
   "Only major importers are listed (firms that together make up to 80% of each product's imports): small importers of aircraft parts are absent. No values, quantities or supplier names.",
   "Importers of record include customs brokers and carriers importing on others' behalf, so a listed firm is not always the buyer of the goods.",
   "One data year (2024), published about 21 months after it ended.",
   "The source cuts names at 60 characters and cities at 22; some names run words together ('TRAININGINC.').",
   "Heading 8411 includes industrial gas turbines (841181/841182): pipeline, power and oil firms appear beside aerospace firms; products shows which.",
-  "64 importers are located outside Canada (non-resident importers; US state in the province column); they stay in the stage table with country set and no postal FSA, and are left out of the web file.",
+  "65 importers are located outside Canada (non-resident importers; US state in the province column); they stay in the stage table with country set and no postal FSA, and are left out of the web file.",
   "The 'Major Importers by HS6, country' and 'by city' files were not used (the HS6 and HS10 files hold every importer of an aero code).",
   "No business number is published, so rows can be tied to Canadian registers only by name + city.",
   "The 2024 files carry no value range or size column per importer: a listed firm is a major importer of the code, nothing more."

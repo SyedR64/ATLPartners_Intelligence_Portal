@@ -21,29 +21,32 @@ What is staged (table airports, one row per facility)
     the current workbook leaves every one of them blank (the FAA stopped publishing them in NASR as well). The
     script counts populated values per column and writes the counts to provenance.
 
-Never staged
-    Owner, Owner Address, Owner City/State/Zip, Owner Phone, Manager, Manager Address, Manager City/State/Zip,
-    Manager Phone, FSS phone numbers, radio frequencies. Owner text is read in memory only to decide whether a
-    private-use facility belongs to an organisation (see person rule) and is then discarded.
+Staged owner text
+    owner = the Owner column as published (the registered owner's name, including individuals). Owner Address, Owner
+    City/State/Zip, Owner Phone, Manager, Manager Address, Manager City/State/Zip, Manager Phone, FSS phone numbers
+    and radio frequencies are not read into the stage table (for any facility).
 
-Person rule (rows that are people are not staged at all; counts only, never names)
+Scope filters (non-person)
     1. Name blank or redacted -> dropped.
-    2. Facilities outside the US (no State Id and no US-territory code) -> dropped (not counted as people).
-    3. Private-use facilities (Use = PR) that are privately owned (Ownership = PR) are kept only when the owner text
-       carries an organisation word (shared BUSINESS_WORDS + legal forms + a short list of public-body and
-       institution words below) and no personal-trust/estate word without a legal form. Otherwise the facility is
-       treated as an individual's private landing strip or helipad and dropped: owner blank, owner reads as a
-       person's name (shared screen sam_fpds_entities.person_name_basis), personal trust/estate, or no organisation
-       word at all. Public-use facilities and public/military-owned facilities are kept whatever the owner text.
-    4. Facility name screen: the shared person_name_basis test runs on the name of every remaining privately owned
-       facility (Ownership PR), except names that carry an aviation-facility or geographic word (MUNI, FLD, MEML,
-       RGNL, INTL, AIRPORT, LAKE, ISLAND ...), which are place names; flagged names are dropped. Facilities owned by
-       a public body or the military are not individuals' records, so their names (often memorials to public
-       figures) are not screened.
+    2. Facilities outside the US (no State Id and no US-territory code) -> dropped.
+    Every facility type (airport, heliport, seaplane base, gliderport, ultralight, balloonport) and every status
+    (operational, closed indefinitely, closed permanently) is kept.
+
+Individual flag (rows are kept and flagged, never dropped or blanked)
+    individual = 1 and individual_basis = the reason when either test below says the registrant is a person:
+    a. Private-use facilities (Use = PR) that are privately owned (Ownership = PR) whose owner text carries no
+       organisation word (shared BUSINESS_WORDS + legal forms + a short list of public-body and institution words
+       below), or a personal-trust/estate word without a legal form: owner blank, owner reads as a person's name
+       (shared screen sam_fpds_entities.person_name_basis), personal trust/estate, or no organisation word at all.
+    b. Facility name screen: the shared person_name_basis test on the name of a privately owned facility
+       (Ownership PR), except names that carry an aviation-facility or geographic word (MUNI, FLD, MEML, RGNL, INTL,
+       AIRPORT, LAKE, ISLAND ...), which are place names. Facilities owned by a public body or the military are not
+       screened (individual = 0).
+    The owner test is applied first; its reason wins when both fire.
 
 Filter to the sectors
     Every facility is an aviation landing facility (airport operations, NAICS 4881 in the layer's sector list), so
-    every non-person US facility is kept. The source gives no NAICS code and none is stored.
+    every US facility is kept. The source gives no NAICS code and none is stored.
 
 Matching
     name_key = resolve.nm(facility name); match = 'name_state' when "<name_key>|<state>" is in the layer's entity
@@ -54,14 +57,14 @@ Web file
     Public-use (Use = PU), operational (status O) US facilities whose fuel types list a jet grade (A, A+, A++, A++10,
     A1, A1+, B, B+, J), ranked by FAA TAF annual operations taken from the faa_airports_fuel stage table (joined on
     faa_id), because the 5010 operations columns are empty; facilities with no TAF row follow, ordered by state then
-    name. Top 1,000. No owner/manager data, no person rows.
+    name. Top 1,000. No owner/manager data; carries the individual flag.
 
 Outputs
     <stage-dir>/airports.jsonl.gz   (default ~/ATL/public-data-cache/stage/faa_airport_5010)
     data/public/provenance/faa_airport_5010.json
     data/public/web/faa_airport_5010.json   (<= 1 MB)
     Raw download to <raw-dir> (default ~/ATL/public-data-cache/raw/faa_airport_5010), deleted at the end unless
-    --keep-raw is given. No sample is kept (the sheet holds owner and manager contact columns).
+    --keep-raw is given. The workbook is an xlsx (already zip-compressed), so it is kept as downloaded.
 
 Usage
     python3 data/public/fetch/faa_airport_5010.py [--raw-dir DIR] [--stage-dir DIR] [--no-download] [--keep-raw]
@@ -352,7 +355,7 @@ def far139(v):
     return (m.group(1).strip() or None), "%s-%s" % (m.group(3), m.group(2))
 
 
-def build_row(rec, keys):
+def build_row(rec, keys, basis=None):
     jet = [g for g in code_list(rec.get("Fuel Types")) if g in JET_GRADES]
     fuels = code_list(rec.get("Fuel Types"))
     cls, cls_month = far139(rec.get("Certification Type Date"))
@@ -373,6 +376,9 @@ def build_row(rec, keys):
         "name": name,
         "name_key": name_key,
         "match": match,
+        "owner": s(rec.get("Owner")),
+        "individual": 1 if basis else 0,
+        "individual_basis": basis,
         "facility_type": s(rec.get("Facility Type")),
         "city": s(rec.get("City")),
         "county": s(rec.get("County")),
@@ -474,6 +480,7 @@ def main():
 
     counts = collections.Counter()
     drops = collections.Counter()
+    flags = collections.Counter()
     populated = collections.Counter()
     eff_dates = collections.Counter()
     header = None
@@ -494,25 +501,23 @@ def main():
         if not st and s(rec.get("County State")) not in US_TERRITORY_CODES:
             counts["non_us_dropped"] += 1
             continue
+        basis = None
         if s(rec.get("Use")) == "PR" and s(rec.get("Ownership")) == "PR":
-            r = owner_reason(rec.get("Owner"), given, surnames)
-            if r:
-                drops[r] += 1
-                continue
+            basis = owner_reason(rec.get("Owner"), given, surnames)
         # Name screen only for privately owned facilities: a facility owned by a public body or the military
         # cannot be an individual's record, and its name (often a memorial such as an airport named for a
         # public figure) is a published place name.
-        r = facility_name_reason(name, given, surnames) if s(rec.get("Ownership")) == "PR" else None
-        if r:
-            drops[r] += 1
-            continue
-        # owner organisation name vs entity keys: counted only (owner text is never staged)
+        if not basis and s(rec.get("Ownership")) == "PR":
+            basis = facility_name_reason(name, given, surnames)
+        if basis:
+            flags[basis] += 1  # kept and flagged individual, never dropped
+        # owner organisation name vs entity keys (informational count)
         onk = resolve.nm(s(rec.get("Owner")))
         st2 = st or s(rec.get("County State"))
         if onk and ("%s|%s" % (onk, st2)) in keys["name_state"] and not shared.person_name_basis(
                 rec.get("Owner"), given, surnames):
             owner_org_keys += 1
-        row = build_row(rec, keys)
+        row = build_row(rec, keys, basis)
         eff_dates[row["as_of"]] += 1
         rows.append(row)
 
@@ -522,9 +527,9 @@ def main():
         for r in rows:
             g.write(json.dumps(r, separators=(",", ":")) + "\n")
     os.replace(stage_path + ".part", stage_path)
-    person_dropped = sum(drops.values()) - drops["name_blank_or_redacted"]
-    log("rows source %d kept %d, people dropped %d, blank %d, non-US %d" % (
-        counts["rows_source"], len(rows), person_dropped, drops["name_blank_or_redacted"], counts["non_us_dropped"]))
+    n_individual = sum(r["individual"] for r in rows)
+    log("rows source %d kept %d, individual %d, blank %d, non-US %d" % (
+        counts["rows_source"], len(rows), n_individual, drops["name_blank_or_redacted"], counts["non_us_dropped"]))
     source_as_of = min(d for d in eff_dates if d) if any(eff_dates) else None
 
     # --- web file ------------------------------------------------------------------------------
@@ -541,7 +546,7 @@ def main():
     cols = ["faa_id", "icao", "name", "city", "state", "facility_type", "ownership", "ops_total_taf", "ops_year_taf",
             "ops_est", "based_total_taf", "jet_grades", "other_fuel", "airframe_repair", "powerplant_repair",
             "bottled_oxygen", "bulk_oxygen", "transient_storage", "other_services", "npias_hub", "npias_role", "atct",
-            "customs_entry", "lat", "lon"]
+            "customs_entry", "lat", "lon", "individual"]
     web_rows = []
     for r, f, ops in ranked:
         web_rows.append([
@@ -554,6 +559,7 @@ def main():
             ",".join(r["transient_storage"]) or None, ",".join(r["other_services"]) or None, r["npias_hub"], r["npias_role"],
             r["atct"], r["customs_airport_of_entry"],
             round(r["lat"], 5) if r["lat"] is not None else None, round(r["lon"], 5) if r["lon"] is not None else None,
+            r["individual"],
         ])
     fuel_note = ("TAF operations joined from the faa_airports_fuel stage table on faa_id"
                  if fuel else "faa_airports_fuel stage table not found: no TAF operations joined")
@@ -567,7 +573,8 @@ def main():
         "annual-operations columns are empty for every facility in this release, which is why TAF figures are used. "
         "The 5010 record has no FBO or fuel-seller company names, no fuel prices and no fuel volumes (gallons); "
         "fuel grades are what the FAA lists as available. No owner or manager names or contact details are "
-        "included. npias_hub / npias_role = FAA NPIAS classification. repair = airframe / powerplant repair (MAJOR, MINOR, NONE); oxygen = HIGH, LOW, HIGH/LOW or NONE; "
+        "included; individual = 1 when the facility's registrant reads as a person (see provenance person_rule). "
+        "npias_hub / npias_role = FAA NPIAS classification. repair = airframe / powerplant repair (MAJOR, MINOR, NONE); oxygen = HIGH, LOW, HIGH/LOW or NONE; "
         "storage = HGR hangar, TIE tie-down, BUOY; services = FAA codes (AFRT air freight, AGRI crop dusting, AMB air "
         "ambulance, AVNCS avionics, CARGO, CHTR charter, INSTR instruction, RNTL rental, SALES aircraft sales, SURV "
         "surveying, PAJA parachute jumping, GLD/TOW gliders, BCHGR beaching gear)."
@@ -591,6 +598,12 @@ def main():
         "name": "facility name as published (Name)",
         "name_key": "resolve.nm(name), the layer's normalised matching name",
         "match": "first entity key the row matches: 'name_state' or null (no UEI/DOT/CAGE/ZIP in the source)",
+        "owner": "facility owner as published (Owner), including individuals; null when blank",
+        "individual": "1 when the registrant reads as a person or sole proprietor (person_rule), else 0",
+        "individual_basis": "the test that set individual: private_use_owner_person_name, "
+                            "private_use_owner_personal_trust_or_estate, private_use_owner_no_organisation_word, "
+                            "private_use_owner_blank, facility_name_initial, facility_name_given_name, "
+                            "facility_name_given_first; null when individual = 0",
         "facility_type": "AIRPORT, HELIPORT, SEAPLANE BASE, ULTRALIGHT, GLIDERPORT, BALLOONPORT (Facility Type)",
         "city": "associated city (City)", "county": "county (County)",
         "state": "2-letter state (State Id); US territory code from County State when State Id is blank",
@@ -659,32 +672,32 @@ def main():
         "refresh": "ADIP republishes the workbook with each 28-day NASR cycle (this build: effective %s)" % source_as_of,
         "filters": (
             "Airports sheet only, one row per facility. Kept: every US facility (state or US territory) of every "
-            "facility type and status that is not a person row (see person_rule). Dropped: blank or redacted names; "
-            "%d facilities outside the US (Canada, Bahamas, Marshall Islands, Micronesia, Palau and others listed by "
-            "the FAA); person rows. All facilities are aviation landing facilities (airport operations, NAICS 4881 in "
-            "the layer's sector list), so no further sector filter applies. Owner, manager, phone and radio columns "
-            "are never staged." % counts["non_us_dropped"]),
+            "facility type and status, including facilities registered to individuals (flagged individual = 1, see "
+            "person_rule). Dropped: blank or redacted names; %d facilities outside the US (Canada, Bahamas, Marshall "
+            "Islands, Micronesia, Palau and others listed by the FAA). All facilities are aviation landing "
+            "facilities (airport operations, NAICS 4881 in the layer's sector list), so no further sector filter "
+            "applies. The Owner name is staged as published; owner address and phone, manager, FSS phone and radio "
+            "columns are not staged for any facility." % counts["non_us_dropped"]),
         "person_rule": (
-            "Rows that are people are not staged. (1) Private-use facilities (Use PR) that are privately owned "
-            "(Ownership PR) are kept only when the Owner text carries an organisation word (shared BUSINESS_WORDS, "
-            "legal forms, or public-body/institution words such as TOWN, PARISH, PORT, AIRPORT, SHERIFF, TRIBE, "
-            "MEDICAL, HOSP); owners that are blank, read as a person's name under the shared screen "
+            "Rows are kept and flagged, never dropped or blanked: individual = 1 (with individual_basis) when the "
+            "registrant reads as a person or sole proprietor. (1) Private-use facilities (Use PR) that are privately "
+            "owned (Ownership PR) are flagged unless the Owner text carries an organisation word (shared "
+            "BUSINESS_WORDS, legal forms, or public-body/institution words such as TOWN, PARISH, PORT, AIRPORT, "
+            "SHERIFF, TRIBE, MEDICAL, HOSP): owners that are blank, read as a person's name under the shared screen "
             "(sam_fpds_entities.person_name_basis with FAA-registry given names and surnames), are a personal trust or "
             "estate (LIVING, REVOCABLE, FAMILY, ESTATE, TRUSTEE ... with no legal form) or carry no organisation word "
-            "are treated as an individual's private landing strip or helipad and dropped. (2) The shared name screen "
-            "runs on the name of every remaining privately owned facility (Ownership PR, public or private use); names "
-            "with an aviation-facility or geographic word (MUNI, FLD, MEML, RGNL, INTL, AIRPORT, LAKE, ISLAND, PORT "
-            "...) count as place names; other flagged names are dropped. Facilities owned by a public body or the "
-            "military (Ownership PU, MA, MN, MR, CG) cannot be an individual's record: they are kept whatever the "
-            "owner text, and their names (often memorials to public figures) are not screened. Public-use "
-            "privately owned facilities are kept whatever the owner text when their name passes. The Owner text is "
-            "read in memory only and never stored."),
-        "person_rows_dropped": person_dropped,
-        "person_rows_dropped_by_reason": dict(sorted((k, v) for k, v in drops.items() if k != "name_blank_or_redacted")),
+            "are flagged as an individual's private landing strip or helipad. (2) Otherwise the shared name screen "
+            "runs on the name of every privately owned facility (Ownership PR, public or private use); names with an "
+            "aviation-facility or geographic word (MUNI, FLD, MEML, RGNL, INTL, AIRPORT, LAKE, ISLAND, PORT ...) count "
+            "as place names; other hits are flagged. Facilities owned by a public body or the military (Ownership PU, "
+            "MA, MN, MR, CG) are never flagged. The Owner name is staged as published in owner."),
+        "person_rows_dropped": 0,
+        "individual_basis_counts": dict(sorted(flags.items())),
         "tables": {"airports": {
             "rows_source": counts["rows_source"], "rows_kept": len(rows),
             "rows_dropped": {"non_us": counts["non_us_dropped"], "name_blank_or_redacted": drops["name_blank_or_redacted"],
-                             "person_rows": person_dropped},
+                             "person_rows": 0},
+            "individual_rows": n_individual,
             "rows_by_facility_type": dict(collections.Counter(r["facility_type"] for r in rows).most_common()),
             "rows_by_use": dict(collections.Counter(r["use"] for r in rows).most_common()),
             "rows_public_use_jet_fuel_operational": len(web_pool),
@@ -702,17 +715,21 @@ def main():
         "joins": ("faa_airports_fuel (stage <cache>/stage/faa_airports_fuel/airports.jsonl.gz) covers public-use "
                   "operational US airports with fuel or TAF operations; join on faa_id (or site_no). %d of the %d "
                   "kept 5010 facilities have a faa_airports_fuel row. 5010 adds heliports, seaplane bases, "
-                  "private-use facilities owned by organisations, closed facilities, oxygen, transient storage, NPIAS "
+                  "private-use facilities (organisations and individuals), closed facilities, oxygen, transient storage, NPIAS "
                   "role/hub, FAR 139 class, medical use and military joint use." % (in_fuel, len(rows))),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: %d facilities (mostly private-use "
+            "strips and helipads) are registered to a person and carry individual = 1, with the owner name as the FAA "
+            "publishes it. Filter individual = 0 for organisations only; the flag is a name-shape test and can miss "
+            "or over-flag." % n_individual,
             "Based aircraft (single, multi, jet, helicopter, glider, military, ultralight) and annual operations "
             "(commercial, commuter, air taxi, GA local, GA itinerant, military) and Operations Date are blank for "
             "every facility in this workbook (populated counts are in the field notes); use the FAA Terminal Area "
             "Forecast figures in faa_airports_fuel instead (the web file does so).",
             "No FBO or fuel-seller company names, no fuel prices and no fuel volumes (gallons) anywhere in the 5010 "
             "record; fuel grades only say what is available.",
-            "Owner and Manager names, addresses and phones exist in the source but are deliberately not staged; owner "
-            "organisation names therefore cannot join entities from this table.",
+            "The Owner name is staged (owner) but owner address and phone and the Manager columns are not; owner is "
+            "not used for entity matching here.",
             "Fuel Available is populated for very few facilities (see source); Other Services and Transient Storage "
             "are FAA code lists, not free text.",
             "No NAICS, UEI, CAGE, DOT or ZIP for facilities, so name_state is the only entity key that can match.",
@@ -727,7 +744,7 @@ def main():
     log("stage %s, web %d rows (%d bytes), match %s" % (stage_path, len(web_rows), len(blob), dict(match_counts)))
     log("owner-org name_state matches (not staged): %d" % owner_org_keys)
     log("populated count columns: %s" % dict(populated))
-    log("drops: %s" % dict(drops))
+    log("drops: %s; individual flags: %s" % (dict(drops), dict(flags)))
 
     if not a.keep_raw:
         shutil.rmtree(a.raw_dir, ignore_errors=True)

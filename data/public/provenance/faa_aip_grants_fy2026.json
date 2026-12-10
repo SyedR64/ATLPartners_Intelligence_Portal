@@ -21,15 +21,18 @@
  "source_as_of_note": "newest Award Date in the workbook; the workbook title states 'As of 2026-10-02'",
  "licence": "U.S. Government work (FAA), public; not subject to U.S. copyright (17 U.S.C. 105).",
  "refresh": "FAA posts each fiscal year's grant detail workbook in the autumn after the year closes (this one last modified Wed, 04 Nov 2026 18:15:48 GMT); rerun yearly with FY and the landing page changed for the next year",
- "filters": "All grant rows kept except 0 whose sponsor reads as a person's name. Flags as described in fields.",
+ "filters": "All grant rows kept, including 0 whose sponsor reads as a person's name (flagged individual = 1). Flags as described in fields.",
  "tables": {
   "grants": {
    "rows_source": 3717,
    "rows_kept": 3717,
-   "gz_bytes": 189864,
+   "gz_bytes": 192683,
+   "individual_rows": 0,
    "fields": {
-    "name": "sponsor (airport owner) as published (Sponsor)",
+    "name": "sponsor (airport owner) as published (Sponsor), individuals included",
     "name_key": "resolve.nm(name)",
+    "individual": "1 when the sponsor reads as a person's name under the shared screen, else 0",
+    "individual_basis": "the screen's reason (initial, given_name, given_first), null when individual = 0",
     "city": "airport city (City)",
     "state": "2-letter state or territory (State)",
     "faa_lid": "FAA location identifier (LocID); a leading * marks a state block grant",
@@ -60,7 +63,7 @@
    "fuel_farm_rows": 81,
    "equipment_rows": 402,
    "block_grant_rows": 351,
-   "faa_5010_matched": 3355
+   "faa_5010_matched": 3357
   }
  },
  "keys": [
@@ -69,14 +72,16 @@
   "name (sponsor) + state",
   "grant_number"
  ],
- "person_rule": "Shared screen sam_fpds_entities.person_name_basis (FAA-registry given names and surnames) on Sponsor; matching rows are not staged, only counted.",
+ "person_rule": "Rows are kept and flagged, never dropped or blanked: the shared screen sam_fpds_entities.person_name_basis (FAA-registry given names and surnames) runs on Sponsor; a match sets individual = 1 and individual_basis, and the sponsor stays as published.",
  "person_rows_dropped": 0,
- "person_basis_counts": {},
+ "individual_basis_counts": {},
  "web": {
   "rows": 81,
-  "rule": "fuel_farm true, largest amount_usd first"
+  "rule": "fuel_farm true, largest amount_usd first; individual column included",
+  "individual_rows": 0
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: 0 grants have a sponsor that reads as a person's name and carry individual = 1; sponsors are almost always public bodies, so this is usually 0.",
   "The fuel operator / FBO at the airport is not named; the sponsor is the airport owner.",
   "A grant often covers several projects; amount_usd is the whole grant, not the fuel-farm share.",
   "Flags are text matches on the project summary, not FAA work codes.",

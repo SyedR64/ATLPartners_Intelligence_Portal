@@ -17,8 +17,9 @@ Sources (no key, no login, User-Agent "ATL-public-data/1.0", 1 request per secon
 Filters
     * Payloads only (Type starting 'P') whose owner state (State) is US.
     * Launched within 5 years of the run date, or listed in active.tsv (older but still active).
-    * GCAT names organisations, not people; owner and manufacturer names are still screened: a row whose owner name
-      reads as a person's name is dropped, a manufacturer name that does is blanked.
+    * GCAT names organisations, not people; owner and manufacturer names are still tested, and every row is kept as
+      published: individual = 1 (reason in individual_basis) when the owner name reads as a person's name,
+      manufacturer_individual = 1 when the manufacturer name does.
     GCAT publishes no planned (not yet launched) objects in these catalogs; tmpcat holds launched objects not yet
     numbered.
 
@@ -27,7 +28,8 @@ Outputs
            <cache>/stage/gcat_satcat/operators.jsonl.gz   one row per owner organisation code
     web    data/public/web/gcat_satcat.json               operators, most objects launched in 5 years first
     prov   data/public/provenance/gcat_satcat.json
-    Raw TSVs go to <cache>/raw/gcat_satcat/ and are deleted after staging unless --keep-raw.
+    Raw TSVs go to <cache>/raw/gcat_satcat/<file>.tsv.gz (gzip of the bytes served) and are deleted after staging
+    unless --keep-raw.
 
 Usage
     python3 data/public/fetch/gcat_satcat.py [--raw-dir DIR] [--stage-dir DIR] [--retrieved YYYY-MM-DD] [--years 5]
@@ -213,7 +215,7 @@ def main():
     for tag, path in CATALOGS + [ACTIVE, ORGS]:
         url = BASE + path
         body = http_get(url)
-        with open(os.path.join(a.raw_dir, os.path.basename(path)), "wb") as f:
+        with gzip.open(os.path.join(a.raw_dir, os.path.basename(path) + ".gz"), "wb") as f:
             f.write(body)
         texts[tag] = body.decode("utf-8", "replace")
         sources.append({"url": url, "file": os.path.basename(path), "retrieved": a.retrieved, "bytes": len(body),
@@ -259,15 +261,16 @@ def main():
                 continue
             owner_code = nz(r.get("Owner"))
             owner, owner_unsure, owner_known = org_name(owner_code)
-            if owner and person_basis(owner, given, surnames):
-                stats["person_owner"] += 1
-                reasons["owner_" + person_basis(owner, given, surnames)] += 1
-                continue
+            owner_b = person_basis(owner, given, surnames) if owner else None
+            if owner_b:
+                stats["individual_rows"] += 1
+                reasons["owner_" + owner_b] += 1
             man_code = nz(r.get("Manufacturer"))
             man, man_unsure, man_known = org_name(man_code)
-            if man and person_basis(man, given, surnames):
-                stats["person_manufacturer_blanked"] += 1
-                man, man_code = None, None
+            man_b = person_basis(man, given, surnames) if man else None
+            if man_b:
+                stats["manufacturer_individual"] += 1
+                reasons["manufacturer_" + man_b] += 1
             act = active.get(r["JCAT"]) or {}
             sat = nz(r.get("Satcat"))
             objects.append({
@@ -299,6 +302,9 @@ def main():
                 "active_category": nz(act.get("Category")),
                 "launched_in_window": recent,
                 "catalog": tag,
+                "individual": 1 if owner_b else 0,
+                "individual_basis": owner_b,
+                "manufacturer_individual": 1 if man_b else 0,
             })
     objects.sort(key=lambda o: (o["launch_date"] or o["launch_month"] or "", o["jcat"]), reverse=True)
     newest = max((o["launch_date"] for o in objects if o["launch_date"]), default=None)
@@ -309,7 +315,8 @@ def main():
     grp = collections.OrderedDict()
     for o in objects:
         k = o["owner_code"] or "-"
-        g = grp.setdefault(k, {"name": o["name"], "n5": 0, "active": 0, "dates": [], "mass": 0.0, "makers": collections
+        g = grp.setdefault(k, {"name": o["name"], "individual": o["individual"],
+                               "individual_basis": o["individual_basis"], "n5": 0, "active": 0, "dates": [], "mass": 0.0, "makers": collections
                                .Counter(), "buses": collections.Counter(), "orbits": collections.Counter(), "all": 0})
         g["all"] += 1
         if o["active"]:
@@ -339,6 +346,7 @@ def main():
             "mass_kg_5y": int(round(g["mass"])),
             "top_manufacturers": top(g["makers"]), "top_buses": top(g["buses"]), "top_orbits": top(g["orbits"]),
             "country": "US",
+            "individual": g["individual"], "individual_basis": g["individual_basis"],
         })
     operators.sort(key=lambda r: (-r["objects_5y"], -r["active_objects"], r["name"] or ""))
     log("operators %d" % len(operators))
@@ -354,7 +362,7 @@ def main():
             stamp_date(active_stamp) if s["file"] == "active.tsv" else stamp_date(org_stamp))
 
     cols = ["name", "owner_code", "objects_5y", "active_objects", "latest_launch_date", "top_manufacturers",
-            "top_buses"]
+            "top_buses", "individual"]
     web = {
         "dataset": DATASET,
         "title": "US satellite owners by payloads launched in the last 5 years (GCAT snapshot, J. McDowell)",
@@ -369,7 +377,7 @@ def main():
                  % (cutoff.isoformat(), newest, file_date, len(operators), CITATION)),
         "cols": cols,
         "rows": [[r["name"], r["owner_code"], r["objects_5y"], r["active_objects"], r["latest_launch_date"],
-                  "; ".join(r["top_manufacturers"]), "; ".join(r["top_buses"])] for r in operators],
+                  "; ".join(r["top_manufacturers"]), "; ".join(r["top_buses"]), r["individual"]] for r in operators],
     }
     with open(WEB_PATH, "w", encoding="utf-8") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
@@ -391,14 +399,16 @@ def main():
         "refresh": ("Several times a week. Re-running downloads 5 files (about 23 MB) at 1 request per second and "
                     "rewrites every output."),
         "filters": ("Payloads (Type starting 'P') with owner state US in satcat, satcat100k and tmpcat, launched on or "
-                    "after %s (%d of %d US payload rows) or listed in GCAT's active list. Not staged: %d rows whose "
-                    "owner name reads as a person's name; %d manufacturer names blanked for the same reason."
+                    "after %s (%d of %d US payload rows) or listed in GCAT's active list. Rows whose owner name reads "
+                    "as a person's name are kept and flagged individual = 1 (%d); manufacturer names that read as a "
+                    "person's name are kept and flagged manufacturer_individual = 1 (%d)."
                     % (cutoff.isoformat(), sum(o["launched_in_window"] for o in objects), stats["us_payloads"],
-                       stats["person_owner"], stats["person_manufacturer_blanked"])),
+                       stats["individual_rows"], stats["manufacturer_individual"])),
         "tables": {
             "objects": {
                 "rows_source": sum(v for k, v in stats.items() if k.startswith("rows_")), "rows_kept": len(objects),
                 "gz_bytes": gz_obj, "level": "one row per catalogued payload (JCAT)",
+                "individual_rows": stats["individual_rows"],
                 "fields": {
                     "jcat": "GCAT catalog id (JCAT)", "satcat": "US Space Force satcat number, null if none",
                     "launch_tag": "launch id (COSPAR style)", "object_name": "object name (Name)",
@@ -421,10 +431,16 @@ def main():
                     "active_category": "mission category from the active list (COM, IMG, NAV, SIG, TECH ...)",
                     "launched_in_window": "true when launched within the 5-year window",
                     "catalog": "GCAT catalog the row came from (satcat, satcat100k, tmpcat)",
+                    "individual": "1 when the owner name reads as a person's name (shared screen plus the two-word "
+                                  "supplement), else 0; the row is kept either way",
+                    "individual_basis": "reason for individual = 1, else null",
+                    "manufacturer_individual": "1 when the manufacturer name reads as a person's name, else 0; the "
+                                               "manufacturer code and name are kept as published either way",
                 },
             },
             "operators": {
                 "rows_source": len(grp), "rows_kept": len(operators), "gz_bytes": gz_op,
+                "individual_rows": sum(r["individual"] for r in operators),
                 "level": "one row per owner organisation code among kept objects",
                 "fields": {
                     "name": "owner organisation name", "owner_code": "GCAT owner code",
@@ -438,6 +454,8 @@ def main():
                     "top_buses": "up to 3 most frequent buses in the window",
                     "top_orbits": "up to 3 most frequent orbit classes in the window",
                     "country": "US",
+                    "individual": "1 when the owner name reads as a person's name, else 0",
+                    "individual_basis": "reason for individual = 1, else null",
                 },
             },
         },
@@ -448,11 +466,24 @@ def main():
                    "by_catalog": dict(collections.Counter(o["catalog"] for o in objects))},
         "person_rule": ("GCAT codes organisations, not people. Owner and manufacturer names are screened with the "
                         "shared sam_fpds_entities.person_name_basis plus the narrow two-word supplement used by "
-                        "exim_authorizations: rows with a person-like owner are dropped, person-like manufacturer names "
-                        "are blanked."),
-        "person_rows_dropped": stats["person_owner"],
+                        "exim_authorizations. Rows are kept and flagged, never dropped or blanked, for being a person "
+                        "(owner decision 2026-12-09): individual = 1 when the owner name reads as a person's (reason in "
+                        "individual_basis), manufacturer_individual = 1 when the manufacturer name does; names and "
+                        "codes stay as published. %d objects flagged individual, %d manufacturer_individual. Filter "
+                        "individual = 0 for organisations only." % (stats["individual_rows"],
+                                                                    stats["manufacturer_individual"])),
+        "person_rows_dropped": 0,
+        "individual_rows": {"objects": stats["individual_rows"],
+                            "operators": sum(r["individual"] for r in operators)},
+        "manufacturer_individual_rows": stats["manufacturer_individual"],
         "person_reasons": dict(reasons),
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: payloads whose owner name reads as a "
+            "person's name are kept and flagged individual = 1 (%d objects, %d operators), and manufacturer names that "
+            "read as one are kept and flagged manufacturer_individual = 1 (%d). The flag is a name-shape test, so it "
+            "can miss individuals and flag an organisation named after a person; filter individual = 0 for "
+            "organisations." % (stats["individual_rows"], sum(r["individual"] for r in operators),
+                                stats["manufacturer_individual"]),
             "No planned (not yet launched) objects: GCAT's public catalogs hold launched objects only.",
             "The 5-year count is dominated by SpaceX Starlink and Amazon Kuiper, which build their own satellites; "
             "for buyer lists exclude vertically integrated makers.",
@@ -469,7 +500,7 @@ def main():
     if not a.keep_raw:
         shutil.rmtree(a.raw_dir, ignore_errors=True)
     print(json.dumps({"objects": len(objects), "operators": len(operators), "gz": [gz_obj, gz_op],
-                      "person_dropped": stats["person_owner"], "source_as_of": newest,
+                      "individual_rows": stats["individual_rows"], "source_as_of": newest,
                       "web_bytes": os.path.getsize(WEB_PATH)}))
 
 

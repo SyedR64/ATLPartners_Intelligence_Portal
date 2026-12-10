@@ -48,18 +48,19 @@
  "source_as_of": "2026-06-30",
  "source_as_of_note": "End of the newest tax period among kept organisations (2026-06; the file gives only year and month). The regional files are dated 2026-12-07 (HTTP Last-Modified).",
  "licence": "U.S. Government work, public domain (17 U.S.C. 105); IRS public extract, no key or login used.",
- "refresh": "Monthly: the IRS replaces the four regional files about the second Monday of each month. Re-running streams the four files (about 345 MB in total, 4 requests), keeps only the matching rows in memory and writes no raw file.",
- "filters": "NTEE code A40, A5x or A6x (45321 organisations in the four files) and REVENUE_AMT above 10000000 (521). Not staged: 1 organisations whose name reads as a person's name, 0 with a blank name. 1 secondary names (SORT_NAME) that read as a person's name were blanked. ICO (in-care-of) and STREET are never read into the stage.",
+ "refresh": "Monthly: the IRS replaces the four regional files about the second Monday of each month. Re-running streams the four files (about 345 MB in total, 4 requests) and keeps only the matching rows in memory; with --keep-raw the files are also saved gzip-compressed under <cache>/raw/irs_eo_museums/.",
+ "filters": "NTEE code A40, A5x or A6x (45321 organisations in the four files) and REVENUE_AMT above 10000000 (521). Not staged: 0 with a blank name. Organisations whose name reads as a person's name are kept and flagged individual = 1 (1); secondary names (SORT_NAME) that read as a person's name are kept as published and flagged alt_name_individual = 1 (1). ICO (in-care-of) and STREET are not read into the stage for any row (column selection).",
  "tables": {
   "orgs": {
    "rows_source": 1990059,
-   "rows_kept": 520,
-   "gz_bytes": 28619,
+   "rows_kept": 521,
+   "gz_bytes": 29332,
+   "individual_rows": 1,
    "level": "one row per exempt organisation (EIN)",
    "fields": {
     "ein": "Employer Identification Number of the exempt organisation (EIN), kept for joins to Form 990 data; never shown in the web file",
     "name": "organisation name (NAME)",
-    "alt_name": "secondary / sort name (SORT_NAME), blanked when it reads as a person's name",
+    "alt_name": "secondary / sort name (SORT_NAME) as published",
     "city": "city (CITY)",
     "state": "2-letter state (STATE)",
     "zip5": "first 5 digits of ZIP",
@@ -72,7 +73,10 @@
     "tax_period": "tax period of the latest return, YYYY-MM (TAX_PERIOD)",
     "subsection": "IRC 501(c) subsection code (03 = 501(c)(3))",
     "ruling_year": "year of the IRS ruling (RULING)",
-    "source_file": "regional file the row came from (eo1..eo4)"
+    "source_file": "regional file the row came from (eo1..eo4)",
+    "individual": "1 when the organisation name reads as a person's name (shared screen plus the two-word supplement; arts words never count), else 0; the row is kept either way",
+    "individual_basis": "reason for individual = 1 (e.g. given_first, two_name_words), else null",
+    "alt_name_individual": "1 when alt_name reads as a person's name, else 0; alt_name is kept as published either way"
    }
   }
  },
@@ -92,18 +96,23 @@
   },
   "over_threshold": 521,
   "kept_by_segment": {
-   "museum": 245,
+   "museum": 246,
    "performing_arts": 272,
    "visual_arts": 3
   }
  },
  "contract_note": "CONTRACT.md says an `ein` is never stored; this round's brief asks to keep source identifiers including ein for joins. Here the EIN is that of a tax-exempt organisation, which the IRS publishes; it is kept in the stage table only and never in the web file.",
- "person_rule": "The organisation name is screened with the shared sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry's individual registrants) plus the narrow two-word supplement used by exim_authorizations; names holding an arts word (museum, theatre, symphony, opera, ballet, arts, gallery ...) are never treated as people. The in-care-of (ICO) field, which names people, is never read.",
- "person_rows_dropped": 1,
+ "person_rule": "The organisation name is screened with the shared sam_fpds_entities.person_name_basis (given names and surnames counted from the FAA registry's individual registrants) plus the narrow two-word supplement used by exim_authorizations; names holding an arts word (museum, theatre, symphony, opera, ballet, arts, gallery ...) are never treated as people. Rows are kept and flagged, never dropped or blanked, for being a person (owner decision 2026-12-09): individual = 1 when the name reads as a person's (reason in individual_basis), alt_name_individual = 1 when the SORT_NAME does; name and alt_name stay as published. 1 rows flagged. Filter individual = 0 for organisations only. The in-care-of (ICO) field is not read (column selection).",
+ "person_rows_dropped": 0,
+ "individual_rows": {
+  "orgs": 1
+ },
+ "alt_name_reads_as_person": 1,
  "person_reasons": {
   "given_first": 1
  },
  "gaps": [
+  "Includes sole proprietors and individual registrants as published: an organisation whose name reads as a person's name is kept with its name, city, state and ZIP and flagged individual = 1 (1 rows); secondary names are kept as published. The flag is a name-shape test, so it can miss individuals and flag an organisation named after a person; filter individual = 0 for organisations.",
   "Amounts come from each organisation's latest return processed by the IRS; tax periods range over several years, so revenue is not a same-year comparison.",
   "Organisations filing under a group exemption or as part of a university or city (e.g. a university art museum, a city-run museum) are not listed separately or carry the parent's figures.",
   "NTEE codes are assigned by the IRS/NCCS and can be wrong or missing; museums coded outside A5x (e.g. zoos D50, historical societies A80) are not included.",

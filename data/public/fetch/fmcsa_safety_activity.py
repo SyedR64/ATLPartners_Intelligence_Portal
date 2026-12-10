@@ -15,7 +15,7 @@ app token used):
   * fx4q-ay7w  Vehicle Inspection File: aggregated server side ($group by dot_number) over the last 24 months:
                inspection count, count of vehicle-level inspections (levels 1, 2, 5, 6), latest inspection date and a
                carrier name/state as written on the inspection report (fallback name only). No row-level download.
-  * az4n-8mr2  Company Census File: only dot_number where business_org_desc = 'INDIVIDUAL' (to drop sole proprietors)
+  * az4n-8mr2  Company Census File: only dot_number where business_org_desc = 'INDIVIDUAL' (to flag sole proprietors)
   * c5y8-a4uz  Motus Insur - All With History: active or pending insurance/bond filings (current Motus system)
   * 3uet-3z4i  Motus InsHist - All With History: ended filings (cancelled / replaced) with cancellation date
   * ypjt-5ydn  Insur - All With History (legacy L&I file, frozen 2026-05-14): used only for dockets with no row in
@@ -23,17 +23,20 @@ app token used):
   * 6eyk-hxee  Carrier - All With History (legacy L&I, frozen): docket -> USDOT map for those legacy-only dockets
 
 Kept: USDOT numbers in the entity keys (~/ATL/public-data-cache/entity_keys.json.gz) or with >= 5 inspections in
-24 months (inspection-file count or SMS insp_total). Dropped: sole proprietors (census INDIVIDUAL), names that read as
-a person's name (shared screen sam_fpds_entities.person_name_basis), blank names, and passenger carriers (pc_flag) that
-match no entity key (bus/coach operators are outside the five sectors).
+24 months (inspection-file count or SMS insp_total). Dropped: blank or redacted names, and passenger carriers (pc_flag)
+that match no entity key (bus/coach operators are outside the five sectors). Sole proprietors and individual
+registrants are kept as published and flagged: individual = 1 when the Company Census marks the USDOT INDIVIDUAL, else
+when the name reads as a person's name (shared screen sam_fpds_entities.person_name_basis); individual_basis gives the
+reason. Names, dba, street and insurer names are not masked.
 
 Outputs:
   stage : <stage-dir>/activity.jsonl.gz, <stage-dir>/insurance.jsonl.gz
   web   : data/public/web/fmcsa_safety_activity.json
   prov  : data/public/provenance/fmcsa_safety_activity.json
-Raw API pages are streamed and parsed in memory (hashed as they arrive); nothing raw is kept on disk.
+  raw   : with --keep-raw every API page is also written to <raw-dir>/<tag>_pNNN.csv; without it pages are streamed
+          and parsed in memory (hashed as they arrive) and nothing raw is kept on disk.
 
-Usage: python3 data/public/fetch/fmcsa_safety_activity.py [--stage-dir DIR]
+Usage: python3 data/public/fetch/fmcsa_safety_activity.py [--stage-dir DIR] [--raw-dir DIR] [--keep-raw]
 Python 3.9 standard library only. Calls are spaced >= 1.5 s apart and back off on "too many requests".
 """
 import argparse
@@ -66,7 +69,7 @@ WEB_OUT = os.path.join(REPO, "data", "public", "web", DS + ".json")
 PROV_OUT = os.path.join(REPO, "data", "public", "provenance", DS + ".json")
 
 HOST = "https://data.transportation.gov"
-UA = "ATL-public-data/1.0"
+UA = "public-data-fetch/1.0"
 PAGE = 50000
 SPACING = 1.5
 TODAY = datetime.date.today()
@@ -99,6 +102,8 @@ DESC_TYPE = {"BIPD": "1", "CARGO": "2", "SURETY": "3", "TRUST FUND": "4"}  # his
 HIST_STATUS = {"CANCEL": "cancelled", "TERM/CANCL": "cancelled", "TERM/REPL": "replaced", "NAMECHG": "name_change"}
 VEHICLE_LEVELS = ("1", "2", "5", "6")
 OP = {"A": "interstate", "B": "intrastate_hazmat", "C": "intrastate_non_hazmat"}
+
+KEEP_RAW_DIR = None  # set by --keep-raw: API pages are also written here
 
 SECTOR_PREFIX = ("3364", "4811", "4812", "4881", "484", "4885", "4931", "492", "48832", "48833")
 
@@ -149,8 +154,8 @@ def csv_url(ds, params):
 
 
 def stream(client, tag, ds, select, where=None, order=":id", group=None, on_row=None):
-    """Page through a SODA2 CSV query; parse each page in memory and hand rows to on_row; keep nothing raw.
-    Returns a source entry (first page URL, pages, bytes, sha256 of the concatenated page bodies, rows)."""
+    """Page through a SODA2 CSV query; parse each page in memory and hand rows to on_row. Pages are written to
+    KEEP_RAW_DIR when it is set (--keep-raw), else nothing raw is kept. Returns a source entry (first page URL, pages, bytes, sha256 of the concatenated page bodies, rows)."""
     h, nbytes, nrows, pages, off, first = hashlib.sha256(), 0, 0, 0, 0, None
     while True:
         p = {"$select": select, "$order": order, "$limit": PAGE, "$offset": off}
@@ -164,6 +169,10 @@ def stream(client, tag, ds, select, where=None, order=":id", group=None, on_row=
         h.update(body)
         nbytes += len(body)
         pages += 1
+        if KEEP_RAW_DIR:
+            os.makedirs(KEEP_RAW_DIR, exist_ok=True)
+            with open(os.path.join(KEEP_RAW_DIR, "%s_p%03d.csv" % (tag, pages)), "wb") as f:
+                f.write(body)
         rd = csv.DictReader(io.StringIO(body.decode("utf-8")))
         n = 0
         for r in rd:
@@ -175,8 +184,9 @@ def stream(client, tag, ds, select, where=None, order=":id", group=None, on_row=
         if n < PAGE:
             break
         off += PAGE
-    return {"url": first, "file": "%s.csv pages (%d page%s, streamed and parsed in memory, not kept)" % (
-        tag, pages, "s" * (pages > 1)), "retrieved": RETRIEVED, "bytes": nbytes, "sha256": h.hexdigest(),
+    kept = ("kept as raw/%s/%s_p*.csv" % (DS, tag)) if KEEP_RAW_DIR else "not kept"
+    return {"url": first, "file": "%s.csv pages (%d page%s, streamed and parsed in memory, %s)" % (
+        tag, pages, "s" * (pages > 1), kept), "retrieved": RETRIEVED, "bytes": nbytes, "sha256": h.hexdigest(),
         "rows": nrows, "dataset_id": ds}
 
 
@@ -320,13 +330,14 @@ def web_file(act_rows, bipd, bond, sms_asof, m_ins_asof):
     web_elig.sort(key=lambda r: (-(r["power_units"] or 0), -(r["recent_vmt"] or 0), int(r["dot_number"])))
     top = web_elig[:500]
     cols = ["name", "dba", "city", "state", "carrier_operation_desc", "power_units", "drivers", "recent_vmt",
-            "recent_vmt_year", "bipd_coverage_usd", "bipd_insurer", "broker_bond_on_file", "entity_match"]
+            "recent_vmt_year", "bipd_coverage_usd", "bipd_insurer", "broker_bond_on_file", "entity_match",
+            "individual"]
     rows = []
     for r in top:
         b = bipd.get(r["dot_number"])
         rows.append([r["name"], r["dba"], r["city"], r["state"], r["carrier_operation_desc"], r["power_units"],
                      r["drivers"], r["recent_vmt"], r["recent_vmt_year"], b[0] if b else None, b[1] if b else None,
-                     r["dot_number"] in bond, r["match"]])
+                     r["dot_number"] in bond, r["match"], r["individual"]])
     return {
         "dataset": DS,
         "title": "FMCSA carrier activity: largest fleets, recent mileage and liability cover on file",
@@ -335,8 +346,9 @@ def web_file(act_rows, bipd, bond, sms_asof, m_ins_asof):
         "source_as_of": min(x for x in (sms_asof, m_ins_asof) if x),
         "note": ("Rows: the %d kept carriers with the most power units (ties by recent vehicle miles), among %d kept "
                  "carriers whose power units, drivers and miles agree (within 3 power units per driver or 5 drivers per "
-                 "power unit, and at most 250,000 miles per power unit); sole proprietors, names that read as a "
-                 "person's name and bus/passenger carriers are not shown. Power units, drivers and recent vehicle miles (recent_vmt, for recent_vmt_year) come from "
+                 "power unit, and at most 250,000 miles per power unit); bus/passenger carriers are not shown. "
+                 "Sole proprietors and individual registrants are included as published; individual = 1 marks them "
+                 "(Company Census INDIVIDUAL, or a name that reads as a person's name). Power units, drivers and recent vehicle miles (recent_vmt, for recent_vmt_year) come from "
                  "the SMS census snapshot of %s. bipd_coverage_usd is the largest liability (BIPD) limit on file in "
                  "the Motus insurance file (as of %s) or, for dockets not yet in Motus, the legacy file frozen %s; "
                  "bipd_insurer is the insurer of that filing. broker_bond_on_file = an active BMC-84 surety bond or "
@@ -349,8 +361,11 @@ def web_file(act_rows, bipd, bond, sms_asof, m_ins_asof):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--stage-dir", default=DEFAULT_STAGE)
-    ap.add_argument("--raw-dir", default=DEFAULT_RAW, help="only a run marker is written here; raw pages are not kept")
+    ap.add_argument("--raw-dir", default=DEFAULT_RAW, help="run marker, and the API pages when --keep-raw is given")
+    ap.add_argument("--keep-raw", action="store_true", help="write every API page to --raw-dir as <tag>_pNNN.csv")
     a = ap.parse_args()
+    global KEEP_RAW_DIR
+    KEEP_RAW_DIR = a.raw_dir if a.keep_raw else None
     os.makedirs(a.stage_dir, exist_ok=True)
     os.makedirs(a.raw_dir, exist_ok=True)
     cl = Client()
@@ -467,7 +482,7 @@ def main():
     src = stream(cl, "company_census_individual_dots", CENSUS, "dot_number", where="business_org_desc='INDIVIDUAL'",
                  order="dot_number", on_row=on_ind)
     src.update(source_as_of=meta[CENSUS]["rows_updated"], note="Company Census File: only the USDOT numbers whose "
-               "business organisation is INDIVIDUAL (used to drop sole proprietors; nothing else read).")
+               "business organisation is INDIVIDUAL (used to flag sole proprietors; nothing else read).")
     sources.append(src)
     log("census INDIVIDUAL DOTs", len(individual))
 
@@ -481,19 +496,17 @@ def main():
                 if r.get("dot_number") and r.get("name"):
                     fc_names.setdefault(r["dot_number"], r)
 
-    # ------------------------------------------------------------ build activity rows with person screen
+    # ------------------------------------------------------------ build activity rows; individuals kept and flagged
     drop = collections.Counter()
-    persons = collections.Counter()
+    persons = collections.Counter()  # individual = 1 activity rows by basis (all kept)
     dba_nulled = [0]
     activity = {}
     name_for = {}  # dot -> (name, state, zip5) for kept DOTs (used by insurance)
 
-    def screen(d, name):
-        """Return a drop reason or None."""
+    def individual_basis(d, name):
+        """Reason the registrant is a sole proprietor or individual, or None (the row is kept either way)."""
         if d in individual:
             return "census_individual"
-        if redacted(name):
-            return "blank_or_redacted_name"
         b = sfe.person_name_basis(name, given, surnames)
         return ("person_name_" + b) if b else None
 
@@ -523,19 +536,17 @@ def main():
         else:
             name = None
             name_src = None
-        why = screen(d, name)
-        if why:
-            drop[why] += 1
-            if why.startswith("person_name") or why == "census_individual":
-                persons[why] += 1
+        if redacted(name):
+            drop["blank_or_redacted_name"] += 1
             continue
-        if dba and (sfe.person_name_basis(dba, given, surnames) or redacted(dba)):
+        ib = individual_basis(d, name)
+        if dba and redacted(dba):
             dba = None
             dba_nulled[0] += 1
         nk = resolve.nm(name)
         m = match_of(d, nk, z, st)
         pc = tf(c.get("pc_flag")) if c else None
-        name_for[d] = (name, dba, st, z, nk, m)
+        name_for[d] = (name, dba, st, z, nk, m, ib)
         if not (c or iv or sv):
             continue  # entity-key DOT with no activity data at all (it may still have insurance)
         if pc and not m:
@@ -548,6 +559,7 @@ def main():
         row = {
             "dot_number": d, "name": name, "dba": dba, "street": street, "city": city, "state": st, "zip5": z,
             "country": ctry, "name_key": nk, "match": m, "name_source": name_src,
+            "individual": 1 if ib else 0, "individual_basis": ib,
             "carrier_operation": op, "carrier_operation_desc": OP.get(op),
             "hm_flag": tf(c.get("hm_flag")) if c else None, "pc_flag": pc,
             "authorized_for_hire": tf(c.get("authorized_for_hire")) if c else None,
@@ -578,30 +590,28 @@ def main():
         if row["recent_vmt_year"] is not None and not 1950 <= row["recent_vmt_year"] <= TODAY.year + 1:
             row["recent_vmt_year"] = None
         activity[d] = row
-    log("activity rows", len(activity), "drops", dict(drop))
+        if ib:
+            persons[ib] += 1
+    log("activity rows", len(activity), "drops", dict(drop), "individual (kept)", dict(persons))
 
-    kept_dots = set(name_for)  # every DOT that passed the person screen (with or without activity)
+    kept_dots = set(name_for)  # every candidate DOT with a usable name (with or without activity)
 
     # ------------------------------------------------------------ insurance
     ins_rows, motus_dockets = [], set()
     ins_src_counts = collections.Counter()
-    insurer_nulled = [0]
 
     def insurer(v):
-        v = s(v)
-        if v and sfe.person_name_basis(v, given, surnames):
-            insurer_nulled[0] += 1
-            return None
-        return v
+        return s(v)
 
     def cov(v, kind):
         n = num(v)
         return n if n else None
 
     def add_ins(d, dk, typ, form, cls, cov_usd, under_usd, ins_name, eff, status, end, source, as_of):
-        nm_, dba, st, z, nk, m = name_for[d]
+        nm_, dba, st, z, nk, m, ib = name_for[d]
         ins_rows.append({
             "dot_number": d, "docket": dk, "name": nm_, "state": st, "zip5": z, "name_key": nk, "match": m,
+            "individual": 1 if ib else 0, "individual_basis": ib,
             "type": INS_TYPE.get(typ), "type_code": typ, "form_code": form, "coverage_class": INS_CLASS.get(cls),
             "coverage_usd": cov_usd, "underlying_limit_usd": under_usd, "insurer": ins_name,
             "effective_date": eff, "status": status, "end_date": end, "source": source, "as_of": as_of})
@@ -712,6 +722,7 @@ def main():
 
     # ------------------------------------------------------------ write stage
     act_rows = [activity[d] for d in sorted(activity, key=int)]
+    os.makedirs(a.stage_dir, exist_ok=True)  # a run once failed here because the directory had gone mid-run
     write_jsonl_gz(os.path.join(a.stage_dir, "activity.jsonl.gz"), act_rows)
     write_jsonl_gz(os.path.join(a.stage_dir, "insurance.jsonl.gz"), ins_rows)
     log("stage written")
@@ -736,19 +747,24 @@ def main():
     web = web_file(act_rows, bipd, bond, sms_asof, m_ins_asof)
     with open(WEB_OUT, "w") as f:
         json.dump(web, f, ensure_ascii=False, separators=(",", ":"))
-    log("web rows", len(rows), "bytes", os.path.getsize(WEB_OUT))
+    log("web rows", len(web["rows"]), "bytes", os.path.getsize(WEB_OUT))
 
     # ------------------------------------------------------------ provenance
     act_fields = {
         "dot_number": "USDOT number, string without leading zeros (all sources' dot_number / usdot_number)",
         "name": "carrier legal name (SMS census legal_name; else the fmcsa_census stage name; else the carrier name on "
                 "the latest inspection report, max(insp_carrier_name))",
-        "dba": "doing-business-as name (SMS census dba_name); null when it reads as a person's name",
+        "dba": "doing-business-as name as published (SMS census dba_name); null when blank, 0 or redacted",
         "street": "physical street (SMS census phy_street)", "city": "physical city (phy_city)",
         "state": "physical state, 2-letter (phy_state; inspection report state when no census record)",
         "zip5": "first 5 digits of phy_zip (US only)", "country": "phy_country",
         "name_key": "resolve.nm(name)", "match": "first entity key matched: dot, name_zip5, name_state, or null",
         "name_source": "sms_census, fmcsa_census_stage or inspection_report",
+        "individual": "1 when the registrant is a sole proprietor or individual (Company Census business_org_desc "
+                      "INDIVIDUAL, else a name that reads as a person's name under "
+                      "sam_fpds_entities.person_name_basis), else 0. Rows are kept as published either way",
+        "individual_basis": "reason for individual = 1: census_individual, person_name_initial, "
+                            "person_name_given_first or person_name_given_name; null when individual = 0",
         "carrier_operation": "SMS census carrier_operation code: A interstate, B intrastate hazmat, C intrastate non-hazmat",
         "carrier_operation_desc": "plain-English label of carrier_operation",
         "hm_flag": "hazardous-materials carrier flag (hm_flag)", "pc_flag": "passenger carrier flag (pc_flag)",
@@ -782,6 +798,8 @@ def main():
         "name": "carrier name from the activity screen (same rules as activity.name)",
         "state": "carrier physical state", "zip5": "carrier ZIP5", "name_key": "resolve.nm(name)",
         "match": "first entity key matched: dot, name_zip5, name_state, or null",
+        "individual": "same as activity.individual for the carrier's USDOT",
+        "individual_basis": "same as activity.individual_basis",
         "type": "BIPD (liability), cargo, surety_bond (BMC-84) or trust_fund (BMC-85), from ins_type_code",
         "type_code": "ins_type_code as published (1 BIPD, 2 cargo, 3 surety, 4 trust fund); for Motus history rows "
                      "with a blank code, taken from ins_type_desc (e.g. 'BIPD CANCELLATION' -> 1)",
@@ -790,7 +808,8 @@ def main():
         "coverage_usd": "maximum coverage in US dollars (max_cov_amount; legacy file publishes thousands of dollars and "
                         "is multiplied by 1,000; 0 or blank -> null)",
         "underlying_limit_usd": "underlying limit for excess layers, US dollars (underl_lim_amount; 0 -> null)",
-        "insurer": "insurance or surety company name (insurance_company_name / name_company); not the carrier",
+        "insurer": "insurance or surety company name as published (insurance_company_name / name_company); not the "
+                   "carrier",
         "effective_date": "policy effective date (ISO)",
         "status": "active (on file, effective), pending (on file, effective date after retrieval), cancelled, "
                   "replaced, name_change, ended (Motus history without a reason), or "
@@ -799,7 +818,6 @@ def main():
         "source": "motus_current (c5y8-a4uz), motus_history (3uet-3z4i) or legacy_frozen (ypjt-5ydn)",
         "as_of": "rows-updated date of the source file (legacy: 2026-05-14)",
     }
-    n_drop_person = sum(persons.values())
     prov = {
         "dataset": DS,
         "title": "FMCSA carrier fleet, recent mileage and insurance on file",
@@ -814,43 +832,45 @@ def main():
                     "%s. Re-run monthly after the SMS snapshot.") % (sms_asof, LEGACY_FROZEN),
         "filters": ("Universe: USDOT numbers in entity_keys.json.gz (dot set, %d) plus USDOTs with >= %d inspections in "
                     "the 24 months %s to %s, by either the Vehicle Inspection File count or SMS insp_total (%d "
-                    "candidates). Dropped and not staged: USDOTs the Company Census marks business_org_desc = "
-                    "INDIVIDUAL, names that read as a person's name (person_rule), blank or redacted names, and "
-                    "passenger carriers (SMS census pc_flag) that match no entity key (bus and coach operators are "
-                    "outside the five sectors). Candidates with no census, SMS or inspection record get no activity row "
+                    "candidates). Dropped and not staged: blank or redacted names and passenger carriers (SMS census pc_flag) that match no entity key (bus and coach operators are "
+                    "outside the five sectors). Sole proprietors and individual registrants are kept as published and "
+                    "flagged individual = 1 (person_rule). Candidates with no census, SMS or inspection record get no activity row "
                     "but may have insurance rows. Activity drop counts: %s. Insurance: every Motus current and history "
-                    "filing whose USDOT survived the screen; legacy (frozen) filings only for dockets that have no row "
+                    "filing whose USDOT has a usable name; legacy (frozen) filings only for dockets that have no row "
                     "in either Motus file, mapped to USDOT through the legacy carrier file; exact duplicate rows "
                     "dropped (%d). Never requested: SMS BASIC measures, inspections-with-violation counts, "
                     "acute/critical indicators, driver and vehicle out-of-service counts, inspection violation and "
                     "out-of-service totals, crash data, census phone/fax/e-mail/mailing address, insurance policy "
                     "numbers. Web file: see its note.") % (
             len(ek_dot), MIN_INSP, win_start, insp_asof, len(cand), json.dumps(dict(drop), sort_keys=True), ins_dups),
-        "person_rule": ("A USDOT is not staged at all when the Company Census marks it business_org_desc = INDIVIDUAL "
-                        "(sole proprietor), or when its name reads as a person's name under the shared screen "
-                        "sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle "
-                        "initial or common US given names/surnames counted from the FAA registry's individual "
-                        "registrants). The name tested is the SMS census legal name, else the fmcsa_census stage name, "
+        "person_rule": ("Rows are kept and flagged, never dropped or masked, for being a person. individual = 1 when the "
+                        "Company Census marks the USDOT business_org_desc = INDIVIDUAL (sole proprietor), else when its "
+                        "name reads as a person's name under the shared screen sam_fpds_entities.person_name_basis "
+                        "(letters only, 2-4 words, no business word, and a middle initial or common US given "
+                        "names/surnames counted from the FAA registry's individual registrants); individual_basis gives "
+                        "the reason. The name tested is the SMS census legal name, else the fmcsa_census stage name, "
                         "else the inspection-report carrier name; a USDOT with none of these is dropped as blank. "
-                        "Insurance rows follow the same screen (no row for a dropped USDOT). A dba or insurer name "
-                        "that reads as a person's name is set to null. Counts are in person_rows_dropped "
-                        "(by reason); no dropped name is stored anywhere."),
-        "person_rows_dropped": n_drop_person,
-        "person_rows_dropped_by_reason": dict(persons),
-        "insurer_names_nulled_person_screen": insurer_nulled[0],
-        "dba_nulled_person_or_redacted": dba_nulled[0],
+                        "Insurance rows carry the flag of their USDOT. Name, dba, street and insurer name stay as "
+                        "published. Filter individual = 0 to narrow a list to organisations."),
+        "person_rows_dropped": 0,
+        "individual_rows": {"activity": sum(r["individual"] for r in act_rows),
+                            "insurance": sum(r["individual"] for r in ins_rows)},
+        "individual_rows_by_basis": {"activity": dict(persons)},
+        "dba_nulled_redacted": dba_nulled[0],
         "tables": {
             "activity": {"rows_source": len(cand), "rows_source_note": (
                 "candidate USDOTs (entity keys plus 5+ inspections); inputs: %d USDOTs with inspections in the window "
                 "(%d inspection records), %d USDOTs in the SMS PassProperty files, %d SMS census rows read") % (
                 len(insp), insp_rows_total, len(sms), n_census_src[0]),
-                "rows_kept": len(act_rows), "fields": act_fields},
+                "rows_kept": len(act_rows), "individual_rows": sum(r["individual"] for r in act_rows),
+                "fields": act_fields},
             "insurance": {"rows_source": ins_src_counts["motus_current_read"] + ins_src_counts["motus_history_read"]
                           + ins_src_counts["legacy_read"],
                           "rows_source_note": "Motus current %d + Motus history %d + legacy %d rows read" % (
                               ins_src_counts["motus_current_read"], ins_src_counts["motus_history_read"],
                               ins_src_counts["legacy_read"]),
-                          "rows_kept": len(ins_rows), "rows_kept_by_source": dict(collections.Counter(
+                          "rows_kept": len(ins_rows), "individual_rows": sum(r["individual"] for r in ins_rows),
+                          "rows_kept_by_source": dict(collections.Counter(
                               r["source"] for r in ins_rows)),
                           "rows_kept_by_status": dict(collections.Counter(r["status"] for r in ins_rows)),
                           "fields": ins_fields},
@@ -861,6 +881,11 @@ def main():
         "keys": ["dot_number", "docket (MC/FF number, as mc_number-style string)", "name", "name_key", "state", "zip5",
                  "street", "city"],
         "gaps": [
+            "Includes sole proprietors and individual registrants as published (name, dba, physical street, city, "
+            "state, ZIP); %d of %d activity rows and %d of %d insurance rows carry individual = 1. Phone, fax, e-mail "
+            "and mailing-address columns are not requested for any row." % (
+                sum(r["individual"] for r in act_rows), len(act_rows), sum(r["individual"] for r in ins_rows),
+                len(ins_rows)),
             "SMS 'average power units' and 'carrier segment' are not in the published SMS PassProperty or SMS census "
             "files on data.transportation.gov; power_units is the registration figure (nbr_power_unit) from the SMS "
             "census instead.",
@@ -882,10 +907,11 @@ def main():
     with open(PROV_OUT, "w") as f:
         json.dump(prov, f, ensure_ascii=False, indent=1)
     with open(os.path.join(a.raw_dir, "last_run.json"), "w") as f:
-        json.dump({"retrieved": RETRIEVED, "note": "raw pages were streamed, not kept"}, f)
+        json.dump({"retrieved": RETRIEVED, "note": ("raw pages kept as <tag>_pNNN.csv in this directory"
+                                                     if KEEP_RAW_DIR else "raw pages were streamed, not kept")}, f)
     log("done; api calls", cl.calls)
     log("SUMMARY", json.dumps({"activity": len(act_rows), "insurance": len(ins_rows), "act_match": act_match,
-                               "ins_dot_match": ins_match, "persons": persons, "drop": drop}, default=dict))
+                               "ins_dot_match": ins_match, "individual": persons, "drop": drop}, default=dict))
 
 
 if __name__ == "__main__":

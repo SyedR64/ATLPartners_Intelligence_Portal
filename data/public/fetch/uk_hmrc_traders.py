@@ -21,20 +21,20 @@ Filters
       heading 8411 (turbojets, turbopropellers and other gas turbines, and their parts), including the 2-digit entry
       "88" (chapter only, as published). No logistics filter: the files list goods codes only, nothing marks a
       forwarder or carrier.
-    * Not staged: placeholder names (GBNONEU), and names that read as a person's name (sole traders appear under
-      their own names): the shared screen sam_fpds_entities.person_name_basis (given/surname lists counted from the
-      FAA registry, as fmc_oti.py loads them), plus this dataset's supplements 'given_any' and 'joint_names' (see
-      person_basis()).
-      A guard keeps names whose letters carry a legal form broken by HMRC's fixed-width wrapping ('LIMITE D').
-      Counts are in provenance; the names are never stored.
-    * Address: only the town (one address line, chosen by rule) and the postcode district (outward code, e.g. 'RG14')
-      are kept. Street lines and the full postcode are read in memory and never written.
+    * Not staged: placeholder names (GBNONEU).
+    * Individuals are kept as published and flagged: individual = 1 when the name reads as a person's name (sole
+      traders appear under their own names) under the shared screen sam_fpds_entities.person_name_basis (given/surname
+      lists counted from the FAA registry, as fmc_oti.py loads them), or this dataset's supplements 'given_any' and
+      'joint_names' (see person_basis()); individual_basis gives the reason. A guard leaves names whose letters carry a
+      legal form broken by HMRC's fixed-width wrapping ('LIMITE D') at individual = 0.
+    * Address: the five address lines (joined as published) and the full postcode are staged, plus the town (one
+      address line, chosen by rule) and the postcode district (outward code, e.g. 'RG14').
 
 Outputs
     stage  <cache>/stage/uk_hmrc_traders/traders.jsonl.gz   one row per trader per direction (import or export)
     web    data/public/web/uk_hmrc_traders.json             <= 1,000 traders, one row per trader, both directions
     prov   data/public/provenance/uk_hmrc_traders.json
-    Raw zips go to <cache>/raw/uk_hmrc_traders/ and are deleted after staging (they hold sole traders' addresses).
+    Raw zips go to <cache>/raw/uk_hmrc_traders/ and are deleted after staging unless --keep-raw.
 
 Usage
     python3 data/public/fetch/uk_hmrc_traders.py [--raw-dir DIR] [--stage-dir DIR] [--keep-raw]
@@ -421,14 +421,15 @@ def main():
                 continue
             basis = person_basis(t["name"], given, surnames)
             if basis:
-                d["person_name"] += 1
+                d["individual"] += 1
                 person_reasons[basis] += 1
-                continue
             district, area = postcode_parts(t["postcode"])
             codes8 = sorted({c for c in aero if len(c) == 8})
             n_all = len({c for c in t["codes"] if len(c) == 8})
             rows.append({
                 "name": re.sub(r"\s+", " ", t["name"]).strip(),
+                "address": ", ".join(x for x in t["addr"] if x) or None,
+                "postcode": re.sub(r"\s+", " ", t["postcode"]).strip() or None,
                 "town": town_of(t["addr"]),
                 "postcode_district": district,
                 "postcode_area": area,
@@ -440,13 +441,15 @@ def main():
                 "n_codes_month": n_all,
                 "month": "%s-%s" % (t["month"][:4], t["month"][4:6]),
                 "as_of": "%s-%s" % (t["month"][:4], t["month"][4:6]),
+                "individual": 1 if basis else 0,
+                "individual_basis": basis,
                 "_pc": t["postcode"],  # in memory only (grouping for the web file); removed before writing
             })
             d["kept"] += 1
         per_dir[direction] = dict(d)
         stats.update({direction + "_" + k: v for k, v in d.items()})
-        log("%s %s: %d traders, %d with aero codes, %d kept, %d person names dropped, %d placeholders"
-            % (direction, yymm, d["traders"], d["aero_traders"], d["kept"], d["person_name"], d["placeholder"]))
+        log("%s %s: %d traders, %d with aero codes, %d kept (%d individual), %d placeholders"
+            % (direction, yymm, d["traders"], d["aero_traders"], d["kept"], d["individual"], d["placeholder"]))
     month = max(months)
     as_of = "%s-%s" % (month[:4], month[4:6])
 
@@ -482,12 +485,14 @@ def main():
                  "with the most such codes (ties: both directions first, then the larger share of their codes that "
                  "are aerospace), listed by name. Drones-only (8806), parachutes-only (8804) and other chapter-88-only "
                  "traders stay in the stage table. Town is one address line chosen by rule; district is the postcode's "
-                 "outward code only. People (sole traders under their own names) are excluded. %s"
-                 % (as_of, len(eligible), len(pick), ATTRIBUTION)),
-        "cols": ["name", "town", "district", "region", "direction", "commodity_codes", "products", "month"],
+                 "outward code. Sole traders under their own names are listed as published and flagged "
+                 "individual = 1 (%d rows here); filter individual = 0 for organisations only. %s"
+                 % (as_of, len(eligible), len(pick), sum(t["r"]["individual"] for t in pick), ATTRIBUTION)),
+        "cols": ["name", "town", "district", "region", "direction", "commodity_codes", "products", "month",
+                 "individual"],
         "rows": [[t["r"]["name"], t["r"]["town"], t["r"]["postcode_district"], t["r"]["region"],
                   dir_label.get(tuple(t["dirs"]), "/".join(t["dirs"])), " ".join(t["codes"]),
-                  "; ".join(product_labels(t["codes"])), t["r"]["month"]] for t in pick],
+                  "; ".join(product_labels(t["codes"])), t["r"]["month"], t["r"]["individual"]] for t in pick],
     }
     for r in rows:
         del r["_pc"]
@@ -499,6 +504,7 @@ def main():
     log("web: %d rows of %d eligible traders, %d bytes" % (len(pick), len(eligible), os.path.getsize(WEB_PATH)))
 
     # ---- provenance
+    n_ind = sum(r["individual"] for r in rows)
     no_town = sum(1 for r in rows if not r["town"])
     no_district = sum(1 for r in rows if not r["postcode_district"])
     prov = {
@@ -521,27 +527,28 @@ def main():
         "filters": ("Both files of the newest month are read in full (%d import and %d export lines; a trader with "
                     "more than 50 codes continues on further lines, merged here). Kept: traders with at least one "
                     "code starting 88 (HS chapter 88, including the bare 2-digit entry '88') or 8411 (HS heading "
-                    "8411): %d importers and %d exporters. Not staged: %d placeholder names (GBNONEU) and %d names "
-                    "that read as a person's name. No logistics filter: the files carry goods codes only. Street "
-                    "lines and the full postcode are never written."
+                    "8411): %d importers and %d exporters. Not staged: %d placeholder names (GBNONEU). Sole traders "
+                    "are kept and flagged (person_rule). No logistics filter: the files carry goods codes only."
                     % (stats["import_lines"], stats["export_lines"], stats["import_aero_traders"],
-                       stats["export_aero_traders"], stats["import_placeholder"] + stats["export_placeholder"],
-                       stats["import_person_name"] + stats["export_person_name"])),
+                       stats["export_aero_traders"], stats["import_placeholder"] + stats["export_placeholder"])),
         "tables": {
             "traders": {
                 "rows_source": stats["import_aero_traders"] + stats["export_aero_traders"],
                 "rows_kept": len(rows),
+                "individual_rows": n_ind,
                 "level": "trader x direction: one row per trader (name + address + postcode in the source) per file "
                          "(import or export); a trader in both files has two rows",
                 "fields": {
                     "name": "trader name as published (spaces collapsed); HMRC wraps long names at fixed width, so "
                             "some carry a stray space ('LIMITE D')",
+                    "address": "the five address lines as published, blank lines left out, joined with ', '",
+                    "postcode": "full postcode as published (spaces collapsed)",
                     "town": "one address part chosen by rule (town_of in the script): going up from the lowest "
                             "part (lines split at ',' and '/'), countries, counties (list in the script, '-SHIRE', "
                             "'CO X', 'CITY OF X') and street-like parts (ROAD, ESTATE, AIRPORT ...) are skipped; the "
                             "first other part is the town, a trailing county dropped; a part with digits or the first "
                             "part of the first line stops the search (null)",
-                    "postcode_district": "outward code of the postcode (e.g. 'RG14'); the full postcode is not stored",
+                    "postcode_district": "outward code of the postcode (e.g. 'RG14')",
                     "postcode_area": "the district's letters (e.g. 'RG')",
                     "region": "Royal Mail postcode-area name for postcode_area (e.g. 'Reading'; the eight London "
                               "areas read 'London')",
@@ -556,6 +563,10 @@ def main():
                                      "in this direction: a breadth signal, not a size measure",
                     "month": "trade month, YYYY-MM",
                     "as_of": "trade month, YYYY-MM (= month)",
+                    "individual": "1 when the name reads as a person's name (person_rule), else 0; derived, not in "
+                                  "the source",
+                    "individual_basis": "why individual is 1: the shared screen's reason, 'given_any', "
+                                        "'trading_as_<reason>' or 'joint_names'; null when 0",
                 },
             },
         },
@@ -565,26 +576,31 @@ def main():
                         "the bare '88'); ranked by number of aero codes, then both directions first, then share of "
                         "the trader's codes that are aero, then name; first %d; listed by name" % WEB_MAX},
         "keys": ["name", "town", "postcode_district"],
-        "person_rule": ("A trader is not staged when its name reads as an individual's name: the shared screen "
-                        "sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle "
+        "person_rule": ("Rows are kept and flagged, never dropped or blanked for being a person: every row carries "
+                        "individual (0/1) and individual_basis. individual = 1 when the trader's name reads as an "
+                        "individual's name under the shared screen sam_fpds_entities.person_name_basis (letters only, 2-4 words, no business word, and a middle "
                         "initial or common given names/surnames counted from the FAA registry's individual "
                         "registrants, loaded as fmc_oti.py loads them), plus this dataset's supplement 'given_any' "
                         "(letters only, 2-4 words, no business word, and any word a common given name from the FAA "
                         "list or the script's UK_GIVEN list, because HMRC prints many sole traders surname first). "
-                        "'X T/A Y' (trading as) is screened on X; 'joint_names' drops 'A & B' when every part reads "
-                        "as a person's name. A guard keeps names whose letters end in a legal "
+                        "'X T/A Y' (trading as) is tested on X; 'joint_names' flags 'A & B' when every part reads "
+                        "as a person's name. A guard leaves names whose letters end in a legal "
                         "form split by HMRC's fixed-width wrapping ('LIMITE D', 'LIMIT ED') or carry a foreign form "
-                        "(sp. z o.o., A/S). %d rows dropped: %s. Names of dropped rows are never stored."
-                        % (sum(person_reasons.values()),
-                           ", ".join("%s %d" % kv for kv in sorted(person_reasons.items())))),
-        "person_rows_dropped": sum(person_reasons.values()),
-        "person_reasons": dict(person_reasons),
-        "rows_dropped": {"person_name": stats["import_person_name"] + stats["export_person_name"],
-                         "placeholder": stats["import_placeholder"] + stats["export_placeholder"]},
+                        "(sp. z o.o., A/S) at 0. %d rows flagged: %s. Name, address lines and postcode stay as "
+                        "published. Filter individual = 0 to narrow a list to organisations."
+                        % (n_ind, ", ".join("%s %d" % kv for kv in sorted(person_reasons.items())) or "none")),
+        "person_rows_dropped": 0,
+        "individual_rows": {"traders": n_ind},
+        "individual_reasons": dict(person_reasons),
+        "rows_dropped": {"placeholder": stats["import_placeholder"] + stats["export_placeholder"]},
         "per_file": per_dir,
         "match": "none: a reference list of UK firms; it is not matched to the US company table and has no match "
                  "column",
         "gaps": [
+            "Includes sole proprietors and individual registrants as published: sole traders listed under their own "
+            "names are staged with their name, address lines and postcode as HMRC released them, flagged "
+            "individual = 1 (%d of %d rows; %d web rows). Filter individual = 0 for organisations only."
+            % (n_ind, len(rows), sum(t["r"]["individual"] for t in pick)),
             "No values, quantities, counterparties or partner countries per trader: the lists say only that a "
             "trader traded a code in the month. Breadth of codes is not size.",
             "One month only (%s). A trader that imports or exports aerospace goods in other months but not this one "
@@ -615,7 +631,7 @@ def main():
         shutil.rmtree(a.raw_dir, ignore_errors=True)
         log("raw folder deleted")
     print(json.dumps({"traders_rows": len(rows), "web_rows": len(pick), "eligible": len(eligible),
-                      "person_dropped": sum(person_reasons.values()), "person_reasons": dict(person_reasons),
+                      "individual": n_ind, "individual_reasons": dict(person_reasons),
                       "as_of": as_of, "no_town": no_town, "no_district": no_district}))
 
 
