@@ -1,7 +1,7 @@
 /* Tech enablement: the technology the portal itself puts in front of each company (the five tools and their sample
    data), and what is not on file: each company's systems, programs under way and technology spend. Short on purpose:
    ATL has published no technology programs, so this page lists what exists and names the gaps. */
-import { SAMPLE } from './copy.js?v=20261209n';
+import { SAMPLE } from './copy.js?v=20261210a';
 
 const TOOLS_AS_OF = 'Apr 2026';
 const TOOLS = [

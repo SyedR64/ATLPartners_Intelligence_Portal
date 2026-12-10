@@ -30,11 +30,11 @@ ORG_TYPE = {"MUSEUM", "ASSOCIATION", "ASSN", "FOUNDATION", "SOCIETY", "CLUB", "C
             "DEPT", "DEPARTMENT", "COMMISSION", "DISTRICT"}
 GOV_PHRASE = re.compile(r"\b(?:CITY|COUNTY|TOWN|VILLAGE|STATE|TOWNSHIP|BOROUGH) OF\b")
 # foreign company forms, written as one word; the ones that read like initials or a word count only as the last token
-FOREIGN = {"SRL", "SARL", "NV", "BV", "PLC", "PTY", "AG", "GMBH", "SPA", "SAS", "KK", "OY", "AB", "SA", "SL"}
+FOREIGN = {"SRL", "SARL", "NV", "BV", "PLC", "PTY", "AG", "GMBH", "SPA", "SAS", "KK", "OY", "AB", "SA", "SL", "DOO", "DOOEL"}
 FORM |= ORG_TYPE | FOREIGN
 # the same forms written with dots (S.P.A., S.R.L., N.V., A.G., K.K.), counted only as the whole last token of the name,
 # so dotted initials inside a person's name do not trip them
-DOTTED_END = re.compile(r"(?:^|[\s,])((?:[A-Z]\.){2,4}[A-Z]?)\s*$")
+DOTTED_END = re.compile(r"(?:^|[\s,])((?:[A-Z]\.){2,5}[A-Z]?)\s*$")
 DOTTED_FORMS = FOREIGN | {"LP", "LLP", "LLC", "PC", "PA", "LC"}
 # letters that are also initials: counted only when written as one word or with dots (LP, L.P.), not "L P"
 SPLIT_INITIALS = {"LP": r"\bL\.P\b", "LLP": r"\bL\.L\.P\b", "PC": r"\bP\.C\b", "PA": r"\bP\.A\b",

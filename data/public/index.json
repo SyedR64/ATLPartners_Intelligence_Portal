@@ -1,7 +1,7 @@
 {
  "built": "2026-12-09",
  "script": "data/public/fetch/build_db.py publish (entity resolution: data/public/fetch/resolve.py)",
- "note": "Public records only; nothing invented (a value the source does not give is null). Registrant records are published as the publisher releases them, persons and sole proprietors included; 169,424 published rows carry individual = 1 (filter on individual = 0 for organisations only). The large registrant tables are in a second file, atl_registry.sqlite.gz (registry_db), loaded on first use. E-mail addresses are removed from every text value. The name allow-list now only counts: 177,247 names in the database do not read as a business under it (privacy.by_table; an independent audit is in privacy.audit). The acquisition score in acq_targets is modelled (est.).",
+ "note": "Public records only; nothing invented (a value the source does not give is null). Registrant records are published as the publisher releases them, persons and sole proprietors included; 169,416 published rows carry individual = 1 (filter on individual = 0 for organisations only). The large registrant tables are in a second file, atl_registry.sqlite.gz (registry_db), loaded on first use. E-mail addresses are removed from every text value. The name allow-list now only counts: 177,247 names in the database do not read as a business under it (privacy.by_table; an independent audit is in privacy.audit). The acquisition score in acq_targets is modelled (est.).",
  "datasets": [
   {
    "key": "bts_carrier_stats",
@@ -3810,7 +3810,7 @@
     "org_signal"
    ],
    "rows_local": 68180,
-   "individual_rows": 6185
+   "individual_rows": 6189
   },
   {
    "name": "sba_loans__borrowers",
@@ -3841,7 +3841,7 @@
     "org_signal"
    ],
    "rows_local": 55079,
-   "individual_rows": 5078
+   "individual_rows": 5082
   },
   {
    "name": "sam_fpds_entities__entities",
@@ -3886,7 +3886,7 @@
     "org_signal"
    ],
    "rows_local": 69401,
-   "individual_rows": 1372
+   "individual_rows": 1353
   },
   {
    "name": "faa_registry__aircraft",
@@ -3952,7 +3952,7 @@
     "org_signal"
    ],
    "rows_local": 79820,
-   "individual_rows": 14
+   "individual_rows": 13
   },
   {
    "name": "bts_supply_chain_freight_indicators__indicators",
@@ -5674,7 +5674,7 @@
   }
  ],
  "published_db_omits": [
-  "Owner decision, 2026-12-09: registrant records are published as the publisher releases them, sole proprietors and individual registrants included (name, registered address, phone); nothing is left out, blanked or masked because a name reads as a person. 169,424 published rows carry individual = 1 (a person or sole proprietor, from the source's own flag or resolve.py's person-name reading); filter on individual = 0 for organisations only. Compliance and enforcement tables (names ending _diligence, faa_quarterly_enforcement) leave individuals out, and the screening list is not published. 3 e-mail addresses were removed. Counts per table are in privacy.by_table.",
+  "Owner decision, 2026-12-09: registrant records are published as the publisher releases them, sole proprietors and individual registrants included (name, registered address, phone); nothing is left out, blanked or masked because a name reads as a person. 169,416 published rows carry individual = 1 (a person or sole proprietor, from the source's own flag or resolve.py's person-name reading); filter on individual = 0 for organisations only. Compliance and enforcement tables (names ending _diligence, faa_quarterly_enforcement) leave individuals out, and the screening list is not published. 3 e-mail addresses were removed. Counts per table are in privacy.by_table.",
   "ca_cbsa_border_wait_times__snapshot: left out. CBSA site terms ask for prior written permission before commercial redistribution; staged locally only, not published until that permission is on file.",
   "census_business_patterns__cbp_county: county detail stays in the local database (state-level SUSB and QCEW are published).",
   "census_business_patterns__susb_state: stays in the local database (QCEW state and county employment by NAICS is published).",
@@ -5775,7 +5775,7 @@
   "entities": {
    "rows_local": 260373,
    "rows_published": 183553,
-   "individual_rows": 6783,
+   "individual_rows": 6789,
    "columns_dropped": [
     "street"
    ]
@@ -5836,9 +5836,9 @@
   "faa_registry__owners": {
    "rows_local": 79820,
    "rows_published": 20241,
-   "individual_rows": 14,
+   "individual_rows": 13,
    "columns_dropped": [],
-   "individual_cleared_by_org_signal": 20,
+   "individual_cleared_by_org_signal": 21,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "faa_repair_stations__stations": {
@@ -5937,14 +5937,14 @@
   "sam_fpds_entities__entities": {
    "rows_local": 69401,
    "rows_published": 69401,
-   "individual_rows": 1372,
+   "individual_rows": 1353,
    "columns_dropped": [
     "street",
     "url",
     "registered_updated",
     "naics"
    ],
-   "individual_cleared_by_org_signal": 5382,
+   "individual_cleared_by_org_signal": 5401,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "sam_fpds_entities__fpds_xcheck": {
@@ -5970,15 +5970,15 @@
   "sba_loans__borrowers": {
    "rows_local": 55079,
    "rows_published": 37022,
-   "individual_rows": 5078,
+   "individual_rows": 5082,
    "columns_dropped": [],
-   "individual_cleared_by_org_signal": 631,
+   "individual_cleared_by_org_signal": 627,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "sba_loans__loans": {
    "rows_local": 68180,
    "rows_published": 46888,
-   "individual_rows": 6185,
+   "individual_rows": 6189,
    "columns_dropped": [
     "name",
     "street",
@@ -5990,7 +5990,7 @@
     "sba_district_office",
     "source_file"
    ],
-   "individual_cleared_by_org_signal": 706,
+   "individual_cleared_by_org_signal": 702,
    "file": "data/public/atl_registry.sqlite.gz"
   },
   "size_estimates": {
@@ -6100,11 +6100,11 @@
   "usaspending_awards__recipients": {
    "rows_local": 20659,
    "rows_published": 20659,
-   "individual_rows": 135,
+   "individual_rows": 133,
    "columns_dropped": [
     "recipient_hashes"
    ],
-   "individual_cleared_by_org_signal": 679
+   "individual_cleared_by_org_signal": 681
   },
   "usaspending_awards__naics_desc": {
    "rows_local": null,
@@ -6146,26 +6146,26 @@
   "published": "Owner decision, 2026-12-09: registrant records (FAA registry, FMCSA census, SAM, USAspending, SBA, GLEIF, state registries, FAA repair stations and the other datasets) are published as the publisher releases them, including sole proprietors and individual registrants (name, registered address, phone). Nothing is dropped, blanked or masked because a name reads as a person; rows carry individual (0/1) so lists can be narrowed to organisations. Exceptions: compliance and enforcement tables (names ending _diligence, faa_quarterly_enforcement, EPA facilities_diligence) leave individuals out; screening_list (an exclusion list) is not published; no team roster, leadership or officer names are added. E-mail addresses are removed from every text value.",
   "individual": {
    "rule": "individual = 1 when the row's source flags a person, individual or sole proprietor (FAA registrant type 1 or is_person, repair-station is_person_calc, FMCSA individual_flag, SAM sole_proprietor, structure 2J or is_person, USAspending is_person or redacted_name, SBA business type INDIVIDUAL or is_person_name, GLEIF SOLE_PROPRIETOR), or resolve.py reads the row's name as a person's name or the row belongs to such a row (a person's awards, loans, aircraft). entities.individual = 1 when every record merged into the entity reads as a person; acq_targets.individual = 1 when any linked record or name of the scored entity does.",
-   "rows": 169424,
+   "rows": 169416,
    "rows_by_table": {
     "acq_targets": 150,
-    "entities": 6783,
+    "entities": 6789,
     "faa_airport_5010__airports": 16,
     "faa_part135_operators__operators": 20,
     "faa_registry__aircraft": 147390,
-    "faa_registry__owners": 14,
+    "faa_registry__owners": 13,
     "faa_repair_stations__stations": 25,
     "fmc_oti__oti_applicants": 23,
     "fmcsa_census__brokers": 664,
-    "sam_fpds_entities__entities": 1372,
-    "sba_loans__borrowers": 5078,
-    "sba_loans__loans": 6185,
+    "sam_fpds_entities__entities": 1353,
+    "sba_loans__borrowers": 5082,
+    "sba_loans__loans": 6189,
     "state_fuel_licences__holders": 1028,
     "state_registries__entities": 2,
     "treasury_psp__companies": 3,
     "usaspending_awards__awards": 98,
     "usaspending_awards__expiring_awards": 438,
-    "usaspending_awards__recipients": 135
+    "usaspending_awards__recipients": 133
    }
   },
   "allow_list": {
@@ -6208,7 +6208,7 @@
    "entities": {
     "rows_local": 260373,
     "rows_published": 183553,
-    "individual_rows": 6783,
+    "individual_rows": 6789,
     "name_judgements": {
      "empty": 18,
      "given_name": 727,
@@ -6278,7 +6278,7 @@
    "faa_registry__owners": {
     "rows_local": 79820,
     "rows_published": 20241,
-    "individual_rows": 14,
+    "individual_rows": 13,
     "name_judgements": {
      "given_name": 55,
      "government_body": 1576,
@@ -6446,7 +6446,7 @@
    "sam_fpds_entities__entities": {
     "rows_local": 69401,
     "rows_published": 69401,
-    "individual_rows": 1372,
+    "individual_rows": 1353,
     "name_judgements": {
      "given_name": 167,
      "government_body": 383,
@@ -6476,7 +6476,7 @@
    "sba_loans__borrowers": {
     "rows_local": 55079,
     "rows_published": 37022,
-    "individual_rows": 5078,
+    "individual_rows": 5082,
     "name_judgements": {
      "empty": 11,
      "given_name": 468,
@@ -6500,7 +6500,7 @@
    "sba_loans__loans": {
     "rows_local": 68180,
     "rows_published": 46888,
-    "individual_rows": 6185
+    "individual_rows": 6189
    },
    "state_fuel_licences__holders": {
     "rows_local": 7872,
@@ -6570,7 +6570,7 @@
    "usaspending_awards__recipients": {
     "rows_local": 20659,
     "rows_published": 20659,
-    "individual_rows": 135,
+    "individual_rows": 133,
     "name_judgements": {
      "given_name": 62,
      "government_body": 190,
@@ -6600,7 +6600,7 @@
     "other_names_not_read_as_a_business": 148,
     "streets_not_starting_at_a_number": 235,
     "html_entities_decoded": 1,
-    "rows_flagged_individual": 1231
+    "rows_flagged_individual": 1227
    },
    "audit_totals": {
     "acronym_next_to_industry_word": 1588,
@@ -7552,8 +7552,8 @@
      "other_names_not_read_as_a_business": 0,
      "streets_not_starting_at_a_number": 0,
      "html_entities_decoded": 0,
-     "rows_flagged_individual": 1,
-     "bytes": 690636,
+     "rows_flagged_individual": 0,
+     "bytes": 690573,
      "not_accepted_by_the_allow_list": {},
      "audit": {
       "rows.name": {
@@ -7602,8 +7602,8 @@
      "other_names_not_read_as_a_business": 0,
      "streets_not_starting_at_a_number": 0,
      "html_entities_decoded": 0,
-     "rows_flagged_individual": 1,
-     "bytes": 213157,
+     "rows_flagged_individual": 0,
+     "bytes": 213094,
      "not_accepted_by_the_allow_list": {},
      "audit": {
       "rows.name": {
@@ -7625,8 +7625,8 @@
      "other_names_not_read_as_a_business": 0,
      "streets_not_starting_at_a_number": 0,
      "html_entities_decoded": 0,
-     "rows_flagged_individual": 1,
-     "bytes": 800034,
+     "rows_flagged_individual": 0,
+     "bytes": 799971,
      "not_accepted_by_the_allow_list": {},
      "audit": {
       "rows.name": {
@@ -7653,7 +7653,7 @@
      "other_names_not_read_as_a_business": 0,
      "streets_not_starting_at_a_number": 0,
      "html_entities_decoded": 1,
-     "rows_flagged_individual": 5,
+     "rows_flagged_individual": 4,
      "bytes": 457118,
      "not_accepted_by_the_allow_list": {},
      "audit": {
@@ -8834,7 +8834,7 @@
    "entities_with_2plus_duns": 0,
    "entities_with_2plus_registry_records_in_one_state": 0,
    "person_records_in_links": 21586,
-   "entities_individual": 13489,
+   "entities_individual": 13497,
    "entities_joining_ltd_with_inc_or_llc_by_name": 0,
    "foreign_gleif_records_merged_by_name": 0,
    "inactive_gleif_records_merged_by_name": 0,
@@ -10844,8 +10844,8 @@
  },
  "size_budget": {
   "limit_bytes": 47000000,
-  "gz_bytes": 33131461,
-  "gz_bytes_without_acq_targets": 28425886,
+  "gz_bytes": 33131293,
+  "gz_bytes_without_acq_targets": 28425833,
   "columns_left_out_for_size": {
    "usaspending_awards__awards": [
     "pop_start"
@@ -10873,7 +10873,7 @@
     "rows": 51787,
     "acq_gz_bytes_est": 4705835,
     "fits_estimate": true,
-    "gz_bytes": 33131461
+    "gz_bytes": 33131293
    }
   ],
   "note": "The gz must stay at or under limit_bytes (GitHub warns at 50 MB); publish stops without writing anything when it would not. acq_targets takes the first cut in acq_targets_cuts_tried that fits. acq_gz_bytes_est is measured on a copy holding only that cut, so it is an estimate (est.)."
@@ -10987,17 +10987,17 @@
     "sam_fpds_entities sole proprietor": 1172,
     "comma_name": 10,
     "joint_person_names": 42,
-    "given_first": 40,
+    "given_first": 41,
     "given_name": 31,
     "initial": 81,
     "faa_repair_stations is_person_calc": 25,
-    "fmcsa_census broker individual": 628,
+    "fmcsa_census broker individual": 629,
     "trustee_or_family_trust": 58,
     "faa_registry aircraft is_person": 19,
-    "faa_registry individual registrant": 2,
-    "sba_loans individual borrower": 10637
+    "faa_registry individual registrant": 1,
+    "sba_loans individual borrower": 10642
    },
-   "acq_targets_rows": 10488,
+   "acq_targets_rows": 10490,
    "web_rows": 1
   },
   "counts": {
@@ -11115,7 +11115,7 @@
    "web_same_core_name_any_state_extra_rows": 0,
    "web_rows_name_not_read_as_a_business": 16,
    "web_parent_names_not_read_as_a_business": 2,
-   "acq_targets_individual_rows": 10488,
+   "acq_targets_individual_rows": 10490,
    "web_rows_with_bts_t100_carrier_name": 1,
    "web_rows_with_named_parent_marked_large": 0
   },
@@ -11167,16 +11167,16 @@
  },
  "db": {
   "file": "data/public/atl_public.sqlite.gz",
-  "bytes": 33131461,
-  "sha256": "b4f33d70f41f03b3a295e6d7abca3bc4893aa6b002ed6f76f2894b79537578fb",
+  "bytes": 33131293,
+  "sha256": "45e4e4a5e4585f00614f4d254659bcc5572a029d133d3086ce2573dbcb6ea05b",
   "sqlite_bytes": 166436864,
   "limit_bytes": 47000000
  },
  "registry_db": {
   "file": "data/public/atl_registry.sqlite.gz",
-  "bytes": 27226588,
-  "sha256": "83dfded9276b1361f0c623cd94d1d189a774241b67ae3a97d9a6d3a9de5d0b4d",
-  "sqlite_bytes": 91828224,
+  "bytes": 27226978,
+  "sha256": "fd3a2bad92a00340c2d33d384c73718f3911d8fe67ea7b890bddc73ee37b0f66",
+  "sqlite_bytes": 91832320,
   "limit_bytes": 30000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
  },
@@ -11190,16 +11190,16 @@
  },
  "leads_db": {
   "file": "data/public/atl_leads.sqlite.gz",
-  "bytes": 27565433,
-  "sha256": "00901f4dc71b6677508a637ecbec67d79d26eebb53887017f761efa5c234a40d",
+  "bytes": 27565471,
+  "sha256": "adb4514bdc7663cf17e577f09e8d8e7a54fe3cf96659936c239df36cd52350b3",
   "sqlite_bytes": 99512320,
   "limit_bytes": 30000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
  },
  "carriers_db": {
   "file": "data/public/atl_carriers.sqlite.gz",
-  "bytes": 11556886,
-  "sha256": "1c8f48cda4c4d04e60e604a524bc059ac64598645688910555165b30b44aea2f",
+  "bytes": 11556660,
+  "sha256": "992affeea11be7d283ae6061208fc0c7ccf4e649a3d7f9822391c3e980df1f3a",
   "sqlite_bytes": 42258432,
   "limit_bytes": 15000000,
   "note": "Extra file, loaded by the backend only when a query names one of its tables."
